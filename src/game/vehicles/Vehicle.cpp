@@ -3240,6 +3240,608 @@ void Vehicle::collision(irr::core::vector3d<float> impact, int type)
 }
 
 #include "../characters/PhysicInfo.h"
+#include "../meta/Achievements.h"
+extern "C" float sqrtf(float);
+extern "C" float atan2f(float,float);
+extern "C" float powf(float,float);
+/*
+* Copyright (c) 2006-2007 Erin Catto http://www.gphysics.com
+*
+* This software is provided 'as-is', without any express or implied
+* warranty.  In no event will the authors be held liable for any damages
+* arising from the use of this software.
+* Permission is granted to anyone to use this software for any purpose,
+* including commercial applications, and to alter it and redistribute it
+* freely, subject to the following restrictions:
+* 1. The origin of this software must not be misrepresented; you must not
+* claim that you wrote the original software. If you use this software
+* in a product, an acknowledgment in the product documentation would be
+* appreciated but is not required.
+* 2. Altered source versions must be plainly marked as such, and must not be
+* misrepresented as being the original software.
+* 3. This notice may not be removed or altered from any source distribution.
+*/
+
+
+// Owned UpdatePhysic observed call/storage view, not a complete b2Body layout.
+namespace {
+struct VehiclePhysicBodyFields {
+    unsigned short flags;
+    unsigned char unknown2[42];
+    b2Vec2 center;
+    unsigned char unknown52[12];
+    b2Vec2 linearVelocity;
+    float angularVelocity;
+    b2Vec2 force;
+    float torque;
+    unsigned char unknown88[32];
+    float inverseMass;
+    unsigned char unknown124[4];
+    float inverseInertia;
+    unsigned char unknown132[8];
+    float sleepTime;
+};
+struct VehiclePhysicWord { float v; };
+struct VehiclePhysicTrailView { unsigned char unknown0[76]; bool unknown76; };
+inline b2Vec2 vehiclePhysicVelocity(const b2Body* body) { return body->linearVelocity; }
+inline float vehiclePhysicDot(const b2Vec2& a, const b2Vec2& b) { return a.x*b.x + a.y*b.y; }
+inline void wakeVehiclePhysicBody(b2Body* body)
+{
+    VehiclePhysicBodyFields& data = *reinterpret_cast<VehiclePhysicBodyFields*>(body);
+    data.flags &= ~8;
+    data.sleepTime = 0;
+}
+inline b2Vec2 vehiclePhysicScale(float s, const b2Vec2& a) { return b2Vec2(s*a.x, s*a.y); }
+inline b2Vec2 vehiclePhysicSub(const b2Vec2& a, const b2Vec2& b) { return b2Vec2(a.x-b.x, a.y-b.y); }
+inline float vehiclePhysicCross(const b2Vec2& a, const b2Vec2& b) { return a.x*b.y - a.y*b.x; }
+inline void vehiclePhysicAddTo(b2Vec2& a, const b2Vec2& b) { a.x += b.x; a.y += b.y; }
+inline void applyVehiclePhysicForce(b2Body* body, const b2Vec2& force, const b2Vec2& point)
+{
+    VehiclePhysicBodyFields& data = *reinterpret_cast<VehiclePhysicBodyFields*>(body);
+    if (data.flags & 8) wakeVehiclePhysicBody(body);
+    data.force.x += force.x;
+    data.force.y += force.y;
+    data.torque += (point.x-data.center.x)*force.y - (point.y-data.center.y)*force.x;
+}
+inline void applyVehiclePhysicForceT(b2Body* body, const b2Vec2& force, const b2Vec2& point)
+{
+    VehiclePhysicBodyFields& data = *reinterpret_cast<VehiclePhysicBodyFields*>(body);
+    if (data.flags & 8) wakeVehiclePhysicBody(body);
+    const VehiclePhysicWord t0={data.torque};
+    data.force.x += force.x;
+    data.force.y += force.y;
+    data.torque = t0.v + ((point.x-data.center.x)*force.y - (point.y-data.center.y)*force.x);
+}
+inline void applyVehiclePhysicImpulse(b2Body* body, const b2Vec2& impulse, const b2Vec2& point)
+{
+    VehiclePhysicBodyFields& data = *reinterpret_cast<VehiclePhysicBodyFields*>(body);
+    if (data.flags & 8) wakeVehiclePhysicBody(body);
+    const float im = data.inverseMass;
+    body->linearVelocity.x += im*impulse.x;
+    body->linearVelocity.y += im*impulse.y;
+    const float w = body->angularVelocity; const float invI = data.inverseInertia;
+    // Hint (no code): identical arms keep w/invI out of TER, so each copy preloads them
+    // after the linear update and cross-jumping shares only the angular tail, as retail.
+    // Named cross/product locals give retail operand order (invI*c, w+a) via SSA numbering.
+    const float c=((point.x-data.center.x)*impulse.y - (point.y-data.center.y)*impulse.x);
+    if (body->shapeList) { const float a=invI*c; body->angularVelocity = w + a; } else { const float a=invI*c; body->angularVelocity = w + a; }
+}
+inline void applyVehiclePhysicImpulseL(b2Body* body, const b2Vec2& impulse, const b2Vec2& point)
+{
+    VehiclePhysicBodyFields& data = *reinterpret_cast<VehiclePhysicBodyFields*>(body);
+    if (data.flags & 8) wakeVehiclePhysicBody(body);
+    const float im = data.inverseMass;
+    body->linearVelocity.x += im*impulse.x;
+    body->linearVelocity.y += im*impulse.y;
+    const float w = body->angularVelocity; const float invI = data.inverseInertia;
+    impulseLoaded: ;
+    // Hint (no code): identical arms keep w/invI out of TER, so each copy preloads them
+    // after the linear update and cross-jumping shares only the angular tail, as retail.
+    // Named cross/product locals give retail operand order (invI*c, w+a) via SSA numbering.
+    const float c=((point.x-data.center.x)*impulse.y - (point.y-data.center.y)*impulse.x);
+    const float a=invI*c; body->angularVelocity = w + a;
+}
+// Hint: linear update through the same view as inverseInertia, so sched2 can hoist the invI load
+// above the linearVelocity.y store (distinct fields of one struct), as retail does in the nonDrive left impulse.
+inline void applyVehiclePhysicImpulseM(b2Body* body, const b2Vec2& impulse, const b2Vec2& point)
+{
+    VehiclePhysicBodyFields& data = *reinterpret_cast<VehiclePhysicBodyFields*>(body);
+    if (data.flags & 8) wakeVehiclePhysicBody(body);
+    const float im = data.inverseMass;
+    data.linearVelocity.x += im*impulse.x;
+    data.linearVelocity.y += im*impulse.y;
+    const float w = body->angularVelocity; const float invI = data.inverseInertia;
+    impulseLoaded: ;
+    // Hint (no code): identical arms keep w/invI out of TER, so each copy preloads them
+    // after the linear update and cross-jumping shares only the angular tail, as retail.
+    // Named cross/product locals give retail operand order (invI*c, w+a) via SSA numbering.
+    const float c=((point.x-data.center.x)*impulse.y - (point.y-data.center.y)*impulse.x);
+    const float a=invI*c; body->angularVelocity = w + a;
+}
+struct VehiclePhysicTarget { b2Body* p; };
+}
+
+void Vehicle::UpdatePhysic(float elapsed)
+{
+    using irr::core::vector3d;
+    using irr::core::quaternion;
+    using irr::core::matrix4;
+    using irr::core::clamp;
+    using irr::scene::ITimelineController;
+    bool a, b;
+    if (!(((a = init716 < 0.0f) && init728<0 && init720>0 && init724>0) ||
+          ((b = init720 < 0.0f) && init724<0 && init716>0 && init728>0) ||
+          (a && init724<0 && init728>0 && init720>0) ||
+          (b && init728<0 && init724>0 && init716>0) || !(speed>0.01f)) || init1008>0) {
+        init1008 += elapsed * -1000.0f;
+        if (init1008 < 0) init1008=0;
+        const matrix4& wheelTransform0=sceneNode->getAbsoluteTransformation();
+        wheelPosition0.X=init572*wheelTransform0[0]+init576*wheelTransform0[4]+init580*wheelTransform0[8]+wheelTransform0[12];
+        wheelPosition0.Y=init572*wheelTransform0[1]+init576*wheelTransform0[5]+init580*wheelTransform0[9]+wheelTransform0[13];
+        wheelPosition0.Z=init572*wheelTransform0[2]+init576*wheelTransform0[6]+init580*wheelTransform0[10]+wheelTransform0[14];
+        const matrix4& wheelTransform1=sceneNode->getAbsoluteTransformation();
+        wheelPosition1.X=init584*wheelTransform1[0]+init588*wheelTransform1[4]+init592*wheelTransform1[8]+wheelTransform1[12];
+        wheelPosition1.Y=init584*wheelTransform1[1]+init588*wheelTransform1[5]+init592*wheelTransform1[9]+wheelTransform1[13];
+        wheelPosition1.Z=init584*wheelTransform1[2]+init588*wheelTransform1[6]+init592*wheelTransform1[10]+wheelTransform1[14];
+        const matrix4& wheelTransform2=sceneNode->getAbsoluteTransformation();
+        wheelPosition2.X=init596*wheelTransform2[0]+init600*wheelTransform2[4]+init604*wheelTransform2[8]+wheelTransform2[12];
+        wheelPosition2.Y=init596*wheelTransform2[1]+init600*wheelTransform2[5]+init604*wheelTransform2[9]+wheelTransform2[13];
+        wheelPosition2.Z=init596*wheelTransform2[2]+init600*wheelTransform2[6]+init604*wheelTransform2[10]+wheelTransform2[14];
+        const matrix4& wheelTransform3=sceneNode->getAbsoluteTransformation();
+        wheelPosition3.X=init608*wheelTransform3[0]+init612*wheelTransform3[4]+init616*wheelTransform3[8]+wheelTransform3[12];
+        wheelPosition3.Y=init608*wheelTransform3[1]+init612*wheelTransform3[5]+init616*wheelTransform3[9]+wheelTransform3[13];
+        wheelPosition3.Z=init608*wheelTransform3[2]+init612*wheelTransform3[6]+init616*wheelTransform3[10]+wheelTransform3[14];
+    }
+    if (!rightCollisionBody || !leftCollisionBody) return;
+    // Hint (no code): aggregates declared up front in this order fix the SRA spill-slot order (higher DECL_UID first).
+    struct InfoRef { PhysicInfo* p; } info0, info2;
+    b2Vec2 leftImpulse,rightImpulse;
+    b2Vec2 leftVelocity,rightVelocity;
+    b2Vec2 dragVelocity;
+    VehiclePhysicTarget tb0;
+    VehiclePhysicWord nLY,nRY,nLX,nRX;
+    b2Vec2 driveForce;
+    nLY=*reinterpret_cast<const VehiclePhysicWord*>(&leftCollisionBody->transform.rotation[1]);
+    nLX=*reinterpret_cast<const VehiclePhysicWord*>(&leftCollisionBody->transform.rotation[0]);
+    nRY=*reinterpret_cast<const VehiclePhysicWord*>(&rightCollisionBody->transform.rotation[1]);
+    nRX=*reinterpret_cast<const VehiclePhysicWord*>(&rightCollisionBody->transform.rotation[0]);
+    const float leftNormalY=nLY.v, rightNormalY=nRY.v, leftNormalX=nLX.v, rightNormalX=nRX.v;
+    b2Vec2 pivot;
+    if (flags344 & 0x800) {
+        const float m=(float)mass;
+        const float l=-(leftNormalX*leftCollisionBody->linearVelocity.x+leftNormalY*leftCollisionBody->linearVelocity.y)*m/3.0f;
+        leftImpulse=b2Vec2(l*leftNormalX,l*leftNormalY);
+        const VehiclePhysicWord mw={m}; const float r=mw.v*-(rightNormalX*rightCollisionBody->linearVelocity.x+rightNormalY*rightCollisionBody->linearVelocity.y)/3.0f;
+        rightImpulse=b2Vec2(r*rightNormalX,r*rightNormalY);
+    } else {
+        leftVelocity=leftCollisionBody->linearVelocity;
+        rightVelocity=rightCollisionBody->linearVelocity;
+        const float lf=clamp(0.1f,0.01f,1.0f);
+        const float l=-(leftVelocity.x*leftNormalX+leftVelocity.y*leftNormalY)*lf*(float)mass/3.0f;
+        leftImpulse=b2Vec2(l*leftNormalX,l*leftNormalY);
+        const float rf=clamp(0.15f,0.01f,1.0f);
+        const float r=-(rightVelocity.x*rightNormalX+rightVelocity.y*rightNormalY)*rf*(float)mass/3.0f;
+        rightImpulse=b2Vec2(r*rightNormalX,r*rightNormalY);
+        const float m=(float)mass;
+        // Hint: one load of skidThreshold (retail keeps the value in r9; a member read would be reloaded after the skidAmount stores).
+        const float thr=skidThreshold;
+        const unsigned int fl=flags344;
+        const float inv=1000.0f/m;
+        // Hint: named limit gives retail's fcmpgt(limit, measure) operand order.
+        const float stopLimit=thr*15000.0f;
+        // Hint: named before the measure so its lower SSA version keeps retail fcmplt(limit, measure).
+        const float skidLimit=thr*20000.0f;
+        const float sm0=(rightImpulse.x*rightImpulse.x+rightImpulse.y*rightImpulse.y)*inv; const float skidMeasure=inv*sm0;
+        if (skidAmount>0) {
+            skidAmount += elapsed;
+            if (skidAmount>1) skidAmount=1;
+            const float friction=m*(thr*0.3f)/1000.0f;
+            const float f4=friction*0.25f;
+            const VehiclePhysicWord remaining={1.0f-skidAmount};
+            const float ls=remaining.v+friction*skidAmount;
+            leftImpulse.x*=ls;leftImpulse.y*=ls;
+            const float rs=remaining.v+f4*skidAmount;
+            rightImpulse.x*=rs;rightImpulse.y*=rs;
+            if (stopLimit>skidMeasure) {
+                skidAmount=0;
+                if(driver==reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())))
+                    PlayerTest::GetPlayer()->driftFinished();
+            }
+        } else {
+            // Hint: single skidAmount store after a join: the 648 offset pseudo dies at the skid branch, gets
+            // r7 before friction (global priority), mass spills to sp+20 and the 1.0 arms cross-jump, as retail.
+            float v;
+            if (skidLimit < skidMeasure) goto skidLow;
+            if(({ const float l3=thr*5000.0f; skidMeasure>l3; }) && (fl&2)) goto skidOne;
+            goto skidKept;
+            skidLow: if (flags344&2) goto skidOne; v=0.5f; goto skidStore;
+            skidOne: v=1.0f;
+            skidStore: skidAmount=v;
+            skidKept: ;
+        }
+    }
+    if (init389 && speed>0.05f) dragVelocity=rightCollisionBody->linearVelocity;
+    else dragVelocity=b2Vec2(0,0);
+    const float dragLength=sqrtf(dragVelocity.x*dragVelocity.x+dragVelocity.y*dragVelocity.y);
+    if (dragLength!=0) {
+        const float scale=init184/dragLength;
+        dragVelocity.x*=scale;dragVelocity.y*=scale;
+    }
+    // Hint (no code): a complex local is renamed into SSA late, so the negated rotation
+    // loads are not forwarded past the gain libcall (retail loads them first).
+    __complex__ float driveDir;
+    __real__ driveDir=-rightCollisionBody->transform.rotation[2];
+    __imag__ driveDir=-rightCollisionBody->transform.rotation[3];
+    const float driveGain=__aeabi_fadd(init392,init392);
+    // Hint: the drive force is zeroed in place (not copied) so its PHI shares driveForce's spill slots.
+    driveForce.x=__aeabi_fmul(__real__ driveDir,driveGain);
+    driveForce.y=__aeabi_fmul(__imag__ driveDir,driveGain);
+    // Hint (no code): tree sinking stops after moving the last statement of a block;
+    // the gravity step (sunk to its use) is that statement, so the drive products stay here.
+    const float gravityStep=elapsed*-1960.0f;
+    // Hint (no code): an unused user label ends the block so gravityStep stays its last statement.
+    driveForceDone: ;
+    info0.p=&unknown24->info[2]; info2=info0;
+    vector3d<float> normal=(unknown24->info[1].vector48+info2.p->vector48+unknown24->info[3].vector48+unknown24->info[4].vector48)*0.25f;
+    normal.normalize();
+    const float massF=(float)mass;
+    const VehiclePhysicWord weight={massF*9.800000190734863f}; // Hint (no code): sunk instead of the conversion
+    // Hint (no code): unused label ends the block so the mass conversion is expanded before the normal loads.
+    massDone: ;
+    const float forceScalar=normal.X*0+normal.Y*0+weight.v*normal.Z;
+    normal=normal*forceScalar;
+    // Hint: retail places the stop-drag arm out of line.
+    // Retail re-tests the stop-drag flag after the drive bodies (their calls may change it).
+    if (!__builtin_expect(unknown511&1, 0) && !(flags344&0x20)) {
+        float range; // Hint: drive-scope slot (retail frame order: range before the per-body limits)
+        if(flags344&0x800) {
+        // Hint (no code): dead test, DOM folds it; its 1% edge warms the 0x800-clear chain into the second trace round.
+            if (__builtin_expect(({ struct L { int k; } u = { (flags344&0x800)!=0 }; L t = u; t.k == 0; }), 0)) goto nonDriveChain;
+            // Hint: retail keeps the drive body out of line (each wheel test predicted false).
+            if(__builtin_expect(unknown509,0)||__builtin_expect(unknown508,0)||(unknown507&&({ { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k < 0) goto mvDoneA; } true; }))||(({ struct L { int k; } u = { -(int)*reinterpret_cast<const unsigned char*>(&unknown506) }; L t = u; t.k < 0; })&&({ { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k < 0) goto mvDoneA; } true; }))) {
+            // Hint: `-k < 0` (k = unknown506 in {0,1}) is the same test; the opcode heuristic gives the body 21%,
+            // so the 506 edge prefers the join in connect_traces (retail keeps the 0x800 body out of line).
+            {
+
+                float maximum;
+                // Hint: retail keeps the healthRatio>0.5 arm out of line in both drive bodies.
+                // Hint: the value joins in a register; the stack store follows the join (retail).
+                                
+                { const float healthRatio=(float)health/(float)maxHealth; float mv;
+                if(({ struct H { int k; } hu = { healthRatio>0.5f }; H ht = hu; ht.k == 1; }))mv=unknown776;
+                else { __builtin_prefetch(this); /* named: copy on the healthRatio arm, 0.15 arm inline */ if(({ struct H { int k; } hu = { healthRatio<0.15f }; H ht = hu; ht.k == 1; })) { mv=0.15f*unknown776; mv=mv+mv; } else { __builtin_prefetch(this); mv=healthRatio*unknown776; mv=mv+mv; } }
+                maximum=mv; }
+                mvDoneA: ;
+                if(flags344&0x10000000) {
+                    if(PlayerTest::GetPlayer()->getVehicle()) {
+                        maximum=(float)((double)maximum*((double)turnAmount*-0.7+1.0));
+                        const vector3d<float> diff=PlayerTest::GetPlayer()->getVehicle()->GetPosition()-GetPosition();
+                        range=diff.dotProduct(GetFront())/4500.0f; // retail pool word 0x458ca000
+                        maximum+=maximum*clamp(range,-1.0f,1.0f)*0.6700000166893005f;
+                    }
+                }
+                if(unknown24->info[0].unknown0==PhysicAttributes::MATERIAL_TYPE_WATER) {
+                    { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k == 2) goto speedDoneA; } if(speed>5) {
+                        dragVelocity=rightCollisionBody->linearVelocity;
+                        const float square=dragVelocity.x*dragVelocity.x+dragVelocity.y*dragVelocity.y;
+                        if(sqrtf(square)>0) {
+                            const float factor=5.0f*init184/sqrtf(square);
+                            dragVelocity.x*=factor;dragVelocity.y*=factor;
+                        }
+                    }
+                    speedDoneA: maximum=clamp(maximum,0.0f,5.0f);
+                }
+                if(!(speed<maximum)) { if(init392<0) goto zeroDone; driveForce.x=0; driveForce.y=0; } zeroDone: ;
+                applyVehiclePhysicForceT(rightCollisionBody,b2Vec2(driveForce.x-dragVelocity.x,driveForce.y-dragVelocity.y),rightCollisionBody->GetXForm().position);
+                applyVehiclePhysicImpulseL(rightCollisionBody,rightImpulse,rightCollisionBody->GetXForm().position);
+                applyVehiclePhysicImpulseL(leftCollisionBody,leftImpulse,leftCollisionBody->GetXForm().position);
+            }
+                        }
+        } else {
+        __builtin_prefetch(this);
+        { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k < 0) goto driveJoin; }
+        { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k < 0) goto mvDoneB; }
+        nonDriveChain:
+        // Hint: retail runs the 509/508 tests into the body and leaves 507/506 for a later trace.
+        if (({ struct L { int k; } u = { -(int)*reinterpret_cast<const unsigned char*>(&unknown509) }; L t = u; t.k < 0; })) goto bodyB;
+        __builtin_prefetch(this);
+        if (({ struct L { int k; } u = { unknown508 == 0 }; L t = u; t.k == 1; })) goto test507B;
+        __builtin_prefetch(this); goto bodyB;
+        test507B:
+        if (({ struct L { int k; } u = { -(int)*reinterpret_cast<const unsigned char*>(&unknown507) }; L t = u; t.k < 0; })) { { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k == 2) goto mvDoneB; } { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k < 0) goto mvDoneB; } goto bodyB; }
+        if(__builtin_expect(unknown506,0)) {
+            bodyB: {
+
+                float maximum;
+                // Hint: the value joins in a register; the stack store follows the join (retail).
+                
+                { const float healthRatio=(float)health/(float)maxHealth; float mv;
+                if(({ struct H { int k; } hu = { healthRatio>0.5f }; H ht = hu; ht.k == 1; }))mv=unknown188;
+                else { __builtin_prefetch(this); /* named: copy on the healthRatio arm, 0.15 arm inline */ const float ratio=({ struct H { int k; } hu = { healthRatio<0.15f }; H ht = hu; ht.k == 1; })?0.15f:({ __builtin_prefetch(this); healthRatio; }); mv=ratio*unknown188; mv=mv+mv; }
+                maximum=mv; }
+                mvDoneB: ;
+                { struct Z { const void* k; } zu = { this }; Z zt = zu; if (zt.k == 0) goto waterDoneB; }
+                if(unknown24->info[0].unknown0==PhysicAttributes::MATERIAL_TYPE_WATER) {
+                    if(speed>5) {
+                        dragVelocity=rightCollisionBody->linearVelocity;
+                        const float square=dragVelocity.x*dragVelocity.x+dragVelocity.y*dragVelocity.y;
+                        if(sqrtf(square)>0) {
+                            const float factor=5.0f*init184/sqrtf(square);
+                            dragVelocity.x*=factor;dragVelocity.y*=factor;
+                        }
+                    }
+                    maximum=clamp(maximum,0.0f,5.0f);
+                }
+                waterDoneB: if(!(speed<maximum)){ driveForce.x=0; driveForce.y=0; }
+                applyVehiclePhysicForceT(rightCollisionBody,b2Vec2(driveForce.x-dragVelocity.x,driveForce.y-dragVelocity.y),rightCollisionBody->GetXForm().position);
+                applyVehiclePhysicImpulseL(rightCollisionBody,rightImpulse,rightCollisionBody->GetXForm().position);
+                applyVehiclePhysicImpulseM(leftCollisionBody,leftImpulse,leftCollisionBody->GetXForm().position);
+            }
+                    }
+        }
+    }
+    driveJoin: ;
+    // Hint: the re-test arm is the drive tail's fallthrough (retail places stop-drag right after it).
+    if (__builtin_expect(unknown511&1, 1)) {
+stopDrag:
+        int contacts=(int)unknown506;
+        if(unknown507)++contacts;if(unknown508)++contacts;if(unknown509)++contacts;
+        // Hint: high bound first; the repeated tests are retail's dead re-compares.
+        const VehiclePhysicWord ew={elapsed}; const float v=ew.v*((float)contacts*0.25f)*-1.5f+1.0f; float factorA, factor;
+        // Hint: pre-threaded low arm (retail threads v<0 straight to both zeros).
+        struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k == 2) goto factorDone; if(v<1.0f){ if(v<0.0f){ factorA=0.0f; factor=0.0f; goto factorDone; } factor=v; } else factor=1.0f;
+        factorA=(v<1.0f)?((v<0.0f)?0.0f:v):1.0f;
+        factorDone:
+        { b2Body* const lb=leftCollisionBody; const b2Vec2 lv=lb->linearVelocity; (void)__builtin_frob_return_addr(this);
+          lb->linearVelocity.y=factor*lv.y; lb->linearVelocity.x=factor*lv.x; }
+        leftCollisionBody->angularVelocity*=factorA;
+        { b2Body* const rb=rightCollisionBody; const b2Vec2 rv=rb->linearVelocity; (void)__builtin_frob_return_addr(this);
+          rb->linearVelocity.y=factor*rv.y; rb->linearVelocity.x=factor*rv.x; }
+        // Hint (no code): TER stop keeps the right angular load a separate insn (tied to r0 later),
+        // which lengthens the 636-constant pseudo's live range so factor is allocated first (r7).
+        { b2Body* const ra=rightCollisionBody; const float aa=ra->angularVelocity; (void)__builtin_frob_return_addr(this);
+          ra->angularVelocity=aa*factorA; }
+        const float length=leftCollisionBody->linearVelocity.x*leftCollisionBody->linearVelocity.x+leftCollisionBody->linearVelocity.y*leftCollisionBody->linearVelocity.y+leftCollisionBody->angularVelocity;
+        if(length<0.001f){Stop();unknown511=0;}
+    }
+    // Cliff impulses preserve the retail right-body X read from the left body.
+    // Hint: bind the velocity by reference so the body pointer is loaded once (no reload after the store).
+    // Hint (no code): the unused cliffY labels end the block after the info Y load, so TER cannot sink it
+    // into the libcall argument; the info pointer then dies before r0 is set (retail keeps it in r0).
+    if(unknown24->info[1].unknown0==PhysicAttributes::MATERIAL_TYPE_CLIFF && unknown506) {
+        b2Vec2& v=leftCollisionBody->linearVelocity;
+        const float x=unknown24->info[1].vector48.X;
+        const float y=unknown24->info[1].vector48.Y;
+        cliffY1: ;
+        const float sy=v.y+y;
+        const float vx=v.x;
+        v.y=sy;
+        v.x=vx+x;
+    }
+    if(unknown24->info[2].unknown0==PhysicAttributes::MATERIAL_TYPE_CLIFF && unknown507) {
+        b2Vec2& v=leftCollisionBody->linearVelocity;
+        const float x=unknown24->info[2].vector48.X;
+        const float y=unknown24->info[2].vector48.Y;
+        cliffY2: ;
+        const float sy=v.y+y;
+        const float vx=v.x;
+        v.y=sy;
+        v.x=vx+x;
+    }
+    if(unknown24->info[3].unknown0==PhysicAttributes::MATERIAL_TYPE_CLIFF && unknown508) {
+        const float x=unknown24->info[3].vector48.X;
+        b2Vec2& v=rightCollisionBody->linearVelocity;
+        const float y=unknown24->info[3].vector48.Y;
+        cliffY3: ;
+        const b2Vec2& u=leftCollisionBody->linearVelocity;
+        const float vx=u.x;
+        v.y=u.y+y;
+        v.x=vx+x;
+    }
+    if(unknown24->info[4].unknown0==PhysicAttributes::MATERIAL_TYPE_CLIFF && unknown509) {
+        const float x=unknown24->info[4].vector48.X;
+        b2Vec2& v=rightCollisionBody->linearVelocity;
+        const float y=unknown24->info[4].vector48.Y;
+        cliffY4: ;
+        const b2Vec2& u=leftCollisionBody->linearVelocity;
+        const float vx=u.x;
+        v.y=u.y+y;
+        v.x=vx+x;
+    }
+    float steeringLimit, sign, k232, k236;
+    if(!(unknown511&1)) {
+        float steer;
+        if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) { if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto signTest; }
+        steer=turnAmount;
+        if(!(flags344&0x800)) {
+            if(steer==0)steer=0;
+            else if(steer!=1)steer=powf(steer,1.6180340051651f);
+        }
+        // Float view of the steering-limit bytes at offset 176.
+        signTest:
+        steeringLimit=*reinterpret_cast<const float*>(&init176);
+        // Hint: statement form (not ?:) gives retail's block order for the sign arms.
+        if(turnLeft) sign=1.0f; else sign=-1.0f;
+        // Members read before atan2f (call clobber keeps the loads early, as retail spills them).
+        const float vs=speed; const float vmax=unknown188; k232=init232; k236=init236;
+        tb0.p=leftCollisionBody; const VehiclePhysicTarget tb = tb0; b2Body* const target=tb.p;
+        const b2XForm& body=collisionBody->GetXForm();
+        const float mx=(init572+init584)*0.5f/100.0f;
+        const float my=(init576+init588)*0.5f/100.0f;
+        const VehiclePhysicWord vx0={mx*body.rotation[0]+my*body.rotation[2]};
+        // Hint (no code): __builtin_frob_return_addr is a call at tree level, so it ends TER of the sums
+        // before it; retail computes both pivot components before storing y then x.
+        const float py0=mx*body.rotation[1]+my*body.rotation[3]+body.position.y;
+        (void)__builtin_frob_return_addr(&pivot);
+        const float px0=vx0.v+body.position.x;
+        pivot.y=py0;
+        pivot.x=px0;
+        const float angle=atan2f(body.rotation[1],body.rotation[0]);
+        const float turn=(steeringLimit*0.01745329238474369f)*steer*sign*(1.0f-vs/vmax*k232)*k236;
+        target->SetXForm(pivot,angle-turn);
+    } else { if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) {  goto signTest; } }
+    const vector3d<float> delta(unknown116-init104,unknown120-init108,unknown124-init112);
+    float verticalAcceleration=delta.dotProduct(LevelObject::GetFront());
+    verticalAcceleration=verticalAcceleration*LevelObject::GetFront().Z*100.0f*elapsed;
+    const vector3d<float>& front3=LevelObject::GetFront();
+    const float pvDot=unknown116*front3.X+unknown120*front3.Y+unknown124*front3.Z;
+    const float projectedVerticalSpeed=pvDot*LevelObject::GetFront().Z*100.0f;
+    verticalAcceleration=gravityStep+verticalAcceleration;
+    { init732+=verticalAcceleration; const VehiclePhysicWord va={verticalAcceleration};init736+=va.v;init740+=va.v;init744+=va.v; }
+    // Hint (no code): dead aggregate tests (folded after SRA) warm the wheel-chain heads so they are laid out in retail order.
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto wheelA;
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto wheelA;
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto wheelA;
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto wheelC;
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto wheelC;
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto wheelD;
+    if (init700<0) { wheelA: if (init712<0 && init704>0 && init708>0) {init744=0;init732=0;init740=0;init736=0;} }
+    { struct Z { float k; } zu = { 0.0f }; Z zt = zu; if (init704<0 && init708<zt.k) { __builtin_prefetch(this); if (init700>0 && init712>0) {init744=0;init732=0;init740=0;init736=0;} } }
+    if (init700<0) { wheelC: if (init708<0 && init712>0 && init704>0) {init736=0;init744=0;} }
+    if (init704<0) { wheelD: if (init712<0 && init708>0 && init700>0) {init732=0;init740=0;} }
+    const bool onJump=unknown24->IsPositionOnJump(GetPosition());
+    if(!init388 && onJump) {
+        if(PlayerTest::GetPlayer()->getVehicle()==this)
+            AchievementManager::s_achievementManager->recordOnJump((int)unknown24->jumpFlags);
+    }
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto wheelsH;
+    init388=(unsigned char)onJump;
+    init652=unknown24->GetHeight(GetPosition(),0,false);
+    // Hint: retail keeps each GetHeightFrom arm out of line, jumping back to the shared store.
+    wheelGroundHeights[0]=__builtin_expect(unknown506 && unknown24->info[1].heightmap,1)
+        ? unknown24->GetHeight(wheelPosition0,1,false)
+        : unknown24->GetHeightFrom(0,wheelPosition0,1);
+    wheelsH: ;
+    wheelGroundHeights[1]=__builtin_expect(unknown507 && unknown24->info[2].heightmap,1)
+        ? unknown24->GetHeight(wheelPosition1,2,false)
+        : unknown24->GetHeightFrom(0,wheelPosition1,2);
+    wheelGroundHeights[2]=__builtin_expect(unknown508 && unknown24->info[3].heightmap,1)
+        ? unknown24->GetHeight(wheelPosition2,3,false)
+        : unknown24->GetHeightFrom(0,wheelPosition2,3);
+    wheelGroundHeights[3]=__builtin_expect(unknown509 && unknown24->info[4].heightmap,1)
+        ? unknown24->GetHeight(wheelPosition3,4,false)
+        : unknown24->GetHeightFrom(0,wheelPosition3,4);
+    init700=(wheelGroundHeights[0]-wheelPosition0.Z)*unknown24->info[1].vector48.Z;
+    init704=(wheelGroundHeights[1]-wheelPosition1.Z)*unknown24->info[2].vector48.Z;
+    init708=(wheelGroundHeights[2]-wheelPosition2.Z)*unknown24->info[3].vector48.Z;
+    init712=(wheelGroundHeights[3]-wheelPosition3.Z)*unknown24->info[4].vector48.Z;
+    unknown506=false;unknown507=false;unknown508=false;unknown509=false;
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto clampB; if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto clampB;
+    init700=clamp(init700,-init220,init216);
+    init704=clamp(init704,-init220,init216);
+    init708=clamp(init708,-init220,init216);
+    init712=clamp(init712,-init220,init216);
+    clampB: ;
+    if(init652<GetPosition().Z+(float)static_cast<unsigned int>(init228) || unknown505) {
+        wheelPosition0.Z+=elapsed*init732;wheelPosition1.Z+=elapsed*init736;
+        wheelPosition2.Z+=elapsed*init740;wheelPosition3.Z+=elapsed*init744;
+    }
+    if(wheelPosition0.Z<wheelGroundHeights[0]){wheelPosition0.Z=wheelGroundHeights[0];init732=projectedVerticalSpeed;}
+    if(wheelPosition2.Z<wheelGroundHeights[2]){wheelPosition2.Z=wheelGroundHeights[2];init740=projectedVerticalSpeed;}
+    if(wheelPosition1.Z<wheelGroundHeights[1]){wheelPosition1.Z=wheelGroundHeights[1];init736=projectedVerticalSpeed;}
+    if(wheelPosition3.Z<wheelGroundHeights[3]){wheelPosition3.Z=wheelGroundHeights[3];init744=projectedVerticalSpeed;}
+    if(wheelPosition0.Z<=1+wheelGroundHeights[0])unknown506=true;
+    if(wheelPosition1.Z<=1+wheelGroundHeights[1])unknown507=true;
+    if(wheelPosition2.Z<=1+wheelGroundHeights[2])unknown508=true;
+    if(wheelPosition3.Z<=1+wheelGroundHeights[3]) { unknown509=true; if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) { if (({ struct L { int k; } u = { 1 }; L t = u; t.k < 0; })) if (({ struct L { int k; } u = { 1 }; L t = u; t.k < 0; })) if (({ struct L { int k; } u = { 1 }; L t = u; t.k < 0; })) goto test505; } }
+    else { if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) { if (({ struct L { int k; } u = { 1 }; L t = u; t.k < 0; })) if (({ struct L { int k; } u = { 1 }; L t = u; t.k < 0; })) if (({ struct L { int k; } u = { 1 }; L t = u; t.k < 0; })) goto test505; } }
+    if(!unknown506 && !unknown507) { { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k == 2) goto test505; } if(!unknown508 && !unknown509) { unknown505=1; goto done505; } }
+    { test505: if(unknown505) {
+        unknown505=0;
+        if(driver==reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())))
+            PlayerTest::GetPlayer()->jumpFinished();
+    }
+    }
+    done505: ;
+    for(int i=0;i!=4;++i) {
+        vector3d<float>& spring=init748[i];
+        const float acceleration=(-({const float st=1000.0f*init208; st;}) * spring.Y / spring.X - spring.Z*init212)-9.800000190734863f;
+        spring.Z+=elapsed*acceleration;
+        spring.Y+=elapsed*spring.Z;
+    }
+    init748[0].Y-=init700-init716;init748[1].Y-=init704-init720;
+    init748[2].Y-=init712-init728;init748[3].Y-=init708-init724;
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto clampC;
+    init748[0].Y=clamp(init748[0].Y,-init220,init216);
+    init748[1].Y=clamp(init748[1].Y,-init220,init216);
+    init748[2].Y=clamp(init748[2].Y,-init220,init216);
+    clampC: ;
+    if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto clampD; if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto clampD; if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto clampD;
+    init748[3].Y=clamp(init748[3].Y,-init220,init216);
+    clampD: ;
+    init716=init700;init720=init704;init724=init708;init728=init712;
+    if(flags344&2) {
+        { struct Z { int k; } zu = { 1 }; Z zt = zu; if (zt.k == 2) goto lightDone; }
+        if(sceneData848 && sceneData852) {
+            // Hint: retail falls through into the light-node update.
+            if(__builtin_expect((double)repairVisualState->block->value20<0.35, 1)) {
+                // Hint (no code): the frob call ends TER after -rotationX, so the reload rotation reaches retail r0/r5 here.
+                const float nrx=-rotationX; const float ry=rotationY; (void)__builtin_frob_return_addr(&rotationY); const quaternion rotation(nrx,-ry,0);
+                vector3d<float> p=rotation*vector3d<float>(sceneOffset856.X,sceneOffset856.Y,sceneOffset856.Z+init748[3].Y);
+                sceneData848->setPosition(p);
+                p=rotation*vector3d<float>(sceneOffset868.X,sceneOffset868.Y,sceneOffset868.Z+init748[2].Y);
+                sceneData852->setPosition(p);
+                if(unknown132==3) {
+                    lightNodes[0]->setVisible(false);lightNodes[1]->setVisible(false);
+                    lightNodes[2]->setVisible(true);lightNodes[3]->setVisible(true);
+                    ITimelineController* c0=(*lightNodes[2]->getAnimators().begin())->getTimelineCtrl();
+                    ITimelineController* c1=(*lightNodes[3]->getAnimators().begin())->getTimelineCtrl();
+                    if(c0 && c1){c0->jumpTo(c0->startTime);c1->jumpTo(c1->startTime);c0->setScale(1);c1->setScale(1);}
+                } else if(unknown132==1) {
+                    lightNodes[0]->setVisible(true);lightNodes[1]->setVisible(true);
+                    lightNodes[2]->setVisible(false);lightNodes[3]->setVisible(false);
+                    ITimelineController* c0=(*lightNodes[0]->getAnimators().begin())->getTimelineCtrl();
+                    ITimelineController* c1=(*lightNodes[1]->getAnimators().begin())->getTimelineCtrl();
+                    if(c0 && c1){c0->jumpTo(c0->startTime);c1->jumpTo(c1->startTime);c0->setScale(1);c1->setScale(1);}
+                }
+            }
+        }
+    }
+lightDone:
+    if(!(flags344&2) && sceneData848 && sceneData852) {
+        lightNodes[0]->setVisible(false);lightNodes[1]->setVisible(false);
+        lightNodes[2]->setVisible(false);lightNodes[3]->setVisible(false);
+        ITimelineController* c0=(*lightNodes[0]->getAnimators().begin())->getTimelineCtrl();
+        ITimelineController* c1=(*lightNodes[1]->getAnimators().begin())->getTimelineCtrl();
+        ITimelineController* c2=(*lightNodes[2]->getAnimators().begin())->getTimelineCtrl();
+        ITimelineController* c3=(*lightNodes[3]->getAnimators().begin())->getTimelineCtrl();
+        if(c0 && c1 && c2 && c3) {
+            c0->jumpTo(c0->startTime);c1->jumpTo(c1->startTime);c0->setScale(0);c1->setScale(0);
+            c2->jumpTo(c0->startTime);c3->jumpTo(c1->startTime);c2->setScale(0);c3->setScale(0);
+        }
+    }
+    if((!(flags344&2) && skidAmount<=0) || !unknown509 || !unknown508) {
+        if(wheelTrails[0])reinterpret_cast<VehiclePhysicTrailView*>(wheelTrails[0])->unknown76=true;
+        if(wheelTrails[1])reinterpret_cast<VehiclePhysicTrailView*>(wheelTrails[1])->unknown76=true;
+        if(wheelTrails[2]) { reinterpret_cast<VehiclePhysicTrailView*>(wheelTrails[2])->unknown76=true;
+            if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto visibleTest; } // Hint: single struct copy (SSA free-list order, impulse fmul)
+        if(wheelTrails[3]) { reinterpret_cast<VehiclePhysicTrailView*>(wheelTrails[3])->unknown76=true;
+            // Hint (no code): dead test (folded by DOM) warms the visibility test.
+            if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto visibleTest; }
+    }
+    if(unknown240==3) { visibleTest: if(flags344&0x8000000) {
+            if(*static_cast<const unsigned int*>(pooledNode884->getVisibility())!=({ struct Z { unsigned int k; } z = { 0 }; Z t = z; t.k; })) __builtin_prefetch(pooledNode884); else {
+                if (({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; })) __builtin_prefetch(pooledNode884);
+                GS3DStuff::SetMaterialFlag(pooledNode884,static_cast<irr::video::E_MATERIAL_FLAG>(0x200),false);
+                GS3DStuff::SetMaterialFlag(pooledNode884,irr::video::MaterialFlag2,false);
+                GS3DStuff::SetMaterialType(pooledNode884,irr::video::MaterialType13);
+                pooledNode884->setVisible(true);
+                ITimelineController* c=pooledNode884->getAnimators().first->animator->getTimelineCtrl();
+                if(c){c->setLoop(true);c->jumpTo(c->startTime);c->setScale(1);}
+            }
+        } }
+    // Separate test; the int view of flags344 keeps PRE from reusing the first load, so retail's re-test remains.
+    if(unknown240==({ struct K { int k; } w = { 3 }; K t = w; t.k; }) && !(*reinterpret_cast<const int*>(&flags344)&0x8000000)) {
+            pooledNode884->setVisible(false);
+            ITimelineController* c=pooledNode884->getAnimators().first->animator->getTimelineCtrl();
+            // Hint (no code): direct first->animator (no iterator copies) shifts the SSA free list so the PRE
+            // clamp phis get retail operand order (fmul(maximum, clamp) and the impulse fmul).
+            if(c){c->setLoop(false);c->jumpTo(c->startTime);c->setScale(0);}
+        }
+
+}
+
+#include "../characters/PhysicInfo.h"
 namespace {
 inline irr::core::vector3d<float> wheelUp(const irr::core::matrix4& m)
 {

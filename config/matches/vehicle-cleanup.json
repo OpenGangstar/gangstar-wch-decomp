@@ -261,7 +261,8 @@
             "name": "_Z41__static_initialization_and_destruction_0ii",
             "address": "0x0030b311"
         },
-        "_ZN7Vehicle4stepEv"
+        "_ZN7Vehicle4stepEv",
+        "_ZN7Vehicle12UpdatePhysicEf"
     ],
     "sections": [
         ".vehicle_collision",
@@ -702,6 +703,12 @@
         "_ZNK6Weapon9getDamageEv",
         "_ZN12b2PolygonDef8SetAsBoxEffRK6b2Vec2f",
         "_ZN16PhysicAttributes13SetIsOnGroundEib",
-        "_ZN16PhysicAttributesC1EiP6b2Body"
+        "_ZN16PhysicAttributesC1EiP6b2Body",
+        "_ZN10PlayerTest12jumpFinishedEv",
+        "_ZN10PlayerTest13driftFinishedEv",
+        "_ZN16PhysicAttributes13GetHeightFromEiRKN3irr4core8vector3dIfEEi",
+        "_ZN16PhysicAttributes16IsPositionOnJumpERKN3irr4core8vector3dIfEE",
+        "_ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib",
+        "_ZN18AchievementManager12recordOnJumpEi"
     ]
 }
