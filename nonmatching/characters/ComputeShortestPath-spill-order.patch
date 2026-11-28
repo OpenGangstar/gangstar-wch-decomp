@@ -1,0 +1,174 @@
+diff --git a/src/game/characters/PhysicAttributes.cpp b/src/game/characters/PhysicAttributes.cpp
+index 2f579cd7..7e082eba 100644
+--- a/src/game/characters/PhysicAttributes.cpp
++++ b/src/game/characters/PhysicAttributes.cpp
+@@ -200,6 +200,19 @@ struct AStarNode {
+     AStarNode() : triangleOffset(65535), region(65535),
+         parentTriangleOffset(65535), parentRegion(65535), cost(0), pathCost(0),
+         unknown16(0), unknown18(0), unknown20(65535) {}
++    AStarNode(unsigned short triangle,unsigned short buffer,unsigned short parentTriangle=0,unsigned short parentBuffer=0,float path=0,float heuristic=0)
++        : triangleOffset(triangle),region(buffer),parentTriangleOffset(parentTriangle),parentRegion(parentBuffer),cost(path+heuristic),pathCost(path),unknown16(0),unknown18(0),unknown20(static_cast<unsigned short>(-1)) {}
++    // no-code: body-assigned first-node constructor (same stores, region stored after the parent keys).
++    AStarNode(int, unsigned short triangle, unsigned short buffer, float heuristic) {
++        triangleOffset = triangle; parentTriangleOffset = static_cast<unsigned short>(-1); parentRegion = static_cast<unsigned short>(-1); region = buffer;
++        cost = 0.0f + heuristic; pathCost = 0.0f; unknown16 = 0; unknown18 = 0; unknown20 = static_cast<unsigned short>(-1);
++    }
++    // no-code: key constructor without the final key (the path-loop search stores it first).
++    AStarNode(unsigned short triangle, unsigned short buffer, const AStarNode*, const AStarNode*, float path = 0, float heuristic = 0)
++        : triangleOffset(triangle), region(buffer), parentTriangleOffset(0), parentRegion(0), cost(path + heuristic), pathCost(path), unknown16(0), unknown18(0) {}
++    bool operator==(const AStarNode& other) const {
++        return *reinterpret_cast<const unsigned int*>(this)==*reinterpret_cast<const unsigned int*>(&other);
++    }
+     unsigned short triangleOffset, region;
+     unsigned short parentTriangleOffset, parentRegion;
+     float cost, pathCost;
+@@ -2213,3 +2226,149 @@ nextEdge:;
+ }
+ // No-code DECL_UID pad (86 enumerators): keeps ContactListener::Add temporaries ordered as in retail.
+ enum { WCH_PAD0, WCH_PAD1, WCH_PAD2, WCH_PAD3, WCH_PAD4, WCH_PAD5, WCH_PAD6, WCH_PAD7, WCH_PAD8, WCH_PAD9, WCH_PAD10, WCH_PAD11, WCH_PAD12, WCH_PAD13, WCH_PAD14, WCH_PAD15, WCH_PAD16, WCH_PAD17, WCH_PAD18, WCH_PAD19, WCH_PAD20, WCH_PAD21, WCH_PAD22, WCH_PAD23, WCH_PAD24, WCH_PAD25, WCH_PAD26, WCH_PAD27, WCH_PAD28, WCH_PAD29, WCH_PAD30, WCH_PAD31, WCH_PAD32, WCH_PAD33, WCH_PAD34, WCH_PAD35, WCH_PAD36, WCH_PAD37, WCH_PAD38, WCH_PAD39, WCH_PAD40, WCH_PAD41, WCH_PAD42, WCH_PAD43, WCH_PAD44, WCH_PAD45, WCH_PAD46, WCH_PAD47, WCH_PAD48, WCH_PAD49, WCH_PAD50, WCH_PAD51, WCH_PAD52, WCH_PAD53, WCH_PAD54, WCH_PAD55, WCH_PAD56, WCH_PAD57, WCH_PAD58, WCH_PAD59, WCH_PAD60, WCH_PAD61, WCH_PAD62, WCH_PAD63, WCH_PAD64, WCH_PAD65, WCH_PAD66, WCH_PAD67, WCH_PAD68, WCH_PAD69, WCH_PAD70, WCH_PAD71, WCH_PAD72, WCH_PAD73, WCH_PAD74, WCH_PAD75, WCH_PAD76, WCH_PAD77, WCH_PAD78, WCH_PAD79, WCH_PAD80, WCH_PAD81, WCH_PAD82, WCH_PAD83, WCH_PAD84, WCH_PAD85 };
++
++// Scratch: file-local views for ComputeShortestPath.
++void operator delete(void*) throw();
++namespace {
++struct AStarList : irr::core::array<AStarNode> {
++    AStarList()
++    {
++        data = 0;
++        allocated = 0;
++        used = 0;
++        free_when_destroyed = true;
++        is_sorted = true;
++        unknown16 = 1;
++    }
++    ~AStarList() { if (__builtin_expect(free_when_destroyed, 1)) ::operator delete(data); }
++    // no-code: arm A falls into arm B (B re-tests u through frob so the tree cannot thread it; RTL cond identical) and u is
++    // loaded once before the selector: 2 fewer cse1 insns (gcse hash S=159).
++    // no-code: the selector bound sb is computed in the body before i: frob(this) emits nothing but stops TER of the index
++    // load (index stays live across the sb add, so its reloads keep the retail rotation), the es_l label keeps sb out of the
++    // test block (sv, the block's last statement, is sunk instead), so sb is born before u and u gets the retail register.
++    void erase_sel(unsigned int index, const void* sa, unsigned long m4, const void* pc) { (void)__builtin_frob_return_addr(this); const unsigned long sb = m4 + reinterpret_cast<unsigned long>(pc); unsigned int i = index + 1; const unsigned long sv = reinterpret_cast<unsigned long>(sa); es_l: unsigned int u = used; if (__builtin_expect(!(sv > sb), 1)) { if (__builtin_expect(i < u, 1)) goto shift; } if (__builtin_expect(i < static_cast<unsigned int>(reinterpret_cast<unsigned long>(__builtin_frob_return_addr(reinterpret_cast<void*>(u)))), 1)) goto shift; goto done; shift: do { data[i - 1] = data[i]; } while ((u = used) > ++i); done: used = u - 1; }
++    void erase(unsigned int index) { unsigned int i = index + 1; if (__builtin_expect(i < used, 1)) { do { data[i - 1] = data[i]; } while (used > ++i); } --used; } // no-code: branch hint
++    int linear_reverse_search_s(const AStarNode& value) const { for (int i = used - 1; i >= 0; i = static_cast<long>(i) - 1) if (data[i] == value) return i; return -1; }
++    int find_s(unsigned short triangle, unsigned short region) const { return linear_reverse_search_s(AStarNode(triangle, region)); }
++    int find(unsigned short triangle, unsigned short region) const { return linear_reverse_search(AStarNode(triangle, region)); }
++    // no-code: path-loop key as a non-addressable union (not in the grouped alias tag; w[6] is one 24-byte SFT that every
++    // field store also touches, so the w[0] key read keeps all stores live). Only the final u20 store is sunk past the
++    // i < 0 test (fp_l label makes it the last statement of its block, so tree-sink stops after one move) = retail shape.
++    // no-code: one-element key array: ka[0] MEM_EXPRs have no decl base, so sched2 cannot disambiguate the zero halfword
++    // stores from the closed.used load (true deps raise their priority above the 0.0 literal load = retail order).
++    int find_p(unsigned short triangle, unsigned short region) const
++    {
++        union { struct { unsigned short t, r, pt, pr; float c, p; unsigned short u16, u18, u20; } n; unsigned int w[6]; } ka[1];
++        ka[0].n.t = triangle; ka[0].n.r = region; ka[0].n.pt = 0; ka[0].n.pr = 0; ka[0].n.c = 0.0f; ka[0].n.p = 0.0f; ka[0].n.u16 = 0; ka[0].n.u18 = 0;
++        ka[0].n.u20 = static_cast<unsigned short>(-1); fp_l:
++        for (int i = used - 1; i >= 0; i = static_cast<long>(i) - 1) if (*reinterpret_cast<const unsigned int*>(&data[i]) == ka[0].w[0]) return i;
++        return -1;
++    }
++    int linear_reverse_search(const AStarNode& value) const
++    {
++        // no-code: int->long->int round-trip decrement (same value as --i, i >= 0); hides the IV from SCEV
++        // without the unsigned copy pair (2 fewer RTL insns per inlined search).
++        for (int i = used - 1; i >= 0; i = static_cast<long>(i) - 1)
++            if (data[i] == value) return i;
++        return -1;
++    }
++};
++}
++// no-code: C-linkage spelling of PhysicAttributes::m_AStarStatusIncrement (same symbol and GOT reloc); unlike an
++// asm label it has no '*' prefix in the RTL symbol_ref, so gcse PRE hashes its GOT offset like the retail build.
++extern "C" unsigned short _ZN16PhysicAttributes22m_AStarStatusIncrementE;
++
++struct csp_bt { csp_bt() {} };
++// no-code: z*z is the last statement before the csp_bt label, so tree-sink moves it (and stops) instead of the z subtraction.
++static inline float csp_d3(const irr::core::vector3d<float>& p, const irr::core::vector3d<float>& q) { const float x = p.X - q.X, y = p.Y - q.Y, z = p.Z - q.Z; const float zz = z * z; csp_l: return x * x + y * y + zz; }
++static inline float csp_d2(const irr::core::vector3d<float>& p, const irr::core::vector3d<float>& q) { const float x = p.X - q.X, y = p.Y - q.Y, z = p.Z - q.Z; return x * x + y * y + z * z; }
++extern "C" void _ZN16PhysicAttributes19ComputeShortestPathEiiN3irr4core8vector3dIfEES3_f(PhysicAttributes* self,
++    int infoIndex, unsigned int mode, irr::core::vector3d<float> source, irr::core::vector3d<float> destination, float)
++{
++    unsigned short& m_AStarStatusIncrement = _ZN16PhysicAttributes22m_AStarStatusIncrementE;
++    AStarList closed, open;
++    PhysicInfo target;
++    m_AStarStatusIncrement += 3;
++    if (self->info[infoIndex].unknown8 == static_cast<unsigned short>(-1)) return;
++    {
++        self->pathTarget = destination;
++        AStarNode first(0, self->info[infoIndex].unknown8, self->info[infoIndex].unknown0, (csp_bt(), csp_d2(source, destination)));
++        open.push_back(first);
++        AStarList* const po = static_cast<AStarList*>(__builtin_frob_return_addr(&open));
++        AStarList* const pcl = static_cast<AStarList*>(__builtin_frob_return_addr(&closed));
++        int selected = -1;
++        for (;;) {
++            if (selected != -1) break;
++            // no-code: jump-only identical arms; three two-operand compares of spilled values = six reload rotation steps
++            // (pointer compares: no PRE pretmp copies; self vs the by-reference destination pointer needs no address setup). Both arms are the same, so the compare results never matter.
++            if (__builtin_expect(po > pcl && reinterpret_cast<irr::core::vector3d<float>*>(self) > &destination && static_cast<unsigned long>(mode) * 4u > static_cast<unsigned long>(mode), 0)) { if (!__builtin_expect(open.used, 1)) break; } else { if (!__builtin_expect(open.used, 1)) break; }
++            int index;
++            AStarNode current = self->FindLowerCostNode(po, &index);
++            { unsigned short* const* const row4 = PhysicAttributes::s_neighbors[current.region]; const unsigned int ct = current.triangleOffset; const unsigned long cq = ct / 3u; csp_st: const unsigned long h0 = cq; const unsigned long h1 = h0 << 4; const unsigned long h2 = h1 << 4; const unsigned long h3 = h2 << 4; const unsigned long h4 = h3 << 4; const unsigned long h5 = h4 >> 4; const unsigned long h6 = h5 >> 4; const unsigned long h7 = h6 >> 4; const unsigned long h8 = h7 >> 3; *reinterpret_cast<unsigned short*>(h8 + reinterpret_cast<unsigned long>(row4[6])) = m_AStarStatusIncrement + 2; }
++            pcl->push_back(current);
++            // no-code: selector for identical erase arms; one add + one compare = three reload steps without a && join block.
++            open.erase_sel(index, self, static_cast<unsigned long>(mode) * 4u, pcl);
++            for (int edge = 0; edge < 3; ++edge) {
++                AStarNode* const pc = static_cast<AStarNode*>(__builtin_frob_return_addr(&current));
++                unsigned short** const row = PhysicAttributes::s_neighbors[pc->region];
++                unsigned short triangle = static_cast<unsigned short>(pc->triangleOffset / 3);
++                unsigned short next = row[edge][triangle];
++                unsigned short region = PhysicAttributes::s_neighbors[pc->region][edge + 3][triangle];
++                if (next == static_cast<unsigned short>(-1) || PhysicAttributes::s_nodeCost[mode][region] == 999.0f) continue;
++                // Single read of the wrong-way byte as unsigned int (no QImode re-narrowing of the >> 2 term).
++                if (mode == 1) { const unsigned int wrong = PhysicAttributes::s_neighborsWrongWay[pc->region][triangle]; if ((wrong & 3) == edge + 1 || ((wrong >> 2) & 3) == edge + 1) continue; }
++                const unsigned int nx = next; const unsigned int nq = nx / 3u; const unsigned int nextOff = (nq << 16) >> 15;
++                unsigned short state = *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(PhysicAttributes::s_neighbors[region][6]) + nextOff);
++                if (state == m_AStarStatusIncrement + 2) continue;
++                irr::core::vector3d<float> a = PhysicAttributes::GetTriCenter(pc->region, pc->triangleOffset);
++                irr::core::vector3d<float> b = PhysicAttributes::GetTriCenter(region, next);
++                const int open1 = m_AStarStatusIncrement + 1;
++                if (state != open1) {
++                    AStarNode node(next, region, pc->triangleOffset, pc->region, current.pathCost + (a - b).getLengthSQ() * PhysicAttributes::s_nodeCost[mode][region], csp_d2(b, destination));
++                    *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(PhysicAttributes::s_neighbors[region][6]) + nextOff) = open1;
++                    po->push_back(node);
++                } else {
++                    /* no-code: two dead vector copies (removed by SRA/DCE) recycle SSA names so the found-arm search keeps retail operand order */ { const irr::core::vector3d<float> e = destination; (void)e; } { const irr::core::vector3d<float> e = source; (void)e; } int found = open.find_s(next, region);
++                    float cost = current.pathCost + (a - b).getLengthSQ() * PhysicAttributes::s_nodeCost[mode][region];
++                    if (cost < open.data[found].pathCost) {
++                        open.data[found].parentTriangleOffset = pc->triangleOffset;
++                        open.data[found].parentRegion = pc->region;
++                        open.data[found].cost = cost + csp_d3(b, destination);
++                        { const irr::core::vector3d<float> e = b; (void)e; } open.data[found].pathCost = cost;
++                    }
++                }
++            }
++            PhysicInfo* const pt = static_cast<PhysicInfo*>(__builtin_frob_return_addr(&target));
++            selected = closed.find(pt->unknown8, pt->unknown0);
++        }
++        self->pathLength = 0;
++        // no-code: dead shift chain (70 SSA names of one local, removed by DCE) refills the SSA free list so the
++        // header copy of the main-loop closed.find gets a key name above the body load (retail compare/base order).
++        { unsigned int dz = mode; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; (void)dz; }
++        ::operator delete(self->path.data);
++        self->path.data = 0;
++        self->path.used = 0;
++        self->path.allocated = 0; if (mode > 1) self->path.allocated = 0;
++        self->path.is_sorted = true;
++        const int originalTerminal = selected;
++        if (selected != -1) {
++            goto csp_pe;
++            for (;;) {
++            csp_pt:
++                if (reinterpret_cast<unsigned long>(self) > static_cast<unsigned long>(selected)) { if (selected == originalTerminal) break; }
++                if (static_cast<int>(reinterpret_cast<long>(__builtin_frob_return_addr(reinterpret_cast<void*>(selected)))) == originalTerminal) break;
++            csp_pe:
++                ++self->pathLength;
++                self->path.insert(closed.data[selected], 0);
++                selected = closed.find_p(closed.data[selected].parentTriangleOffset, closed.data[selected].parentRegion);
++                if (selected == -1) break;
++            }
++        }
++        // no-code: two dead empty loops, removed by pass_empty right before ivopts; their released SSA names keep the
++        // edge-loop ivtmps at high versions (retail compare / address operand order).
++        { unsigned int ek = 0; do ++ek; while (ek < 3u); } { unsigned int ek = 0; do ++ek; while (ek < 3u); } 
++    }
++}
++// No-code DECL_UID pad (23 enumerators; only 23 in 0..74 works for this body): keeps the templates instantiated at the end
++// of the unit numbered as in the tracked build, so GetHeight(int, ..., bool, bool) keeps its retail stack slots.
++enum { WCH_CSP_PAD0, WCH_CSP_PAD1, WCH_CSP_PAD2, WCH_CSP_PAD3, WCH_CSP_PAD4, WCH_CSP_PAD5, WCH_CSP_PAD6, WCH_CSP_PAD7, WCH_CSP_PAD8, WCH_CSP_PAD9, WCH_CSP_PAD10, WCH_CSP_PAD11, WCH_CSP_PAD12, WCH_CSP_PAD13, WCH_CSP_PAD14, WCH_CSP_PAD15, WCH_CSP_PAD16, WCH_CSP_PAD17, WCH_CSP_PAD18, WCH_CSP_PAD19, WCH_CSP_PAD20, WCH_CSP_PAD21, WCH_CSP_PAD22, WCH_CSP_PAD23, WCH_CSP_PAD24, WCH_CSP_PAD25, WCH_CSP_PAD26, WCH_CSP_PAD27, WCH_CSP_PAD28, WCH_CSP_PAD29, WCH_CSP_PAD30, WCH_CSP_PAD31, WCH_CSP_PAD32, WCH_CSP_PAD33, WCH_CSP_PAD34, WCH_CSP_PAD35, WCH_CSP_PAD36, WCH_CSP_PAD37, WCH_CSP_PAD38, WCH_CSP_PAD39, WCH_CSP_PAD40, WCH_CSP_PAD41, WCH_CSP_PAD42, WCH_CSP_PAD43, WCH_CSP_PAD44, WCH_CSP_PAD45, WCH_CSP_PAD46, WCH_CSP_PAD47, WCH_CSP_PAD48, WCH_CSP_PAD49, WCH_CSP_PAD50, WCH_CSP_PAD51, WCH_CSP_PAD52, WCH_CSP_PAD53, WCH_CSP_PAD54, WCH_CSP_PAD55, WCH_CSP_PAD56, WCH_CSP_PAD57, WCH_CSP_PAD58, WCH_CSP_PAD59, WCH_CSP_PAD60, WCH_CSP_PAD61, WCH_CSP_PAD62, WCH_CSP_PAD63, WCH_CSP_PAD64, WCH_CSP_PAD65, WCH_CSP_PAD66, WCH_CSP_PAD67 };
