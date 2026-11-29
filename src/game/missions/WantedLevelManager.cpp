@@ -322,3 +322,5 @@ void WantedLevelManager::update(double elapsed)
         }
     }
 }
+
+bool WantedLevelManager::s_bTutoWantedLevel;

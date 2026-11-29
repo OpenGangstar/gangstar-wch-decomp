@@ -2,6 +2,7 @@ glViewport = 0x001c42ec;
 OUTPUT_FORMAT("elf32-littlearm")
 OUTPUT_ARCH(arm)
 INCLUDE build/matches/app-android/retail-symbols.ld
+INCLUDE config/linker/data/app-android.ld
 SECTIONS {
  .jni_can_interrupt 0x002d1348 : { *app-android.o(.text.Java_com_gameloft_android_GAND_GloftGANG_Gangstar_nativeCanInterrupt) }
     .jni_gangstar_nativeaccelerometer 0x002d136c : { *app-android.o(.text.Java_com_gameloft_android_GAND_GloftGANG_Gangstar_nativeAccelerometer) }

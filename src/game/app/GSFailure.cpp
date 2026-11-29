@@ -253,3 +253,7 @@ void GSFailure::update(StateMachine* machine)
         }
     }
 }
+
+bool GSFailure::s_bCutsceneDie;
+bool GSFailure::s_bCutsceneBusted;
+bool GSFailure::s_bCutsceneMissionFailed;

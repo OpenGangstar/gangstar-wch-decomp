@@ -14,3 +14,4 @@ SECTIONS
     .rodata 0x004143f0 : { *(.rodata*) }
     .got 0x004b0048 : { *(.got.plt) *(.got) }
 }
+INCLUDE config/linker/data/logs.ld

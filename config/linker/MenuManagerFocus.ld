@@ -136,3 +136,8 @@ SECTIONS
     .menu_manager_pop_all 0x002e6460 : { *menu-manager-helpers.o(.text._ZN11MenuManager6popAllEb) }
     .menu_manager_clear_focus 0x002e44ec : { *menu-manager-helpers.o(.text._ZN11MenuManager10clearFocusEv) }
 }
+/* Glyph table strings pooled with other objects' copies. */
+glyphSizeDefault = 0x0040b7d8;
+glyphMissionMessage = 0x00419090;
+glyphMissionLocationTitle = 0x004190b8;
+glyphIGMenuTitle = 0x00419100;

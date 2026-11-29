@@ -9,6 +9,7 @@ __aeabi_atexit = 0x001c494c;
 
 INCLUDE config/linker/ai-transitions/menu-manager-helpers.ld
 INCLUDE config/linker/MenuManagerFocus.ld
+INCLUDE config/linker/data/menu-manager-helpers.ld
 SECTIONS
 {
     /DISCARD/ : { *menu-manager-helpers.o(.text._ZN11MenuManager8tearDownEv) }

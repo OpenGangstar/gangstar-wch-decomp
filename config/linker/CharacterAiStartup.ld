@@ -68,3 +68,4 @@ ASSERT(SIZEOF(.character_polygon_d1) == 36, "Native polygon destructor extent");
 ASSERT(SIZEOF(.character_polygon_d0) == 44, "Native deleting polygon destructor extent");
 ASSERT(SIZEOF(.character_polygon_table) == 16, "Native polygon vtable extent");
 INCLUDE config/linker/init-array/ai-startup-character.ld
+INCLUDE config/linker/data/ai-startup-character.ld

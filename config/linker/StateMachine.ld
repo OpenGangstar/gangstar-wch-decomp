@@ -68,3 +68,4 @@ SECTIONS
 }
 ASSERT(SIZEOF(.state_instance_guard) == 4, "StateMachine instance guard extent");
 ASSERT(SIZEOF(.state_instance_storage) == 40, "StateMachine instance storage extent");
+INCLUDE config/linker/data/state-machine.ld

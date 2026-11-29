@@ -10,6 +10,8 @@
 
 #include "Logs.h"
 
+bool Logs::s_newSession = true;
+
 extern "C" int puts(const char*);
 extern "C" int printf(const char*, ...);
 

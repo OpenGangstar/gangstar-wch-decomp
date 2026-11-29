@@ -81,7 +81,7 @@ void Java_com_gameloft_android_GAND_GloftGANG_GameGLSurfaceView_nativeOnTouch(
 #ifdef __cplusplus
 extern "C" {
 #endif
-extern int isResume;
+int isResume = 0;
 void appRun(void);
 void Java_com_gameloft_android_GAND_GloftGANG_GameRenderer_nativeRender(
     JNIEnv* unusedEnv, jobject unusedReceiver)
@@ -124,8 +124,8 @@ void Java_com_gameloft_android_GAND_GloftGANG_GameGLSurfaceView_nativePause(
 #ifdef __cplusplus
 extern "C" {
 #endif
-extern int sWindowWidth;
-extern int sWindowHeight;
+int sWindowWidth = 854;
+int sWindowHeight = 480;
 /* NDK GLES/gl.h: GLint and GLsizei are int. */
 void glViewport(int x, int y, int width, int height);
 void Java_com_gameloft_android_GAND_GloftGANG_GameRenderer_nativeResize(
@@ -143,7 +143,9 @@ void Java_com_gameloft_android_GAND_GloftGANG_GameRenderer_nativeResize(
 #ifdef __cplusplus
 extern "C" {
 #endif
-extern int gAppAlive;
+int gAppAlive = 0;
+/* JNI environment cached for the Java callbacks in jni_Gangstar.c. */
+JNIEnv* mEnv = 0;
 extern int needInterruptReload;
 void appInit(void);
 void Java_com_gameloft_android_GAND_GloftGANG_GameRenderer_nativeInit(

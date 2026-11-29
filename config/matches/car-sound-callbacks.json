@@ -149,7 +149,8 @@
         ".car_sounds_update_on",
         ".car_sounds_update_off",
         ".car_sounds_update_turbo",
-        ".init_array_car_sound_callbacks"
+        ".init_array_car_sound_callbacks",
+        ".data_car_sound_callbacks__ZN9CarSounds24s_onOffCrossFadeDurationE"
     ],
     "retail_got": true,
     "external_thumb_functions": []

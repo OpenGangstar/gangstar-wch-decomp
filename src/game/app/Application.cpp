@@ -25,6 +25,14 @@
 #include "../core/VideoDriver.h"
 #include "../ai/StateMachine.h"
 
+class GSLoading;
+// Global state shared with the menu, cutscene and loading code.
+int iAdditionMenuDepth;
+bool bIsInCutscene;
+GSLoading* gsLoading;
+bool isInterrupt;
+CCustomMaterialRenderer* Application::s_materialRenderer;
+
 void Application::GetScreenDimensions(int& width, int& height) const
 {
     irr::core::dimension2d<unsigned int> dimensions = device->getVideoDriver()->getScreenSize();
@@ -496,8 +504,6 @@ void Application::ProcessKeyEvent(bool pressed, int type)
 }
 
 #include "../hud/MenuManager.h"
-extern bool bIsInCutscene;
-extern int iAdditionMenuDepth;
 
 extern "C" void nativeNotifyPause();
 
@@ -537,8 +543,6 @@ void Application::appKeyReleased(int key)
 }
 
 #include "../hud/MenuManager.h"
-extern bool bIsInCutscene;
-extern int iAdditionMenuDepth;
 
 void Application::appKeyPressed(int key)
 {

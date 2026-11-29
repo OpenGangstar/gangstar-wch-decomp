@@ -11,6 +11,7 @@ __cxa_pure_virtual = 0;
 INCLUDE config/linker/ApplicationEventSections.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
+INCLUDE config/linker/data/ai-startup-wantedlevelmanager.ld
 SECTIONS
 {
     .wanted_constructor 0x00342b08 : { *wanted-update-thunk.o(.text._ZN18WantedLevelManagerC2Ev .text._ZN18WantedLevelManagerC1Ev) }

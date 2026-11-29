@@ -21,3 +21,4 @@ SECTIONS
     .file_system_d1 0x002d690c : { *custom-irr-factory.o(.gnu.linkonce.t._ZN17CCustomFileSystemD1Ev) }
 }
 INCLUDE config/linker/init-array/custom-irr-factory.ld
+INCLUDE config/linker/data/custom-irr-factory.ld

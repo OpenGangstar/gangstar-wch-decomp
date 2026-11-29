@@ -49,7 +49,8 @@
         ".jni_text_4132a8",
         ".wrapper_resource_path",
         ".ai_transitions_path_name",
-        ".init_array_path_name"
+        ".init_array_path_name",
+        ".data_path_name_mTimeCallbackFinished"
     ],
     "functions": [
         "_Z21ekd_makestringfile255PKcPc",

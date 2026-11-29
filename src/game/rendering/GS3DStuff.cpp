@@ -1112,6 +1112,13 @@ irr::core::array<SpawnPoint*>* GS3DStuff::VisibleSpawnPoint;
 int GS3DStuff::s_perfConfig;
 Structs::PhonePerformanceProfile GS3DStuff::s_phonePerformanceProfile;
 unsigned int GS3DStuff::lastTime;
+PlayerTest* GS3DStuff::playerTest;
+irr::scene::IBillboardSceneNode* GS3DStuff::sunGlow;
+char** GS3DStuff::s_cityParts;
+int GS3DStuff::s_curCityPart;
+int GS3DStuff::s_cityPartsNum;
+int GS3DStuff::s_curCityStep;
+Vehicle* GS3DStuff::s_vehicle;
 
 // Only the touch-screen and event-manager words at 44 and 56 are observed here.
 struct ApplicationEventView {

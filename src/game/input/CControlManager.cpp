@@ -328,3 +328,6 @@ void CControlManager::enterSniping(bool changeCamera)
         MenuManager::getInstance()->push(tutorialMenu, true);
     }
 }
+
+bool CControlManager::s_sniperTutorial;
+bool CControlManager::s_cameraTutorial;

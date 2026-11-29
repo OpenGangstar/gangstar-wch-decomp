@@ -57,3 +57,4 @@ ASSERT(SIZEOF(.ai_startup_storage_11) == 12, "_ZN3irr2ps5vHalfE extent");
 
 INCLUDE config/linker/PlayerEventSections.ld
 INCLUDE config/linker/init-array/ai-startup-copcontroller.ld
+INCLUDE config/linker/data/ai-startup-copcontroller.ld
