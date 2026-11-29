@@ -825,14 +825,14 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00409b0c	0x10	.rodata	object	4	PVRTDecompress.cpp	game	rendering	-	matched	linked	pvrt-decompress	_ZZ10DecompressP17AMTC_BLOCK_STRUCTiiiiPhE4C.14	-	Decompress(AMTC_BLOCK_STRUCT*, int, int, int, int, unsigned char*)::C.14
 0x00409b1c	0x10	.rodata	object	4	PVRTDecompress.cpp	game	rendering	-	matched	linked	pvrt-decompress	_ZZ18GetModulationValueiiiPA16_KiS1_PiS2_E8RepVals1	-	GetModulationValue(int, int, int, int const (*) [16], int const (*) [16], int*, int*)::RepVals1
 0x00409b2c	0x10	.rodata	object	4	PVRTDecompress.cpp	game	rendering	-	matched	linked	pvrt-decompress	_ZZ18GetModulationValueiiiPA16_KiS1_PiS2_E8RepVals0	-	GetModulationValue(int, int, int, int const (*) [16], int const (*) [16], int*, int*)::RepVals0
-0x00409b3c	0xc	.rodata	string	4	PVRTDecompress.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00409b3c	0xc	.rodata	string	4	CDefaultSceneNodeAnimatorFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x00409b48	0xc	.rodata	string	8	PVRTDecompress.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x00409b54	0x10	.rodata	string	4	PVRTDecompress.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x00409b64	0xc	.rodata	string	4	PVRTDecompress.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x00409b70	0xc	.rodata	string	8	PVRTDecompress.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x00409b7c	0x14	.rodata	string	4	PVRTDecompress.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00409b90	0xc	.rodata	string	8	PVRTDecompress.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00409b9c	0xc	.rodata	string	4	PVRTDecompress.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00409b90	0xc	.rodata	string	8	CDefaultSceneNodeFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x00409b9c	0xc	.rodata	string	4	CDefaultSceneNodeFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x00409ba8	0x28	.rodata	literal	8	CDefaultSceneNodeAnimatorFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x00409bd0	0x4	.rodata	string	8	CDefaultSceneNodeAnimatorFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x00409bd4	0x4	.rodata	string	4	CDefaultSceneNodeAnimatorFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -2913,10 +2913,10 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004143c8	0x28	.rodata	object	8	Application.cpp	game	app	-	matched	linked	application-helpers	_ZZN11Application26displayNumberWithHUDSpriteEiiiPKcE6frames	-	Application::displayNumberWithHUDSprite(int, int, int, char const*)::frames
 0x004143f0	0x10	.rodata	string	8	Logs.cpp	game	core	-	matched	linked	logs	-	-	-
 0x00414400	0xc	.rodata	string	8	Logs.cpp	game	core	-	matched	linked	logs	-	-	-
-0x0041440c	0x8	.rodata	string	4	Application.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x0041440c	0x8	.rodata	string	4	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x00414414	0xc	.rodata	string	4	Application.cpp	game	app	-	pending	unlinked	-	-	-	-
 0x00414420	0xc	.rodata	string	8	Application.cpp	game	app	-	pending	unlinked	-	-	-	-
-0x0041442c	0x1c	.rodata	string	4	Application.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x0041442c	0x1c	.rodata	string	4	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x00414448	0x24	.rodata	literal	8	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x0041446c	0x38	.rodata	literal	4	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004144a4	0x14	.rodata	string	4	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -3481,8 +3481,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0041df40	0x20	.rodata	string	8	PlayerTest.cpp	game	ai	-	matched	linked	ai-startup-playertest	-	-	-
 0x0041df60	0x10	.rodata	string	8	PlayerTest.cpp	game	ai	-	matched	linked	ai-startup-playertest	-	-	-
 0x0041df70	0xc	.rodata	string	8	PlayerTest.cpp	game	ai	-	matched	linked	ai-startup-playertest	-	-	-
-0x0041df7c	0x18	.rodata	string	4	NPC.cpp	game	ai	-	pending	unlinked	-	-	-	-
-0x0041df94	0x14	.rodata	string	4	NPC.cpp	game	ai	-	pending	unlinked	-	-	-	-
+0x0041df7c	0x18	.rodata	string	4	PlayerTest.cpp	game	ai	-	pending	unlinked	-	-	-	-
+0x0041df94	0x14	.rodata	string	4	PlayerTest.cpp	game	ai	-	pending	unlinked	-	-	-	-
 0x0041dfa8	0x398	.rodata	literal	8	PlayerTest.cpp	game	ai	-	matched	linked	ai-startup-playertest	-	-	-
 0x0041e340	0x12c	.rodata	object	8	PlayerTest.cpp	game	ai	-	matched	linked	ai-startup-playertest	_ZN8gameloft2ai16civPassive_transE	-	gameloft::ai::civPassive_trans
 0x0041e46c	0x30	.rodata	object	4	PlayerTest.cpp	game	ai	-	matched	linked	ai-startup-playertest	_ZN8gameloft2ai17scriptedNpc_transE	-	gameloft::ai::scriptedNpc_trans
@@ -3736,7 +3736,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004251c4	0xb4	.rodata	object	4	SpyGauge.cpp	game	hud	-	matched	linked	ai-startup-spygauge	_ZN8gameloft2ai17cop_vehicle_transE	-	gameloft::ai::cop_vehicle_trans
 0x00425278	0xa8	.rodata	object	8	SpyGauge.cpp	game	hud	-	matched	linked	ai-startup-spygauge	_ZN8gameloft2ai11guard_transE	-	gameloft::ai::guard_trans
 0x00425320	0x54	.rodata	object	8	SpyGauge.cpp	game	hud	-	matched	linked	ai-startup-spygauge	_ZN8gameloft2ai22scripted_vehicle_transE	-	gameloft::ai::scripted_vehicle_trans
-0x00425374	0x34	.rodata	string	4	SpyGauge.cpp	game	hud	-	matched	linked	wheel-touch-thunk	-	-	-
+0x00425374	0x34	.rodata	string	4	Wheel.cpp	game	vehicles	-	matched	linked	wheel-touch-thunk	-	-	-
 0x004253a8	0x12c	.rodata	object	8	CControlManager.cpp	game	input	-	matched	linked	ai-startup-ccontrolmanager	_ZN8gameloft2ai16civPassive_transE	-	gameloft::ai::civPassive_trans
 0x004254d4	0x30	.rodata	object	4	CControlManager.cpp	game	input	-	matched	linked	ai-startup-ccontrolmanager	_ZN8gameloft2ai17scriptedNpc_transE	-	gameloft::ai::scriptedNpc_trans
 0x00425504	0xe4	.rodata	object	4	CControlManager.cpp	game	input	-	matched	linked	ai-startup-ccontrolmanager	_ZN8gameloft2ai19civAggressive_transE	-	gameloft::ai::civAggressive_trans
@@ -4119,10 +4119,10 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00432830	0xb4	.rodata	object	8	VehicleController.cpp	game	ai	-	matched	linked	ai-startup-vehiclecontroller	_ZN8gameloft2ai17cop_vehicle_transE	-	gameloft::ai::cop_vehicle_trans
 0x004328e4	0xa8	.rodata	object	4	VehicleController.cpp	game	ai	-	matched	linked	ai-startup-vehiclecontroller	_ZN8gameloft2ai11guard_transE	-	gameloft::ai::guard_trans
 0x0043298c	0x54	.rodata	object	4	VehicleController.cpp	game	ai	-	matched	linked	ai-startup-vehiclecontroller	_ZN8gameloft2ai22scripted_vehicle_transE	-	gameloft::ai::scripted_vehicle_trans
-0x004329e0	0x18	.rodata	string	8	VehicleController.cpp	game	ai	-	matched	linked	wanted-update-thunk	-	-	-
-0x004329f8	0x18	.rodata	string	8	VehicleController.cpp	game	ai	-	matched	linked	wanted-update-thunk	-	-	-
-0x00432a10	0x18	.rodata	string	8	VehicleController.cpp	game	ai	-	matched	linked	wanted-update-thunk	-	-	-
-0x00432a28	0x18	.rodata	string	8	VehicleController.cpp	game	ai	-	matched	linked	wanted-update-thunk	-	-	-
+0x004329e0	0x18	.rodata	string	8	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	-	-	-
+0x004329f8	0x18	.rodata	string	8	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	-	-	-
+0x00432a10	0x18	.rodata	string	8	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	-	-	-
+0x00432a28	0x18	.rodata	string	8	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	-	-	-
 0x00432a40	0x3c	.rodata	literal	8	WantedLevelManager.cpp	game	missions	-	matched	linked	ai-startup-wantedlevelmanager,wanted-update-thunk	-	-	-
 0x00432a7c	0x12c	.rodata	object	4	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	_ZN8gameloft2ai16civPassive_transE	-	gameloft::ai::civPassive_trans
 0x00432ba8	0x30	.rodata	object	8	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	_ZN8gameloft2ai17scriptedNpc_transE	-	gameloft::ai::scriptedNpc_trans
@@ -4214,8 +4214,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00435880	0xb4	.rodata	object	8	TaxiSideMission.cpp	game	vehicles	-	matched	linked	ai-startup-taxisidemission	_ZN8gameloft2ai17cop_vehicle_transE	-	gameloft::ai::cop_vehicle_trans
 0x00435934	0xa8	.rodata	object	4	TaxiSideMission.cpp	game	vehicles	-	matched	linked	ai-startup-taxisidemission	_ZN8gameloft2ai11guard_transE	-	gameloft::ai::guard_trans
 0x004359dc	0x54	.rodata	object	4	TaxiSideMission.cpp	game	vehicles	-	matched	linked	ai-startup-taxisidemission	_ZN8gameloft2ai22scripted_vehicle_transE	-	gameloft::ai::scripted_vehicle_trans
-0x00435a30	0xc	.rodata	string	8	TaxiSideMission.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
-0x00435a3c	0xc	.rodata	string	4	TaxiSideMission.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x00435a30	0xc	.rodata	string	8	Trail.cpp	game	world	-	matched	linked	sdk-startup-trail	-	-	-
+0x00435a3c	0xc	.rodata	string	4	Trail.cpp	game	world	-	matched	linked	sdk-startup-trail	-	-	-
 0x00435a48	0x18	.rodata	object	8	Trail.cpp	game	world	-	matched	linked	sdk-startup-trail	g_trailTexOffsetY	-	g_trailTexOffsetY
 0x00435a60	0x10	.rodata	object	8	AnimObject.cpp	game	characters	-	matched	linked	sdk-startup-animobject	_ZZN10AnimObject22GetCurrentBoundingRectEvE6C.1363	-	AnimObject::GetCurrentBoundingRect()::C.1363
 0x00435a70	0x18	.rodata	string	8	ASpriteData.cpp	game	rendering	-	matched	linked	asprite-data	-	-	-
@@ -4266,10 +4266,10 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00435e60	0x14	.rodata	string	8	ASpriteData.cpp	game	rendering	-	matched	linked	asprite-data	-	-	-
 0x00435e74	0xc	.rodata	string	4	ASpriteData.cpp	game	rendering	-	matched	linked	asprite-data	-	-	-
 0x00435e80	0x14	.rodata	string	8	ASpriteData.cpp	game	rendering	-	matched	linked	asprite-data	-	-	-
-0x00435e94	0x14	.rodata	string	4	AnimObject.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x00435ea8	0x14	.rodata	string	8	AnimObject.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x00435ebc	0x14	.rodata	string	4	AnimObject.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x00435ed0	0x14	.rodata	string	8	AnimObject.cpp	game	characters	-	pending	unlinked	-	-	-	-
+0x00435e94	0x14	.rodata	string	4	ASpriteData.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00435ea8	0x14	.rodata	string	8	ASpriteData.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00435ebc	0x14	.rodata	string	4	ASpriteData.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00435ed0	0x14	.rodata	string	8	ASpriteData.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x00435ee4	0x8	.rodata	string	4	StringManager.cpp	game	persistence	-	matched	linked	sdk-startup-stringmanager	-	-	-
 0x00435eec	0x4	.rodata	string	4	StringManager.cpp	game	persistence	-	matched	linked	sdk-startup-stringmanager	-	-	-
 0x00435ef0	0x8	.rodata	string	8	StringManager.cpp	game	persistence	-	matched	linked	sdk-startup-stringmanager	-	-	-
@@ -7981,7 +7981,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004abc0c	0x4	.data.rel.ro	padding	4	GameObjectList.cpp	game	world	-	excluded	excluded	-	-	-	-
 0x004abc10	0x1c	.data.rel.ro	vtable	8	GameObjectList.cpp	game	world	RELATIVE:5	matched	linked	game-object-list	_ZTV14GameObjectList	-	vtable for GameObjectList
 0x004abc2c	0x4	.data.rel.ro	padding	4	GameObjectList.cpp	game	world	-	excluded	excluded	-	-	-	-
-0x004abc30	0xc	.data.rel.ro	vtable	8	GameObjectList.cpp	game	world	ABS32:1	pending	unlinked	-	_ZTV18IterationCondition	-	vtable for IterationCondition
+0x004abc30	0xc	.data.rel.ro	vtable	8	GameObjectList.cpp	game	world	ABS32:1	matched	linked	game-object-list	_ZTV18IterationCondition	-	vtable for IterationCondition
 0x004abc3c	0x4	.data.rel.ro	padding	4	GameObjectList.cpp	game	world	-	excluded	excluded	-	-	-	-
 0x004abc40	0x18	.data.rel.ro	vtable	8	GameObjectManager.cpp	game	world	RELATIVE:4	matched	linked	game-object-manager	_ZTV17GameObjectManager	-	vtable for GameObjectManager
 0x004abc58	0xa8	.data.rel.ro	vtable	8	LevelObject.cpp	game	world	RELATIVE:40	matched	linked	level-object	_ZTV11LevelObject	-	vtable for LevelObject
@@ -9911,7 +9911,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bb708	0x20	.bss	bss	8	AnimObject.cpp	game	characters	-	matched	linked	sdk-startup-animobject	-	-	-
 0x004bb728	0xc	.bss	bss	8	AnimObject.cpp	game	characters	-	matched	linked	sdk-startup-animobject	-	-	-
 0x004bb734	0x44	.bss	bss	4	ASprite.cpp	game	rendering	-	pending	unlinked	-	_ZN7ASprite18s_global_transformE	-	ASprite::s_global_transform
-0x004bb778	0x4	.bss	bss	8	ASprite.cpp	game	rendering	-	pending	unlinked	-	_ZN7ASprite14s_global_colorE	-	ASprite::s_global_color
+0x004bb778	0x4	.bss	bss	8	ASprite.cpp	game	rendering	-	matched	linked	asprite-startup	_ZN7ASprite14s_global_colorE	-	ASprite::s_global_color
 0x004bb77c	0x20	.bss	bss	4	ASprite.cpp	game	rendering	-	matched	linked	asprite-startup	-	-	-
 0x004bb79c	0xc	.bss	bss	4	ASprite.cpp	game	rendering	-	matched	linked	asprite-startup	-	-	-
 0x004bb7a8	0x20	.bss	bss	8	StringManager.cpp	game	persistence	-	matched	linked	sdk-startup-stringmanager	-	-	-
@@ -10057,7 +10057,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bd424	0x4	.bss	bss	4	as_color_transform.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bd428	0xd0	.bss	bss	8	as_textformat.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bd4f8	0x4	.bss	bss	8	as_transform.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
-0x004bd4fc	0x4	.bss	bss	4	menufx.cpp	game	rendering	-	pending	unlinked	-	_ZN8RenderFX17s_default_contextE	-	RenderFX::s_default_context
+0x004bd4fc	0x4	.bss	bss	4	menufx.cpp	game	rendering	-	matched	linked	renderfx-animation	_ZN8RenderFX17s_default_contextE	-	RenderFX::s_default_context
 0x004bd500	0x2000	.bss	bss	8	menufx.cpp	game	rendering	-	matched	linked	renderfx-animation	-	-	-
 0x004bf500	0x281	.bss	bss	8	b2BlockAllocator.cpp	box2d	-	-	excluded	excluded	-	_ZN16b2BlockAllocator17s_blockSizeLookupE	-	b2BlockAllocator::s_blockSizeLookup
 0x004bf781	0x1	.bss	bss	1	b2BlockAllocator.cpp	box2d	-	-	excluded	excluded	-	_ZN16b2BlockAllocator28s_blockSizeLookupInitializedE	-	b2BlockAllocator::s_blockSizeLookupInitialized

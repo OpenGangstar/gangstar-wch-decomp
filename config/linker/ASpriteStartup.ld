@@ -69,3 +69,4 @@ ASSERT(SIZEOF(.asprite_anim_index) == 64, "ASprite animation index extent");
 
 ASSERT(SIZEOF(.asprite_paint_fmodule) == 220, "ASprite frame module extent");
 INCLUDE config/linker/init-array/asprite-startup.ld
+INCLUDE config/linker/data/asprite-startup.ld

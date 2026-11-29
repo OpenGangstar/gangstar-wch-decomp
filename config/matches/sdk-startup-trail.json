@@ -67,7 +67,9 @@
         },
         ".trail_mesh",
         ".trail_build_point",
-        ".init_array_sdk_startup_trail"
+        ".init_array_sdk_startup_trail",
+        ".data_sdk_startup_trail__ZN12trail_assets8meshNameE",
+        ".data_sdk_startup_trail__ZN12trail_assets11texturePathE"
     ],
     "retail_got": true,
     "external_thumb_functions": [

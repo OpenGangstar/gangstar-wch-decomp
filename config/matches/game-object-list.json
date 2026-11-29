@@ -239,7 +239,8 @@
         ".gs_load_highlights",
         ".gs_load_blood_puddle",
         ".gs_load_blood_particle",
-        ".init_array_game_object_list"
+        ".init_array_game_object_list",
+        ".data_game_object_list_linkonce_d_rel_ro__ZTV18IterationCondition"
     ],
     "external_thumb_functions": [
         "_ZN17GameObjectManager7despawnEP11LevelObject",

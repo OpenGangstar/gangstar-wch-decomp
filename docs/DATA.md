@@ -56,6 +56,10 @@ without gaps or overlaps, and `data_check.py` enforces this.
   after the wrong object's last anchor. When a single game source's
   compiled object emitted a matched unnamed row at its retail address, that
   source owns the row.
+  Before verification, an unnamed `.rodata` row of a game file whose
+  GOT-relative references (PIC literal-pool words) all come from a single
+  other source file belongs to that source. Library literals placed after a
+  game object's last anchor thus become library data.
 - **Origin and area.** A source file that compiled any game function is a
   game translation unit. Its area is the most common area of those
   functions. A named object in such a file is still library data when its

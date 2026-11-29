@@ -97,3 +97,4 @@ ASSERT(SIZEOF(.can_handle_mouse) == 92, "CanHandleMouse native92 exact extent");
 
 INCLUDE config/linker/WidgetVolumesLocalizationSections.ld
 INCLUDE config/linker/init-array/ai-startup-menuwidget.ld
+INCLUDE config/linker/data/renderfx-animation.ld

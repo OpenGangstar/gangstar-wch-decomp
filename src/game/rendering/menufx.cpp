@@ -367,6 +367,8 @@ gameswf::player_context* RenderFX::CreateContext(InitializationParameters& param
     return context;
 }
 
+gameswf::player_context* RenderFX::s_default_context;
+
 void RenderFX::Initialize(InitializationParameters& parameters)
 {
     if (s_default_context)
