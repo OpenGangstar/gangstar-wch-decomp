@@ -258,7 +258,9 @@
         ".gs_load_blood_particle",
         ".level_can_go_to_point",
         ".ai_transitions_level_object",
-        ".init_array_level_object"
+        ".init_array_level_object",
+        ".data_level_object__ZN11LevelObject6s_typeE",
+        ".data_level_object__ZN11LevelObject12s_nodePoolIDE"
     ],
     "external_thumb_functions": [
         "_ZN17GameObjectManager7despawnEP11LevelObject",

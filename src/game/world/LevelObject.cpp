@@ -931,3 +931,11 @@ bool LevelObject::CastRay(const irr::core::vector3d<float>& start,
     return __builtin_expect(heightFraction == 1.0f, 1) && closest == 1.0f;
 }
 
+
+// Static members. Retail initializes only the first element of each table;
+// setup() fills all 256 entries at run time.
+int* LevelObject::s_highlights;
+int* LevelObject::s_highlightsIcons;
+int LevelObject::s_type[256] = { -1 };
+unsigned char LevelObject::s_nodePoolID[256] = { 0xff };
+unsigned char LevelObject::s_nodePoolMinimumSize[256];

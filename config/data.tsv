@@ -8430,8 +8430,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b53dc	0x28	.data	object	4	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint13s_civSpawnCstE	-	SpawnPoint::s_civSpawnCst
 0x004b5404	0x28	.data	object	4	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint18s_prisonerSpawnCstE	-	SpawnPoint::s_prisonerSpawnCst
 0x004b542c	0x28	.data	object	4	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint19s_parkedCarSpawnCstE	-	SpawnPoint::s_parkedCarSpawnCst
-0x004b5454	0x400	.data	object	4	LevelObject.cpp	game	world	-	pending	unlinked	-	_ZN11LevelObject6s_typeE	-	LevelObject::s_type
-0x004b5854	0x100	.data	object	4	LevelObject.cpp	game	world	-	pending	unlinked	-	_ZN11LevelObject12s_nodePoolIDE	-	LevelObject::s_nodePoolID
+0x004b5454	0x400	.data	object	4	LevelObject.cpp	game	world	-	matched	linked	level-object	_ZN11LevelObject6s_typeE	-	LevelObject::s_type
+0x004b5854	0x100	.data	object	4	LevelObject.cpp	game	world	-	matched	linked	level-object	_ZN11LevelObject12s_nodePoolIDE	-	LevelObject::s_nodePoolID
 0x004b5954	0x4	.data	object	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE	-	PhysicAttributes::MATERIAL_TYPE_SIDEWALK
 0x004b5958	0x4	.data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes18MATERIAL_TYPE_PARKE	-	PhysicAttributes::MATERIAL_TYPE_PARK
 0x004b595c	0x4	.data	object	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes27MATERIAL_TYPE_BUILDING_BASEE	-	PhysicAttributes::MATERIAL_TYPE_BUILDING_BASE
@@ -8527,10 +8527,10 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b6420	0x4	.bss	bss	8	CColladaAnimationTrackWeight.cpp	irrlicht	-	-	excluded	excluded	-	_ZN3irr7collada15animation_track9CWeightEx10s_InstanceE	-	irr::collada::animation_track::CWeightEx::s_Instance
 0x004b6424	0xc	.bss	bss	4	CColladaCameraSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b6430	0x9	.bss	bss	8	CColladaCameraSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	_ZZN3irr7collada7IObjectC1ERKNS0_16CColladaDatabaseEE6nullId	-	irr::collada::IObject::IObject(irr::collada::CColladaDatabase const&)::nullId
-0x004b6439	0x3	.bss	bss	1	CColladaCameraSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b6439	0x3	.bss	padding	1	CColladaCameraSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b643c	0x20	.bss	bss	4	CColladaConverter.cpp	game	core	-	matched	linked	string-startup-ccolladaconverter	-	-	-
 0x004b645c	0x1	.bss	bss	4	CColladaDatabase.cpp	irrlicht	-	-	excluded	excluded	-	_ZN3irr7collada16CColladaDatabase18OptimizeSceneNodesE	-	irr::collada::CColladaDatabase::OptimizeSceneNodes
-0x004b645d	0x3	.bss	bss	1	CColladaDatabase.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b645d	0x3	.bss	padding	1	CColladaDatabase.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b6460	0x4	.bss	bss	8	CColladaDatabase.cpp	irrlicht	-	-	excluded	excluded	-	_ZN3irr7collada16CColladaDatabase14DefaultFactoryE	-	irr::collada::CColladaDatabase::DefaultFactory
 0x004b6464	0x4	.bss	bss	4	CColladaDatabase.cpp	irrlicht	-	-	excluded	excluded	-	_ZN3irr7collada16CColladaDatabase20VersionCheckBehaviorE	-	irr::collada::CColladaDatabase::VersionCheckBehavior
 0x004b6468	0xc	.bss	bss	8	CColladaDatabase.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -8586,7 +8586,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b657c	0xc	.bss	bss	4	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b6588	0x18	.bss	bss	8	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	_ZZNK3irr7collada24CParticleSystemSceneNode14getBoundingBoxEvE3box	-	irr::collada::CParticleSystemSceneNode::getBoundingBox() const::box
 0x004b65a0	0x1	.bss	bss	8	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	_ZZN3irr2ps9PSManager11getInstanceEvE10s_Instance	-	irr::ps::PSManager::getInstance()::s_Instance
-0x004b65a1	0x3	.bss	bss	1	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b65a1	0x3	.bss	padding	1	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b65a4	0x4	.bss	bss	4	CColladaResFileManager.cpp	irrlicht	-	-	excluded	excluded	-	_ZN3irr7collada15CResFileManager6s_InstE	-	irr::collada::CResFileManager::s_Inst
 0x004b65a8	0xc	.bss	bss	8	CColladaSceneNodeAnimator.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b65b4	0xc	.bss	bss	4	CColladaSceneNodeAnimatorBlender.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -8598,7 +8598,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b65ec	0x4	.bss	bss	4	app-android.c	game	app	-	pending	unlinked	-	isResume	-	isResume
 0x004b65f0	0x4	.bss	bss	8	app-android.c	game	app	-	pending	unlinked	-	mEnv	-	mEnv
 0x004b65f4	0x1	.bss	bss	4	Debug_Log.cpp	game	core	-	matched	linked	debug-log	ekd_isHasInit	-	ekd_isHasInit
-0x004b65f5	0x3	.bss	bss	1	Debug_Log.cpp	game	core	-	pending	unlinked	-	-	-	-
+0x004b65f5	0x3	.bss	padding	1	Debug_Log.cpp	game	core	-	excluded	excluded	-	-	-	-
 0x004b65f8	0x4	.bss	bss	8	jni_Gangstar.c	game	app	-	matched	linked	jni-gangstar	-	-	-
 0x004b65fc	0x4	.bss	bss	4	jni_Gangstar.c	game	app	-	matched	linked	jni-gangstar	-	-	-
 0x004b6600	0x4	.bss	bss	8	jni_Gangstar.c	game	app	-	matched	linked	jni-gangstar	-	-	-
@@ -8637,7 +8637,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b6684	0x4	.bss	bss	4	jni_GLMediaPlayer.c	game	app	-	matched	linked	jni-glmedia-player	-	-	-
 0x004b6688	0x4	.bss	bss	8	jni_GLMediaPlayer.c	game	app	-	matched	linked	jni-glmedia-player	-	-	-
 0x004b668c	0x1	.bss	bss	4	wrapper.cpp	game	core	-	pending	unlinked	-	mouseLButtHeld	-	mouseLButtHeld
-0x004b668d	0x3	.bss	bss	1	wrapper.cpp	game	core	-	pending	unlinked	-	-	-	-
+0x004b668d	0x3	.bss	padding	1	wrapper.cpp	game	core	-	excluded	excluded	-	-	-	-
 0x004b6690	0x4	.bss	bss	8	wrapper.cpp	game	core	-	pending	unlinked	-	m_timerForResume	-	m_timerForResume
 0x004b6694	0x4	.bss	bss	4	wrapper.cpp	game	core	-	pending	unlinked	-	_IRR_REAL_RES_PATH_	-	_IRR_REAL_RES_PATH_
 0x004b6698	0x4	.bss	bss	8	wrapper.cpp	game	core	-	pending	unlinked	-	_IRR_REAL_RES_SIZE_	-	_IRR_REAL_RES_SIZE_
@@ -8667,10 +8667,10 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b67a0	0xc	.bss	bss	8	FileManager.cpp	game	persistence	-	matched	linked	file-manager	-	-	-
 0x004b67ac	0x4	.bss	bss	4	Application.cpp	game	app	-	pending	unlinked	-	iAdditionMenuDepth	-	iAdditionMenuDepth
 0x004b67b0	0x1	.bss	bss	8	Application.cpp	game	app	-	pending	unlinked	-	bIsInCutscene	-	bIsInCutscene
-0x004b67b1	0x3	.bss	bss	1	Application.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004b67b1	0x3	.bss	padding	1	Application.cpp	game	app	-	excluded	excluded	-	-	-	-
 0x004b67b4	0x4	.bss	bss	4	Application.cpp	game	app	-	pending	unlinked	-	gsLoading	-	gsLoading
 0x004b67b8	0x1	.bss	bss	8	Application.cpp	game	app	-	pending	unlinked	-	isInterrupt	-	isInterrupt
-0x004b67b9	0x3	.bss	bss	1	Application.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004b67b9	0x3	.bss	padding	1	Application.cpp	game	app	-	excluded	excluded	-	-	-	-
 0x004b67bc	0x4	.bss	bss	4	Application.cpp	game	app	-	pending	unlinked	-	_ZN11Application18s_materialRendererE	-	Application::s_materialRenderer
 0x004b67c0	0x20	.bss	bss	8	Application.cpp	game	app	-	matched	linked	application-helpers	-	-	-
 0x004b67e0	0xc	.bss	bss	8	Application.cpp	game	app	-	matched	linked	application-helpers	-	-	-
@@ -8693,7 +8693,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b6904	0x4	.bss	bss	4	Application.cpp	game	app	-	matched	linked	wanted-update-thunk	_ZGVZN12StateMachine11getInstanceEvE2sm	-	guard variable for StateMachine::getInstance()::sm
 0x004b6908	0x28	.bss	bss	8	Application.cpp	game	app	-	matched	linked	wanted-update-thunk	_ZZN12StateMachine11getInstanceEvE2sm	-	StateMachine::getInstance()::sm
 0x004b6930	0x1	.bss	bss	8	StateMachine.cpp	game	ai	-	pending	unlinked	-	_ZN9StateBase14s_musicPlayingE	-	StateBase::s_musicPlaying
-0x004b6931	0x3	.bss	bss	1	StateMachine.cpp	game	ai	-	pending	unlinked	-	-	-	-
+0x004b6931	0x3	.bss	padding	1	StateMachine.cpp	game	ai	-	excluded	excluded	-	-	-	-
 0x004b6934	0x20	.bss	bss	4	CCustomFileSystem.cpp	game	core	-	matched	linked	string-startup-ccustomfilesystem	-	-	-
 0x004b6954	0x4	.bss	bss	4	CCustomIrrFactory.cpp	game	core	-	pending	unlinked	-	customFactory	-	customFactory
 0x004b6958	0x20	.bss	bss	8	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	game	core	-	matched	linked	string-startup-ccustommaterialrenderer_vertex_color_alpha	-	-	-
@@ -8708,17 +8708,17 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b6998	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff6skyBoxE	-	GS3DStuff::skyBox
 0x004b699c	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff13skyBoxTextureE	-	GS3DStuff::skyBoxTexture
 0x004b69a0	0x14	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff11lightsNodesE	-	GS3DStuff::lightsNodes
-0x004b69b4	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	linked	game-object-list	_ZN9GS3DStuff12VisibleNodesE	-	GS3DStuff::VisibleNodes
+0x004b69b4	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff12VisibleNodesE	-	GS3DStuff::VisibleNodes
 0x004b69b8	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff16LastVisibleNodesE	-	GS3DStuff::LastVisibleNodes
-0x004b69bc	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	linked	game-object-list	_ZN9GS3DStuff17VisibleSceneNodesE	-	GS3DStuff::VisibleSceneNodes
+0x004b69bc	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff17VisibleSceneNodesE	-	GS3DStuff::VisibleSceneNodes
 0x004b69c0	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff21LastVisibleSceneNodesE	-	GS3DStuff::LastVisibleSceneNodes
-0x004b69c4	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	linked	game-object-list	_ZN9GS3DStuff17VisibleSpawnPointE	-	GS3DStuff::VisibleSpawnPoint
+0x004b69c4	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff17VisibleSpawnPointE	-	GS3DStuff::VisibleSpawnPoint
 0x004b69c8	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff4cityE	-	GS3DStuff::city
-0x004b69cc	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	unlinked	game-object-list	_ZN9GS3DStuff11s_cityPartsE	-	GS3DStuff::s_cityParts
-0x004b69d0	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	unlinked	game-object-list	_ZN9GS3DStuff13s_curCityPartE	-	GS3DStuff::s_curCityPart
-0x004b69d4	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	unlinked	game-object-list	_ZN9GS3DStuff14s_cityPartsNumE	-	GS3DStuff::s_cityPartsNum
-0x004b69d8	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	unlinked	game-object-list	_ZN9GS3DStuff13s_curCityStepE	-	GS3DStuff::s_curCityStep
-0x004b69dc	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	unlinked	game-object-list	_ZN9GS3DStuff9s_vehicleE	-	GS3DStuff::s_vehicle
+0x004b69cc	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	_ZN9GS3DStuff11s_cityPartsE	-	GS3DStuff::s_cityParts
+0x004b69d0	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	_ZN9GS3DStuff13s_curCityPartE	-	GS3DStuff::s_curCityPart
+0x004b69d4	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	_ZN9GS3DStuff14s_cityPartsNumE	-	GS3DStuff::s_cityPartsNum
+0x004b69d8	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	_ZN9GS3DStuff13s_curCityStepE	-	GS3DStuff::s_curCityStep
+0x004b69dc	0x4	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	_ZN9GS3DStuff9s_vehicleE	-	GS3DStuff::s_vehicle
 0x004b69e0	0x4	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff12s_perfConfigE	-	GS3DStuff::s_perfConfig
 0x004b69e4	0xc	.bss	bss	4	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	_ZN9GS3DStuff25s_phonePerformanceProfileE	-	GS3DStuff::s_phonePerformanceProfile
 0x004b69f0	0x20	.bss	bss	8	GS3DStuff.cpp	game	rendering	-	matched	linked	gs3d-stuff	-	-	-
@@ -8807,7 +8807,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b6dbc	0x1	.bss	bss	4	GSFailure.cpp	game	app	-	pending	unlinked	-	_ZN9GSFailure14s_bCutsceneDieE	-	GSFailure::s_bCutsceneDie
 0x004b6dbd	0x1	.bss	bss	1	GSFailure.cpp	game	app	-	pending	unlinked	-	_ZN9GSFailure17s_bCutsceneBustedE	-	GSFailure::s_bCutsceneBusted
 0x004b6dbe	0x1	.bss	bss	2	GSFailure.cpp	game	app	-	pending	unlinked	-	_ZN9GSFailure24s_bCutsceneMissionFailedE	-	GSFailure::s_bCutsceneMissionFailed
-0x004b6dbf	0x1	.bss	bss	1	GSFailure.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004b6dbf	0x1	.bss	padding	1	GSFailure.cpp	game	app	-	excluded	excluded	-	-	-	-
 0x004b6dc0	0x20	.bss	bss	8	GSFailure.cpp	game	app	-	matched	linked	state-hooks-gsfailure	-	-	-
 0x004b6de0	0xc	.bss	bss	8	GSFailure.cpp	game	app	-	matched	linked	state-hooks-gsfailure	-	-	-
 0x004b6dec	0x8	.bss	bss	4	GSFailure.cpp	game	app	-	matched	linked	state-hooks-gsfailure	-	-	-
@@ -8823,7 +8823,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b6e3c	0x20	.bss	bss	4	GSGameloftLogo.cpp	game	app	-	matched	linked	state-hooks-gsgameloftlogo	-	-	-
 0x004b6e5c	0xc	.bss	bss	4	GSGameloftLogo.cpp	game	app	-	matched	linked	state-hooks-gsgameloftlogo	-	-	-
 0x004b6e68	0x1	.bss	bss	8	GSInGameMenu.cpp	game	ui	-	matched	linked	state-hooks-gsingamemenu	_ZN12GSInGameMenu12s_skipFadeInE	-	GSInGameMenu::s_skipFadeIn
-0x004b6e69	0x3	.bss	bss	1	GSInGameMenu.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x004b6e69	0x3	.bss	padding	1	GSInGameMenu.cpp	game	ui	-	excluded	excluded	-	-	-	-
 0x004b6e6c	0x20	.bss	bss	4	GSInGameMenu.cpp	game	ui	-	matched	linked	state-hooks-gsingamemenu	-	-	-
 0x004b6e8c	0xc	.bss	bss	4	GSInGameMenu.cpp	game	ui	-	matched	linked	state-hooks-gsingamemenu	-	-	-
 0x004b6e98	0x8	.bss	bss	8	GSInGameMenu.cpp	game	ui	-	matched	linked	state-hooks-gsingamemenu	-	-	-
@@ -8838,7 +8838,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b6ee0	0x8	.bss	bss	8	GSInGameMenu.cpp	game	ui	-	matched	linked	state-hooks-gsingamemenu	-	-	-
 0x004b6ee8	0x4	.bss	bss	8	GSLoading.cpp	game	app	-	matched	linked	state-hooks-gsloading	m_background	-	m_background
 0x004b6eec	0x1	.bss	bss	4	GSLoading.cpp	game	app	-	matched	linked	state-hooks-gsloading	_ZN9GSLoading13s_bGameLoadedE	-	GSLoading::s_bGameLoaded
-0x004b6eed	0x3	.bss	bss	1	GSLoading.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004b6eed	0x3	.bss	padding	1	GSLoading.cpp	game	app	-	excluded	excluded	-	-	-	-
 0x004b6ef0	0x20	.bss	bss	8	GSLoading.cpp	game	app	-	matched	linked	state-hooks-gsloading	-	-	-
 0x004b6f10	0xc	.bss	bss	8	GSLoading.cpp	game	app	-	matched	linked	state-hooks-gsloading	-	-	-
 0x004b6f1c	0x8	.bss	bss	4	GSLoading.cpp	game	app	-	matched	linked	state-hooks-gsloading	-	-	-
@@ -8878,7 +8878,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b7080	0x8	.bss	bss	8	GSSideMissionMenu.cpp	game	ui	-	matched	linked	state-hooks-gssidemissionmenu	-	-	-
 0x004b7088	0x8	.bss	bss	8	GSSideMissionMenu.cpp	game	ui	-	matched	linked	state-hooks-gssidemissionmenu	-	-	-
 0x004b7090	0x1	.bss	bss	8	GSSplash.cpp	game	app	-	pending	unlinked	-	m_splash	-	m_splash
-0x004b7091	0x3	.bss	bss	1	GSSplash.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004b7091	0x3	.bss	padding	1	GSSplash.cpp	game	app	-	excluded	excluded	-	-	-	-
 0x004b7094	0x20	.bss	bss	4	GSSplash.cpp	game	app	-	matched	linked	state-hooks-gssplash	-	-	-
 0x004b70b4	0xc	.bss	bss	4	GSSplash.cpp	game	app	-	matched	linked	state-hooks-gssplash	-	-	-
 0x004b70c0	0x20	.bss	bss	8	GSUpsell.cpp	game	ui	-	matched	linked	state-hooks-gsupsell	-	-	-
@@ -8975,7 +8975,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b7e44	0x8	.bss	bss	4	Character.cpp	game	characters	-	matched	linked	ai-startup-character	-	-	-
 0x004b7e4c	0x8	.bss	bss	4	Character.cpp	game	characters	-	matched	linked	ai-startup-character	-	-	-
 0x004b7e54	0x1	.bss	bss	4	Checkpoint.cpp	game	missions	-	matched	linked	ai-startup-checkpoint	_ZN10Checkpoint18s_bTutoCallContactE	-	Checkpoint::s_bTutoCallContact
-0x004b7e55	0x3	.bss	bss	1	Checkpoint.cpp	game	missions	-	pending	unlinked	-	-	-	-
+0x004b7e55	0x3	.bss	padding	1	Checkpoint.cpp	game	missions	-	excluded	excluded	-	-	-	-
 0x004b7e58	0x20	.bss	bss	8	Checkpoint.cpp	game	missions	-	matched	linked	ai-startup-checkpoint	-	-	-
 0x004b7e78	0xc	.bss	bss	8	Checkpoint.cpp	game	missions	-	matched	linked	ai-startup-checkpoint	-	-	-
 0x004b7e84	0x8	.bss	bss	4	Checkpoint.cpp	game	missions	-	matched	linked	ai-startup-checkpoint	-	-	-
@@ -9067,7 +9067,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b8260	0xc	.bss	bss	8	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint13s_spawnPointsE	-	SpawnPoint::s_spawnPoints
 0x004b826c	0x400	.bss	bss	4	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint11s_spawnPoolE	-	SpawnPoint::s_spawnPool
 0x004b866c	0x1	.bss	bss	4	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint13s_spawnedCopsE	-	SpawnPoint::s_spawnedCops
-0x004b866d	0x3	.bss	bss	1	SpawnPoint.cpp	game	world	-	pending	unlinked	-	-	-	-
+0x004b866d	0x3	.bss	padding	1	SpawnPoint.cpp	game	world	-	excluded	excluded	-	-	-	-
 0x004b8670	0x4	.bss	bss	8	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint16s_spawnMetatypesE	-	SpawnPoint::s_spawnMetatypes
 0x004b8674	0x4	.bss	bss	4	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint16s_metatypesCountE	-	SpawnPoint::s_metatypesCount
 0x004b8678	0x4	.bss	bss	8	SpawnPoint.cpp	game	world	-	matched	linked	ai-startup-spawnpoint	_ZN10SpawnPoint19s_metatypesSpawnCstE	-	SpawnPoint::s_metatypesSpawnCst
@@ -9118,9 +9118,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b8918	0x8	.bss	bss	8	GameObjectManager.cpp	game	world	-	matched	linked	game-object-manager	-	-	-
 0x004b8920	0x8	.bss	bss	8	GameObjectManager.cpp	game	world	-	matched	linked	game-object-manager	-	-	-
 0x004b8928	0x8	.bss	bss	8	GameObjectManager.cpp	game	world	-	matched	linked	game-object-manager	-	-	-
-0x004b8930	0x4	.bss	bss	8	LevelObject.cpp	game	world	-	pending	unlinked	-	_ZN11LevelObject12s_highlightsE	-	LevelObject::s_highlights
-0x004b8934	0x4	.bss	bss	4	LevelObject.cpp	game	world	-	pending	unlinked	-	_ZN11LevelObject17s_highlightsIconsE	-	LevelObject::s_highlightsIcons
-0x004b8938	0x100	.bss	bss	8	LevelObject.cpp	game	world	-	pending	unlinked	-	_ZN11LevelObject21s_nodePoolMinimumSizeE	-	LevelObject::s_nodePoolMinimumSize
+0x004b8930	0x4	.bss	bss	8	LevelObject.cpp	game	world	-	matched	linked	level-object	_ZN11LevelObject12s_highlightsE	-	LevelObject::s_highlights
+0x004b8934	0x4	.bss	bss	4	LevelObject.cpp	game	world	-	matched	linked	level-object	_ZN11LevelObject17s_highlightsIconsE	-	LevelObject::s_highlightsIcons
+0x004b8938	0x100	.bss	bss	8	LevelObject.cpp	game	world	-	matched	linked	level-object	_ZN11LevelObject21s_nodePoolMinimumSizeE	-	LevelObject::s_nodePoolMinimumSize
 0x004b8a38	0x20	.bss	bss	8	LevelObject.cpp	game	world	-	matched	linked	level-object	-	-	-
 0x004b8a58	0xc	.bss	bss	8	LevelObject.cpp	game	world	-	matched	linked	level-object	-	-	-
 0x004b8a64	0x8	.bss	bss	4	LevelObject.cpp	game	world	-	matched	linked	level-object	-	-	-
@@ -9145,12 +9145,12 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b8ad8	0x4	.bss	bss	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes7s_worldE	-	PhysicAttributes::s_world
 0x004b8adc	0x4	.bss	bss	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes12s_groundBodyE	-	PhysicAttributes::s_groundBody
 0x004b8ae0	0x2	.bss	bss	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes22m_AStarStatusIncrementE	-	PhysicAttributes::m_AStarStatusIncrement
-0x004b8ae2	0x2	.bss	bss	2	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
+0x004b8ae2	0x2	.bss	padding	2	PhysicAttributes.cpp	game	characters	-	excluded	excluded	-	-	-	-
 0x004b8ae4	0x4	.bss	bss	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes10s_nodeCostE	-	PhysicAttributes::s_nodeCost
 0x004b8ae8	0x4	.bss	bss	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes18MATERIAL_TYPE_ROADE	-	PhysicAttributes::MATERIAL_TYPE_ROAD
 0x004b8aec	0x4	.bss	bss	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes8s_PoolIDE	-	PhysicAttributes::s_PoolID
 0x004b8af0	0x2	.bss	bss	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	_ZN16PhysicAttributes13s_currentUsedE	-	PhysicAttributes::s_currentUsed
-0x004b8af2	0x2	.bss	bss	2	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
+0x004b8af2	0x2	.bss	padding	2	PhysicAttributes.cpp	game	characters	-	excluded	excluded	-	-	-	-
 0x004b8af4	0x20	.bss	bss	4	PhysicAttributes.cpp	game	characters	-	matched	linked	ai-startup-physicattributes	-	-	-
 0x004b8b14	0xc	.bss	bss	4	PhysicAttributes.cpp	game	characters	-	matched	linked	ai-startup-physicattributes	-	-	-
 0x004b8b20	0x8	.bss	bss	8	PhysicAttributes.cpp	game	characters	-	matched	linked	ai-startup-physicattributes	-	-	-
@@ -9340,7 +9340,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b9878	0xc	.bss	bss	8	Wheel.cpp	game	vehicles	-	matched	linked	wheel-touch-thunk	-	-	-
 0x004b9884	0x1	.bss	bss	4	CControlManager.cpp	game	input	-	pending	unlinked	-	_ZN15CControlManager16s_sniperTutorialE	-	CControlManager::s_sniperTutorial
 0x004b9885	0x1	.bss	bss	1	CControlManager.cpp	game	input	-	pending	unlinked	-	_ZN15CControlManager16s_cameraTutorialE	-	CControlManager::s_cameraTutorial
-0x004b9886	0x2	.bss	bss	2	CControlManager.cpp	game	input	-	pending	unlinked	-	-	-	-
+0x004b9886	0x2	.bss	padding	2	CControlManager.cpp	game	input	-	excluded	excluded	-	-	-	-
 0x004b9888	0x20	.bss	bss	8	CControlManager.cpp	game	input	-	matched	linked	ai-startup-ccontrolmanager	-	-	-
 0x004b98a8	0xc	.bss	bss	8	CControlManager.cpp	game	input	-	matched	linked	ai-startup-ccontrolmanager	-	-	-
 0x004b98b4	0x8	.bss	bss	4	CControlManager.cpp	game	input	-	matched	linked	ai-startup-ccontrolmanager	-	-	-
@@ -9727,7 +9727,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ba7d0	0x20	.bss	bss	8	CivPassiveController.cpp	game	ai	-	matched	linked	ai-startup-civpassivecontroller	-	-	-
 0x004ba7f0	0xc	.bss	bss	8	CivPassiveController.cpp	game	ai	-	matched	linked	ai-startup-civpassivecontroller	-	-	-
 0x004ba7fc	0x1	.bss	bss	4	CopController.cpp	game	ai	-	pending	unlinked	-	_ZN13CopController20s_hasAttemptedArrestE	-	CopController::s_hasAttemptedArrest
-0x004ba7fd	0x3	.bss	bss	1	CopController.cpp	game	ai	-	pending	unlinked	-	-	-	-
+0x004ba7fd	0x3	.bss	padding	1	CopController.cpp	game	ai	-	excluded	excluded	-	-	-	-
 0x004ba800	0x8	.bss	bss	8	CopController.cpp	game	ai	-	matched	linked	ai-startup-copcontroller	-	-	-
 0x004ba808	0x8	.bss	bss	8	CopController.cpp	game	ai	-	matched	linked	ai-startup-copcontroller	-	-	-
 0x004ba810	0x8	.bss	bss	8	CopController.cpp	game	ai	-	matched	linked	ai-startup-copcontroller	-	-	-
@@ -9789,7 +9789,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004baa40	0x20	.bss	bss	8	VehicleController.cpp	game	ai	-	matched	linked	ai-startup-vehiclecontroller	-	-	-
 0x004baa60	0xc	.bss	bss	8	VehicleController.cpp	game	ai	-	matched	linked	ai-startup-vehiclecontroller	-	-	-
 0x004baa6c	0x1	.bss	bss	4	WantedLevelManager.cpp	game	missions	-	pending	unlinked	-	_ZN18WantedLevelManager18s_bTutoWantedLevelE	-	WantedLevelManager::s_bTutoWantedLevel
-0x004baa6d	0x3	.bss	bss	1	WantedLevelManager.cpp	game	missions	-	pending	unlinked	-	-	-	-
+0x004baa6d	0x3	.bss	padding	1	WantedLevelManager.cpp	game	missions	-	excluded	excluded	-	-	-	-
 0x004baa70	0x20	.bss	bss	8	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	-	-	-
 0x004baa90	0xc	.bss	bss	8	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	-	-	-
 0x004baa9c	0x8	.bss	bss	4	WantedLevelManager.cpp	game	missions	-	matched	linked	wanted-update-thunk	-	-	-
@@ -9814,7 +9814,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bab50	0x8	.bss	bss	8	Preferences.cpp	game	ui	-	matched	linked	ai-startup-preferences	-	-	-
 0x004bab58	0x8	.bss	bss	8	Preferences.cpp	game	ui	-	matched	linked	ai-startup-preferences	-	-	-
 0x004bab60	0x8	.bss	bss	8	Preferences.cpp	game	ui	-	matched	linked	ai-startup-preferences	-	-	-
-0x004bab68	0x400	.bss	bss	8	Preferences.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x004bab68	0x400	.bss	bss	8	Preferences.cpp	game	ui	-	matched	linked	ai-startup-preferences	-	-	-
 0x004baf68	0x20	.bss	bss	8	SaveGame.cpp	game	persistence	-	matched	linked	save-game	-	-	-
 0x004baf88	0xc	.bss	bss	8	SaveGame.cpp	game	persistence	-	matched	linked	save-game	-	-	-
 0x004baf94	0x8	.bss	bss	4	SaveGame.cpp	game	persistence	-	matched	linked	save-game	-	-	-
@@ -9827,7 +9827,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bafcc	0x8	.bss	bss	4	SaveGame.cpp	game	persistence	-	matched	linked	save-game	-	-	-
 0x004bafd4	0x8	.bss	bss	4	SaveGame.cpp	game	persistence	-	matched	linked	save-game	-	-	-
 0x004bafdc	0x8	.bss	bss	4	SaveGame.cpp	game	persistence	-	matched	linked	save-game	-	-	-
-0x004bafe4	0x400	.bss	bss	4	SaveGame.cpp	game	persistence	-	pending	unlinked	-	-	-	-
+0x004bafe4	0x400	.bss	bss	4	SaveGame.cpp	game	persistence	-	matched	linked	save-game	-	-	-
 0x004bb3e4	0x4	.bss	bss	4	Achievements.cpp	game	meta	-	matched	linked	achievements	_ZN18AchievementManager11s_statCountE	-	AchievementManager::s_statCount
 0x004bb3e8	0x4	.bss	bss	8	Achievements.cpp	game	meta	-	matched	linked	achievements	_ZN18AchievementManager11s_ruleCountE	-	AchievementManager::s_ruleCount
 0x004bb3ec	0x4	.bss	bss	4	Achievements.cpp	game	meta	-	matched	linked	achievements	_ZN18AchievementManager18s_achievementCountE	-	AchievementManager::s_achievementCount
@@ -9945,7 +9945,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bc15c	0x4	.bss	bss	4	CarSounds.cpp	game	vehicles	-	pending	unlinked	-	_ZN9SoundFade14s_nbFadeFramesE	-	SoundFade::s_nbFadeFrames
 0x004bc160	0x14	.bss	bss	8	CarSounds.cpp	game	vehicles	-	pending	unlinked	-	_ZN9CarSounds16s_SoundCallbacksE	-	CarSounds::s_SoundCallbacks
 0x004bc174	0x1	.bss	bss	4	CarSounds.cpp	game	vehicles	-	pending	unlinked	-	_ZN9CarSounds24s_onOffFadingInitializedE	-	CarSounds::s_onOffFadingInitialized
-0x004bc175	0x3	.bss	bss	1	CarSounds.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004bc175	0x3	.bss	padding	1	CarSounds.cpp	game	vehicles	-	excluded	excluded	-	-	-	-
 0x004bc178	0x4	.bss	bss	8	CSound.cpp	game	audio	-	matched	linked	sdk-startup-csound	_ZN6CSound16s_pALSourcesPoolE	-	CSound::s_pALSourcesPool
 0x004bc17c	0x20	.bss	bss	4	CSound.cpp	game	audio	-	matched	linked	sdk-startup-csound	-	-	-
 0x004bc19c	0xc	.bss	bss	4	CSound.cpp	game	audio	-	matched	linked	sdk-startup-csound	-	-	-
@@ -9971,14 +9971,14 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bc290	0x4	.bss	bss	8	image_filters.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc294	0x4	.bss	bss	4	image_filters.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc298	0x1	.bss	bss	8	logger.cpp	gameswf	-	-	excluded	excluded	-	_ZN6logger16FLAG_verbose_logE	-	logger::FLAG_verbose_log
-0x004bc299	0x3	.bss	bss	1	logger.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004bc299	0x3	.bss	padding	1	logger.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc29c	0x4	.bss	bss	4	logger.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc2a0	0x28	.bss	bss	8	tu_random.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc2c8	0x10	.bss	bss	8	gameswf_action.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc2d8	0x4	.bss	bss	8	gameswf_action.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc2dc	0x10	.bss	bss	4	gameswf_action.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc2ec	0x32	.bss	bss	4	gameswf_action.cpp	gameswf	-	-	excluded	excluded	-	_ZZN7gameswf11as_function9to_stringEvE6buffer	-	gameswf::as_function::to_string()::buffer
-0x004bc31e	0x2	.bss	bss	2	gameswf_action.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004bc31e	0x2	.bss	padding	2	gameswf_action.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc320	0x4	.bss	bss	8	gameswf_action.cpp	gameswf	-	-	excluded	excluded	-	_ZGVZN7gameswf25button_character_instance8on_eventERKNS_8event_idEE5s_key	-	guard variable for gameswf::button_character_instance::on_event(gameswf::event_id const&)::s_key
 0x004bc324	0x100	.bss	bss	4	gameswf_action.cpp	gameswf	-	-	excluded	excluded	-	_ZZN7gameswf25button_character_instance8on_eventERKNS_8event_idEE5s_key	-	gameswf::button_character_instance::on_event(gameswf::event_id const&)::s_key
 0x004bc424	0x4	.bss	bss	4	gameswf_disasm.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
@@ -9988,7 +9988,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bc42e	0x1	.bss	bss	2	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	_ZN7gameswf15s_verbose_dlistE	-	gameswf::s_verbose_dlist
 0x004bc42f	0x1	.bss	bss	1	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	_ZN7gameswf27s_use_cached_movie_instanceE	-	gameswf::s_use_cached_movie_instance
 0x004bc430	0x1	.bss	bss	8	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	_ZN7gameswf15s_verbose_debugE	-	gameswf::s_verbose_debug
-0x004bc431	0x3	.bss	bss	1	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004bc431	0x3	.bss	padding	1	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc434	0x4	.bss	bss	4	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	_ZN7gameswf25s_texture_loader_callbackE	-	gameswf::s_texture_loader_callback
 0x004bc438	0x4	.bss	bss	8	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	_ZGVZN7gameswf14place_object_24readEPNS_6playerEPNS_6streamEiiPNS_20movie_definition_subEE11s_code_bits	-	guard variable for gameswf::place_object_2::read(gameswf::player*, gameswf::stream*, int, int, gameswf::movie_definition_sub*)::s_code_bits
 0x004bc43c	0x98	.bss	bss	4	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	_ZZN7gameswf14place_object_24readEPNS_6playerEPNS_6streamEiiPNS_20movie_definition_subEE11s_code_bits	-	gameswf::place_object_2::read(gameswf::player*, gameswf::stream*, int, int, gameswf::movie_definition_sub*)::s_code_bits
@@ -9998,7 +9998,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bc6d0	0x18	.bss	bss	8	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser6matrix2m_E	-	parser::matrix::m_
 0x004bc6e8	0x1	.bss	bss	8	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser6matrix9has_scaleE	-	parser::matrix::has_scale
 0x004bc6e9	0x1	.bss	bss	1	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser6matrix10has_rotateE	-	parser::matrix::has_rotate
-0x004bc6ea	0x2	.bss	bss	2	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004bc6ea	0x2	.bss	padding	2	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc6ec	0x4	.bss	bss	4	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser4rect5x_minE	-	parser::rect::x_min
 0x004bc6f0	0x4	.bss	bss	8	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser4rect5y_minE	-	parser::rect::y_min
 0x004bc6f4	0x4	.bss	bss	4	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser4rect5x_maxE	-	parser::rect::x_max
@@ -10010,11 +10010,11 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bc700	0x1	.bss	bss	8	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser4rgba3m_gE	-	parser::rgba::m_g
 0x004bc701	0x1	.bss	bss	1	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser4rgba3m_bE	-	parser::rgba::m_b
 0x004bc702	0x1	.bss	bss	2	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser4rgba3m_aE	-	parser::rgba::m_a
-0x004bc703	0x1	.bss	bss	1	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004bc703	0x1	.bss	padding	1	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc704	0x20	.bss	bss	4	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser6cxform2m_E	-	parser::cxform::m_
 0x004bc724	0x1	.bss	bss	4	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser6cxform7has_addE	-	parser::cxform::has_add
 0x004bc725	0x1	.bss	bss	1	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	_ZN6parser6cxform8has_multE	-	parser::cxform::has_mult
-0x004bc726	0x2	.bss	bss	2	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004bc726	0x2	.bss	padding	2	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc728	0x4	.bss	bss	8	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc72c	0x4	.bss	bss	4	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bc730	0x4	.bss	bss	8	gameswf_parser.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
@@ -10028,7 +10028,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bcab4	0x4	.bss	bss	4	gameswf_player.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bcab8	0x14	.bss	bss	8	gameswf_player.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bcacc	0x1	.bss	bss	4	gameswf_processor.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
-0x004bcacd	0x3	.bss	bss	1	gameswf_processor.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004bcacd	0x3	.bss	padding	1	gameswf_processor.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bcad0	0x4	.bss	bss	8	gameswf_render.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bcad4	0x10	.bss	bss	4	gameswf_render.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bcae4	0x5c	.bss	bss	4	gameswf_render_handler_irrlicht.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
@@ -10049,7 +10049,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bd3cc	0x4	.bss	bss	4	gameswf_tesselate.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bd3d0	0x4	.bss	bss	8	gameswf_tesselate.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bd3d4	0x1	.bss	bss	4	gameswf_tesselate.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
-0x004bd3d5	0x3	.bss	bss	1	gameswf_tesselate.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004bd3d5	0x3	.bss	padding	1	gameswf_tesselate.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bd3d8	0x4	.bss	bss	8	gameswf_text.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004bd3dc	0x18	.bss	bss	4	gameswf_types.cpp	gameswf	-	-	excluded	excluded	-	_ZN7gameswf6matrix8identityE	-	gameswf::matrix::identity
 0x004bd3f4	0x20	.bss	bss	4	gameswf_types.cpp	gameswf	-	-	excluded	excluded	-	_ZN7gameswf6cxform8identityE	-	gameswf::cxform::identity
@@ -10062,10 +10062,10 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bf500	0x281	.bss	bss	8	b2BlockAllocator.cpp	box2d	-	-	excluded	excluded	-	_ZN16b2BlockAllocator17s_blockSizeLookupE	-	b2BlockAllocator::s_blockSizeLookup
 0x004bf781	0x1	.bss	bss	1	b2BlockAllocator.cpp	box2d	-	-	excluded	excluded	-	_ZN16b2BlockAllocator28s_blockSizeLookupInitializedE	-	b2BlockAllocator::s_blockSizeLookupInitialized
 0x004bf782	0x1	.bss	bss	2	b2BroadPhase.cpp	box2d	-	-	excluded	excluded	-	_ZN12b2BroadPhase10s_validateE	-	b2BroadPhase::s_validate
-0x004bf783	0x1	.bss	bss	1	b2BroadPhase.cpp	box2d	-	-	excluded	excluded	-	-	-	-
+0x004bf783	0x1	.bss	padding	1	b2BroadPhase.cpp	box2d	-	-	excluded	excluded	-	-	-	-
 0x004bf784	0x30	.bss	bss	4	b2Contact.cpp	box2d	-	-	excluded	excluded	-	_ZN9b2Contact11s_registersE	-	b2Contact::s_registers
 0x004bf7b4	0x1	.bss	bss	4	b2Contact.cpp	box2d	-	-	excluded	excluded	-	_ZN9b2Contact13s_initializedE	-	b2Contact::s_initialized
-0x004bf7b5	0x3	.bss	bss	1	b2Contact.cpp	box2d	-	-	excluded	excluded	-	-	-	-
+0x004bf7b5	0x3	.bss	padding	1	b2Contact.cpp	box2d	-	-	excluded	excluded	-	-	-	-
 0x004bf7b8	0x4	.bss	bss	8	b2Distance.cpp	box2d	-	-	excluded	excluded	-	g_GJK_Iterations	-	g_GJK_Iterations
 0x004bf7bc	0x8	.bss	bss	4	b2Math.cpp	box2d	-	-	excluded	excluded	-	b2Vec2_zero	-	b2Vec2_zero
 0x004bf7c4	0x10	.bss	bss	4	b2Math.cpp	box2d	-	-	excluded	excluded	-	b2Mat22_identity	-	b2Mat22_identity

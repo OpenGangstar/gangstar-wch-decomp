@@ -81,7 +81,7 @@ void SaveGame::BlockWeapon::Read(DataStream* stream)
 
 const char* SaveGame::GetDefaultFilename()
 {
-    static char saveGameFile[256];
+    static char saveGameFile[1024];
     if (!saveGameFile[0]) {
         sprintf(saveGameFile, filenameFormat, Application::GetInstance()->GetFileSystem()->getSaveFilesPath(), filename);
     }
