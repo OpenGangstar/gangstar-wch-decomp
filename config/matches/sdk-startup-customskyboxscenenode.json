@@ -70,7 +70,8 @@
         },
         ".skybox_set_sky_color",
         ".skybox_ctor_c2",
-        ".skybox_ctor_c1"
+        ".skybox_ctor_c1",
+        ".init_array_sdk_startup_customskyboxscenenode"
     ],
     "retail_got": true,
     "external_thumb_functions": [

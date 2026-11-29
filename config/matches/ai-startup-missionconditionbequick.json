@@ -70,7 +70,8 @@
         ".bequick_destroy",
         ".bequick_format",
         ".bequick_vtable",
-        ".ai_transitions_ai_startup_missionconditionbequick"
+        ".ai_transitions_ai_startup_missionconditionbequick",
+        ".init_array_ai_startup_missionconditionbequick"
     ],
     "retail_got": true,
     "external_thumb_functions": [

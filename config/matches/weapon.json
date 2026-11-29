@@ -227,7 +227,8 @@
         ".gs_load_highlights",
         ".gs_load_blood_puddle",
         ".gs_load_blood_particle",
-        ".ai_transitions_weapon"
+        ".ai_transitions_weapon",
+        ".init_array_weapon"
     ],
     "functions": [
         "_ZNK6Weapon13getWeaponTypeEv",

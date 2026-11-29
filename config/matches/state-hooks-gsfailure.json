@@ -104,7 +104,8 @@
         ".state_instance",
         ".state_instance_cleanup",
         ".shared_startup_empty_text",
-        ".ai_transitions_state_hooks_gsfailure"
+        ".ai_transitions_state_hooks_gsfailure",
+        ".init_array_state_hooks_gsfailure"
     ],
     "retail_got": true,
     "external_thumb_functions": [

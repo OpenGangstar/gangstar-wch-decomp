@@ -85,7 +85,8 @@
             "offset": 864
         },
         ".file_system_d0",
-        ".file_system_d1"
+        ".file_system_d1",
+        ".init_array_custom_irr_factory"
     ],
     "retail_got": true,
     "external_thumb_functions": [

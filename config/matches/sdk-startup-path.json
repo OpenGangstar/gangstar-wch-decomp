@@ -67,7 +67,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".init_array_sdk_startup_path"
     ],
     "retail_got": true
 }

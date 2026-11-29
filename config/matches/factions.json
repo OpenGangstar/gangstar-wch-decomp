@@ -29,7 +29,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".startup_empty_text"
+        ".startup_empty_text",
+        ".init_array_factions"
     ],
     "functions": [
         "_ZN8Factions4initEv",

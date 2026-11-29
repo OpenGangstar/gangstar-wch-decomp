@@ -44,7 +44,10 @@ units. Pads restore the matched code there:
 | Unit | Pad after the include |
 | --- | ---: |
 | `SideMission.cpp` | 9 enumerators (`WCH_SM_PAD`) |
-| `PhysicAttributes.cpp` | 1 enumerator (`WCH_TRANS_PAD`) |
+
+`PhysicAttributes.cpp` needed a 1-enumerator pad at first. Its static
+constructor entry (see [static-constructors.md](static-constructors.md))
+restored the matched layout, so that pad was removed.
 
 ## Not converted
 

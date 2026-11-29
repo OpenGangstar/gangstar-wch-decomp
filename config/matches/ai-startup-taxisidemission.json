@@ -72,7 +72,8 @@
             "offset": 864
         },
         ".ai_manager_cleanup",
-        ".ai_transitions_ai_startup_taxisidemission"
+        ".ai_transitions_ai_startup_taxisidemission",
+        ".init_array_ai_startup_taxisidemission"
     ],
     "retail_got": true,
     "external_thumb_functions": [

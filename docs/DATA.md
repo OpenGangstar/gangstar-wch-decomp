@@ -33,10 +33,12 @@ without gaps or overlaps, and `data_check.py` enforces this.
   `alias+offset` of the enclosing row, so it never counts twice.
 - **Partial overlaps.** A symbol that partly overlaps another stops the
   generator.
-- **Unnamed ranges.** A range between named objects becomes one row per
-  owning object.
-  - `string`: NUL-terminated printable text.
-  - `literal`: anything else.
+- **Unnamed ranges.** A range between named objects is split where the
+  owning object changes, and then into literals: a chunk ends after a run of
+  NULs that is followed by more data.
+  - `string`: a NUL-terminated printable chunk, one row per string literal,
+    including its alignment padding.
+  - `literal`: adjacent binary chunks, kept together as one row.
   - `padding`: a zero run shorter than 8 bytes before an aligned object.
     Padding is excluded.
 - **Initializers.** Each `.init_array` word is its own row. The row is named
@@ -50,6 +52,10 @@ without gaps or overlaps, and `data_check.py` enforces this.
   class members (`object`, `bss`), the mangled scope wins when a source file
   of that name exists, as it does for functions. Vague-linkage objects
   (vtables, typeinfo) keep the object that emitted them.
+  Merged string sections have no local symbols, so an unnamed row can sit
+  after the wrong object's last anchor. When a single game source's
+  compiled object emitted a matched unnamed row at its retail address, that
+  source owns the row.
 - **Origin and area.** A source file that compiled any game function is a
   game translation unit. Its area is the most common area of those
   functions. A named object in such a file is still library data when its

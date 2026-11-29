@@ -34,3 +34,4 @@ SECTIONS
 ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(SIZEOF(.lock_singleton_pointer) == 4, "_ZN4Lock6s_lockE extent");
+INCLUDE config/linker/init-array/sdk-startup-lock.ld

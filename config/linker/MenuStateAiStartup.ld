@@ -446,3 +446,4 @@ INCLUDE config/linker/RenderFXSetMemberValue.ld
 
 ASSERT(SIZEOF(.can_handle_mouse) == 92, "CanHandleMouse native92 exact extent");
 ASSERT(SIZEOF(.event_character_path) == 192, "Native RenderFX Event GetCharacterPath extent");
+INCLUDE config/linker/init-array/ai-startup-menustate.ld

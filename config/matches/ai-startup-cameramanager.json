@@ -78,7 +78,8 @@
             "offset": 864
         },
         ".touchable_vtable",
-        ".ai_transitions_ai_startup_cameramanager"
+        ".ai_transitions_ai_startup_cameramanager",
+        ".init_array_ai_startup_cameramanager"
     ],
     "retail_got": true,
     "external_thumb_functions": [

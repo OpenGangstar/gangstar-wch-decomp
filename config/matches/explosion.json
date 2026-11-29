@@ -36,7 +36,8 @@
         ".explosion_scene",
         ".explosion_draw",
         ".explosion_damage",
-        ".ai_transitions_explosion"
+        ".ai_transitions_explosion",
+        ".init_array_explosion"
     ],
     "functions": [
         "_Z21ExplosionAnimCallbackPN3irr5scene19ITimelineControllerEPv",

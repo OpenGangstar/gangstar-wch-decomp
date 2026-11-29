@@ -23,3 +23,4 @@ SECTIONS
     .verification_base_destructor 0x00500000 : { *string-startup-ccustomfilesystem.o(.gnu.linkonce.t._ZN17CCustomFileSystemD2Ev) }
 }
 ASSERT(SIZEOF(.string_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
+INCLUDE config/linker/init-array/string-startup-ccustomfilesystem.ld

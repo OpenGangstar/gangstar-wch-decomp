@@ -66,7 +66,8 @@
         ".event_id",
         ".event_delete",
         ".event_destructor",
-        ".event_vtable"
+        ".event_vtable",
+        ".init_array_sdk_startup_virtualbutton"
     ],
     "retail_got": true,
     "external_thumb_functions": [

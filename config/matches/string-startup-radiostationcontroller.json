@@ -58,7 +58,8 @@
         },
         ".radio_function_0",
         ".radio_function_2",
-        ".radio_function_3"
+        ".radio_function_3",
+        ".init_array_string_startup_radiostationcontroller"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -63,3 +63,4 @@ SECTIONS {
     .verification 0x00600000 : { *retail-got.o(.text) }
     .shared_startup_empty_text 0x0044d91c : { *(.gnu.linkonce.r.localStartupEmptyText) }
 }
+INCLUDE config/linker/init-array/weapon-manager.ld

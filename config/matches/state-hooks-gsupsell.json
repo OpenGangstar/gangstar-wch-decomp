@@ -164,7 +164,8 @@
         ".menu_startup_function_0",
         ".menu_startup_function_1",
         ".menu_startup_function_2",
-        ".menu_startup_function_3"
+        ".menu_startup_function_3",
+        ".init_array_state_hooks_gsupsell"
     ],
     "retail_got": true,
     "external_thumb_functions": [

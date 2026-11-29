@@ -84,3 +84,4 @@ ASSERT(SIZEOF(.ai_startup_storage_10) == 8, "_ZN8gameloft2ai5guardE extent");
 ASSERT(SIZEOF(.ai_startup_storage_11) == 8, "_ZN8gameloft2ai16scripted_vehicleE extent");
 ASSERT(SIZEOF(.wanted_constructor) == 184, "Native WantedLevelManager constructor extent");
 ASSERT(SIZEOF(.wanted_update) == 376, "Native WantedLevelManager update extent");
+INCLUDE config/linker/init-array/ai-startup-wantedlevelmanager.ld

@@ -55,7 +55,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".init_array_string_startup_memory"
     ],
     "retail_got": true
 }

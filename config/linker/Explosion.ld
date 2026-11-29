@@ -58,3 +58,4 @@ ASSERT(SIZEOF(.explosion_storage_record_6) == 8, "Explosion record_6 extent");
 ASSERT(SIZEOF(.explosion_storage_record_7) == 8, "Explosion record_7 extent");
 ASSERT(SIZEOF(.explosion_storage_record_8) == 8, "Explosion record_8 extent");
 ASSERT(SIZEOF(.explosion_storage_record_9) == 8, "Explosion record_9 extent");
+INCLUDE config/linker/init-array/explosion.ld

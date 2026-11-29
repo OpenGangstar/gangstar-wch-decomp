@@ -225,3 +225,4 @@ ASSERT(SIZEOF(.menu_startup_storage_12) == 8, "MenuManager _ZN8gameloft2ai16scri
 ASSERT(SIZEOF(.menu_startup_storage_13) == 32, "MenuManager _ZN11MenuManager22s_cheatActivationZonesE extent");
 
 ASSERT(SIZEOF(.repair_draw2d) == 136, "Native repair draw2d extent");
+INCLUDE config/linker/init-array/state-hooks-gscarrepairmenu.ld

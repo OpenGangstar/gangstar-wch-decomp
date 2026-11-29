@@ -61,3 +61,4 @@ ASSERT(SIZEOF(.target_marker_guard) == 4, "TargetMarker singleton guard extent")
 ASSERT(SIZEOF(.target_marker_storage) == 28, "TargetMarker singleton storage extent");
 
 ASSERT(SIZEOF(.minimap_nonmatching_draw) <= 1384, "draw2d section must end before Radio::show at 0x0032a660");
+INCLUDE config/linker/init-array/minimap-draw-thunk.ld

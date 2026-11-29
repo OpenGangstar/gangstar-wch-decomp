@@ -113,3 +113,4 @@ ASSERT(SIZEOF(.spawned_cops) == 1, "SpawnPoint cop count extent");
 ASSERT(SIZEOF(.spawn_metatypes) == 4, "SpawnPoint metatype table pointer extent");
 ASSERT(SIZEOF(.spawn_metatype_counts) == 4, "SpawnPoint metatype count pointer extent");
 ASSERT(SIZEOF(.spawn_metatype_constants) == 4, "SpawnPoint metatype constants pointer extent");
+INCLUDE config/linker/init-array/ai-startup-spawnpoint.ld

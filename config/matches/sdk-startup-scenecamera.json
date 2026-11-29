@@ -343,7 +343,8 @@
         ".gs_load_scripts",
         ".gs_load_highlights",
         ".gs_load_blood_puddle",
-        ".gs_load_blood_particle"
+        ".gs_load_blood_particle",
+        ".init_array_sdk_startup_scenecamera"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -47,3 +47,4 @@ ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStri
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(SIZEOF(.trail_mesh) == 500, "mesh native500 extent");
 ASSERT(ADDR(.trail_mesh)+SIZEOF(.trail_mesh) == 0x00348ef0, "mesh next Init");
+INCLUDE config/linker/init-array/sdk-startup-trail.ld

@@ -71,7 +71,8 @@
         ".wheel_touch_thunk",
         ".point2d_delete",
         ".point2d_destroy",
-        ".point2d_table"
+        ".point2d_table",
+        ".init_array_wheel_touch_thunk"
     ],
     "retail_got": true,
     "external_thumb_functions": [

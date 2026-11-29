@@ -120,7 +120,8 @@
         ".mission_constructor",
         ".mission_update",
         ".mission_update_table",
-        ".ai_transitions_ai_startup_mission"
+        ".ai_transitions_ai_startup_mission",
+        ".init_array_ai_startup_mission"
     ],
     "retail_got": true,
     "external_thumb_functions": [

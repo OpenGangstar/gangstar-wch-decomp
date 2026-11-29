@@ -80,7 +80,8 @@
         ".material_table_3",
         ".material_table_4",
         ".material_table_5",
-        ".material_table_6"
+        ".material_table_6",
+        ".init_array_string_startup_ccustommaterialrenderer_vertex_color_alpha"
     ],
     "retail_got": true,
     "external_thumb_functions": [

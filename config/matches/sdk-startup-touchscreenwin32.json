@@ -145,7 +145,8 @@
         ".win32_receiver_d0",
         ".win32_receiver_d1",
         ".win32_receiver_vtable",
-        ".touchscreen_id_list"
+        ".touchscreen_id_list",
+        ".init_array_sdk_startup_touchscreenwin32"
     ],
     "retail_got": true,
     "dependencies": [

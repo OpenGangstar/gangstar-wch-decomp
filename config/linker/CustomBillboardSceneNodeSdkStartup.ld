@@ -53,3 +53,4 @@ SECTIONS
 ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(SIZEOF(.billboard_on_animate) == 704, "Native CustomBillboardSceneNode OnAnimate extent");
+INCLUDE config/linker/init-array/sdk-startup-custombillboardscenenode.ld

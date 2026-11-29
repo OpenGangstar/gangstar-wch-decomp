@@ -53,3 +53,4 @@ ASSERT(SIZEOF(.ai_startup_storage_11) == 8, "_ZN8gameloft2ai16scripted_vehicleE 
 ASSERT(SIZEOF(.world_vtable) == 16, "World vtable extent");
 ASSERT(SIZEOF(.world_guard) == 4, "World singleton guard extent");
 ASSERT(SIZEOF(.world_storage) == 20, "World singleton extent");
+INCLUDE config/linker/init-array/ai-startup-world.ld

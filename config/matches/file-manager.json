@@ -68,7 +68,8 @@
         ".jni_text_41328c",
         ".jni_text_413298",
         ".jni_text_4132a8",
-        ".wrapper_resource_path"
+        ".wrapper_resource_path",
+        ".init_array_file_manager"
     ],
     "functions": [
         "_ZN11FileManager15_GetNumMappingsEv",

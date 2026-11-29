@@ -74,7 +74,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".billboard_set_color"
+        ".billboard_set_color",
+        ".init_array_sdk_startup_custombillboardscenenode"
     ],
     "retail_got": true,
     "external_thumb_functions": [

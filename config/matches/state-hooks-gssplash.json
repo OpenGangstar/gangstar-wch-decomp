@@ -89,7 +89,8 @@
         ".local_startup_function_1",
         ".local_startup_function_2",
         ".shared_startup_empty_text",
-        ".splash_name"
+        ".splash_name",
+        ".init_array_state_hooks_gssplash"
     ],
     "retail_got": true,
     "external_thumb_functions": [

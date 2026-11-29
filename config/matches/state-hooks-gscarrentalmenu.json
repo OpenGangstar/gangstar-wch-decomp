@@ -279,7 +279,8 @@
         ".script_manager_first_checkpoint",
         ".script_manager_minimap_tracking",
         ".hud_toggle_touch",
-        ".ai_transitions_state_hooks_gscarrentalmenu"
+        ".ai_transitions_state_hooks_gscarrentalmenu",
+        ".init_array_state_hooks_gscarrentalmenu"
     ],
     "retail_got": true,
     "external_thumb_functions": [

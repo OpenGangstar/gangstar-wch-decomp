@@ -132,3 +132,4 @@ INCLUDE config/linker/ApplicationQuitSections.ld
 
 ASSERT(SIZEOF(.application_update) == 108, "Application update section extent");
 ASSERT(SIZEOF(.application_draw) == 272, "Application draw section extent");
+INCLUDE config/linker/init-array/application-helpers.ld

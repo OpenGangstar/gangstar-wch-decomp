@@ -118,7 +118,8 @@
         ".physic_add_collision_shapes",
         ".physic_get_height",
         ".physic_intersect_segment_heightmap",
-        ".ai_transitions_ai_startup_physicattributes"
+        ".ai_transitions_ai_startup_physicattributes",
+        ".init_array_ai_startup_physicattributes"
     ],
     "retail_got": true,
     "external_thumb_functions": [

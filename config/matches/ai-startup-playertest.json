@@ -185,7 +185,8 @@
         ".player_test_move_to",
         ".player_test_attack",
         ".playertest_move",
-        ".ai_transitions_ai_startup_playertest"
+        ".ai_transitions_ai_startup_playertest",
+        ".init_array_ai_startup_playertest"
     ],
     "dependencies": [
         "ai-startup-physicattributes",

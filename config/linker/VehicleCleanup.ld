@@ -349,3 +349,4 @@ ASSERT(SIZEOF(.vehicle_empty_string) == 32, "Vehicle empty string extent");
 
 
 ASSERT(SIZEOF(.vehicle_startup_objects) == 0xcc, "Vehicle startup objects extent");
+INCLUDE config/linker/init-array/vehicle-cleanup.ld

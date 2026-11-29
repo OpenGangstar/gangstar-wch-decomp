@@ -65,3 +65,4 @@ ASSERT(SIZEOF(.ai_startup_storage_11) == 8, "_ZN8gameloft2ai16scripted_vehicleE 
 ASSERT(SIZEOF(.sniper_keyboard_event) == 400, "Sniper keyboard extent");
 ASSERT(SIZEOF(.sniper_keyboard_fov) == 4, "Sniper fov extent");
 ASSERT(SIZEOF(.sniper_keyboard_switch) == 392, "Sniper key table extent");
+INCLUDE config/linker/init-array/ai-startup-snipercontrolhandler.ld

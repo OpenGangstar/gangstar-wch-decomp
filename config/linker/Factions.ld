@@ -20,3 +20,4 @@ SECTIONS
     }
     .verification 0x00600000 : { *retail-got.o(.text) }
 }
+INCLUDE config/linker/init-array/factions.ld

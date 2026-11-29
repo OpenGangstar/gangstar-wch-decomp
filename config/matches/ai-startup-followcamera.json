@@ -65,7 +65,8 @@
         },
         ".follow_camera_facing",
         ".follow_camera_update",
-        ".ai_transitions_ai_startup_followcamera"
+        ".ai_transitions_ai_startup_followcamera",
+        ".init_array_ai_startup_followcamera"
     ],
     "retail_got": true,
     "external_thumb_functions": [

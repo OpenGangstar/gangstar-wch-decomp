@@ -68,3 +68,4 @@ ASSERT(SIZEOF(.rocket_startup_record_7) == 8, "Rocket startup record_7 extent");
 ASSERT(SIZEOF(.rocket_startup_record_8) == 8, "Rocket startup record_8 extent");
 ASSERT(SIZEOF(.rocket_startup_record_9) == 8, "Rocket startup record_9 extent");
 ASSERT(SIZEOF(.rocket_launch) == 744, "Native Rocket launch extent");
+INCLUDE config/linker/init-array/rocket.ld

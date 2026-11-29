@@ -90,3 +90,4 @@ ASSERT(SIZEOF(.loading_background) == 4, "loading background pointer extent");
 
 ASSERT(SIZEOF(.state_instance_guard) == 4, "StateMachine guard extent");
 ASSERT(SIZEOF(.state_instance_storage) == 40, "StateMachine storage extent");
+INCLUDE config/linker/init-array/state-hooks-gsloading.ld

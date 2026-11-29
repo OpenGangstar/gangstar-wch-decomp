@@ -49,3 +49,4 @@ ASSERT(SIZEOF(.fselect) == 32, "native FSelect function and literal extent");
 ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(SIZEOF(.anim_is_over) == 112, "Native AnimObject IsAnimOver extent");
+INCLUDE config/linker/init-array/sdk-startup-animobject.ld

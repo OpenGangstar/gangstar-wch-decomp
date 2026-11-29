@@ -64,7 +64,8 @@
             "offset": 864
         },
         ".button_vtable",
-        ".button_weapon_table"
+        ".button_weapon_table",
+        ".init_array_string_startup_animatedbutton"
     ],
     "retail_got": true,
     "external_thumb_functions": [

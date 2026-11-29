@@ -95,7 +95,8 @@
         ".local_startup_function_1",
         ".local_startup_function_2",
         ".shared_startup_empty_text",
-        ".ai_transitions_state_hooks_gsingamemenu"
+        ".ai_transitions_state_hooks_gsingamemenu",
+        ".init_array_state_hooks_gsingamemenu"
     ],
     "external_thumb_functions": [
         "_ZNK11Application19GetScreenDimensionsERiS0_",

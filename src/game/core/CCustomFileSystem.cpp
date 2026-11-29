@@ -48,6 +48,9 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
 
 extern "C" {
 static void _GLOBAL__I__ZNK17CCustomFileSystem15getAbsolutePathERKN3irr4core6stringIcNS1_12irrAllocatorIcEEEE() __attribute__((used));
+// The unit's static constructor entry: the retail .init_array word
+// (docs/matches/static-constructors.md).
+static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZNK17CCustomFileSystem15getAbsolutePathERKN3irr4core6stringIcNS1_12irrAllocatorIcEEEE;
 static void _GLOBAL__I__ZNK17CCustomFileSystem15getAbsolutePathERKN3irr4core6stringIcNS1_12irrAllocatorIcEEEE()
 {
     __static_initialization_and_destruction_0(1, 65535);

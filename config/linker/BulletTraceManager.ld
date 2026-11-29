@@ -66,3 +66,4 @@ ASSERT(SIZEOF(.bullet_trace_half) == 12, "BulletTraceManager half-vector extent"
 ASSERT(SIZEOF(.bullet_trace_bounds_guard) == 4, "BulletTraceManager box guard extent");
 ASSERT(SIZEOF(.bullet_trace_bounds_storage) == 24, "BulletTraceManager box extent");
 ASSERT(SIZEOF(.bullet_trace_on_animate) == 496, "Native BulletTraceManager OnAnimate extent");
+INCLUDE config/linker/init-array/bullet-trace-manager.ld

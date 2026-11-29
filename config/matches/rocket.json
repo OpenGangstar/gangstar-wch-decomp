@@ -42,7 +42,8 @@
         ".rocket_startup",
         ".rocket_startup_wrapper",
         ".rocket_empty_string",
-        ".ai_transitions_rocket"
+        ".ai_transitions_rocket",
+        ".init_array_rocket"
     ],
     "functions": [
         "_ZN6Rocket6launchEN3irr4core8vector3dIfEE",

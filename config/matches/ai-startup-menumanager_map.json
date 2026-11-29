@@ -68,7 +68,8 @@
         },
         ".map_cleanup",
         ".wanted_cleanup",
-        ".ai_transitions_ai_startup_menumanager_map"
+        ".ai_transitions_ai_startup_menumanager_map",
+        ".init_array_ai_startup_menumanager_map"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -63,7 +63,8 @@
         ".mission_protect_00337ad8",
         ".mission_protect_00337b04",
         ".mission_protect_vtable",
-        ".ai_transitions_ai_startup_missionconditionprotectnpc"
+        ".ai_transitions_ai_startup_missionconditionprotectnpc",
+        ".init_array_ai_startup_missionconditionprotectnpc"
     ],
     "retail_got": true
 }

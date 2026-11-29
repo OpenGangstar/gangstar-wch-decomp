@@ -64,7 +64,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".init_array_sdk_startup_touchscreeniphone"
     ],
     "retail_got": true,
     "external_thumb_functions": [

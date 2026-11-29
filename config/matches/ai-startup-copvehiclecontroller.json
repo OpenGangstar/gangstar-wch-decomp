@@ -65,7 +65,8 @@
         ".cop_vehicle_delete",
         ".cop_vehicle_destroy",
         ".cop_vehicle_vtable",
-        ".ai_transitions_ai_startup_copvehiclecontroller"
+        ".ai_transitions_ai_startup_copvehiclecontroller",
+        ".init_array_ai_startup_copvehiclecontroller"
     ],
     "retail_got": true,
     "external_thumb_functions": [

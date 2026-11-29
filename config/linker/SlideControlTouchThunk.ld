@@ -53,3 +53,4 @@ ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStri
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 
 ASSERT(SIZEOF(.slidecontrol_nonmatching_process) <= 668, "uncredited parent must fit retail span");
+INCLUDE config/linker/init-array/slidecontrol-touch-thunk.ld

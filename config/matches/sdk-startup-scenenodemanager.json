@@ -85,7 +85,8 @@
         ".scene_pool_id",
         ".scene_node_report_strings",
         ".scene_node_reclaim_garbage",
-        ".scene_node_drop"
+        ".scene_node_drop",
+        ".init_array_sdk_startup_scenenodemanager"
     ],
     "retail_got": true,
     "external_thumb_functions": [

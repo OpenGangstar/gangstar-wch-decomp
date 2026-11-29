@@ -118,7 +118,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".shared_startup_empty_text"
+        ".shared_startup_empty_text",
+        ".init_array_hud_element"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -53,7 +53,8 @@
         ".bullet_constructor_c2",
         ".bullet_impact_asset",
         ".bullet_play",
-        ".bullet_render"
+        ".bullet_render",
+        ".init_array_bullet_trace_manager"
     ],
     "functions": [
         "_ZN18BulletTraceManager9OnAnimateEj",

@@ -68,3 +68,4 @@ __aeabi_d2f = 0x001c4310;
 ASSERT(SIZEOF(.preferences_load_apply) == 608, "native LoadAndApply function and alignment region");
 
 ASSERT(SIZEOF(.preferences_load_dispatch) == 32, "native preferences dispatch extent");
+INCLUDE config/linker/init-array/ai-startup-preferences.ld

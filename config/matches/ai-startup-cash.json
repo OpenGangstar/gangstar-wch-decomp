@@ -67,7 +67,8 @@
         },
         ".cash_draw2d",
         ".cash_draw2d_thunk",
-        ".ai_transitions_ai_startup_cash"
+        ".ai_transitions_ai_startup_cash",
+        ".init_array_ai_startup_cash"
     ],
     "retail_got": true,
     "external_thumb_functions": [

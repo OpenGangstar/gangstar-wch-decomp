@@ -72,7 +72,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".billboard_animate_thunk"
+        ".billboard_animate_thunk",
+        ".init_array_custom_billboard_animate_thunk"
     ],
     "retail_got": true,
     "external_thumb_functions": [

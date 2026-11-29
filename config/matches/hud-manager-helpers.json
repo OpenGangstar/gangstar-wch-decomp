@@ -133,7 +133,8 @@
         ".hud_cleanup_3",
         ".hud_cleanup_4",
         ".hud_manager_update",
-        ".ai_transitions_hud_manager_helpers"
+        ".ai_transitions_hud_manager_helpers",
+        ".init_array_hud_manager_helpers"
     ],
     "retail_got": true,
     "external_thumb_functions": [

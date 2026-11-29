@@ -63,3 +63,4 @@ ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStri
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(SIZEOF(.target_marker_guard) == 4, "TargetMarker singleton guard extent");
 ASSERT(SIZEOF(.target_marker_storage) == 28, "TargetMarker singleton storage extent");
+INCLUDE config/linker/init-array/sdk-startup-minimap.ld
