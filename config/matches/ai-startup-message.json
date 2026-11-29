@@ -65,7 +65,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".ai_transitions_ai_startup_message"
+        ".ai_transitions_ai_startup_message",
+        ".init_array_ai_startup_message"
     ],
     "retail_got": true,
     "external_thumb_functions": [

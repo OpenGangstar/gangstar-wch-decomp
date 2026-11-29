@@ -79,7 +79,8 @@
             "offset": 864
         },
         ".lod_mesh_transformed",
-        ".lod_compute_level"
+        ".lod_compute_level",
+        ".init_array_sdk_startup_lodscenenode"
     ],
     "retail_got": true,
     "external_thumb_functions": [

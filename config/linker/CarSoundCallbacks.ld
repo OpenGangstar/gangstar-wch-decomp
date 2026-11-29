@@ -75,3 +75,4 @@ SECTIONS
 }
 
 ASSERT(SIZEOF(.car_sounds_add_turbo)==464,"native CarSounds AddTurboSounds extent");
+INCLUDE config/linker/init-array/car-sound-callbacks.ld

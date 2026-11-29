@@ -35,3 +35,4 @@ ASSERT(SIZEOF(.hud_empty_string) == 32, "HudElement string storage extent");
 ASSERT(SIZEOF(.hud_half_vector) == 12, "HudElement half-vector storage extent");
 ASSERT(SIZEOF(.module_startup_hit_warning_storage_0) == 32, "hit-warning _ZN3irr5scene6quake315irrEmptyStringcE extent");
 ASSERT(SIZEOF(.module_startup_hit_warning_storage_1) == 12, "hit-warning _ZN3irr2ps5vHalfE extent");
+INCLUDE config/linker/init-array/hit-warning.ld

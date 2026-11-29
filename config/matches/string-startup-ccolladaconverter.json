@@ -47,7 +47,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".init_array_string_startup_ccolladaconverter"
     ],
     "retail_got": true
 }

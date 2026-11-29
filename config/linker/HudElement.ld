@@ -15,3 +15,4 @@ SECTIONS
 }
 ASSERT(SIZEOF(.hud_empty_string) == 32, "HudElement string storage extent");
 ASSERT(SIZEOF(.hud_half_vector) == 12, "HudElement half-vector storage extent");
+INCLUDE config/linker/init-array/hud-element.ld

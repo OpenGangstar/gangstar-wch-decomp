@@ -41,7 +41,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".init_array_vector_startup_pbehaviormodel"
     ],
     "retail_got": true
 }

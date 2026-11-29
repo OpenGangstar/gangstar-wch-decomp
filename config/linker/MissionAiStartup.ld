@@ -90,3 +90,4 @@ ASSERT(ADDR(.mission_constructor)==0x003360c0,"Mission ctor native start");
 ASSERT(SIZEOF(.mission_constructor)==128,"Mission ctor native128 extent");
 ASSERT(ADDR(.mission_constructor)+SIZEOF(.mission_constructor)==0x00336140,"Mission ctor actual next compiled neighbor");
 ASSERT(SIZEOF(.mission_message) == 120, "Mission::message native span");
+INCLUDE config/linker/init-array/ai-startup-mission.ld

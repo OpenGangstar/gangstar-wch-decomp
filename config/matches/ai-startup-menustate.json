@@ -465,7 +465,8 @@
         ".service_weapon_shop_refresh",
         ".menu_state_on_event",
         ".option_game_settings_notify",
-        ".ai_transitions_ai_startup_menustate"
+        ".ai_transitions_ai_startup_menustate",
+        ".init_array_ai_startup_menustate"
     ],
     "retail_got": true,
     "external_thumb_functions": [

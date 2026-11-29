@@ -59,7 +59,8 @@
             "offset": 864
         },
         ".bar_vtable",
-        ".ai_transitions_ai_startup_carbar"
+        ".ai_transitions_ai_startup_carbar",
+        ".init_array_ai_startup_carbar"
     ],
     "retail_got": true,
     "external_thumb_functions": [

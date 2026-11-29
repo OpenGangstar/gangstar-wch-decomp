@@ -126,7 +126,8 @@
         ".asprite_get_frame_rect",
         ".asprite_anim_index",
         ".asprite_paint_fmodule",
-        ".asprite_anim_duration"
+        ".asprite_anim_duration",
+        ".init_array_asprite_startup"
     ],
     "retail_got": true,
     "external_thumb_functions": [

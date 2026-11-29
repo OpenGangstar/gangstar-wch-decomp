@@ -41,7 +41,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".init_array_vector_startup_particlesystem"
     ],
     "retail_got": true
 }

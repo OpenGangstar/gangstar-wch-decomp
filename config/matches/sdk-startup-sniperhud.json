@@ -54,7 +54,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".sdk_startup_sniperhud_vtable"
+        ".sdk_startup_sniperhud_vtable",
+        ".init_array_sdk_startup_sniperhud"
     ],
     "retail_got": true,
     "external_thumb_functions": []

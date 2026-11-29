@@ -148,7 +148,8 @@
         ".car_sounds_add_turbo",
         ".car_sounds_update_on",
         ".car_sounds_update_off",
-        ".car_sounds_update_turbo"
+        ".car_sounds_update_turbo",
+        ".init_array_car_sound_callbacks"
     ],
     "retail_got": true,
     "external_thumb_functions": []

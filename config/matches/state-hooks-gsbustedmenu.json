@@ -350,7 +350,8 @@
         ".script_manager_first_checkpoint",
         ".script_manager_minimap_tracking",
         ".hud_toggle_touch",
-        ".ai_transitions_state_hooks_gsbustedmenu"
+        ".ai_transitions_state_hooks_gsbustedmenu",
+        ".init_array_state_hooks_gsbustedmenu"
     ],
     "retail_got": true,
     "source_first": true,

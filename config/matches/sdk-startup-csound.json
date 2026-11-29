@@ -101,7 +101,8 @@
         ".csound_function_21",
         ".csound_function_22",
         ".csound_function_23",
-        ".csound_vtable"
+        ".csound_vtable",
+        ".init_array_sdk_startup_csound"
     ],
     "retail_got": true
 }

@@ -28,3 +28,4 @@ SECTIONS
     .csounddata_pool_3 0x00350c98 : { *string-startup-csounddata.o(.text._ZN14CSoundDataPoolC1Eii .text._ZN14CSoundDataPoolC2Eii) }
 }
 ASSERT(SIZEOF(.string_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
+INCLUDE config/linker/init-array/string-startup-csounddata.ld

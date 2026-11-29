@@ -69,7 +69,8 @@
         ".manager_startup_initialization",
         ".manager_startup_wrapper",
         ".shared_startup_empty_text",
-        ".ai_transitions_weapon_manager"
+        ".ai_transitions_weapon_manager",
+        ".init_array_weapon_manager"
     ],
     "functions": [
         "_ZN13WeaponManager13unlimitedAmmoEb",

@@ -63,7 +63,8 @@
         ".mission_photo_0033767c",
         ".mission_photo_vtable",
         ".mission_photo_format",
-        ".ai_transitions_ai_startup_missionconditionphotographquickly"
+        ".ai_transitions_ai_startup_missionconditionphotographquickly",
+        ".init_array_ai_startup_missionconditionphotographquickly"
     ],
     "retail_got": true,
     "external_thumb_functions": [

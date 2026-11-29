@@ -73,7 +73,8 @@
         ".csounddata_pool_0",
         ".csounddata_pool_1",
         ".csounddata_pool_2",
-        ".csounddata_pool_3"
+        ".csounddata_pool_3",
+        ".init_array_string_startup_csounddata"
     ],
     "retail_got": true
 }

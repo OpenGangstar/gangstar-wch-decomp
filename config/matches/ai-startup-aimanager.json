@@ -75,7 +75,8 @@
         ".ai_add_npc_table",
         ".ai_add_invalid_text",
         ".ai_add_vehicle",
-        ".ai_transitions_ai_startup_aimanager"
+        ".ai_transitions_ai_startup_aimanager",
+        ".init_array_ai_startup_aimanager"
     ],
     "retail_got": true,
     "external_thumb_functions": [

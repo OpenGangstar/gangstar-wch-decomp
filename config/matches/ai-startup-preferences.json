@@ -68,7 +68,8 @@
         ".orientation_blockint_d1",
         ".preferences_load_apply",
         ".preferences_load_dispatch",
-        ".ai_transitions_ai_startup_preferences"
+        ".ai_transitions_ai_startup_preferences",
+        ".init_array_ai_startup_preferences"
     ],
     "external_thumb_functions": [
         "_ZN11PersistenceD1Ev",

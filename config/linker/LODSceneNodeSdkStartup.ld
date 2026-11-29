@@ -65,3 +65,4 @@ ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStri
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 
 ASSERT(SIZEOF(.lod_mesh_transformed) == 84, "native LOD transformed helper span");
+INCLUDE config/linker/init-array/sdk-startup-lodscenenode.ld

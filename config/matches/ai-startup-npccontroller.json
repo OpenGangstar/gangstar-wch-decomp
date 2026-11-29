@@ -61,7 +61,8 @@
             "offset": 864
         },
         ".npc_event_function",
-        ".ai_transitions_ai_startup_npccontroller"
+        ".ai_transitions_ai_startup_npccontroller",
+        ".init_array_ai_startup_npccontroller"
     ],
     "retail_got": true
 }

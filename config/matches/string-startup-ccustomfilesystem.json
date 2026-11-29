@@ -74,7 +74,8 @@
         ".file_system_table_0",
         ".file_system_table_1",
         ".file_system_table_2",
-        ".file_system_table_3"
+        ".file_system_table_3",
+        ".init_array_string_startup_ccustomfilesystem"
     ],
     "retail_got": true,
     "external_thumb_functions": [

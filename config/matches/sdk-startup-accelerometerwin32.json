@@ -61,7 +61,8 @@
             "offset": 864
         },
         ".accelerometer_win32_on_event",
-        ".accelerometer_win32_on_event_thunk"
+        ".accelerometer_win32_on_event_thunk",
+        ".init_array_sdk_startup_accelerometerwin32"
     ],
     "retail_got": true,
     "external_thumb_functions": [

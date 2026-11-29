@@ -61,3 +61,4 @@ ASSERT(SIZEOF(.scene_manager_instance_guard) == 4, "SceneNodeManager singleton g
 ASSERT(SIZEOF(.scene_manager_instance_storage) == 0x42c, "SceneNodeManager singleton storage extent");
 
 ASSERT(SIZEOF(.scene_pool_id)<=68,"native getPoolID span");
+INCLUDE config/linker/init-array/sdk-startup-scenenodemanager.ld

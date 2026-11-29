@@ -64,7 +64,8 @@
             "offset": 864
         },
         ".wanted_cleanup",
-        ".wanted_meter_update"
+        ".wanted_meter_update",
+        ".init_array_sdk_startup_wantedmeter"
     ],
     "retail_got": true,
     "external_thumb_functions": [

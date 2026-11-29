@@ -97,7 +97,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".init_array_irrlicht_allocator"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -93,7 +93,8 @@
         ".local_startup_function_0",
         ".local_startup_function_1",
         ".local_startup_function_2",
-        ".shared_startup_empty_text"
+        ".shared_startup_empty_text",
+        ".init_array_state_hooks_gsgameloftlogo"
     ],
     "retail_got": true
 }

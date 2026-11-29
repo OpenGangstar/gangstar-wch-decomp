@@ -57,7 +57,8 @@
             "offset": 864
         },
         ".ihud_vtable",
-        ".sdk_startup_ccamerahud_vtable"
+        ".sdk_startup_ccamerahud_vtable",
+        ".init_array_sdk_startup_ccamerahud"
     ],
     "retail_got": true,
     "external_thumb_functions": []

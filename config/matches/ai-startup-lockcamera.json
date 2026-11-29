@@ -61,7 +61,8 @@
         },
         ".lock_camera_init",
         ".lock_camera_update",
-        ".ai_transitions_ai_startup_lockcamera"
+        ".ai_transitions_ai_startup_lockcamera",
+        ".init_array_ai_startup_lockcamera"
     ],
     "retail_got": true,
     "external_thumb_functions": [

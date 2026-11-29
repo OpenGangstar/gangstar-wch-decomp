@@ -116,3 +116,4 @@ ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(ADDR(.soundmanager_ctor)==0x00353524,"SoundManager ctor native start");
 ASSERT(SIZEOF(.soundmanager_ctor)==680,"SoundManager ctor native680 extent");
 ASSERT(ADDR(.soundmanager_ctor)+SIZEOF(.soundmanager_ctor)==0x003537cc,"SoundManager ctor next native neighbor");
+INCLUDE config/linker/init-array/sdk-startup-soundmanager.ld

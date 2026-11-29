@@ -424,7 +424,8 @@
         ".application_draw",
         ".application_init_iphone",
         ".application_ctor",
-        ".ai_transitions_state_hooks_gsfade"
+        ".ai_transitions_state_hooks_gsfade",
+        ".init_array_state_hooks_gsfade"
     ],
     "retail_got": true,
     "source_first": true,

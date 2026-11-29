@@ -30,3 +30,4 @@ SECTIONS
     .radio_function_3 0x003521d4 : { *string-startup-radiostationcontroller.o(.text._ZN7Structs12RadioStation4ReadER10DataStream) }
 }
 ASSERT(SIZEOF(.string_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
+INCLUDE config/linker/init-array/string-startup-radiostationcontroller.ld

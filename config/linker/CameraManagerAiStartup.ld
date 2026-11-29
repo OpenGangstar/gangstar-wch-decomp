@@ -89,3 +89,4 @@ ASSERT(SIZEOF(.ai_startup_storage_10) == 8, "_ZN8gameloft2ai5guardE extent");
 ASSERT(SIZEOF(.ai_startup_storage_11) == 8, "_ZN8gameloft2ai16scripted_vehicleE extent");
 
 ASSERT(SIZEOF(.touchable_vtable) == 24, "ITouchable vtable extent");
+INCLUDE config/linker/init-array/ai-startup-cameramanager.ld

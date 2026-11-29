@@ -62,7 +62,8 @@
         },
         ".map_path0",
         ".map_path1",
-        ".map_draw"
+        ".map_draw",
+        ".init_array_sdk_startup_map"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -350,7 +350,8 @@
         ".script_manager_minimap_tracking",
         ".hud_toggle_touch",
         ".repair_draw2d",
-        ".ai_transitions_state_hooks_gscarrepairmenu"
+        ".ai_transitions_state_hooks_gscarrepairmenu",
+        ".init_array_state_hooks_gscarrepairmenu"
     ],
     "retail_got": true,
     "source_first": true,

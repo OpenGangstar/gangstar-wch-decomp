@@ -89,7 +89,8 @@
         ".map_cleanup",
         ".wanted_cleanup",
         ".minimap_constructor",
-        ".minimap_xyoffset"
+        ".minimap_xyoffset",
+        ".init_array_sdk_startup_minimap"
     ],
     "retail_got": true,
     "external_thumb_functions": [

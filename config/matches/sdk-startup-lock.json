@@ -59,7 +59,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".lock_render"
+        ".lock_render",
+        ".init_array_sdk_startup_lock"
     ],
     "retail_got": true,
     "external_thumb_functions": [

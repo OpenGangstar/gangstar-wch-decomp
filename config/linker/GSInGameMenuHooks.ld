@@ -78,3 +78,4 @@ ASSERT(SIZEOF(.local_startup_storage_10) == 8, "_ZN8gameloft2ai5guardE extent");
 ASSERT(SIZEOF(.local_startup_storage_11) == 8, "_ZN8gameloft2ai16scripted_vehicleE extent");
 ASSERT(SIZEOF(.gsingame_skip_fade_in_flag) == 1, "GSInGameMenu fade flag extent");
 ASSERT(SIZEOF(.gsingamemenu_update) == 352, "Native _ZN12GSInGameMenu6updateEP12StateMachine extent");
+INCLUDE config/linker/init-array/state-hooks-gsingamemenu.ld

@@ -101,6 +101,25 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(anonymous_kind(b"\x00\x00"), "literal")
         self.assertEqual([address_alignment(a) for a in (8, 12, 6, 7)], [8, 4, 2, 1])
 
+    def test_unnamed_ranges_split_into_literals(self):
+        from tools.data_catalogue import split_anonymous
+
+        data = b"car_exit\x00\x00\x00\x00" + b"open\x00\x00\x00\x00" + b"\x01\x00\x00\x00\x02\x00\x00\x00"
+        self.assertEqual(split_anonymous(data),
+                         [(0, 12, "string"), (12, 20, "string"), (20, 28, "literal")])
+        self.assertEqual(split_anonymous(b"\x00\x00\x80\x3f"), [(0, 4, "literal")])
+        self.assertEqual(sum(e - b for b, e, _ in split_anonymous(data)), len(data))
+
+    def test_verified_anonymous_bytes_belong_to_the_emitting_source(self):
+        rows = [item(0x100, 8, owner="AnimObject.cpp"), item(0x108, 8, owner="AnimObject.cpp")]
+        rows[1].symbol = "named"
+        pieces = [Piece("sprite", ".rodata.str1.4", 0x100, 16, False, True)]
+        files = ({"ASpriteData.cpp": "game", "AnimObject.cpp": "game"},
+                 {"ASpriteData.cpp": "rendering", "AnimObject.cpp": "characters"})
+        apply_verification(rows, pieces, {}, {"sprite": "ASpriteData.cpp"}, files)
+        self.assertEqual((rows[0].owner, rows[0].area), ("ASpriteData.cpp", "rendering"))
+        self.assertEqual(rows[1].owner, "AnimObject.cpp")  # named objects keep their owner
+
     def test_library_named_object_in_a_game_file_is_library_data(self):
         from tools.data_catalogue import row_origin
 

@@ -25,3 +25,4 @@ SECTIONS
     .verification 0x00600000 : { *retail-got.o(.text) }
 }
 ASSERT(SIZEOF(.local_string) == 32, "local string extent");
+INCLUDE config/linker/init-array/irrlicht-allocator.ld

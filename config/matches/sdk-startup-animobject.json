@@ -86,7 +86,8 @@
             "offset": 864
         },
         ".anim_bounds",
-        ".anim_empty_bounds"
+        ".anim_empty_bounds",
+        ".init_array_sdk_startup_animobject"
     ],
     "retail_got": true,
     "external_thumb_functions": [

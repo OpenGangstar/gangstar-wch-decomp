@@ -29,3 +29,4 @@ SECTIONS
 ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(SIZEOF(.retro_draw2d) == 332, "Native RetroEffect draw2d extent");
+INCLUDE config/linker/init-array/sdk-startup-retroeffect.ld

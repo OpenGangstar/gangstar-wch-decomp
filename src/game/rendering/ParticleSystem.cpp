@@ -21,6 +21,9 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
 // Symbol-name metadata preserves the original punctuation; this emits no instructions.
 extern "C" {
 static void localStartupWrapper() __asm__("_GLOBAL__I_.._GangstarAndroid_.._lib_Irrlicht_source_Irrlicht_particlesystem_scr_ParticleSystem.cpp_8D2A3925_8D00650B") __attribute__((used));
+// The unit's static constructor entry: the retail .init_array word
+// (docs/matches/static-constructors.md).
+static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = localStartupWrapper;
 static void localStartupWrapper()
 {
     __static_initialization_and_destruction_0(1, 65535);

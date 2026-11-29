@@ -62,7 +62,8 @@
         ".stay_within_00338570",
         ".stay_within_003385d8",
         ".stay_within_vtable",
-        ".ai_transitions_ai_startup_missionconditionstaywithin"
+        ".ai_transitions_ai_startup_missionconditionstaywithin",
+        ".init_array_ai_startup_missionconditionstaywithin"
     ],
     "retail_got": true,
     "external_thumb_functions": [

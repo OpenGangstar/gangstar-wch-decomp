@@ -69,7 +69,8 @@
         ".sniper_keyboard_event",
         ".sniper_keyboard_fov",
         ".sniper_keyboard_switch",
-        ".ai_transitions_ai_startup_snipercontrolhandler"
+        ".ai_transitions_ai_startup_snipercontrolhandler",
+        ".init_array_ai_startup_snipercontrolhandler"
     ],
     "retail_got": true,
     "external_thumb_functions": [

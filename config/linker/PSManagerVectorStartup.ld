@@ -10,3 +10,4 @@ SECTIONS
     .verification 0x00600000 : { *retail-got.o(.text) }
 }
 ASSERT(SIZEOF(.vector_startup_storage) == 12, "local half-vector extent");
+INCLUDE config/linker/init-array/vector-startup-psmanager.ld

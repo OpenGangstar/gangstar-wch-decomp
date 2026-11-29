@@ -348,10 +348,6 @@ static void __tcf_3() __attribute__((used));
 }
 
 #include "../ai/AITransitionTables.h"
-// Declaration pad: keeps the compiler's allocation order identical to
-// the unit's matched layout after the transition tables
-// (docs/matches/ai-transition-tables.md).
-enum { WCH_TRANS_PAD0 };
 
 extern void* __dso_handle;
 extern "C" {
@@ -395,6 +391,9 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
 
 extern "C" {
 static void _GLOBAL__I__ZN16PhysicAttributes11s_neighborsE() __attribute__((used));
+// The unit's static constructor entry: the retail .init_array word
+// (docs/matches/static-constructors.md).
+static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN16PhysicAttributes11s_neighborsE;
 static void _GLOBAL__I__ZN16PhysicAttributes11s_neighborsE()
 {
     __static_initialization_and_destruction_0(1, 65535);

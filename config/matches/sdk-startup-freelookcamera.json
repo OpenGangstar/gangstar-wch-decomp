@@ -24,7 +24,9 @@
         "-meabi=4"
     ],
     "source": "src/game/core/FreeLookCamera.cpp",
-    "dependencies": ["string-startup-camera"],
+    "dependencies": [
+        "string-startup-camera"
+    ],
     "linker_script": "config/linker/FreeLookCameraSdkStartup.ld",
     "functions": [
         "_ZN14FreeLookCamera4initEP11LevelObjecti",
@@ -60,7 +62,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".init_array_sdk_startup_freelookcamera"
     ],
     "retail_got": true
 }

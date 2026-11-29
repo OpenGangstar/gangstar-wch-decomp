@@ -73,7 +73,8 @@
             "offset": 864
         },
         ".state_machine_cleanup",
-        ".ai_transitions_ai_startup_shop"
+        ".ai_transitions_ai_startup_shop",
+        ".init_array_ai_startup_shop"
     ],
     "retail_got": true,
     "external_thumb_functions": [

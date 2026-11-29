@@ -36,3 +36,4 @@ SECTIONS
     .verification 0x00600000 : { *retail-got.o(.text) }
 }
 ASSERT(SIZEOF(.string_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
+INCLUDE config/linker/init-array/string-startup-ccustommaterialrenderer_vertex_color_alpha.ld

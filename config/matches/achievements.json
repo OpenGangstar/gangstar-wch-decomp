@@ -179,7 +179,8 @@
         ".achievement_init",
         ".achievement_rule_eval",
         ".achievement_rule_switch",
-        ".ai_transitions_achievements"
+        ".ai_transitions_achievements",
+        ".init_array_achievements"
     ],
     "external_thumb_functions": [
         "_ZNK4Item5getIdEv",

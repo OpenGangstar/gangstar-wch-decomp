@@ -72,7 +72,8 @@
         ".vehicle_controller_next_point",
         ".vehicle_switch_table",
         ".vehicle_controller_on_event",
-        ".ai_transitions_ai_startup_vehiclecontroller"
+        ".ai_transitions_ai_startup_vehiclecontroller",
+        ".init_array_ai_startup_vehiclecontroller"
     ],
     "retail_got": true,
     "external_thumb_functions": [

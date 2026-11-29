@@ -45,3 +45,4 @@ ASSERT(SIZEOF(.ai_startup_storage_10) == 8, "_ZN8gameloft2ai16scripted_vehicleE 
 ASSERT(SIZEOF(.ai_startup_storage_11) == 12, "_ZN3irr2ps5vHalfE extent");
 
 INCLUDE config/linker/PlayerEventSections.ld
+INCLUDE config/linker/init-array/ai-startup-civagressivecontroller.ld

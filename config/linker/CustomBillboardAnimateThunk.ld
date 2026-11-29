@@ -55,3 +55,4 @@ ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 
 ASSERT(SIZEOF(.billboard_animate_thunk)==20,"native ARM thunk span");
 ASSERT(SIZEOF(.billboard_nonmatching_animate)<=704,"uncredited parent must fit native span");
+INCLUDE config/linker/init-array/custom-billboard-animate-thunk.ld

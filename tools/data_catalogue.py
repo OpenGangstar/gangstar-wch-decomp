@@ -149,6 +149,36 @@ def anonymous_kind(data: bytes) -> str:
     return "literal"
 
 
+def split_anonymous(data: bytes) -> list[tuple[int, int, str]]:
+    """Split an unnamed range into string literals and binary literals.
+
+    A chunk ends after a run of NULs that is followed by more data. Each
+    chunk that is a NUL-terminated string is its own row (one literal, with
+    its alignment padding); adjacent binary chunks stay together.
+    """
+    chunks, start, index = [], 0, 0
+    while index < len(data):
+        if data[index] == 0:
+            end = index
+            while end < len(data) and data[end] == 0:
+                end += 1
+            if end < len(data):
+                chunks.append((start, end))
+                start = end
+            index = end
+        else:
+            index += 1
+    chunks.append((start, len(data)))
+    rows: list[tuple[int, int, str]] = []
+    for begin, end in chunks:
+        kind = anonymous_kind(data[begin:end])
+        if kind == "literal" and rows and rows[-1][2] == "literal":
+            rows[-1] = (rows[-1][0], end, "literal")
+        else:
+            rows.append((begin, end, kind))
+    return rows
+
+
 def retail_relocations(elf: ElfFile) -> dict[int, tuple[int, str]]:
     """Retail dynamic relocations: address -> (type, symbol name or '')."""
     dynsym = [s for s in elf.symbols if s.table == ".dynsym"]
@@ -273,10 +303,10 @@ def collect_items(elf: ElfFile) -> list[DataItem]:
             if (stop - start < MAX_PADDING and not any(data)
                     and stop % address_alignment(stop) == 0 and stop != start
                     and any(s == stop for s, _ in outer)):
-                kind = "padding"
-            else:
-                kind = anonymous_kind(data)
-            items.append(DataItem(start, stop - start, name, kind, owner_at(start)))
+                items.append(DataItem(start, stop - start, name, "padding", owner_at(start)))
+                continue
+            for offset, end, kind in split_anonymous(data):
+                items.append(DataItem(start + offset, end - offset, name, kind, owner_at(start)))
 
     # As for functions, the scope of a class member names the file that
     # defines it, which is exact where it applies; it wins over the anchor.
@@ -452,8 +482,9 @@ def verify_units(retail: ElfFile, build_root: Path) -> tuple[list[Piece], dict[s
 
 def apply_verification(items: list[DataItem], pieces: list[Piece],
                        absolute: dict[str, list[tuple[int, str]]],
-                       unit_sources: dict[str, str]) -> None:
-    """Set status, link and evidence from the verified pieces."""
+                       unit_sources: dict[str, str],
+                       files: tuple[dict[str, str], dict[str, str]] | None = None) -> None:
+    """Set status, link and evidence (and anonymous ownership) from the pieces."""
     verified = sorted((p.address, p.address + p.size, p.unit) for p in pieces if p.verified)
     starts = [v[0] for v in verified]
     for item in items:
@@ -473,6 +504,19 @@ def apply_verification(items: list[DataItem], pieces: list[Piece],
         if cursor >= item.end:
             item.status = "matched"
             item.evidence = sorted(units)
+    # Merged string sections carry no local symbols, so an anonymous row can
+    # sit after the wrong object's last anchor. When one game source's
+    # compiled object emitted the row's exact bytes at its retail address,
+    # that source owns it.
+    if files is not None:
+        file_origin, file_area = files
+        for item in items:
+            if item.status != "matched" or item.symbol != "-":
+                continue
+            sources = {unit_sources.get(unit) for unit in item.evidence}
+            source = sources.pop() if len(sources) == 1 else None
+            if source and source != item.owner and file_origin.get(source) == "game":
+                item.owner, item.area = source, file_area.get(source, item.area)
     by_source = defaultdict(list)
     for unit, source in unit_sources.items():
         by_source[source].append(unit)
@@ -515,7 +559,7 @@ def main(argv: list[str] | None = None) -> int:
     elf, _ = load_base_library(args.baselib)
     items = collect_items(elf)
     pieces, absolute = verify_units(elf, args.build_root)
-    apply_verification(items, pieces, absolute, unit_source_files())
+    apply_verification(items, pieces, absolute, unit_source_files(), file_origins(elf))
     write_tsv(args.output, HEADER, rows(items))
 
     failed = [p for p in pieces if not p.verified]

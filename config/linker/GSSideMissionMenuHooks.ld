@@ -72,3 +72,4 @@ ASSERT(SIZEOF(.local_startup_storage_10) == 8, "_ZN8gameloft2ai5guardE extent");
 ASSERT(SIZEOF(.local_startup_storage_11) == 8, "_ZN8gameloft2ai16scripted_vehicleE extent");
 ASSERT(SIZEOF(.state_instance_guard) == 4, "StateMachine guard extent");
 ASSERT(SIZEOF(.state_instance_storage) == 40, "StateMachine storage extent");
+INCLUDE config/linker/init-array/state-hooks-gssidemissionmenu.ld

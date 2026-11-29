@@ -339,7 +339,8 @@
         ".gs_update_visibility",
         ".gs_oct_tree_node_ctor",
         ".gs_create_static_bodies",
-        ".ai_transitions_gs3d_stuff"
+        ".ai_transitions_gs3d_stuff",
+        ".init_array_gs3d_stuff"
     ],
     "external_thumb_functions": [
         "_ZN12LODSceneNode6addLODEPN3irr5scene10ISceneNodeEf",

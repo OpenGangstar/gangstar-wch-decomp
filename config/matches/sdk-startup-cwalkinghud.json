@@ -63,7 +63,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".sdk_startup_cwalkinghud_vtable"
+        ".sdk_startup_cwalkinghud_vtable",
+        ".init_array_sdk_startup_cwalkinghud"
     ],
     "retail_got": true,
     "external_thumb_functions": []

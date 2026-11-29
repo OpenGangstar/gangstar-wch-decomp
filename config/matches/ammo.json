@@ -87,7 +87,8 @@
             "offset": 864
         },
         ".shared_startup_empty_text",
-        ".ai_transitions_ammo"
+        ".ai_transitions_ammo",
+        ".init_array_ammo"
     ],
     "functions": [
         "_ZN4Ammo9setWeaponEP6Weapon",

@@ -61,7 +61,8 @@
         ".mission_bomb_00337ba8",
         ".mission_bomb_00337bc8",
         ".mission_bomb_vtable",
-        ".ai_transitions_ai_startup_missionconditionsetusupthebomb"
+        ".ai_transitions_ai_startup_missionconditionsetusupthebomb",
+        ".init_array_ai_startup_missionconditionsetusupthebomb"
     ],
     "retail_got": true,
     "external_thumb_functions": [

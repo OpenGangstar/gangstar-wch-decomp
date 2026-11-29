@@ -32,3 +32,4 @@ SECTIONS
 ASSERT(SIZEOF(.string_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStringcE extent");
 ASSERT(SIZEOF(.trail_render) == 56, "Native TrailMgr Render extent");
 ASSERT(SIZEOF(.trail_alloc_list) == 156, "Native TrailMgr AllocTrailList extent with alignment padding");
+INCLUDE config/linker/init-array/string-startup-trailmgr.ld

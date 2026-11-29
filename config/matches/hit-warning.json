@@ -83,7 +83,8 @@
         ".module_startup_hit_warning_function_0",
         ".module_startup_hit_warning_function_1",
         ".module_startup_hit_warning_function_2",
-        ".shared_startup_empty_text"
+        ".shared_startup_empty_text",
+        ".init_array_hit_warning"
     ],
     "functions": [
         "_ZN10HitWarning6updateEd",

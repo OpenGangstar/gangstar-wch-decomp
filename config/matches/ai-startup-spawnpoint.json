@@ -90,7 +90,8 @@
         ".ai_manager_cleanup",
         ".spawn_point_load",
         ".spawn_point_create_all_instances",
-        ".ai_transitions_ai_startup_spawnpoint"
+        ".ai_transitions_ai_startup_spawnpoint",
+        ".init_array_ai_startup_spawnpoint"
     ],
     "retail_got": true,
     "external_thumb_functions": [

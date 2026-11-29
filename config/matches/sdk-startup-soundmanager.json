@@ -198,7 +198,8 @@
         ".musicSoundPrefix",
         ".swavSuffix",
         ".wavSuffix",
-        ".sound_end_cutscene"
+        ".sound_end_cutscene",
+        ".init_array_sdk_startup_soundmanager"
     ],
     "retail_got": true,
     "external_thumb_functions": [

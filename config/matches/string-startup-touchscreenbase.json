@@ -215,7 +215,8 @@
         ".touchscreen_base_updatable_vtable",
         ".touchscreen_base_updatable_delete",
         ".touchscreen_base_updatable_destructor",
-        ".touchscreen_id_list"
+        ".touchscreen_id_list",
+        ".init_array_string_startup_touchscreenbase"
     ],
     "retail_got": true,
     "external_thumb_functions": [

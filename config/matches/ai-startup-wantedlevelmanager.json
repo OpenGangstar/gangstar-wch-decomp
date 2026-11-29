@@ -96,7 +96,8 @@
         ".wanted_footRemoved",
         ".wanted_carArrived",
         ".wanted_footArrived",
-        ".ai_transitions_ai_startup_wantedlevelmanager"
+        ".ai_transitions_ai_startup_wantedlevelmanager",
+        ".init_array_ai_startup_wantedlevelmanager"
     ],
     "retail_got": true,
     "external_thumb_functions": [

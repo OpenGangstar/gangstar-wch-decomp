@@ -108,7 +108,8 @@
         ".event_delete",
         ".event_destructor",
         ".event_vtable",
-        ".accelerometer_calc_angles"
+        ".accelerometer_calc_angles",
+        ".init_array_sdk_startup_accelerometerbase"
     ],
     "retail_got": true,
     "external_thumb_functions": [

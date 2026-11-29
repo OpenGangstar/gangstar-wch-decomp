@@ -66,7 +66,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".ai_transitions_ai_startup_checkpoint"
+        ".ai_transitions_ai_startup_checkpoint",
+        ".init_array_ai_startup_checkpoint"
     ],
     "retail_got": true,
     "external_thumb_functions": [

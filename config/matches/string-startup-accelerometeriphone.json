@@ -76,7 +76,8 @@
         ".accelerometer_constructor",
         ".accelerometer_delete",
         ".accelerometer_destructor",
-        ".accelerometer_vtable"
+        ".accelerometer_vtable",
+        ".init_array_string_startup_accelerometeriphone"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -178,7 +178,8 @@
         ".analog_stick_vtable",
         ".stick_touch",
         ".stick_touch_thunk",
-        ".stick_touch_string"
+        ".stick_touch_string",
+        ".init_array_sdk_startup_analogstick"
     ],
     "retail_got": true,
     "external_thumb_functions": [

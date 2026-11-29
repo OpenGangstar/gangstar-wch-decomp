@@ -71,7 +71,8 @@
         },
         ".wheel_constructor",
         ".wheel_process_touch",
-        ".wheel_process_touch_thunk"
+        ".wheel_process_touch_thunk",
+        ".init_array_sdk_startup_wheel"
     ],
     "retail_got": true,
     "external_thumb_functions": [

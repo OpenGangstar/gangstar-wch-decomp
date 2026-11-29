@@ -57,3 +57,4 @@ ASSERT(SIZEOF(.ammo_storage_record_9) == 8, "Ammo record_9 extent");
 
 ASSERT(SIZEOF(.hud_empty_string) == 32, "HudElement string storage extent");
 ASSERT(SIZEOF(.hud_half_vector) == 12, "HudElement half-vector storage extent");
+INCLUDE config/linker/init-array/ammo.ld

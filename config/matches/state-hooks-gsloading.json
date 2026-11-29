@@ -106,7 +106,8 @@
         ".shared_startup_empty_text",
         ".state_instance",
         ".state_instance_cleanup",
-        ".ai_transitions_state_hooks_gsloading"
+        ".ai_transitions_state_hooks_gsloading",
+        ".init_array_state_hooks_gsloading"
     ],
     "retail_got": true,
     "external_thumb_functions": [

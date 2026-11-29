@@ -395,7 +395,8 @@
         ".vehicle_process_ai_flags",
         ".vehicle_is_door_clear",
         ".vehicle_step",
-        ".ai_transitions_vehicle_cleanup"
+        ".ai_transitions_vehicle_cleanup",
+        ".init_array_vehicle_cleanup"
     ],
     "retail_got": true,
     "external_thumb_functions": [
