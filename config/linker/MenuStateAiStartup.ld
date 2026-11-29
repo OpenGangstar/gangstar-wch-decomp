@@ -21,16 +21,7 @@ __aeabi_d2iz = 0x001c4844;
 _ZN23retail_achievement_menu5iconsE = 0x0047b1a0;
 strcmp = 0x001c4658;
 __aeabi_atexit = 0x001c494c;
-_ZN28retail_menustate_transitions16civPassive_transE = 0x0041a084;
-_ZN28retail_menustate_transitions17scriptedNpc_transE = 0x0041a1b0;
-_ZN28retail_menustate_transitions19civAggressive_transE = 0x0041a1e0;
-_ZN28retail_menustate_transitions16gangMember_transE = 0x0041a2c4;
-_ZN28retail_menustate_transitions9cop_transE = 0x0041a2d0;
-_ZN28retail_menustate_transitions10swat_transE = 0x0041a408;
-_ZN28retail_menustate_transitions17civ_vehicle_transE = 0x0041a414;
-_ZN28retail_menustate_transitions17cop_vehicle_transE = 0x0041a4a4;
-_ZN28retail_menustate_transitions11guard_transE = 0x0041a558;
-_ZN28retail_menustate_transitions22scripted_vehicle_transE = 0x0041a600;
+INCLUDE config/linker/ai-transitions/ai-startup-menustate.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 INCLUDE config/linker/MenuWidgetFunctions.ld

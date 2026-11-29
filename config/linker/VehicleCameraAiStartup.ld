@@ -15,16 +15,7 @@ __aeabi_fadd = 0x001c4154;
 __aeabi_fsub = 0x001c4328;
 acosf = 0x001c4694;
 __aeabi_atexit = 0x001c494c;
-_ZN32retail_vehiclecamera_transitions16civPassive_transE = 0x0042a144;
-_ZN32retail_vehiclecamera_transitions17scriptedNpc_transE = 0x0042a270;
-_ZN32retail_vehiclecamera_transitions19civAggressive_transE = 0x0042a2a0;
-_ZN32retail_vehiclecamera_transitions16gangMember_transE = 0x0042a384;
-_ZN32retail_vehiclecamera_transitions9cop_transE = 0x0042a390;
-_ZN32retail_vehiclecamera_transitions10swat_transE = 0x0042a4c8;
-_ZN32retail_vehiclecamera_transitions17civ_vehicle_transE = 0x0042a4d4;
-_ZN32retail_vehiclecamera_transitions17cop_vehicle_transE = 0x0042a564;
-_ZN32retail_vehiclecamera_transitions11guard_transE = 0x0042a618;
-_ZN32retail_vehiclecamera_transitions22scripted_vehicle_transE = 0x0042a6c0;
+INCLUDE config/linker/ai-transitions/ai-startup-vehiclecamera.ld
 SECTIONS
 {
     .vehicle_camera_update 0x00335848 : { *ai-startup-vehiclecamera.o(.text._ZN13VehicleCamera6updateEf) }

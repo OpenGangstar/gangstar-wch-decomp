@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-carbar/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN25retail_carbar_transitions16civPassive_transE = 0x00423020;
-_ZN25retail_carbar_transitions17scriptedNpc_transE = 0x0042314c;
-_ZN25retail_carbar_transitions19civAggressive_transE = 0x0042317c;
-_ZN25retail_carbar_transitions16gangMember_transE = 0x00423260;
-_ZN25retail_carbar_transitions9cop_transE = 0x0042326c;
-_ZN25retail_carbar_transitions10swat_transE = 0x004233a4;
-_ZN25retail_carbar_transitions17civ_vehicle_transE = 0x004233b0;
-_ZN25retail_carbar_transitions17cop_vehicle_transE = 0x00423440;
-_ZN25retail_carbar_transitions11guard_transE = 0x004234f4;
-_ZN25retail_carbar_transitions22scripted_vehicle_transE = 0x0042359c;
+INCLUDE config/linker/ai-transitions/ai-startup-carbar.ld
 __aeabi_idiv = 0x001c43dc;
 SECTIONS
 {

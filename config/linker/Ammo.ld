@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ammo/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN23retail_ammo_transitions16civPassive_transE = 0x0042241c;
-_ZN23retail_ammo_transitions17scriptedNpc_transE = 0x00422548;
-_ZN23retail_ammo_transitions19civAggressive_transE = 0x00422578;
-_ZN23retail_ammo_transitions16gangMember_transE = 0x0042265c;
-_ZN23retail_ammo_transitions9cop_transE = 0x00422668;
-_ZN23retail_ammo_transitions10swat_transE = 0x004227a0;
-_ZN23retail_ammo_transitions17civ_vehicle_transE = 0x004227ac;
-_ZN23retail_ammo_transitions17cop_vehicle_transE = 0x0042283c;
-_ZN23retail_ammo_transitions11guard_transE = 0x004228f0;
-_ZN23retail_ammo_transitions22scripted_vehicle_transE = 0x00422998;
+INCLUDE config/linker/ai-transitions/ammo.ld
 memset = 0x001c45d4;
 sprintf = 0x001c46ac;
 __cxa_pure_virtual = 0;

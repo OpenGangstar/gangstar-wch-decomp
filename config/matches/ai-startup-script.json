@@ -109,7 +109,8 @@
         ".script_execute_literal7",
         ".script_execute_literal8",
         ".script_execute_literal9",
-        ".script_execute_literal10"
+        ".script_execute_literal10",
+        ".ai_transitions_ai_startup_script"
     ],
     "retail_got": true,
     "external_thumb_functions": [

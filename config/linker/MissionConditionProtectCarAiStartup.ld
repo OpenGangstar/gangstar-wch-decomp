@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-missionconditionprotectcar/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN45retail_missionconditionprotectcar_transitions16civPassive_transE = 0x0042bf70;
-_ZN45retail_missionconditionprotectcar_transitions17scriptedNpc_transE = 0x0042c09c;
-_ZN45retail_missionconditionprotectcar_transitions19civAggressive_transE = 0x0042c0cc;
-_ZN45retail_missionconditionprotectcar_transitions16gangMember_transE = 0x0042c1b0;
-_ZN45retail_missionconditionprotectcar_transitions9cop_transE = 0x0042c1bc;
-_ZN45retail_missionconditionprotectcar_transitions10swat_transE = 0x0042c2f4;
-_ZN45retail_missionconditionprotectcar_transitions17civ_vehicle_transE = 0x0042c300;
-_ZN45retail_missionconditionprotectcar_transitions17cop_vehicle_transE = 0x0042c390;
-_ZN45retail_missionconditionprotectcar_transitions11guard_transE = 0x0042c444;
-_ZN45retail_missionconditionprotectcar_transitions22scripted_vehicle_transE = 0x0042c4ec;
+INCLUDE config/linker/ai-transitions/ai-startup-missionconditionprotectcar.ld
 SECTIONS
 {
     .mission_protect_003376b8 0x003376b8 : { *ai-startup-missionconditionprotectcar.o(.text._ZN26MissionConditionProtectCar8evaluateEi) }

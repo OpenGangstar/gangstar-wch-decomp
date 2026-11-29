@@ -5,16 +5,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-preferences/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN30retail_preferences_transitions16civPassive_transE = 0x00433084;
-_ZN30retail_preferences_transitions17scriptedNpc_transE = 0x004331b0;
-_ZN30retail_preferences_transitions19civAggressive_transE = 0x004331e0;
-_ZN30retail_preferences_transitions16gangMember_transE = 0x004332c4;
-_ZN30retail_preferences_transitions9cop_transE = 0x004332d0;
-_ZN30retail_preferences_transitions10swat_transE = 0x00433408;
-_ZN30retail_preferences_transitions17civ_vehicle_transE = 0x00433414;
-_ZN30retail_preferences_transitions17cop_vehicle_transE = 0x004334a4;
-_ZN30retail_preferences_transitions11guard_transE = 0x00433558;
-_ZN30retail_preferences_transitions22scripted_vehicle_transE = 0x00433600;
+INCLUDE config/linker/ai-transitions/ai-startup-preferences.ld
 sprintf = 0x001c46ac;
 SECTIONS
 {

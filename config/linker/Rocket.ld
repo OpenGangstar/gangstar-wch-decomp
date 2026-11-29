@@ -11,16 +11,7 @@ __aeabi_fadd = 0x001c4154;
 __aeabi_fcmple = 0x001c43ac;
 __aeabi_i2f = 0x001c41e4;
 __aeabi_atexit = 0x001c494c;
-_ZN25retail_rocket_transitions16civPassive_transE = 0x004277cc;
-_ZN25retail_rocket_transitions17scriptedNpc_transE = 0x004278f8;
-_ZN25retail_rocket_transitions19civAggressive_transE = 0x00427928;
-_ZN25retail_rocket_transitions16gangMember_transE = 0x00427a0c;
-_ZN25retail_rocket_transitions9cop_transE = 0x00427a18;
-_ZN25retail_rocket_transitions10swat_transE = 0x00427b50;
-_ZN25retail_rocket_transitions17civ_vehicle_transE = 0x00427b5c;
-_ZN25retail_rocket_transitions17cop_vehicle_transE = 0x00427bec;
-_ZN25retail_rocket_transitions11guard_transE = 0x00427ca0;
-_ZN25retail_rocket_transitions22scripted_vehicle_transE = 0x00427d48;
+INCLUDE config/linker/ai-transitions/rocket.ld
 __aeabi_fcmpeq = 0x001c470c;
 SECTIONS
 {

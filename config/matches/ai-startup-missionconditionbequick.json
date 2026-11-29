@@ -69,7 +69,8 @@
         ".bequick_delete",
         ".bequick_destroy",
         ".bequick_format",
-        ".bequick_vtable"
+        ".bequick_vtable",
+        ".ai_transitions_ai_startup_missionconditionbequick"
     ],
     "retail_got": true,
     "external_thumb_functions": [

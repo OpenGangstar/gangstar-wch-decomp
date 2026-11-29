@@ -2,16 +2,7 @@ OUTPUT_FORMAT("elf32-littlearm")
 OUTPUT_ARCH(arm)
 INCLUDE build/matches/state-hooks-gsweaponshopmenu/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
-_ZN35retail_gsweaponshopmenu_transitions16civPassive_transE = 0x00418734;
-_ZN35retail_gsweaponshopmenu_transitions17scriptedNpc_transE = 0x00418860;
-_ZN35retail_gsweaponshopmenu_transitions19civAggressive_transE = 0x00418890;
-_ZN35retail_gsweaponshopmenu_transitions16gangMember_transE = 0x00418974;
-_ZN35retail_gsweaponshopmenu_transitions9cop_transE = 0x00418980;
-_ZN35retail_gsweaponshopmenu_transitions10swat_transE = 0x00418ab8;
-_ZN35retail_gsweaponshopmenu_transitions17civ_vehicle_transE = 0x00418ac4;
-_ZN35retail_gsweaponshopmenu_transitions17cop_vehicle_transE = 0x00418b54;
-_ZN35retail_gsweaponshopmenu_transitions11guard_transE = 0x00418c08;
-_ZN35retail_gsweaponshopmenu_transitions22scripted_vehicle_transE = 0x00418cb0;
+INCLUDE config/linker/ai-transitions/state-hooks-gsweaponshopmenu.ld
 __aeabi_atexit = 0x001c494c;
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;

@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-missionconditiondrivewell/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN44retail_missionconditiondrivewell_transitions16civPassive_transE = 0x0042b3d0;
-_ZN44retail_missionconditiondrivewell_transitions17scriptedNpc_transE = 0x0042b4fc;
-_ZN44retail_missionconditiondrivewell_transitions19civAggressive_transE = 0x0042b52c;
-_ZN44retail_missionconditiondrivewell_transitions16gangMember_transE = 0x0042b610;
-_ZN44retail_missionconditiondrivewell_transitions9cop_transE = 0x0042b61c;
-_ZN44retail_missionconditiondrivewell_transitions10swat_transE = 0x0042b754;
-_ZN44retail_missionconditiondrivewell_transitions17civ_vehicle_transE = 0x0042b760;
-_ZN44retail_missionconditiondrivewell_transitions17cop_vehicle_transE = 0x0042b7f0;
-_ZN44retail_missionconditiondrivewell_transitions11guard_transE = 0x0042b8a4;
-_ZN44retail_missionconditiondrivewell_transitions22scripted_vehicle_transE = 0x0042b94c;
+INCLUDE config/linker/ai-transitions/ai-startup-missionconditiondrivewell.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 printf = 0x001c4058;

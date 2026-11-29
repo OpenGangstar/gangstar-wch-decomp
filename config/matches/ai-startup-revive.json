@@ -70,7 +70,8 @@
         ".revive_destroy",
         ".revive_construct",
         ".wanted_cleanup",
-        ".state_machine_cleanup"
+        ".state_machine_cleanup",
+        ".ai_transitions_ai_startup_revive"
     ],
     "retail_got": true,
     "external_thumb_functions": [

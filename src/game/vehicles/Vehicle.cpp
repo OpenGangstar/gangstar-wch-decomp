@@ -2677,17 +2677,9 @@ struct LocalVector3Storage {
 static LocalVector3Storage vHalf;
 } }
 
+#include "../ai/AITransitionTables.h"
+
 namespace gameloft { namespace ai {
-extern const unsigned int civPassive_trans[75] __attribute__((visibility("hidden")));
-extern const unsigned int scriptedNpc_trans[12] __attribute__((visibility("hidden")));
-extern const unsigned int civAggressive_trans[57] __attribute__((visibility("hidden")));
-extern const unsigned int gangMember_trans[3] __attribute__((visibility("hidden")));
-extern const unsigned int cop_trans[78] __attribute__((visibility("hidden")));
-extern const unsigned int swat_trans[3] __attribute__((visibility("hidden")));
-extern const unsigned int civ_vehicle_trans[36] __attribute__((visibility("hidden")));
-extern const unsigned int cop_vehicle_trans[45] __attribute__((visibility("hidden")));
-extern const unsigned int guard_trans[42] __attribute__((visibility("hidden")));
-extern const unsigned int scripted_vehicle_trans[21] __attribute__((visibility("hidden")));
 
 struct LocalTransitionListStorage {
     const unsigned int* transitions;

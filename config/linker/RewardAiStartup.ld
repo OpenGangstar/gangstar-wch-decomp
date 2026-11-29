@@ -7,16 +7,7 @@ __aeabi_dsub = 0x001c4454;
 __aeabi_d2iz = 0x001c4844;
 __aeabi_i2d = 0x1c452c;
 __aeabi_atexit = 0x001c494c;
-_ZN25retail_reward_transitions16civPassive_transE = 0x00424798;
-_ZN25retail_reward_transitions17scriptedNpc_transE = 0x004248c4;
-_ZN25retail_reward_transitions19civAggressive_transE = 0x004248f4;
-_ZN25retail_reward_transitions16gangMember_transE = 0x004249d8;
-_ZN25retail_reward_transitions9cop_transE = 0x004249e4;
-_ZN25retail_reward_transitions10swat_transE = 0x00424b1c;
-_ZN25retail_reward_transitions17civ_vehicle_transE = 0x00424b28;
-_ZN25retail_reward_transitions17cop_vehicle_transE = 0x00424bb8;
-_ZN25retail_reward_transitions11guard_transE = 0x00424c6c;
-_ZN25retail_reward_transitions22scripted_vehicle_transE = 0x00424d14;
+INCLUDE config/linker/ai-transitions/ai-startup-reward.ld
 SECTIONS
 {
     .reward_set_anim 0x0032ad64 : { *ai-startup-reward.o(.text._ZN6Reward7setAnimEi) }

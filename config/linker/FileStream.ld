@@ -28,16 +28,7 @@ fseek = 0x001c43f4;
 fwrite = 0x001c47e4;
 fread = 0x001c4598;
 __cxa_pure_virtual = 0;
-_ZN26retail_wrapper_transitions16civPassive_transE = 0x00413508;
-_ZN26retail_wrapper_transitions17scriptedNpc_transE = 0x00413634;
-_ZN26retail_wrapper_transitions19civAggressive_transE = 0x00413664;
-_ZN26retail_wrapper_transitions16gangMember_transE = 0x00413748;
-_ZN26retail_wrapper_transitions9cop_transE = 0x00413754;
-_ZN26retail_wrapper_transitions10swat_transE = 0x0041388c;
-_ZN26retail_wrapper_transitions17civ_vehicle_transE = 0x00413898;
-_ZN26retail_wrapper_transitions17cop_vehicle_transE = 0x00413928;
-_ZN26retail_wrapper_transitions11guard_transE = 0x004139dc;
-_ZN26retail_wrapper_transitions22scripted_vehicle_transE = 0x00413a84;
+INCLUDE config/linker/ai-transitions/path-name.ld
 __aeabi_atexit = 0x001c494c;
 SECTIONS {
     .text 0x0034eb7c : {

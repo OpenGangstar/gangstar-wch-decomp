@@ -34,16 +34,7 @@ strcasecmp = 0x001c44e4;
 strncmp = 0x001c44b4;
 strncasecmp = 0x001c42c8;
 strchr = 0x001c48e0;
-_ZN26retail_wrapper_transitions16civPassive_transE = 0x00413508;
-_ZN26retail_wrapper_transitions17scriptedNpc_transE = 0x00413634;
-_ZN26retail_wrapper_transitions19civAggressive_transE = 0x00413664;
-_ZN26retail_wrapper_transitions16gangMember_transE = 0x00413748;
-_ZN26retail_wrapper_transitions9cop_transE = 0x00413754;
-_ZN26retail_wrapper_transitions10swat_transE = 0x0041388c;
-_ZN26retail_wrapper_transitions17civ_vehicle_transE = 0x00413898;
-_ZN26retail_wrapper_transitions17cop_vehicle_transE = 0x00413928;
-_ZN26retail_wrapper_transitions11guard_transE = 0x004139dc;
-_ZN26retail_wrapper_transitions22scripted_vehicle_transE = 0x00413a84;
+INCLUDE config/linker/ai-transitions/path-name.ld
 __aeabi_atexit = 0x001c494c;
 SECTIONS {
     .fronttext 0x002d3500 : {

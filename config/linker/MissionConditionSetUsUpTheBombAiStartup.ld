@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-missionconditionsetusupthebomb/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN49retail_missionconditionsetusupthebomb_transitions16civPassive_transE = 0x0042cb10;
-_ZN49retail_missionconditionsetusupthebomb_transitions17scriptedNpc_transE = 0x0042cc3c;
-_ZN49retail_missionconditionsetusupthebomb_transitions19civAggressive_transE = 0x0042cc6c;
-_ZN49retail_missionconditionsetusupthebomb_transitions16gangMember_transE = 0x0042cd50;
-_ZN49retail_missionconditionsetusupthebomb_transitions9cop_transE = 0x0042cd5c;
-_ZN49retail_missionconditionsetusupthebomb_transitions10swat_transE = 0x0042ce94;
-_ZN49retail_missionconditionsetusupthebomb_transitions17civ_vehicle_transE = 0x0042cea0;
-_ZN49retail_missionconditionsetusupthebomb_transitions17cop_vehicle_transE = 0x0042cf30;
-_ZN49retail_missionconditionsetusupthebomb_transitions11guard_transE = 0x0042cfe4;
-_ZN49retail_missionconditionsetusupthebomb_transitions22scripted_vehicle_transE = 0x0042d08c;
+INCLUDE config/linker/ai-transitions/ai-startup-missionconditionsetusupthebomb.ld
 SECTIONS
 {
     .mission_bomb_00337b58 0x00337b58 : { *ai-startup-missionconditionsetusupthebomb.o(.text._ZN30MissionConditionSetUsUpTheBomb4drawEv) }

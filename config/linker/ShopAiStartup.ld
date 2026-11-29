@@ -4,16 +4,7 @@ INCLUDE build/matches/ai-startup-shop/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_idiv = 0x001c43dc;
 __aeabi_atexit = 0x001c494c;
-_ZN23retail_shop_transitions16civPassive_transE = 0x0041e910;
-_ZN23retail_shop_transitions17scriptedNpc_transE = 0x0041ea3c;
-_ZN23retail_shop_transitions19civAggressive_transE = 0x0041ea6c;
-_ZN23retail_shop_transitions16gangMember_transE = 0x0041eb50;
-_ZN23retail_shop_transitions9cop_transE = 0x0041eb5c;
-_ZN23retail_shop_transitions10swat_transE = 0x0041ec94;
-_ZN23retail_shop_transitions17civ_vehicle_transE = 0x0041eca0;
-_ZN23retail_shop_transitions17cop_vehicle_transE = 0x0041ed30;
-_ZN23retail_shop_transitions11guard_transE = 0x0041ede4;
-_ZN23retail_shop_transitions22scripted_vehicle_transE = 0x0041ee8c;
+INCLUDE config/linker/ai-transitions/ai-startup-shop.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 _Znwj = 0x001c4814;

@@ -101,6 +101,17 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(anonymous_kind(b"\x00\x00"), "literal")
         self.assertEqual([address_alignment(a) for a in (8, 12, 6, 7)], [8, 4, 2, 1])
 
+    def test_library_named_object_in_a_game_file_is_library_data(self):
+        from tools.data_catalogue import row_origin
+
+        def named(symbol):
+            return DataItem(0x100, 4, ".rodata", "object", "Vehicle.cpp", symbol=symbol)
+
+        self.assertEqual(row_origin(named("_ZN3irr5scene6quake315irrEmptyStringcE"), "game"), "irrlicht")
+        self.assertEqual(row_origin(named("_ZN8gameloft2ai16civPassive_transE"), "game"), "game")
+        self.assertEqual(row_origin(DataItem(0x100, 4, ".rodata", "string", "Vehicle.cpp"), "game"), "game")
+        self.assertEqual(row_origin(named("_ZN8gameloft2ai16civPassive_transE"), "irrlicht"), "irrlicht")
+
 
 def item(address, size, owner="A.cpp", kind="object", status="pending"):
     entry = DataItem(address, size, ".rodata", kind, owner, origin="game")

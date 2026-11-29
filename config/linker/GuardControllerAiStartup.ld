@@ -4,16 +4,7 @@ INCLUDE build/matches/ai-startup-guardcontroller/retail-symbols.ld
 INCLUDE config/linker/PlayerEventSections.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN34retail_guardcontroller_transitions16civPassive_transE = 0x00431840;
-_ZN34retail_guardcontroller_transitions17scriptedNpc_transE = 0x0043196c;
-_ZN34retail_guardcontroller_transitions19civAggressive_transE = 0x0043199c;
-_ZN34retail_guardcontroller_transitions16gangMember_transE = 0x00431a80;
-_ZN34retail_guardcontroller_transitions9cop_transE = 0x00431a8c;
-_ZN34retail_guardcontroller_transitions10swat_transE = 0x00431bc4;
-_ZN34retail_guardcontroller_transitions17civ_vehicle_transE = 0x00431bd0;
-_ZN34retail_guardcontroller_transitions17cop_vehicle_transE = 0x00431c60;
-_ZN34retail_guardcontroller_transitions11guard_transE = 0x00431d14;
-_ZN34retail_guardcontroller_transitions22scripted_vehicle_transE = 0x00431dbc;
+INCLUDE config/linker/ai-transitions/ai-startup-guardcontroller.ld
 SECTIONS
 {
     .guard_controller_on_event 0x00341f30 : { *ai-startup-guardcontroller.o(.text._ZN15GuardController7onEventEPK6IEventPK12EventManager) }

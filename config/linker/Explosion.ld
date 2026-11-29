@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/explosion/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN28retail_explosion_transitions16civPassive_transE = 0x004271e4;
-_ZN28retail_explosion_transitions17scriptedNpc_transE = 0x00427310;
-_ZN28retail_explosion_transitions19civAggressive_transE = 0x00427340;
-_ZN28retail_explosion_transitions16gangMember_transE = 0x00427424;
-_ZN28retail_explosion_transitions9cop_transE = 0x00427430;
-_ZN28retail_explosion_transitions10swat_transE = 0x00427568;
-_ZN28retail_explosion_transitions17civ_vehicle_transE = 0x00427574;
-_ZN28retail_explosion_transitions17cop_vehicle_transE = 0x00427604;
-_ZN28retail_explosion_transitions11guard_transE = 0x004276b8;
-_ZN28retail_explosion_transitions22scripted_vehicle_transE = 0x00427760;
+INCLUDE config/linker/ai-transitions/explosion.ld
 memset = 0x001c45d4;
 __aeabi_fsub = 0x001c4328;
 __aeabi_fdiv = 0x001c4520;

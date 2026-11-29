@@ -16,16 +16,7 @@ __aeabi_fcmple = 0x001c43ac;
 __aeabi_fcmplt = 0x001c479c;
 acosf = 0x001c4694;
 __aeabi_atexit = 0x001c494c;
-_ZN31retail_followcamera_transitions16civPassive_transE = 0x00428fd4;
-_ZN31retail_followcamera_transitions17scriptedNpc_transE = 0x00429100;
-_ZN31retail_followcamera_transitions19civAggressive_transE = 0x00429130;
-_ZN31retail_followcamera_transitions16gangMember_transE = 0x00429214;
-_ZN31retail_followcamera_transitions9cop_transE = 0x00429220;
-_ZN31retail_followcamera_transitions10swat_transE = 0x00429358;
-_ZN31retail_followcamera_transitions17civ_vehicle_transE = 0x00429364;
-_ZN31retail_followcamera_transitions17cop_vehicle_transE = 0x004293f4;
-_ZN31retail_followcamera_transitions11guard_transE = 0x004294a8;
-_ZN31retail_followcamera_transitions22scripted_vehicle_transE = 0x00429550;
+INCLUDE config/linker/ai-transitions/ai-startup-followcamera.ld
 SECTIONS
 {
     .follow_camera_update 0x00333ab0 : { *ai-startup-followcamera.o(.text._ZN12FollowCamera6updateEf) }

@@ -62,7 +62,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".wanted_cleanup"
+        ".wanted_cleanup",
+        ".ai_transitions_ai_startup_missionconditiondrivewell"
     ],
     "retail_got": true,
     "external_thumb_functions": [

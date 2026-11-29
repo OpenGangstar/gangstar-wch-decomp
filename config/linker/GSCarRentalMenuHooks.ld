@@ -2,29 +2,11 @@ OUTPUT_FORMAT("elf32-littlearm")
 OUTPUT_ARCH(arm)
 INCLUDE build/matches/state-hooks-gscarrentalmenu/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
-_ZN34retail_gscarrentalmenu_transitions16civPassive_transE = 0x00415854;
-_ZN34retail_gscarrentalmenu_transitions17scriptedNpc_transE = 0x00415980;
-_ZN34retail_gscarrentalmenu_transitions19civAggressive_transE = 0x004159b0;
-_ZN34retail_gscarrentalmenu_transitions16gangMember_transE = 0x00415a94;
-_ZN34retail_gscarrentalmenu_transitions9cop_transE = 0x00415aa0;
-_ZN34retail_gscarrentalmenu_transitions10swat_transE = 0x00415bd8;
-_ZN34retail_gscarrentalmenu_transitions17civ_vehicle_transE = 0x00415be4;
-_ZN34retail_gscarrentalmenu_transitions17cop_vehicle_transE = 0x00415c74;
-_ZN34retail_gscarrentalmenu_transitions11guard_transE = 0x00415d28;
-_ZN34retail_gscarrentalmenu_transitions22scripted_vehicle_transE = 0x00415dd0;
+INCLUDE config/linker/ai-transitions/state-hooks-gscarrentalmenu.ld
 __aeabi_atexit = 0x001c494c;
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
-_ZN30retail_chudmanager_transitions16civPassive_transE = 0x00421de4;
-_ZN30retail_chudmanager_transitions17scriptedNpc_transE = 0x00421f10;
-_ZN30retail_chudmanager_transitions19civAggressive_transE = 0x00421f40;
-_ZN30retail_chudmanager_transitions16gangMember_transE = 0x00422024;
-_ZN30retail_chudmanager_transitions9cop_transE = 0x00422030;
-_ZN30retail_chudmanager_transitions10swat_transE = 0x00422168;
-_ZN30retail_chudmanager_transitions17civ_vehicle_transE = 0x00422174;
-_ZN30retail_chudmanager_transitions17cop_vehicle_transE = 0x00422204;
-_ZN30retail_chudmanager_transitions11guard_transE = 0x004222b8;
-_ZN30retail_chudmanager_transitions22scripted_vehicle_transE = 0x00422360;
+INCLUDE config/linker/ai-transitions/hud-manager-helpers.ld
 _ZN32retail_scriptmanager_transitions16civPassive_transE = 0x0042f464;
 _ZN32retail_scriptmanager_transitions17scriptedNpc_transE = 0x0042f590;
 _ZN32retail_scriptmanager_transitions19civAggressive_transE = 0x0042f5c0;

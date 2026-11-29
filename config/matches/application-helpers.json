@@ -190,7 +190,8 @@
         ".application_ctor",
         ".application_unregister_update",
         ".application_on_event",
-        ".application_on_event_switch"
+        ".application_on_event_switch",
+        ".ai_transitions_application_helpers"
     ],
     "retail_got": true,
     "external_thumb_functions": [

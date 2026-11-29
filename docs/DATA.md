@@ -50,8 +50,13 @@ without gaps or overlaps, and `data_check.py` enforces this.
   class members (`object`, `bss`), the mangled scope wins when a source file
   of that name exists, as it does for functions. Vague-linkage objects
   (vtables, typeinfo) keep the object that emitted them.
-- **Origin and area.** Those of the owning source file, as in
-  `config/files.tsv`.
+- **Origin and area.** A source file that compiled any game function is a
+  game translation unit. Its area is the most common area of those
+  functions. A named object in such a file is still library data when its
+  own name classifies as a library, for example an `irr::` header static,
+  the same rule that applies to inline library code. Other files keep the
+  origin from `config/files.tsv`, which takes a file's origin from its first
+  function and so can label a game file with an inlined STLport template.
 - **`align`.** The largest power of two up to 8 that divides the address. The
   retail input-section alignment is not recorded in the ELF.
 - **`relocs`.** The retail dynamic relocations inside the row, for example

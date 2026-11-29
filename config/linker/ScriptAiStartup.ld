@@ -24,16 +24,7 @@ _ZdaPv = 0x001c461c;
 _Znaj = 0x001c3ff8;
 memset = 0x001c45d4;
 __aeabi_atexit = 0x001c494c;
-_ZN25retail_script_transitions16civPassive_transE = 0x0042ea20;
-_ZN25retail_script_transitions17scriptedNpc_transE = 0x0042eb4c;
-_ZN25retail_script_transitions19civAggressive_transE = 0x0042eb7c;
-_ZN25retail_script_transitions16gangMember_transE = 0x0042ec60;
-_ZN25retail_script_transitions9cop_transE = 0x0042ec6c;
-_ZN25retail_script_transitions10swat_transE = 0x0042eda4;
-_ZN25retail_script_transitions17civ_vehicle_transE = 0x0042edb0;
-_ZN25retail_script_transitions17cop_vehicle_transE = 0x0042ee40;
-_ZN25retail_script_transitions11guard_transE = 0x0042eef4;
-_ZN25retail_script_transitions22scripted_vehicle_transE = 0x0042ef9c;
+INCLUDE config/linker/ai-transitions/ai-startup-script.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 __aeabi_fcmpgt = 0x001c419c;

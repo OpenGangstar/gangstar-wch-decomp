@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-sidemissionmanager/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN37retail_sidemissionmanager_transitions16civPassive_transE = 0x00434e90;
-_ZN37retail_sidemissionmanager_transitions17scriptedNpc_transE = 0x00434fbc;
-_ZN37retail_sidemissionmanager_transitions19civAggressive_transE = 0x00434fec;
-_ZN37retail_sidemissionmanager_transitions16gangMember_transE = 0x004350d0;
-_ZN37retail_sidemissionmanager_transitions9cop_transE = 0x004350dc;
-_ZN37retail_sidemissionmanager_transitions10swat_transE = 0x00435214;
-_ZN37retail_sidemissionmanager_transitions17civ_vehicle_transE = 0x00435220;
-_ZN37retail_sidemissionmanager_transitions17cop_vehicle_transE = 0x004352b0;
-_ZN37retail_sidemissionmanager_transitions11guard_transE = 0x00435364;
-_ZN37retail_sidemissionmanager_transitions22scripted_vehicle_transE = 0x0043540c;
+INCLUDE config/linker/ai-transitions/ai-startup-sidemissionmanager.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 lrand48 = 0x001c4664;

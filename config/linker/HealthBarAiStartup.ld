@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-healthbar/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN28retail_healthbar_transitions16civPassive_transE = 0x00423bc0;
-_ZN28retail_healthbar_transitions17scriptedNpc_transE = 0x00423cec;
-_ZN28retail_healthbar_transitions19civAggressive_transE = 0x00423d1c;
-_ZN28retail_healthbar_transitions16gangMember_transE = 0x00423e00;
-_ZN28retail_healthbar_transitions9cop_transE = 0x00423e0c;
-_ZN28retail_healthbar_transitions10swat_transE = 0x00423f44;
-_ZN28retail_healthbar_transitions17civ_vehicle_transE = 0x00423f50;
-_ZN28retail_healthbar_transitions17cop_vehicle_transE = 0x00423fe0;
-_ZN28retail_healthbar_transitions11guard_transE = 0x00424094;
-_ZN28retail_healthbar_transitions22scripted_vehicle_transE = 0x0042413c;
+INCLUDE config/linker/ai-transitions/ai-startup-healthbar.ld
 __aeabi_idiv = 0x001c43dc;
 __aeabi_dadd = 0x001c4394;
 __aeabi_dcmpge = 0x001c4448;

@@ -77,7 +77,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".touchable_vtable"
+        ".touchable_vtable",
+        ".ai_transitions_ai_startup_cameramanager"
     ],
     "retail_got": true,
     "external_thumb_functions": [

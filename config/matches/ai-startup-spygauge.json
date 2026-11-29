@@ -61,7 +61,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".spy_gauge_vtable"
+        ".spy_gauge_vtable",
+        ".ai_transitions_ai_startup_spygauge"
     ],
     "retail_got": true,
     "external_thumb_functions": [

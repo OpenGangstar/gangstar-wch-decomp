@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-missionconditionbequick/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN42retail_missionconditionbequick_transitions16civPassive_transE = 0x0042ad30;
-_ZN42retail_missionconditionbequick_transitions17scriptedNpc_transE = 0x0042ae5c;
-_ZN42retail_missionconditionbequick_transitions19civAggressive_transE = 0x0042ae8c;
-_ZN42retail_missionconditionbequick_transitions16gangMember_transE = 0x0042af70;
-_ZN42retail_missionconditionbequick_transitions9cop_transE = 0x0042af7c;
-_ZN42retail_missionconditionbequick_transitions10swat_transE = 0x0042b0b4;
-_ZN42retail_missionconditionbequick_transitions17civ_vehicle_transE = 0x0042b0c0;
-_ZN42retail_missionconditionbequick_transitions17cop_vehicle_transE = 0x0042b150;
-_ZN42retail_missionconditionbequick_transitions11guard_transE = 0x0042b204;
-_ZN42retail_missionconditionbequick_transitions22scripted_vehicle_transE = 0x0042b2ac;
+INCLUDE config/linker/ai-transitions/ai-startup-missionconditionbequick.ld
 __cxa_pure_virtual = 0;
 sprintf = 0x001c46ac;
 __stack_chk_fail = 0x001c42e0;

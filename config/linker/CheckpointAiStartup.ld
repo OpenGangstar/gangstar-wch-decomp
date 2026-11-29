@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-checkpoint/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN29retail_checkpoint_transitions16civPassive_transE = 0x0041cc10;
-_ZN29retail_checkpoint_transitions17scriptedNpc_transE = 0x0041cd3c;
-_ZN29retail_checkpoint_transitions19civAggressive_transE = 0x0041cd6c;
-_ZN29retail_checkpoint_transitions16gangMember_transE = 0x0041ce50;
-_ZN29retail_checkpoint_transitions9cop_transE = 0x0041ce5c;
-_ZN29retail_checkpoint_transitions10swat_transE = 0x0041cf94;
-_ZN29retail_checkpoint_transitions17civ_vehicle_transE = 0x0041cfa0;
-_ZN29retail_checkpoint_transitions17cop_vehicle_transE = 0x0041d030;
-_ZN29retail_checkpoint_transitions11guard_transE = 0x0041d0e4;
-_ZN29retail_checkpoint_transitions22scripted_vehicle_transE = 0x0041d18c;
+INCLUDE config/linker/ai-transitions/ai-startup-checkpoint.ld
 __aeabi_fsub = 0x001c4328;
 __aeabi_fmul = 0x001c4724;
 __aeabi_fadd = 0x001c4154;

@@ -394,7 +394,8 @@
         ".vehicle_load_explosion_asset",
         ".vehicle_process_ai_flags",
         ".vehicle_is_door_clear",
-        ".vehicle_step"
+        ".vehicle_step",
+        ".ai_transitions_vehicle_cleanup"
     ],
     "retail_got": true,
     "external_thumb_functions": [

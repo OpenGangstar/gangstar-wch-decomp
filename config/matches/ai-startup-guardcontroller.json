@@ -57,7 +57,8 @@
         },
         ".guard_vtable",
         ".guard_switch_table",
-        ".guard_controller_on_event"
+        ".guard_controller_on_event",
+        ".ai_transitions_ai_startup_guardcontroller"
     ],
     "retail_got": true,
     "external_thumb_functions": [

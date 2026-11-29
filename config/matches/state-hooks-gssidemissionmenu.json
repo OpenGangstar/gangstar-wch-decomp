@@ -106,7 +106,8 @@
         ".local_startup_function_3",
         ".state_instance",
         ".state_instance_cleanup",
-        ".shared_startup_empty_text"
+        ".shared_startup_empty_text",
+        ".ai_transitions_state_hooks_gssidemissionmenu"
     ],
     "retail_got": true,
     "external_thumb_functions": [

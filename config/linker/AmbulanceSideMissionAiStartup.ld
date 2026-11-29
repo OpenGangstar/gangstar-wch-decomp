@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-ambulancesidemission/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN39retail_ambulancesidemission_transitions16civPassive_transE = 0x004342ac;
-_ZN39retail_ambulancesidemission_transitions17scriptedNpc_transE = 0x004343d8;
-_ZN39retail_ambulancesidemission_transitions19civAggressive_transE = 0x00434408;
-_ZN39retail_ambulancesidemission_transitions16gangMember_transE = 0x004344ec;
-_ZN39retail_ambulancesidemission_transitions9cop_transE = 0x004344f8;
-_ZN39retail_ambulancesidemission_transitions10swat_transE = 0x00434630;
-_ZN39retail_ambulancesidemission_transitions17civ_vehicle_transE = 0x0043463c;
-_ZN39retail_ambulancesidemission_transitions17cop_vehicle_transE = 0x004346cc;
-_ZN39retail_ambulancesidemission_transitions11guard_transE = 0x00434780;
-_ZN39retail_ambulancesidemission_transitions22scripted_vehicle_transE = 0x00434828;
+INCLUDE config/linker/ai-transitions/ai-startup-ambulancesidemission.ld
 __cxa_pure_virtual = 0x00000000;
 __stack_chk_fail = 0x001c42e0;
 __aeabi_fsub = 0x001c4328;

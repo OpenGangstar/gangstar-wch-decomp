@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-cdrivinghud/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN30retail_cdrivinghud_transitions16civPassive_transE = 0x004217f8;
-_ZN30retail_cdrivinghud_transitions17scriptedNpc_transE = 0x00421924;
-_ZN30retail_cdrivinghud_transitions19civAggressive_transE = 0x00421954;
-_ZN30retail_cdrivinghud_transitions16gangMember_transE = 0x00421a38;
-_ZN30retail_cdrivinghud_transitions9cop_transE = 0x00421a44;
-_ZN30retail_cdrivinghud_transitions10swat_transE = 0x00421b7c;
-_ZN30retail_cdrivinghud_transitions17civ_vehicle_transE = 0x00421b88;
-_ZN30retail_cdrivinghud_transitions17cop_vehicle_transE = 0x00421c18;
-_ZN30retail_cdrivinghud_transitions11guard_transE = 0x00421ccc;
-_ZN30retail_cdrivinghud_transitions22scripted_vehicle_transE = 0x00421d74;
+INCLUDE config/linker/ai-transitions/ai-startup-cdrivinghud.ld
 SECTIONS
 {
     .recovered_ai_startup_cdrivinghud_3230ac 0x003230ac : { *ai-startup-cdrivinghud.o(.text._ZN11CDrivingHud4showEv .gnu.linkonce.t._ZN11CDrivingHud4showEv) }

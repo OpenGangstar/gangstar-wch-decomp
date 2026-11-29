@@ -370,7 +370,8 @@
         ".gs_load_blood_puddle",
         ".gs_load_blood_particle",
         ".gom_get_attackable_target",
-        ".gom_distance_from_attackable_target"
+        ".gom_distance_from_attackable_target",
+        ".ai_transitions_game_object_manager"
     ],
     "external_thumb_functions": [
         "_ZN9Character13initInVehicleEP7Vehicle",

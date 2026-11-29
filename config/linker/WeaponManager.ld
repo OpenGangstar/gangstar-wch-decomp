@@ -9,16 +9,7 @@ __aeabi_idivmod = 0x001c4934;
 _Znaj = 0x001c3ff8;
 __aeabi_idiv = 0x001c43dc;
 __aeabi_atexit = 0x001c494c;
-_ZN26retail_manager_transitions16civPassive_transE = 0x004283f8;
-_ZN26retail_manager_transitions17scriptedNpc_transE = 0x00428524;
-_ZN26retail_manager_transitions19civAggressive_transE = 0x00428554;
-_ZN26retail_manager_transitions16gangMember_transE = 0x00428638;
-_ZN26retail_manager_transitions9cop_transE = 0x00428644;
-_ZN26retail_manager_transitions10swat_transE = 0x0042877c;
-_ZN26retail_manager_transitions17civ_vehicle_transE = 0x00428788;
-_ZN26retail_manager_transitions17cop_vehicle_transE = 0x00428818;
-_ZN26retail_manager_transitions11guard_transE = 0x004288cc;
-_ZN26retail_manager_transitions22scripted_vehicle_transE = 0x00428974;
+INCLUDE config/linker/ai-transitions/weapon-manager.ld
 SECTIONS {
     .manager_startup_initialization 0x00331b10 : { *weapon-manager.o(.text._Z41__static_initialization_and_destruction_0ii) }
     .manager_startup_wrapper 0x00331c54 : { *weapon-manager.o(.text._GLOBAL__I__ZN13WeaponManagerC2Ev) }

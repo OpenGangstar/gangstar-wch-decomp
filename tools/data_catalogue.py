@@ -165,13 +165,44 @@ def retail_relocations(elf: ElfFile) -> dict[int, tuple[int, str]]:
 
 
 def file_origins(elf: ElfFile) -> tuple[dict[str, str], dict[str, str]]:
-    """Origin and area of every source file, the same way catalogue.py does."""
+    """Origin and area of every source file that owns data.
+
+    A file that compiled any game function is a game translation unit, even
+    when its first function is an inlined library template (which is how
+    config/files.tsv labels it). Its area is the most common area of those
+    game functions. Other files keep the catalogue's file origin.
+    """
+    from collections import Counter
+
     from .catalogue import build_file_rows
+    from .layout import build_object_origins
+    from .provenance import classify
 
     origin, area = {}, {}
     for name, file_origin, file_area, _ in build_file_rows(elf):
         origin[name], area[name] = file_origin, file_area
+    attribution = build_attribution(elf)
+    refined = build_object_origins(elf)
+    game_areas: dict[str, Counter] = defaultdict(Counter)
+    for function in elf.functions(".symtab"):
+        if refined.get(function.st_value) == "game":
+            owner = source_name(attribution.get(function.st_value))
+            game_areas[owner][classify(function.name, owner).area or "-"] += 1
+    for name, areas in game_areas.items():
+        origin[name] = "game"
+        area[name] = sorted(areas.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
     return origin, area
+
+
+def row_origin(item: "DataItem", file_origin: str) -> str:
+    """A named object in a game file can still be library data by its name."""
+    from .provenance import classify
+
+    if file_origin == "game" and item.symbol != "-":
+        named = classify(item.symbol, item.owner).origin
+        if named not in ("game", None, "-"):
+            return named
+    return file_origin
 
 
 def collect_items(elf: ElfFile) -> list[DataItem]:
@@ -262,7 +293,7 @@ def collect_items(elf: ElfFile) -> list[DataItem]:
 
     items.sort(key=lambda item: (item.address, item.size))
     for item in items:
-        item.origin = origin.get(item.owner, "-")
+        item.origin = row_origin(item, origin.get(item.owner, "-"))
         item.area = area.get(item.owner, "-") if item.origin == "game" else "-"
         kinds = defaultdict(int)
         for address in range(item.address - item.address % 4, item.end, 4):

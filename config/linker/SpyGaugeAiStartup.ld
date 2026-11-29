@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-spygauge/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN27retail_spygauge_transitions16civPassive_transE = 0x00424da4;
-_ZN27retail_spygauge_transitions17scriptedNpc_transE = 0x00424ed0;
-_ZN27retail_spygauge_transitions19civAggressive_transE = 0x00424f00;
-_ZN27retail_spygauge_transitions16gangMember_transE = 0x00424fe4;
-_ZN27retail_spygauge_transitions9cop_transE = 0x00424ff0;
-_ZN27retail_spygauge_transitions10swat_transE = 0x00425128;
-_ZN27retail_spygauge_transitions17civ_vehicle_transE = 0x00425134;
-_ZN27retail_spygauge_transitions17cop_vehicle_transE = 0x004251c4;
-_ZN27retail_spygauge_transitions11guard_transE = 0x00425278;
-_ZN27retail_spygauge_transitions22scripted_vehicle_transE = 0x00425320;
+INCLUDE config/linker/ai-transitions/ai-startup-spygauge.ld
 SECTIONS
 {
     .ai_startup_function_0 0x0032b91c : { *ai-startup-spygauge.o(.text.__tcf_3) }

@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-vehiclecontroller/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN36retail_vehiclecontroller_transitions16civPassive_transE = 0x00432410;
-_ZN36retail_vehiclecontroller_transitions17scriptedNpc_transE = 0x0043253c;
-_ZN36retail_vehiclecontroller_transitions19civAggressive_transE = 0x0043256c;
-_ZN36retail_vehiclecontroller_transitions16gangMember_transE = 0x00432650;
-_ZN36retail_vehiclecontroller_transitions9cop_transE = 0x0043265c;
-_ZN36retail_vehiclecontroller_transitions10swat_transE = 0x00432794;
-_ZN36retail_vehiclecontroller_transitions17civ_vehicle_transE = 0x004327a0;
-_ZN36retail_vehiclecontroller_transitions17cop_vehicle_transE = 0x00432830;
-_ZN36retail_vehiclecontroller_transitions11guard_transE = 0x004328e4;
-_ZN36retail_vehiclecontroller_transitions22scripted_vehicle_transE = 0x0043298c;
+INCLUDE config/linker/ai-transitions/ai-startup-vehiclecontroller.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 __cxa_pure_virtual = 0;

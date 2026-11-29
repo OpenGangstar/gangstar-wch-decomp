@@ -58,7 +58,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".bar_vtable"
+        ".bar_vtable",
+        ".ai_transitions_ai_startup_healthbar"
     ],
     "retail_got": true,
     "external_thumb_functions": [

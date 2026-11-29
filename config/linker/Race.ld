@@ -10,16 +10,7 @@ __aeabi_i2f = 0x001c41e4;
 __aeabi_fsub = 0x001c4328;
 __aeabi_fadd = 0x001c4154;
 __aeabi_fcmpgt = 0x001c419c;
-_ZN23retail_race_transitions16civPassive_transE = 0x0042dc98;
-_ZN23retail_race_transitions17scriptedNpc_transE = 0x0042ddc4;
-_ZN23retail_race_transitions19civAggressive_transE = 0x0042ddf4;
-_ZN23retail_race_transitions16gangMember_transE = 0x0042ded8;
-_ZN23retail_race_transitions9cop_transE = 0x0042dee4;
-_ZN23retail_race_transitions10swat_transE = 0x0042e01c;
-_ZN23retail_race_transitions17civ_vehicle_transE = 0x0042e028;
-_ZN23retail_race_transitions17cop_vehicle_transE = 0x0042e0b8;
-_ZN23retail_race_transitions11guard_transE = 0x0042e16c;
-_ZN23retail_race_transitions22scripted_vehicle_transE = 0x0042e214;
+INCLUDE config/linker/ai-transitions/race.ld
 SECTIONS {
     .race_player_winner 0x00338638 : { *race.o(.text._ZNK4Race14isPlayerWinnerEv) }
     .race_state 0x0033864c : { *race.o(.text._ZNK4Race8getStateEv) }

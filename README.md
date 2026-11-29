@@ -37,12 +37,12 @@ Game data, from `config/data.tsv` (see [docs/DATA.md](docs/DATA.md)):
 <!-- data-progress:start -->
 | Data section | Objects | Bytes | Matched | Linked |
 | --- | ---: | ---: | ---: | ---: |
-| `.rodata` | 934 | 139872 | 11.22% | 8.32% |
-| `.init_array` | 147 | 588 | 0.00% | 0.00% |
-| `.data.rel.ro` | 309 | 21624 | 97.21% | 97.21% |
+| `.rodata` | 945 | 141984 | 94.89% | 92.03% |
+| `.init_array` | 150 | 600 | 0.00% | 0.00% |
+| `.data.rel.ro` | 287 | 17100 | 96.47% | 96.47% |
 | `.data` | 31 | 1597 | 11.46% | 11.46% |
-| **stored data** | **1421** | **163681** | **22.54%** | **20.06%** |
-| `.bss` (placement only) | 1361 | 31836 | 90.91% | 90.79% |
+| **stored data** | **1413** | **161281** | **93.88%** | **91.36%** |
+| `.bss` (placement only) | 1376 | 31996 | 91.16% | 91.05% |
 <!-- data-progress:end -->
 
 ---

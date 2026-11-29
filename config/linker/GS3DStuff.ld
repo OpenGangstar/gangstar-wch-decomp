@@ -18,16 +18,7 @@ _Znaj = 0x001c3ff8;
 __cxa_pure_virtual = 0;
 printf = 0x001c4058;
 puts = 0x001c41b4;
-_ZN28retail_gs3dstuff_transitions16civPassive_transE = 0x0041467c;
-_ZN28retail_gs3dstuff_transitions17scriptedNpc_transE = 0x004147a8;
-_ZN28retail_gs3dstuff_transitions19civAggressive_transE = 0x004147d8;
-_ZN28retail_gs3dstuff_transitions16gangMember_transE = 0x004148bc;
-_ZN28retail_gs3dstuff_transitions9cop_transE = 0x004148c8;
-_ZN28retail_gs3dstuff_transitions10swat_transE = 0x00414a00;
-_ZN28retail_gs3dstuff_transitions17civ_vehicle_transE = 0x00414a0c;
-_ZN28retail_gs3dstuff_transitions17cop_vehicle_transE = 0x00414a9c;
-_ZN28retail_gs3dstuff_transitions11guard_transE = 0x00414b50;
-_ZN28retail_gs3dstuff_transitions22scripted_vehicle_transE = 0x00414bf8;
+INCLUDE config/linker/ai-transitions/gs3d-stuff.ld
 INCLUDE config/linker/GS3DSceneTraversal.ld
 __aeabi_fcmpeq = 0x001c470c;
 __aeabi_fsub = 0x001c4328;

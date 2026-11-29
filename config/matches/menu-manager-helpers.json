@@ -189,7 +189,8 @@
         ".menu_manager_setup",
         ".menu_manager_init_map",
         ".menu_manager_set_text",
-        ".menu_manager_set_text_table"
+        ".menu_manager_set_text_table",
+        ".ai_transitions_menu_manager_helpers"
     ],
     "retail_got": true,
     "external_thumb_functions": [

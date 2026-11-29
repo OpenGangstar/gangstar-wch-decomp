@@ -5,16 +5,7 @@ INCLUDE build/matches/ai-startup-character/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 _Znwj = 0x001c4814;
 __aeabi_atexit = 0x001c494c;
-_ZN28retail_character_transitions16civPassive_transE = 0x0041c640;
-_ZN28retail_character_transitions17scriptedNpc_transE = 0x0041c76c;
-_ZN28retail_character_transitions19civAggressive_transE = 0x0041c79c;
-_ZN28retail_character_transitions16gangMember_transE = 0x0041c880;
-_ZN28retail_character_transitions9cop_transE = 0x0041c88c;
-_ZN28retail_character_transitions10swat_transE = 0x0041c9c4;
-_ZN28retail_character_transitions17civ_vehicle_transE = 0x0041c9d0;
-_ZN28retail_character_transitions17cop_vehicle_transE = 0x0041ca60;
-_ZN28retail_character_transitions11guard_transE = 0x0041cb14;
-_ZN28retail_character_transitions22scripted_vehicle_transE = 0x0041cbbc;
+INCLUDE config/linker/ai-transitions/ai-startup-character.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 memset = 0x001c45d4;

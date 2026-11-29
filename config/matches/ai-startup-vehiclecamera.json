@@ -66,7 +66,8 @@
         },
         ".vehicle_camera_facing",
         ".vehicle_camera_go_to_side",
-        ".vehicle_camera_update"
+        ".vehicle_camera_update",
+        ".ai_transitions_ai_startup_vehiclecamera"
     ],
     "retail_got": true,
     "external_thumb_functions": [

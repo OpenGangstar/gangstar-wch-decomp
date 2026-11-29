@@ -7,16 +7,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-copcontroller/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN32retail_copcontroller_transitions16civPassive_transE = 0x00430c74;
-_ZN32retail_copcontroller_transitions17scriptedNpc_transE = 0x00430da0;
-_ZN32retail_copcontroller_transitions19civAggressive_transE = 0x00430dd0;
-_ZN32retail_copcontroller_transitions16gangMember_transE = 0x00430eb4;
-_ZN32retail_copcontroller_transitions9cop_transE = 0x00430ec0;
-_ZN32retail_copcontroller_transitions10swat_transE = 0x00430ff8;
-_ZN32retail_copcontroller_transitions17civ_vehicle_transE = 0x00431004;
-_ZN32retail_copcontroller_transitions17cop_vehicle_transE = 0x00431094;
-_ZN32retail_copcontroller_transitions11guard_transE = 0x00431148;
-_ZN32retail_copcontroller_transitions22scripted_vehicle_transE = 0x004311f0;
+INCLUDE config/linker/ai-transitions/ai-startup-copcontroller.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 SECTIONS

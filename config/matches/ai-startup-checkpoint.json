@@ -30,7 +30,10 @@
         "_ZN10Checkpoint6UpdateEi",
         "_ZN10Checkpoint4showEv",
         "_ZN10Checkpoint4hideEv",
-        { "name": "__tcf_1", "address": "0x002f7515" },
+        {
+            "name": "__tcf_1",
+            "address": "0x002f7515"
+        },
         "_ZN10CheckpointD0Ev",
         "_ZN10CheckpointD1Ev",
         "_ZN10CheckpointD2Ev",
@@ -62,7 +65,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".ai_transitions_ai_startup_checkpoint"
     ],
     "retail_got": true,
     "external_thumb_functions": [

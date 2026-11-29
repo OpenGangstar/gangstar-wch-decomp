@@ -77,7 +77,8 @@
         },
         ".state_machine_cleanup",
         ".onfoot_keyboard_event",
-        ".onfoot_keyboard_event_tables"
+        ".onfoot_keyboard_event_tables",
+        ".ai_transitions_ai_startup_confootcontrolhandler"
     ],
     "retail_got": true,
     "external_thumb_functions": [

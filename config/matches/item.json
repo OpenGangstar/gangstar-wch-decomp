@@ -210,7 +210,8 @@
         ".gs_load_scripts",
         ".gs_load_highlights",
         ".gs_load_blood_puddle",
-        ".gs_load_blood_particle"
+        ".gs_load_blood_particle",
+        ".ai_transitions_item"
     ],
     "functions": [
         "_ZN4Item24resetAchievementCountersEv",
