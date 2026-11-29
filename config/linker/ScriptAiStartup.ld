@@ -1,3 +1,21 @@
+PROVIDE(__aeabi_d2f = 0x001c4310);
+PROVIDE(__aeabi_f2d = 0x001c48f8);
+PROVIDE(__aeabi_fadd = 0x001c4154);
+PROVIDE(__aeabi_fcmpeq = 0x001c470c);
+PROVIDE(__aeabi_fcmpge = 0x001c4364);
+PROVIDE(__aeabi_fcmple = 0x001c43ac);
+PROVIDE(__aeabi_fcmplt = 0x001c479c);
+PROVIDE(__aeabi_fdiv = 0x001c4520);
+PROVIDE(__aeabi_fmul = 0x001c4724);
+PROVIDE(__aeabi_fsub = 0x001c4328);
+PROVIDE(__aeabi_i2f = 0x001c41e4);
+PROVIDE(__aeabi_idiv = 0x001c43dc);
+PROVIDE(lrand48 = 0x001c4664);
+PROVIDE(printf = 0x001c4058);
+PROVIDE(sprintf = 0x001c46ac);
+PROVIDE(sqrt = 0x001c401c);
+PROVIDE(strcmp = 0x001c4658);
+PROVIDE(_Znwj = 0x001c4814);
 OUTPUT_FORMAT("elf32-littlearm")
 OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-script/retail-symbols.ld
@@ -22,6 +40,25 @@ __aeabi_fcmpgt = 0x001c419c;
 SECTIONS
 {
     .script_rewind 0x003399f0 : { *ai-startup-script.o(.text._ZN6Script6rewindEv) }
+    .script_execute_command 0x00339cb8 : { *ai-startup-script.o(.text._ZN6Script14executeCommandEPKN7Structs13ScriptCommandEii) }
+    .script_execute_table 0x0042e848 : { *ai-startup-script.o(.rodata._ZN6Script14executeCommandEPKN7Structs13ScriptCommandEii) }
+    .script_execute_buffer 0x004ba578 (NOLOAD) : { *ai-startup-script.o(.bss._ZZN6Script14executeCommandEPKN7Structs13ScriptCommandEiiE6buffer) }
+    .script_execute_literal1 0x00406338 : { *ai-startup-script.o(.rodata.script_execute_literal1) }
+    .script_execute_literal2 0x00414c8c : { *ai-startup-script.o(.rodata.script_execute_literal2) }
+    .script_execute_literal3 0x0042e838 : { *ai-startup-script.o(.rodata.script_execute_literal3) }
+    .script_execute_literal4 0x0042b300 : { *ai-startup-script.o(.rodata.script_execute_literal4) }
+    .script_execute_literal5 0x0042b318 : { *ai-startup-script.o(.rodata.script_execute_literal5) }
+    .script_execute_literal6 0x0042b3ac : { *ai-startup-script.o(.rodata.script_execute_literal6) }
+    .script_execute_literal7 0x0042b358 : { *ai-startup-script.o(.rodata.script_execute_literal7) }
+    .script_execute_literal8 0x0042b340 : { *ai-startup-script.o(.rodata.script_execute_literal8) }
+    .script_execute_literal9 0x0042b388 : { *ai-startup-script.o(.rodata.script_execute_literal9) }
+    .script_execute_literal10 0x0042b370 : { *ai-startup-script.o(.rodata.script_execute_literal10) }
+    .ievent_d0 0x002d4074 : { *ai-startup-script.o(.gnu.linkonce.t._ZN6IEventD0Ev) }
+    .ievent_d1 0x002d4094 : { *ai-startup-script.o(.gnu.linkonce.t._ZN6IEventD1Ev) }
+    .ev_npc_despawn_d0 0x002f621c : { *ai-startup-script.o(.gnu.linkonce.t._ZN12EvNPCDespawnD0Ev) }
+    .ev_npc_despawn_d1 0x002f6248 : { *ai-startup-script.o(.gnu.linkonce.t._ZN12EvNPCDespawnD1Ev) }
+    .ev_npc_despawn_vtable 0x004aa150 : { *ai-startup-script.o(.gnu.linkonce.d.rel.ro._ZTV12EvNPCDespawn) }
+    .ievent_vtable 0x004a6198 : { *ai-startup-script.o(.gnu.linkonce.d.rel.ro._ZTV6IEvent) }
     .script_unset_object_action 0x003398b4 : { *ai-startup-script.o(.text._ZN6Script23unsetScriptObjectActionEP11LevelObjectNS_13eScriptActionE) }
     ASSERT(SIZEOF(.script_unset_object_action) == 136, "Native Script unsetScriptObjectAction extent")
     .script_next_command 0x0033ce18 : { *ai-startup-script.o(.text._ZN6Script11nextCommandEi) }
