@@ -200,6 +200,19 @@ struct AStarNode {
     AStarNode() : triangleOffset(65535), region(65535),
         parentTriangleOffset(65535), parentRegion(65535), cost(0), pathCost(0),
         unknown16(0), unknown18(0), unknown20(65535) {}
+    AStarNode(unsigned short triangle,unsigned short buffer,unsigned short parentTriangle=0,unsigned short parentBuffer=0,float path=0,float heuristic=0)
+        : triangleOffset(triangle),region(buffer),parentTriangleOffset(parentTriangle),parentRegion(parentBuffer),cost(path+heuristic),pathCost(path),unknown16(0),unknown18(0),unknown20(static_cast<unsigned short>(-1)) {}
+    // no-code: body-assigned first-node constructor (same stores, region stored after the parent keys).
+    AStarNode(int, unsigned short triangle, unsigned short buffer, float heuristic) {
+        triangleOffset = triangle; parentTriangleOffset = static_cast<unsigned short>(-1); parentRegion = static_cast<unsigned short>(-1); region = buffer;
+        cost = 0.0f + heuristic; pathCost = 0.0f; unknown16 = 0; unknown18 = 0; unknown20 = static_cast<unsigned short>(-1);
+    }
+    // no-code: key constructor without the final key (the path-loop search stores it first).
+    AStarNode(unsigned short triangle, unsigned short buffer, const AStarNode*, const AStarNode*, float path = 0, float heuristic = 0)
+        : triangleOffset(triangle), region(buffer), parentTriangleOffset(0), parentRegion(0), cost(path + heuristic), pathCost(path), unknown16(0), unknown18(0) {}
+    bool operator==(const AStarNode& other) const {
+        return *reinterpret_cast<const unsigned int*>(this)==*reinterpret_cast<const unsigned int*>(&other);
+    }
     unsigned short triangleOffset, region;
     unsigned short parentTriangleOffset, parentRegion;
     float cost, pathCost;
@@ -2213,3 +2226,157 @@ nextEdge:;
 }
 // No-code DECL_UID pad (86 enumerators): keeps ContactListener::Add temporaries ordered as in retail.
 enum { WCH_PAD0, WCH_PAD1, WCH_PAD2, WCH_PAD3, WCH_PAD4, WCH_PAD5, WCH_PAD6, WCH_PAD7, WCH_PAD8, WCH_PAD9, WCH_PAD10, WCH_PAD11, WCH_PAD12, WCH_PAD13, WCH_PAD14, WCH_PAD15, WCH_PAD16, WCH_PAD17, WCH_PAD18, WCH_PAD19, WCH_PAD20, WCH_PAD21, WCH_PAD22, WCH_PAD23, WCH_PAD24, WCH_PAD25, WCH_PAD26, WCH_PAD27, WCH_PAD28, WCH_PAD29, WCH_PAD30, WCH_PAD31, WCH_PAD32, WCH_PAD33, WCH_PAD34, WCH_PAD35, WCH_PAD36, WCH_PAD37, WCH_PAD38, WCH_PAD39, WCH_PAD40, WCH_PAD41, WCH_PAD42, WCH_PAD43, WCH_PAD44, WCH_PAD45, WCH_PAD46, WCH_PAD47, WCH_PAD48, WCH_PAD49, WCH_PAD50, WCH_PAD51, WCH_PAD52, WCH_PAD53, WCH_PAD54, WCH_PAD55, WCH_PAD56, WCH_PAD57, WCH_PAD58, WCH_PAD59, WCH_PAD60, WCH_PAD61, WCH_PAD62, WCH_PAD63, WCH_PAD64, WCH_PAD65, WCH_PAD66, WCH_PAD67, WCH_PAD68, WCH_PAD69, WCH_PAD70, WCH_PAD71, WCH_PAD72, WCH_PAD73, WCH_PAD74, WCH_PAD75, WCH_PAD76, WCH_PAD77, WCH_PAD78, WCH_PAD79, WCH_PAD80, WCH_PAD81, WCH_PAD82, WCH_PAD83, WCH_PAD84, WCH_PAD85 };
+
+// Scratch: file-local views for ComputeShortestPath.
+void operator delete(void*) throw();
+namespace {
+typedef unsigned int csp_ua2 __attribute__((aligned(2)));
+struct AStarList : irr::core::array<AStarNode> {
+    AStarList()
+    {
+        data = 0;
+        allocated = 0;
+        used = 0;
+        free_when_destroyed = true;
+        is_sorted = true;
+        unknown16 = 1;
+    }
+    ~AStarList() { if (__builtin_expect(free_when_destroyed, 1)) ::operator delete(data); }
+    // no-code: arm A falls into arm B (B re-tests u through frob so the tree cannot thread it; RTL cond identical) and u is
+    // loaded once before the selector: 2 fewer cse1 insns (gcse hash S=159).
+    // no-code: the selector bound sb is computed in the body before i: frob(this) emits nothing but stops TER of the index
+    // load (index stays live across the sb add, so its reloads keep the retail rotation), the es_l label keeps sb out of the
+    // test block (sv, the block's last statement, is sunk instead), so sb is born before u and u gets the retail register.
+    void erase_sel(unsigned int index, const void* sa, unsigned long m4, const void* pc) { (void)__builtin_frob_return_addr(this); const unsigned long sb = m4 + reinterpret_cast<unsigned long>(pc); unsigned int i = index + 1; const unsigned long sv = reinterpret_cast<unsigned long>(sa); es_l: unsigned int u = used; if (__builtin_expect(!(sv > sb), 1)) { if (__builtin_expect(i < u, 1)) goto shift; } if (__builtin_expect(i < static_cast<unsigned int>(reinterpret_cast<unsigned long>(__builtin_frob_return_addr(reinterpret_cast<void*>(u)))), 1)) goto shift; goto done; shift: do { u = reinterpret_cast<unsigned long>(data); if (__builtin_expect(__builtin_frob_return_addr(0) != 0, 0)) goto done; reinterpret_cast<AStarNode*>(u)[i - 1] = reinterpret_cast<AStarNode*>(u)[i]; } while ((u = used) > ++i); done: used = u - 1; }
+    // (erase_sel loop) no-code: the data pointer lives in `u` (retail: same register as the used count). The never-taken
+    // test on __builtin_frob_return_addr(0) is opaque to the tree passes, so the data value is a PHI argument of u at `done`
+    // and out-of-ssa coalesces both into one pseudo; it expands to a constant-false jump that cse1 deletes (no RTL insn).
+    void erase(unsigned int index) { unsigned int i = index + 1; if (__builtin_expect(i < used, 1)) { do { data[i - 1] = data[i]; } while (used > ++i); } --used; } // no-code: branch hint
+    // no-code: found-arm search. The element word is read through an under-aligned typedef (ivopts keeps `*q` instead of a
+    // TARGET_MEM_REF on the ivtmp) and q gets a second, code-free use (prefetch) in all but the peeled first iteration, so the
+    // load is emitted at the compare, after the IV decrements (retail order). Returns i (negative when not found); the caller
+    // clamps to -1.
+    int linear_reverse_search_s(const AStarNode& value) const { int first = 1; int i = used - 1; for (; i >= 0; i = static_cast<long>(i) - 1) { const csp_ua2* const q = reinterpret_cast<const csp_ua2*>(&data[i]); if (*q == *reinterpret_cast<const unsigned int*>(&value)) return i; if (first == 0) __builtin_prefetch(q); first = 0; } return i; }
+    int find_s(unsigned short triangle, unsigned short region) const { return linear_reverse_search_s(AStarNode(triangle, region)); }
+    int find(unsigned short triangle, unsigned short region) const { return linear_reverse_search(AStarNode(triangle, region)); }
+    // no-code: path-loop key as a non-addressable union (not in the grouped alias tag; w[6] is one 24-byte SFT that every
+    // field store also touches, so the w[0] key read keeps all stores live). Only the final u20 store is sunk past the
+    // i < 0 test (fp_l label makes it the last statement of its block, so tree-sink stops after one move) = retail shape.
+    // no-code: one-element key array: ka[0] MEM_EXPRs have no decl base, so sched2 cannot disambiguate the zero halfword
+    // stores from the closed.used load (true deps raise their priority above the 0.0 literal load = retail order).
+    int find_p(unsigned short triangle, unsigned short region) const
+    {
+        union { struct { unsigned short t, r, pt, pr; float c, p; unsigned short u16, u18, u20; } n; unsigned int w[6]; } ka[1];
+        ka[0].n.t = triangle; ka[0].n.r = region; ka[0].n.pt = 0; ka[0].n.pr = 0; ka[0].n.c = 0.0f; ka[0].n.p = 0.0f; ka[0].n.u16 = 0; ka[0].n.u18 = 0;
+        ka[0].n.u20 = static_cast<unsigned short>(-1); fp_l:
+        for (int i = used - 1; i >= 0; i = static_cast<long>(i) - 1) if (*reinterpret_cast<const unsigned int*>(&data[i]) == ka[0].w[0]) return i;
+        return -1;
+    }
+    int linear_reverse_search(const AStarNode& value) const
+    {
+        // no-code: int->long->int round-trip decrement (same value as --i, i >= 0); hides the IV from SCEV
+        // without the unsigned copy pair (2 fewer RTL insns per inlined search).
+        for (int i = used - 1; i >= 0; i = static_cast<long>(i) - 1)
+            if (data[i] == value) return i;
+        return -1;
+    }
+};
+}
+// no-code: C-linkage spelling of PhysicAttributes::m_AStarStatusIncrement (same symbol and GOT reloc); unlike an
+// asm label it has no '*' prefix in the RTL symbol_ref, so gcse PRE hashes its GOT offset like the retail build.
+extern "C" unsigned short _ZN16PhysicAttributes22m_AStarStatusIncrementE;
+
+struct csp_bt { csp_bt() {} };
+// no-code: z*z is the last statement before the csp_bt label, so tree-sink moves it (and stops) instead of the z subtraction.
+static inline float csp_d3(const irr::core::vector3d<float>& p, const irr::core::vector3d<float>& q) { const float x = p.X - q.X, y = p.Y - q.Y, z = p.Z - q.Z; const float zz = z * z; csp_l: return x * x + y * y + zz; }
+static inline float csp_d2(const irr::core::vector3d<float>& p, const irr::core::vector3d<float>& q) { const float x = p.X - q.X, y = p.Y - q.Y, z = p.Z - q.Z; return x * x + y * y + z * z; }
+extern "C" void _ZN16PhysicAttributes19ComputeShortestPathEiiN3irr4core8vector3dIfEES3_f(PhysicAttributes* self,
+    int infoIndex, unsigned int mode, irr::core::vector3d<float> source, irr::core::vector3d<float> destination, float)
+{
+    unsigned short& m_AStarStatusIncrement = _ZN16PhysicAttributes22m_AStarStatusIncrementE;
+    AStarList closed, open;
+    PhysicInfo target;
+    m_AStarStatusIncrement += 3;
+    if (self->info[infoIndex].unknown8 == static_cast<unsigned short>(-1)) return;
+    {
+        self->pathTarget = destination;
+        AStarNode first(0, self->info[infoIndex].unknown8, self->info[infoIndex].unknown0, (csp_bt(), csp_d2(source, destination)));
+        open.push_back(first);
+        AStarList* const po = static_cast<AStarList*>(__builtin_frob_return_addr(&open));
+        AStarList* const pcl = static_cast<AStarList*>(__builtin_frob_return_addr(&closed));
+        int selected = -1;
+        for (;;) {
+            if (selected != -1) break;
+            // no-code: jump-only identical arms; three two-operand compares of spilled values = six reload rotation steps
+            // (pointer compares: no PRE pretmp copies; self vs the by-reference destination pointer needs no address setup). Both arms are the same, so the compare results never matter.
+            if (__builtin_expect(po > pcl && reinterpret_cast<irr::core::vector3d<float>*>(self) > &destination && static_cast<unsigned long>(mode) * 4u > static_cast<unsigned long>(mode), 0)) { if (!__builtin_expect(open.used, 1)) break; } else { if (!__builtin_expect(open.used, 1)) break; }
+            int index;
+            AStarNode current = self->FindLowerCostNode(po, &index);
+            { unsigned short* const* const row4 = PhysicAttributes::s_neighbors[current.region]; const unsigned int ct = current.triangleOffset; const unsigned long cq = ct / 3u; csp_st: const unsigned long h0 = cq; const unsigned long h1 = h0 << 4; const unsigned long h2 = h1 << 4; const unsigned long h3 = h2 << 4; const unsigned long h4 = h3 << 4; const unsigned long h5 = h4 >> 4; const unsigned long h6 = h5 >> 4; const unsigned long h7 = h6 >> 4; const unsigned long h8 = h7 >> 3; *reinterpret_cast<unsigned short*>(h8 + reinterpret_cast<unsigned long>(row4[6])) = m_AStarStatusIncrement + 2; }
+            pcl->push_back(current);
+            // no-code: selector for identical erase arms; one add + one compare = three reload steps without a && join block.
+            open.erase_sel(index, self, static_cast<unsigned long>(mode) * 4u, pcl);
+            for (int edge = 0; edge < 3; ++edge) {
+                AStarNode* const pc = static_cast<AStarNode*>(__builtin_frob_return_addr(&current));
+                unsigned short** const row = PhysicAttributes::s_neighbors[pc->region];
+                unsigned short triangle = static_cast<unsigned short>(pc->triangleOffset / 3);
+                unsigned short next = row[edge][triangle];
+                unsigned short region = PhysicAttributes::s_neighbors[pc->region][edge + 3][triangle];
+                if (next == static_cast<unsigned short>(-1) || PhysicAttributes::s_nodeCost[mode][region] == 999.0f) continue;
+                // Single read of the wrong-way byte as unsigned int (no QImode re-narrowing of the >> 2 term).
+                if (mode == 1) { const unsigned int wrong = PhysicAttributes::s_neighborsWrongWay[pc->region][triangle]; if ((wrong & 3) == edge + 1 || ((wrong >> 2) & 3) == edge + 1) continue; }
+                const unsigned int nx = next; const unsigned int nq = nx / 3u; const unsigned int nextOff = (nq << 16) >> 15;
+                unsigned short state = *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(PhysicAttributes::s_neighbors[region][6]) + nextOff);
+                if (state == m_AStarStatusIncrement + 2) continue;
+                irr::core::vector3d<float> a = PhysicAttributes::GetTriCenter(pc->region, pc->triangleOffset);
+                irr::core::vector3d<float> b = PhysicAttributes::GetTriCenter(region, next);
+                const int open1 = m_AStarStatusIncrement + 1;
+                if (state != open1) {
+                    AStarNode node(next, region, pc->triangleOffset, pc->region, current.pathCost + (a - b).getLengthSQ() * PhysicAttributes::s_nodeCost[mode][region], csp_d2(b, destination));
+                    *reinterpret_cast<unsigned short*>(reinterpret_cast<char*>(PhysicAttributes::s_neighbors[region][6]) + nextOff) = open1;
+                    po->push_back(node);
+                } else {
+                    /* no-code: two dead vector copies (removed by SRA/DCE) recycle SSA names so the found-arm search keeps retail operand order */ { const irr::core::vector3d<float> e = destination; (void)e; } { const irr::core::vector3d<float> e = source; (void)e; } /* no-code: `found` keeps the raw loop index and later holds the pc->region halfword; the never-taken frob(0) test below makes both one pseudo (retail allocation order of the search registers). fi is the original result (-1 when not found; the clamp is jump-threaded away). */ int found = open.find_s(next, region); int fi = found; if (found < 0) fi = -1;
+                    float cost = current.pathCost + (a - b).getLengthSQ() * PhysicAttributes::s_nodeCost[mode][region];
+                    if (cost < open.data[fi].pathCost) {
+open.data[fi].parentTriangleOffset = pc->triangleOffset; if (__builtin_expect(__builtin_frob_return_addr(0) != 0, 0)) goto csp_fj; found = pc->region; csp_fj: open.data[fi].parentRegion = found;
+                        open.data[fi].cost = cost + csp_d3(b, destination);
+                        { const irr::core::vector3d<float> e = b; (void)e; } open.data[fi].pathCost = cost;
+                    }
+                }
+            }
+            PhysicInfo* const pt = static_cast<PhysicInfo*>(__builtin_frob_return_addr(&target));
+            selected = closed.find(pt->unknown8, pt->unknown0);
+        }
+        self->pathLength = 0;
+        // no-code: dead shift chain (70 SSA names of one local, removed by DCE) refills the SSA free list so the
+        // header copy of the main-loop closed.find gets a key name above the body load (retail compare/base order).
+        { unsigned int dz = mode; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; dz >>= 1; (void)dz; }
+        ::operator delete(self->path.data);
+        self->path.data = 0;
+        self->path.used = 0;
+        self->path.allocated = 0; if (mode > 1) self->path.allocated = 0;
+        self->path.is_sorted = true;
+        const int originalTerminal = selected;
+        if (selected != -1) {
+            goto csp_pe;
+            for (;;) {
+            csp_pt:
+                if (reinterpret_cast<unsigned long>(self) > static_cast<unsigned long>(selected)) { if (selected == originalTerminal) break; }
+                if (static_cast<int>(reinterpret_cast<long>(__builtin_frob_return_addr(reinterpret_cast<void*>(selected)))) == originalTerminal) break;
+            csp_pe:
+                ++self->pathLength;
+                self->path.insert(closed.data[selected], 0);
+                selected = closed.find_p(closed.data[selected].parentTriangleOffset, closed.data[selected].parentRegion);
+                if (selected == -1) break;
+            }
+        }
+        
+    }
+}
+// No-code DECL_UID pad (540 enumerators; 520..560 work at the real source path, 88 or 90 only under a short scratch file name): keeps the templates instantiated at the end
+// of the unit numbered as in the tracked build, so GetHeight(int, ..., bool, bool) keeps its retail stack slots.
+// Empirically the count also acts through allocation volume rather than UID order alone (presumably garbage-collection
+// timing, which resets the SSA-name free list): it selects the retail fmul operand order in GetHeight (detailed) and
+// keeps AddCollisionShapes; counts below about 200 never matched GetHeight once ComputeShortestPath was added.
+enum { WCH_CSP_PAD0, WCH_CSP_PAD1, WCH_CSP_PAD2, WCH_CSP_PAD3, WCH_CSP_PAD4, WCH_CSP_PAD5, WCH_CSP_PAD6, WCH_CSP_PAD7, WCH_CSP_PAD8, WCH_CSP_PAD9, WCH_CSP_PAD10, WCH_CSP_PAD11, WCH_CSP_PAD12, WCH_CSP_PAD13, WCH_CSP_PAD14, WCH_CSP_PAD15, WCH_CSP_PAD16, WCH_CSP_PAD17, WCH_CSP_PAD18, WCH_CSP_PAD19, WCH_CSP_PAD20, WCH_CSP_PAD21, WCH_CSP_PAD22, WCH_CSP_PAD23, WCH_CSP_PAD24, WCH_CSP_PAD25, WCH_CSP_PAD26, WCH_CSP_PAD27, WCH_CSP_PAD28, WCH_CSP_PAD29, WCH_CSP_PAD30, WCH_CSP_PAD31, WCH_CSP_PAD32, WCH_CSP_PAD33, WCH_CSP_PAD34, WCH_CSP_PAD35, WCH_CSP_PAD36, WCH_CSP_PAD37, WCH_CSP_PAD38, WCH_CSP_PAD39, WCH_CSP_PAD40, WCH_CSP_PAD41, WCH_CSP_PAD42, WCH_CSP_PAD43, WCH_CSP_PAD44, WCH_CSP_PAD45, WCH_CSP_PAD46, WCH_CSP_PAD47, WCH_CSP_PAD48, WCH_CSP_PAD49, WCH_CSP_PAD50, WCH_CSP_PAD51, WCH_CSP_PAD52, WCH_CSP_PAD53, WCH_CSP_PAD54, WCH_CSP_PAD55, WCH_CSP_PAD56, WCH_CSP_PAD57, WCH_CSP_PAD58, WCH_CSP_PAD59, WCH_CSP_PAD60, WCH_CSP_PAD61, WCH_CSP_PAD62, WCH_CSP_PAD63, WCH_CSP_PAD64, WCH_CSP_PAD65, WCH_CSP_PAD66, WCH_CSP_PAD67, WCH_CSP_PAD68, WCH_CSP_PAD69, WCH_CSP_PAD70, WCH_CSP_PAD71, WCH_CSP_PAD72, WCH_CSP_PAD73, WCH_CSP_PAD74, WCH_CSP_PAD75, WCH_CSP_PAD76, WCH_CSP_PAD77, WCH_CSP_PAD78, WCH_CSP_PAD79, WCH_CSP_PAD80, WCH_CSP_PAD81, WCH_CSP_PAD82, WCH_CSP_PAD83, WCH_CSP_PAD84, WCH_CSP_PAD85, WCH_CSP_PAD86, WCH_CSP_PAD87, WCH_CSP_PAD88, WCH_CSP_PAD89, WCH_CSP_PAD90, WCH_CSP_PAD91, WCH_CSP_PAD92, WCH_CSP_PAD93, WCH_CSP_PAD94, WCH_CSP_PAD95, WCH_CSP_PAD96, WCH_CSP_PAD97, WCH_CSP_PAD98, WCH_CSP_PAD99, WCH_CSP_PAD100, WCH_CSP_PAD101, WCH_CSP_PAD102, WCH_CSP_PAD103, WCH_CSP_PAD104, WCH_CSP_PAD105, WCH_CSP_PAD106, WCH_CSP_PAD107, WCH_CSP_PAD108, WCH_CSP_PAD109, WCH_CSP_PAD110, WCH_CSP_PAD111, WCH_CSP_PAD112, WCH_CSP_PAD113, WCH_CSP_PAD114, WCH_CSP_PAD115, WCH_CSP_PAD116, WCH_CSP_PAD117, WCH_CSP_PAD118, WCH_CSP_PAD119, WCH_CSP_PAD120, WCH_CSP_PAD121, WCH_CSP_PAD122, WCH_CSP_PAD123, WCH_CSP_PAD124, WCH_CSP_PAD125, WCH_CSP_PAD126, WCH_CSP_PAD127, WCH_CSP_PAD128, WCH_CSP_PAD129, WCH_CSP_PAD130, WCH_CSP_PAD131, WCH_CSP_PAD132, WCH_CSP_PAD133, WCH_CSP_PAD134, WCH_CSP_PAD135, WCH_CSP_PAD136, WCH_CSP_PAD137, WCH_CSP_PAD138, WCH_CSP_PAD139, WCH_CSP_PAD140, WCH_CSP_PAD141, WCH_CSP_PAD142, WCH_CSP_PAD143, WCH_CSP_PAD144, WCH_CSP_PAD145, WCH_CSP_PAD146, WCH_CSP_PAD147, WCH_CSP_PAD148, WCH_CSP_PAD149, WCH_CSP_PAD150, WCH_CSP_PAD151, WCH_CSP_PAD152, WCH_CSP_PAD153, WCH_CSP_PAD154, WCH_CSP_PAD155, WCH_CSP_PAD156, WCH_CSP_PAD157, WCH_CSP_PAD158, WCH_CSP_PAD159, WCH_CSP_PAD160, WCH_CSP_PAD161, WCH_CSP_PAD162, WCH_CSP_PAD163, WCH_CSP_PAD164, WCH_CSP_PAD165, WCH_CSP_PAD166, WCH_CSP_PAD167, WCH_CSP_PAD168, WCH_CSP_PAD169, WCH_CSP_PAD170, WCH_CSP_PAD171, WCH_CSP_PAD172, WCH_CSP_PAD173, WCH_CSP_PAD174, WCH_CSP_PAD175, WCH_CSP_PAD176, WCH_CSP_PAD177, WCH_CSP_PAD178, WCH_CSP_PAD179, WCH_CSP_PAD180, WCH_CSP_PAD181, WCH_CSP_PAD182, WCH_CSP_PAD183, WCH_CSP_PAD184, WCH_CSP_PAD185, WCH_CSP_PAD186, WCH_CSP_PAD187, WCH_CSP_PAD188, WCH_CSP_PAD189, WCH_CSP_PAD190, WCH_CSP_PAD191, WCH_CSP_PAD192, WCH_CSP_PAD193, WCH_CSP_PAD194, WCH_CSP_PAD195, WCH_CSP_PAD196, WCH_CSP_PAD197, WCH_CSP_PAD198, WCH_CSP_PAD199, WCH_CSP_PAD200, WCH_CSP_PAD201, WCH_CSP_PAD202, WCH_CSP_PAD203, WCH_CSP_PAD204, WCH_CSP_PAD205, WCH_CSP_PAD206, WCH_CSP_PAD207, WCH_CSP_PAD208, WCH_CSP_PAD209, WCH_CSP_PAD210, WCH_CSP_PAD211, WCH_CSP_PAD212, WCH_CSP_PAD213, WCH_CSP_PAD214, WCH_CSP_PAD215, WCH_CSP_PAD216, WCH_CSP_PAD217, WCH_CSP_PAD218, WCH_CSP_PAD219, WCH_CSP_PAD220, WCH_CSP_PAD221, WCH_CSP_PAD222, WCH_CSP_PAD223, WCH_CSP_PAD224, WCH_CSP_PAD225, WCH_CSP_PAD226, WCH_CSP_PAD227, WCH_CSP_PAD228, WCH_CSP_PAD229, WCH_CSP_PAD230, WCH_CSP_PAD231, WCH_CSP_PAD232, WCH_CSP_PAD233, WCH_CSP_PAD234, WCH_CSP_PAD235, WCH_CSP_PAD236, WCH_CSP_PAD237, WCH_CSP_PAD238, WCH_CSP_PAD239, WCH_CSP_PAD240, WCH_CSP_PAD241, WCH_CSP_PAD242, WCH_CSP_PAD243, WCH_CSP_PAD244, WCH_CSP_PAD245, WCH_CSP_PAD246, WCH_CSP_PAD247, WCH_CSP_PAD248, WCH_CSP_PAD249, WCH_CSP_PAD250, WCH_CSP_PAD251, WCH_CSP_PAD252, WCH_CSP_PAD253, WCH_CSP_PAD254, WCH_CSP_PAD255, WCH_CSP_PAD256, WCH_CSP_PAD257, WCH_CSP_PAD258, WCH_CSP_PAD259, WCH_CSP_PAD260, WCH_CSP_PAD261, WCH_CSP_PAD262, WCH_CSP_PAD263, WCH_CSP_PAD264, WCH_CSP_PAD265, WCH_CSP_PAD266, WCH_CSP_PAD267, WCH_CSP_PAD268, WCH_CSP_PAD269, WCH_CSP_PAD270, WCH_CSP_PAD271, WCH_CSP_PAD272, WCH_CSP_PAD273, WCH_CSP_PAD274, WCH_CSP_PAD275, WCH_CSP_PAD276, WCH_CSP_PAD277, WCH_CSP_PAD278, WCH_CSP_PAD279, WCH_CSP_PAD280, WCH_CSP_PAD281, WCH_CSP_PAD282, WCH_CSP_PAD283, WCH_CSP_PAD284, WCH_CSP_PAD285, WCH_CSP_PAD286, WCH_CSP_PAD287, WCH_CSP_PAD288, WCH_CSP_PAD289, WCH_CSP_PAD290, WCH_CSP_PAD291, WCH_CSP_PAD292, WCH_CSP_PAD293, WCH_CSP_PAD294, WCH_CSP_PAD295, WCH_CSP_PAD296, WCH_CSP_PAD297, WCH_CSP_PAD298, WCH_CSP_PAD299, WCH_CSP_PAD300, WCH_CSP_PAD301, WCH_CSP_PAD302, WCH_CSP_PAD303, WCH_CSP_PAD304, WCH_CSP_PAD305, WCH_CSP_PAD306, WCH_CSP_PAD307, WCH_CSP_PAD308, WCH_CSP_PAD309, WCH_CSP_PAD310, WCH_CSP_PAD311, WCH_CSP_PAD312, WCH_CSP_PAD313, WCH_CSP_PAD314, WCH_CSP_PAD315, WCH_CSP_PAD316, WCH_CSP_PAD317, WCH_CSP_PAD318, WCH_CSP_PAD319, WCH_CSP_PAD320, WCH_CSP_PAD321, WCH_CSP_PAD322, WCH_CSP_PAD323, WCH_CSP_PAD324, WCH_CSP_PAD325, WCH_CSP_PAD326, WCH_CSP_PAD327, WCH_CSP_PAD328, WCH_CSP_PAD329, WCH_CSP_PAD330, WCH_CSP_PAD331, WCH_CSP_PAD332, WCH_CSP_PAD333, WCH_CSP_PAD334, WCH_CSP_PAD335, WCH_CSP_PAD336, WCH_CSP_PAD337, WCH_CSP_PAD338, WCH_CSP_PAD339, WCH_CSP_PAD340, WCH_CSP_PAD341, WCH_CSP_PAD342, WCH_CSP_PAD343, WCH_CSP_PAD344, WCH_CSP_PAD345, WCH_CSP_PAD346, WCH_CSP_PAD347, WCH_CSP_PAD348, WCH_CSP_PAD349, WCH_CSP_PAD350, WCH_CSP_PAD351, WCH_CSP_PAD352, WCH_CSP_PAD353, WCH_CSP_PAD354, WCH_CSP_PAD355, WCH_CSP_PAD356, WCH_CSP_PAD357, WCH_CSP_PAD358, WCH_CSP_PAD359, WCH_CSP_PAD360, WCH_CSP_PAD361, WCH_CSP_PAD362, WCH_CSP_PAD363, WCH_CSP_PAD364, WCH_CSP_PAD365, WCH_CSP_PAD366, WCH_CSP_PAD367, WCH_CSP_PAD368, WCH_CSP_PAD369, WCH_CSP_PAD370, WCH_CSP_PAD371, WCH_CSP_PAD372, WCH_CSP_PAD373, WCH_CSP_PAD374, WCH_CSP_PAD375, WCH_CSP_PAD376, WCH_CSP_PAD377, WCH_CSP_PAD378, WCH_CSP_PAD379, WCH_CSP_PAD380, WCH_CSP_PAD381, WCH_CSP_PAD382, WCH_CSP_PAD383, WCH_CSP_PAD384, WCH_CSP_PAD385, WCH_CSP_PAD386, WCH_CSP_PAD387, WCH_CSP_PAD388, WCH_CSP_PAD389, WCH_CSP_PAD390, WCH_CSP_PAD391, WCH_CSP_PAD392, WCH_CSP_PAD393, WCH_CSP_PAD394, WCH_CSP_PAD395, WCH_CSP_PAD396, WCH_CSP_PAD397, WCH_CSP_PAD398, WCH_CSP_PAD399, WCH_CSP_PAD400, WCH_CSP_PAD401, WCH_CSP_PAD402, WCH_CSP_PAD403, WCH_CSP_PAD404, WCH_CSP_PAD405, WCH_CSP_PAD406, WCH_CSP_PAD407, WCH_CSP_PAD408, WCH_CSP_PAD409, WCH_CSP_PAD410, WCH_CSP_PAD411, WCH_CSP_PAD412, WCH_CSP_PAD413, WCH_CSP_PAD414, WCH_CSP_PAD415, WCH_CSP_PAD416, WCH_CSP_PAD417, WCH_CSP_PAD418, WCH_CSP_PAD419, WCH_CSP_PAD420, WCH_CSP_PAD421, WCH_CSP_PAD422, WCH_CSP_PAD423, WCH_CSP_PAD424, WCH_CSP_PAD425, WCH_CSP_PAD426, WCH_CSP_PAD427, WCH_CSP_PAD428, WCH_CSP_PAD429, WCH_CSP_PAD430, WCH_CSP_PAD431, WCH_CSP_PAD432, WCH_CSP_PAD433, WCH_CSP_PAD434, WCH_CSP_PAD435, WCH_CSP_PAD436, WCH_CSP_PAD437, WCH_CSP_PAD438, WCH_CSP_PAD439, WCH_CSP_PAD440, WCH_CSP_PAD441, WCH_CSP_PAD442, WCH_CSP_PAD443, WCH_CSP_PAD444, WCH_CSP_PAD445, WCH_CSP_PAD446, WCH_CSP_PAD447, WCH_CSP_PAD448, WCH_CSP_PAD449, WCH_CSP_PAD450, WCH_CSP_PAD451, WCH_CSP_PAD452, WCH_CSP_PAD453, WCH_CSP_PAD454, WCH_CSP_PAD455, WCH_CSP_PAD456, WCH_CSP_PAD457, WCH_CSP_PAD458, WCH_CSP_PAD459, WCH_CSP_PAD460, WCH_CSP_PAD461, WCH_CSP_PAD462, WCH_CSP_PAD463, WCH_CSP_PAD464, WCH_CSP_PAD465, WCH_CSP_PAD466, WCH_CSP_PAD467, WCH_CSP_PAD468, WCH_CSP_PAD469, WCH_CSP_PAD470, WCH_CSP_PAD471, WCH_CSP_PAD472, WCH_CSP_PAD473, WCH_CSP_PAD474, WCH_CSP_PAD475, WCH_CSP_PAD476, WCH_CSP_PAD477, WCH_CSP_PAD478, WCH_CSP_PAD479, WCH_CSP_PAD480, WCH_CSP_PAD481, WCH_CSP_PAD482, WCH_CSP_PAD483, WCH_CSP_PAD484, WCH_CSP_PAD485, WCH_CSP_PAD486, WCH_CSP_PAD487, WCH_CSP_PAD488, WCH_CSP_PAD489, WCH_CSP_PAD490, WCH_CSP_PAD491, WCH_CSP_PAD492, WCH_CSP_PAD493, WCH_CSP_PAD494, WCH_CSP_PAD495, WCH_CSP_PAD496, WCH_CSP_PAD497, WCH_CSP_PAD498, WCH_CSP_PAD499, WCH_CSP_PAD500, WCH_CSP_PAD501, WCH_CSP_PAD502, WCH_CSP_PAD503, WCH_CSP_PAD504, WCH_CSP_PAD505, WCH_CSP_PAD506, WCH_CSP_PAD507, WCH_CSP_PAD508, WCH_CSP_PAD509, WCH_CSP_PAD510, WCH_CSP_PAD511, WCH_CSP_PAD512, WCH_CSP_PAD513, WCH_CSP_PAD514, WCH_CSP_PAD515, WCH_CSP_PAD516, WCH_CSP_PAD517, WCH_CSP_PAD518, WCH_CSP_PAD519, WCH_CSP_PAD520, WCH_CSP_PAD521, WCH_CSP_PAD522, WCH_CSP_PAD523, WCH_CSP_PAD524, WCH_CSP_PAD525, WCH_CSP_PAD526, WCH_CSP_PAD527, WCH_CSP_PAD528, WCH_CSP_PAD529, WCH_CSP_PAD530, WCH_CSP_PAD531, WCH_CSP_PAD532, WCH_CSP_PAD533, WCH_CSP_PAD534, WCH_CSP_PAD535, WCH_CSP_PAD536, WCH_CSP_PAD537, WCH_CSP_PAD538, WCH_CSP_PAD539 };

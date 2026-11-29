@@ -88,6 +88,7 @@
         "_ZN16PhysicAttributes16GetNextRandomPosEiiN3irr4core8vector3dIfEE",
         "_ZN15ContactListener3AddEPK14b2ContactPoint",
         "_ZN16PhysicAttributes18AddCollisionShapesEit",
+        "_ZN16PhysicAttributes19ComputeShortestPathEiiN3irr4core8vector3dIfEES3_f",
         "_ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb",
         "_ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN3irr4core7plane3dIfEERKNS3_8vector3dIfEESB_RS9_SC_"
     ],
