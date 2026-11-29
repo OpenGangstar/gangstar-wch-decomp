@@ -760,7 +760,7 @@ three workers plus the coordinator, so four sub-agents cannot run here.
 | libsanangeles.so | 0x003ed6e5 | RenderFX::Find(char const*, gameswf::character*) | unassigned | BLOCKED | Unmatched; native 416, candidate 420 bytes | src/game/rendering/menufx.cpp; ONE approved private end-null likelihood control on authenticated const420 fixture; source SHA 1cb345b50c8f24d7abe36e5fb754944ec8e4bdfa838f105440379c139d2d2ee4; original frontend/as only, complete preservation gates, strict416 extent, stop before LD regardless of result; no second form |
 | libsanangeles.so | 0x002d2d61 | LODSceneNode::computeLODLevel() | unassigned | BLOCKED | Unmatched; native 306 bytes | src/game/rendering/LODSceneNode.cpp; recover previous candidate budgets, identify evidence-supported reusable implementation opportunity; ONE approved guarded reverse-cursor representation trial on authenticated SDK best; preserve index conversion, callback timing, all old payloads/refs, function306 versus input308 distinction; unchanged frontend/as once, stop before LD |
 
-| libsanangeles.so | 0x002d1de5; 0x002d1de9 | GetNativeSoundRaw; GetNativeResourceSoundRawLength | unassigned | BLOCKED | Unmatched; native 2 bytes each, prototype unknown | src/game/app/jni_GLMediaPlayer.c; bounded primary-source prototype search beyond authenticated local 228-file audit; do not invent ABI or compile without actual declaration evidence |
+| libsanangeles.so | 0x002d1de5; 0x002d1de9 | GetNativeSoundRaw; GetNativeResourceSoundRawLength | coordinator | MATCHED | exact 2 bytes each (bx lr): parameterless empty void bodies, maintainer-approved 2026-11-29; docs/matches/jni-native-sound-raw.md | src/game/app/jni_GLMediaPlayer.c; bounded primary-source prototype search beyond authenticated local 228-file audit; do not invent ABI or compile without actual declaration evidence |
 
 Workers may write only their dedicated private scratch directories. No shared or
 canonical edits, registry edits, Git operations, additional agents, invented match
@@ -2664,9 +2664,9 @@ Coordinator authorizes one unchanged-source replay each for SpawnPoint Load/canS
 
 | libsanangeles.so | 0x002d1335 | Java_com_gameloft_android_GAND_GloftGANG_GameRenderer_nativeGetJNIEnv | — | COMPLETED | 100%;20B; DEX-proven ABI; coordinator target and full183-profile gate exact | src/game/core/CIrrDevicePS3.cpp |
 
-| libsanangeles.so | 0x002d1de5 | GetNativeSoundRaw | — | BLOCKED | native/DEX/relocation/pointer/local-reference audit found no prototype; zero source forms, no credit | src/game/app/jni_GLMediaPlayer.c |
+| libsanangeles.so | 0x002d1de5 | GetNativeSoundRaw | coordinator | MATCHED | exact 2 bytes each (bx lr): parameterless empty void bodies, maintainer-approved 2026-11-29; docs/matches/jni-native-sound-raw.md | src/game/app/jni_GLMediaPlayer.c |
 
-| libsanangeles.so | 0x002d1de9 | GetNativeResourceSoundRawLength | — | BLOCKED | native/DEX/relocation/local-reference audit found no prototype; zero source forms, no credit | src/game/app/jni_GLMediaPlayer.c |
+| libsanangeles.so | 0x002d1de9 | GetNativeResourceSoundRawLength | coordinator | MATCHED | exact 2 bytes each (bx lr): parameterless empty void bodies, maintainer-approved 2026-11-29; docs/matches/jni-native-sound-raw.md | src/game/app/jni_GLMediaPlayer.c |
 
 | libsanangeles.so | 0x0032a0e0 | non-virtual thunk to MiniMap::draw2d() const | — | COMPLETED | 100%; full184-profile10311-comparison gate exact; original Map initializer semantics retained; only20Bthunk adds credit, parentdraw2d unmatched | src/game/hud/MiniMap.cpp |
 
@@ -3177,7 +3177,7 @@ cutoff remain private for the next hourly batch.
 
 | Binary/library | Function address | Function name | Assigned agent | Status | Matching percentage | Relevant source files |
 | --- | --- | --- | --- | --- | --- | --- |
-| libsanangeles.so | 0x002d1de5 and 0x002d1de9 | GetNativeSoundRaw; GetNativeResourceSoundRawLength (2B each) | unassigned | BLOCKED | Coordinator reran audit exit0:228 pinned files,zero prototype hits,no justified ABI or compile. Both markers retained; ownership released. | src/game/app/jni_GLMediaPlayer.c; _scratch/worker-native-sound-prototypes-current/ |
+| libsanangeles.so | 0x002d1de5 and 0x002d1de9 | GetNativeSoundRaw; GetNativeResourceSoundRawLength (2B each) | coordinator | MATCHED | exact 2 bytes each (bx lr): parameterless empty void bodies, maintainer-approved 2026-11-29; docs/matches/jni-native-sound-raw.md | src/game/app/jni_GLMediaPlayer.c; _scratch/worker-native-sound-prototypes-current/ |
 | libsanangeles.so | 0x00352cad | SoundManager::getNumberOfPlayingSounds(), `_ZN12SoundManager24getNumberOfPlayingSoundsEv` | unassigned | BLOCKED | Coordinator reran relative-reuse audit0: one direct-index matched-relative trial produced identical whole object and same two-byte miss. Public packet published in PR757, no credit; ownership released. | src/game/audio/SoundManager.cpp; _scratch/worker-sound-count-unit-context-current/ |
 
 | libsanangeles.so | 0x002e49ad | MenuManager::updateWidgetVisibility(), `_ZN11MenuManager22updateWidgetVisibilityEv`, existing104B match | unassigned | BLOCKED | Coordinator private initializer-order repair independently passes all affected35 profiles2274 functions2210 regions with count API. Canonical existing body unchanged; prerequisite remains unapplied with unmatched count packet. Ownership released. | src/game/ui/MenuManager.cpp; _scratch/coordinator-sound-count-menu-compat/ |

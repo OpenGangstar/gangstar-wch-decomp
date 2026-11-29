@@ -257,3 +257,22 @@ void Java_com_gameloft_android_GAND_GloftGANG_GLMediaPlayer_nativeSetStopOnMusic
 #ifdef __cplusplus
 }
 #endif
+
+/*
+ * Both retail bodies are a single "bx lr". No declaration of either export
+ * survives in the DEX or native references, so the parameter lists are
+ * unknown. An empty void body emits the same instruction for any parameter
+ * list, so these definitions take none.
+ */
+#ifdef __cplusplus
+extern "C" {
+#endif
+void GetNativeSoundRaw(void)
+{
+}
+void GetNativeResourceSoundRawLength(void)
+{
+}
+#ifdef __cplusplus
+}
+#endif
