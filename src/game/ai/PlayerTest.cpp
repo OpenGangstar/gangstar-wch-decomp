@@ -2200,3 +2200,7 @@ PlayerTest::PlayerTest(b2World* world)
     LevelObject::s_type[254] = 8;
     Factions::init();
 }
+
+// The context model names switchContext loads.
+const char retail_player_context_text::normal[] = "./char_pthug.bdae";
+const char retail_player_context_text::jail[] = "./char_pthug_jail.bdae";

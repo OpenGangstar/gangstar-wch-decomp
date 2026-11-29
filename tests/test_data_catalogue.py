@@ -149,13 +149,27 @@ class VerificationTests(unittest.TestCase):
         self.assertEqual(rows[1].status, "pending")  # only half covered
         self.assertEqual(rows[2].status, "pending")  # rejected piece earns nothing
 
+    def test_overlapping_pieces_from_several_units(self):
+        rows = [item(0x100, 0x100), item(0x300, 8)]
+        pieces = [Piece("long", ".rodata.str1.4", 0x100, 0x200, False, True),
+                  Piece("small", ".rodata.x", 0x180, 8, False, True)]
+        apply_verification(rows, pieces, {}, {"long": "A.cpp", "small": "A.cpp"})
+        self.assertEqual(rows[0].status, "matched")
+        self.assertEqual(rows[0].evidence, ["long", "small"])
+        self.assertEqual(rows[1].status, "pending")
+
     def test_small_bss_static_with_padding_tail(self):
-        rows = [DataItem(0x100, 4, ".bss", "bss", "A.cpp", origin="game"),
-                DataItem(0x104, 4, ".bss", "bss", "A.cpp", origin="game")]
-        pieces = [Piece("u", ".bss.a", 0x100, 1, True, True), Piece("u", ".bss.b", 0x106, 2, True, True)]
+        rows = [DataItem(0x100, 4, ".bss", "bss", "A.cpp", origin="game", zero_tail=4),
+                DataItem(0x104, 4, ".bss", "bss", "A.cpp", origin="game", zero_tail=4),
+                DataItem(0x108, 8, ".rodata", "string", "A.cpp", origin="game", zero_tail=2),
+                DataItem(0x110, 8, ".rodata", "literal", "A.cpp", origin="game", zero_tail=0)]
+        pieces = [Piece("u", ".bss.a", 0x100, 1, True, True), Piece("u", ".bss.b", 0x106, 2, True, True),
+                  Piece("u", ".rodata.s", 0x108, 7, False, True), Piece("u", ".rodata.t", 0x110, 7, False, True)]
         apply_verification(rows, pieces, {}, {"u": "A.cpp"})
         self.assertEqual(rows[0].status, "matched")  # one byte plus three of padding
         self.assertEqual(rows[1].status, "pending")  # its start is not covered
+        self.assertEqual(rows[2].status, "matched")  # 7-byte string plus a zero pad byte
+        self.assertEqual(rows[3].status, "pending")  # the uncovered byte is not zero
 
     def test_retail_backed_reference_from_own_unit_blocks_linking(self):
         rows = [item(0x100, 8), item(0x108, 8, owner="B.cpp")]

@@ -1,5 +1,7 @@
 PROVIDE(__aeabi_idiv = 0x001c43dc);
-PROVIDE(amountReversedNbsp = 0x00435f64);
+stringSheetMenu = 0x00419054;
+stringSheetGlobal = 0x0041911c;
+stringSheetInit = 0x0041904c;
 PROVIDE(sprintf = 0x001c46ac);
 PROVIDE(memcpy = 0x001c4190);
 PROVIDE(strcat = 0x001c43a0);
@@ -88,3 +90,5 @@ __stack_chk_fail = 0x001c42e0;
 ASSERT(SIZEOF(.string_load_styles) == 332, "native loadStyles span");
 ASSERT(SIZEOF(.string_style_default) == 40, "native TextStyle default extent");
 ASSERT(SIZEOF(.string_unload_pack_sheet) == 116, "Native StringManager unloadPackSheet extent with alignment padding");
+INCLUDE config/linker/init-array/sdk-startup-stringmanager.ld
+INCLUDE config/linker/data/sdk-startup-stringmanager.ld

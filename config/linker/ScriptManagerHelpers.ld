@@ -1,16 +1,7 @@
 OUTPUT_FORMAT("elf32-littlearm")
 OUTPUT_ARCH(arm)
 INCLUDE build/matches/script-manager-helpers/retail-symbols.ld
-_ZN32retail_scriptmanager_transitions16civPassive_transE = 0x0042f464;
-_ZN32retail_scriptmanager_transitions17scriptedNpc_transE = 0x0042f590;
-_ZN32retail_scriptmanager_transitions19civAggressive_transE = 0x0042f5c0;
-_ZN32retail_scriptmanager_transitions16gangMember_transE = 0x0042f6a4;
-_ZN32retail_scriptmanager_transitions9cop_transE = 0x0042f6b0;
-_ZN32retail_scriptmanager_transitions10swat_transE = 0x0042f7e8;
-_ZN32retail_scriptmanager_transitions17civ_vehicle_transE = 0x0042f7f4;
-_ZN32retail_scriptmanager_transitions17cop_vehicle_transE = 0x0042f884;
-_ZN32retail_scriptmanager_transitions11guard_transE = 0x0042f938;
-_ZN32retail_scriptmanager_transitions22scripted_vehicle_transE = 0x0042f9e0;
+INCLUDE config/linker/ai-transitions/script-manager-helpers.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
 INCLUDE config/linker/ScriptManagerQuerySections.ld
@@ -69,3 +60,5 @@ ASSERT(SIZEOF(.module_startup_script_manager_helpers_storage_11) == 8, "script-m
 ASSERT(SIZEOF(.script_manager_instance_guard) == 4, "ScriptManager singleton guard extent");
 ASSERT(SIZEOF(.script_manager_instance_storage) == 108, "ScriptManager singleton storage extent");
 ASSERT(SIZEOF(.script_check_screen_press) == 72, "Native ScriptManager checkScreenPress extent");
+INCLUDE config/linker/init-array/script-manager-helpers.ld
+INCLUDE config/linker/data/script-manager-helpers.ld

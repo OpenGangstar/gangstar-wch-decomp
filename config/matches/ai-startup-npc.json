@@ -147,7 +147,9 @@
         ".npc_freeze",
         ".npc_combat_sfx",
         ".npc_combat_sfx_table",
-        ".npc_is_hostile_to"
+        ".npc_is_hostile_to",
+        ".ai_transitions_ai_startup_npc",
+        ".init_array_ai_startup_npc"
     ],
     "dependencies": [
         "ai-startup-physicattributes",

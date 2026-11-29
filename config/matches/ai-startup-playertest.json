@@ -186,7 +186,9 @@
         ".player_test_attack",
         ".playertest_move",
         ".ai_transitions_ai_startup_playertest",
-        ".init_array_ai_startup_playertest"
+        ".init_array_ai_startup_playertest",
+        ".data_ai_startup_playertest__ZN26retail_player_context_text4jailE",
+        ".data_ai_startup_playertest__ZN26retail_player_context_text6normalE"
     ],
     "dependencies": [
         "ai-startup-physicattributes",

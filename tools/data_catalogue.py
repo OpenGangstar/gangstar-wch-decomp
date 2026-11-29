@@ -118,6 +118,10 @@ class DataItem:
     status: str = "pending"
     link: str = "unlinked"
     evidence: list[str] = field(default_factory=list)
+    #: Trailing zero bytes of the retail row (all of it for .bss).
+    zero_tail: int = 0
+    #: Origin decided by the code that uses the row, overriding the file's.
+    forced_origin: str = ""
 
     @property
     def end(self) -> int:
@@ -172,6 +176,19 @@ def split_anonymous(data: bytes) -> list[tuple[int, int, str]]:
         else:
             index += 1
     chunks.append((start, len(data)))
+    split: list[tuple[int, int]] = []
+    for begin, end in chunks:
+        piece = data[begin:end]
+        text_end = len(piece.rstrip(b"\x00"))
+        cut = text_end
+        while cut > 0 and 32 <= piece[cut - 1] < 127:
+            cut -= 1
+        if (anonymous_kind(piece) == "literal" and text_end - cut >= 4 and cut > 0
+                and text_end < len(piece) and (begin + cut) % 4 == 0):
+            split += [(begin, begin + cut), (begin + cut, end)]
+        else:
+            split.append((begin, end))
+    chunks = split
     rows: list[tuple[int, int, str]] = []
     for begin, end in chunks:
         kind = anonymous_kind(data[begin:end])
@@ -236,6 +253,8 @@ def reassign_by_reference(elf: ElfFile, items: list["DataItem"], function_owner:
     file comes from functions of a single other source file, the row is that
     source's literal: it sits after the anchor owner's last local symbol.
     """
+    from .layout import build_object_origins
+
     got = elf.section(".got")
     text = elf.section(".text")
     if got is None or text is None:
@@ -243,31 +262,68 @@ def reassign_by_reference(elf: ElfFile, items: list["DataItem"], function_owner:
     rows = [i for i in items if i.symbol == "-" and i.section == ".rodata"
             and origin.get(i.owner) == "game"]
     starts = [i.address for i in rows]
+    refined = build_object_origins(elf)
     references: dict[int, set[str]] = defaultdict(set)
     for function in elf.functions(".symtab"):
         lo = (function.st_value & ~1) + 3 & ~3
         hi = (function.st_value & ~1) + function.st_size
         source = function_owner.get(function.st_value, "-")
-        tag = source
+        tag = (source, refined.get(function.st_value, "game"))
         for address in range(lo, hi - 3, 4):
             word = struct.unpack_from("<I", elf.data, text.file_offset(address))[0]
             target = (got.sh_addr + word) & 0xFFFFFFFF
             index = bisect.bisect_right(starts, target) - 1
             if index >= 0 and target < rows[index].end:
                 references[index].add(tag)
-    for index, sources in references.items():
+    # Pointer tables in data reach literals through RELATIVE relocations;
+    # the table row's file origin is the referrer's.
+    item_starts = [i.address for i in items]
+    for address, (kind, _) in retail_relocations(elf).items():
+        if kind != R_ARM_RELATIVE:
+            continue
+        holder = bisect.bisect_right(item_starts, address) - 1
+        if holder < 0 or address >= items[holder].end:
+            continue
+        section = elf.section_for_address(address)
+        if section is None or section.name not in DATA_SECTIONS or section.sh_type == SHT_NOBITS:
+            continue
+        target = struct.unpack_from("<I", elf.data, section.file_offset(address))[0]
+        index = bisect.bisect_right(starts, target) - 1
+        if index >= 0 and target < rows[index].end:
+            owner = items[holder].owner
+            references[index].add((owner, origin.get(owner, "game")))
+    for index, tags in references.items():
+        libraries = sorted(o for _, o in tags if o != "game")
+        if libraries and all(o != "game" for _, o in tags):
+            # Only library code uses it (an inlined library template in a
+            # game file counts as library code), so it is library data.
+            rows[index].forced_origin = max(set(libraries), key=lambda o: (libraries.count(o), o))
+        sources = {source for source, _ in tags}
         if len(sources) == 1:
             source = sources.pop()
             if source not in ("-", rows[index].owner):
                 rows[index].owner = source
 
 
+def scoped_name(name: str) -> str:
+    """The entity a vtable, typeinfo, guard or local-static name belongs to."""
+    for prefix in ("_ZTV", "_ZTI", "_ZTS", "_ZTT"):
+        if name.startswith(prefix):
+            return "_Z" + name[len(prefix):]
+    for prefix in ("_ZGVZ", "_ZZ"):
+        if name.startswith(prefix):
+            return "_Z" + name[len(prefix):]
+    return name
+
+
 def row_origin(item: "DataItem", file_origin: str) -> str:
     """A named object in a game file can still be library data by its name."""
     from .provenance import classify
 
+    if item.forced_origin:
+        return item.forced_origin
     if file_origin == "game" and item.symbol != "-":
-        named = classify(item.symbol, item.owner).origin
+        named = classify(scoped_name(item.symbol), item.owner).origin
         if named not in ("game", None, "-"):
             return named
     return file_origin
@@ -350,7 +406,10 @@ def collect_items(elf: ElfFile) -> list[DataItem]:
                 items.append(DataItem(start, stop - start, name, "padding", owner_at(start)))
                 continue
             for offset, end, kind in split_anonymous(data):
-                items.append(DataItem(start + offset, end - offset, name, kind, owner_at(start)))
+                a, b = start + offset, start + end
+                if not any(data[offset:end]) and b - a < 4 and a % 4 and b % 4 == 0:
+                    kind = "padding"
+                items.append(DataItem(a, b - a, name, kind, owner_at(start)))
 
     # As for functions, the scope of a class member names the file that
     # defines it, which is exact where it applies; it wins over the anchor.
@@ -366,6 +425,12 @@ def collect_items(elf: ElfFile) -> list[DataItem]:
                 item.owner = scope + ".cpp"
 
     items.sort(key=lambda item: (item.address, item.size))
+    for item in items:
+        if item.section == ".bss":
+            item.zero_tail = item.size
+        else:
+            data = elf.read_at(item.address, item.size)
+            item.zero_tail = len(data) - len(data.rstrip(b"\x00"))
     reassign_by_reference(elf, items, function_owner, origin)
     for item in items:
         item.origin = row_origin(item, origin.get(item.owner, "-"))
@@ -532,23 +597,29 @@ def apply_verification(items: list[DataItem], pieces: list[Piece],
     """Set status, link and evidence (and anonymous ownership) from the pieces."""
     verified = sorted((p.address, p.address + p.size, p.unit) for p in pieces if p.verified)
     starts = [v[0] for v in verified]
+    # Pieces from different units overlap (a long string section and a
+    # small placement inside it), so coverage is read from their union.
+    union: list[list[int]] = []
+    for lo, hi, _ in verified:
+        if union and lo <= union[-1][1]:
+            union[-1][1] = max(union[-1][1], hi)
+        else:
+            union.append([lo, hi])
+    union_starts = [u[0] for u in union]
+    longest = max((hi - lo for lo, hi, _ in verified), default=0)
     for item in items:
         if not item.counted:
             continue
-        cursor, units = item.address, set()
-        index = bisect.bisect_right(starts, cursor) - 1
-        index = max(index, 0)
-        while cursor < item.end and index < len(verified):
-            lo, hi, unit = verified[index]
-            if lo <= cursor < hi:
-                units.add(unit)
-                cursor = hi
-            elif lo > cursor:
-                break
-            index += 1
-        # An unnamed .bss row can hold a 1- or 2-byte static and its padding
-        # up to the next word; the uncovered tail is that padding.
-        padded_tail = (item.section == ".bss" and item.address < cursor < item.end
+        cursor = item.address
+        index = bisect.bisect_right(union_starts, cursor) - 1
+        if index >= 0 and union[index][0] <= cursor < union[index][1]:
+            cursor = min(item.end, union[index][1])
+        first = bisect.bisect_left(starts, item.address - longest)
+        last = bisect.bisect_left(starts, item.end)
+        units = {unit for lo, hi, unit in verified[first:last] if hi > item.address}
+        # A row can hold a short object and its zero padding up to the next
+        # word (a 1-byte .bss static, a 7-byte string); that tail is padding.
+        padded_tail = (item.address < cursor < item.end and item.end - cursor <= item.zero_tail
                        and item.end - cursor < 4 and item.end % 4 == 0)
         if cursor >= item.end or padded_tail:
             item.status = "matched"

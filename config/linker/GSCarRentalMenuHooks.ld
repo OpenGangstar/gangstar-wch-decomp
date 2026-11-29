@@ -7,22 +7,14 @@ __aeabi_atexit = 0x001c494c;
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 INCLUDE config/linker/ai-transitions/hud-manager-helpers.ld
-_ZN32retail_scriptmanager_transitions16civPassive_transE = 0x0042f464;
-_ZN32retail_scriptmanager_transitions17scriptedNpc_transE = 0x0042f590;
-_ZN32retail_scriptmanager_transitions19civAggressive_transE = 0x0042f5c0;
-_ZN32retail_scriptmanager_transitions16gangMember_transE = 0x0042f6a4;
-_ZN32retail_scriptmanager_transitions9cop_transE = 0x0042f6b0;
-_ZN32retail_scriptmanager_transitions10swat_transE = 0x0042f7e8;
-_ZN32retail_scriptmanager_transitions17civ_vehicle_transE = 0x0042f7f4;
-_ZN32retail_scriptmanager_transitions17cop_vehicle_transE = 0x0042f884;
-_ZN32retail_scriptmanager_transitions11guard_transE = 0x0042f938;
-_ZN32retail_scriptmanager_transitions22scripted_vehicle_transE = 0x0042f9e0;
+INCLUDE config/linker/ai-transitions/script-manager-helpers.ld
 INCLUDE config/linker/CHudManagerSpySections.ld
 INCLUDE config/linker/CHudManagerWalkingSections.ld
 INCLUDE config/linker/ScriptManagerQuerySections.ld
 INCLUDE config/linker/CHudManagerCleanupSections.ld
 INCLUDE config/linker/CHudManagerUpdateSections.ld
 INCLUDE config/linker/CHudManagerUpdateText.ld
+INCLUDE config/linker/data/script-manager-helpers.ld
 SECTIONS
 {
     /DISCARD/ : { *script-manager-helpers.o(.text._ZN13ScriptManager6updateEi .rodata.updateTutorialState .rodata.updateAchievementState) }

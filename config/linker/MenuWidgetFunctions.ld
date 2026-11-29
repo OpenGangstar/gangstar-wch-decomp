@@ -77,7 +77,8 @@ SECTIONS
     .widget_about_version_format 0x0041abd0 : { *ai-startup-menuwidget.o(.rodata.aboutVersionFormat) }
     .about_text_button 0x0041b2c4 : { *ai-startup-menuwidget.o(.rodata.aboutTextButtonName) }
     .widget_maplegend_name 0x0041a91c : { *ai-startup-menuwidget.o(.rodata.widgetMapLegendName) }
-    .widget_maplegend_button 0x0041aaa8 : { *ai-startup-menuwidget.o(.rodata.mapLegendButton) }
+    /* "btnLegend" is the tail of this string. */
+    .widget_maplegend_button 0x0041aaa8 : { mapLegendButtonName = . + 16; *ai-startup-menuwidget.o(.rodata.mapLegendButton) }
     .widget_maplegend_vtable 0x004a9ac0 : { *ai-startup-menuwidget.o(.data.rel.ro._ZTVN7Widgets9MapLegendE) }
     .widget_about_ctor 0x002ec564 : { *ai-startup-menuwidget.o(.text._ZN7Widgets5AboutC1Ev .text._ZN7Widgets5AboutC2Ev) }
     .widget_about_show 0x002ece94 : { *ai-startup-menuwidget.o(.text._ZN7Widgets5About4ShowEv) }
@@ -158,7 +159,8 @@ SECTIONS
     .widget_objective_vtable 0x004a9ae8 : { *ai-startup-menuwidget.o(.data.rel.ro._ZTVN7Widgets9ObjectiveE) }
     .widget_objective_open 0x0041aa98 : { *ai-startup-menuwidget.o(.rodata.objectiveOpen) }
     .widget_objective_close 0x0041aaa0 : { *ai-startup-menuwidget.o(.rodata.objectiveClose) }
-    .widget_objective_button 0x0041aac4 : { *ai-startup-menuwidget.o(.rodata.objectiveButton) }
+    /* "btnObjective" is the tail of this string. */
+    .widget_objective_button 0x0041aac4 : { objectiveButtonLabel = . + 16; *ai-startup-menuwidget.o(.rodata.objectiveButton) }
     .widget_objective_up 0x00406164 : { *ai-startup-menuwidget.o(.rodata.objectiveArrowUp) }
     .widget_objective_down 0x0041aae4 : { *ai-startup-menuwidget.o(.rodata.objectiveArrowDown) }
     .widget_objective_arrow 0x0041aaec : { *ai-startup-menuwidget.o(.rodata.objectiveArrow) }

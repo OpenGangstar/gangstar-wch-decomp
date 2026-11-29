@@ -317,19 +317,7 @@ extern "C" {
 static void __tcf_4() __attribute__((used));
 }
 
-// Scoped imports distinguish the original TU-local transition tables.
-namespace retail_npc_transitions {
-extern const unsigned int civPassive_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int scriptedNpc_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int civAggressive_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int gangMember_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int cop_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int swat_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int civ_vehicle_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int cop_vehicle_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int guard_trans[] __attribute__((visibility("hidden")));
-extern const unsigned int scripted_vehicle_trans[] __attribute__((visibility("hidden")));
-}
+#include "../ai/AITransitionTables.h"
 
 extern void* __dso_handle;
 extern "C" {
@@ -349,21 +337,24 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(&value, localStartupEmptyText);
         __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_4), &__dso_handle);
         new (irr::ps::vHalf) irr::ps::LocalVector3(0.5f, 0.5f, 0.5f);
-        new (gameloft::ai::civ_passive) gameloft::ai::LocalTransitionList(retail_npc_transitions::civPassive_trans, 75);
-        new (gameloft::ai::npc_scripted) gameloft::ai::LocalTransitionList(retail_npc_transitions::scriptedNpc_trans, 12);
-        new (gameloft::ai::civ_agressive) gameloft::ai::LocalTransitionList(retail_npc_transitions::civAggressive_trans, 57);
-        new (gameloft::ai::gang_member) gameloft::ai::LocalTransitionList(retail_npc_transitions::gangMember_trans, 3);
-        new (gameloft::ai::cop) gameloft::ai::LocalTransitionList(retail_npc_transitions::cop_trans, 78);
-        new (gameloft::ai::swat) gameloft::ai::LocalTransitionList(retail_npc_transitions::swat_trans, 3);
-        new (gameloft::ai::civ_vehicle) gameloft::ai::LocalTransitionList(retail_npc_transitions::civ_vehicle_trans, 36);
-        new (gameloft::ai::cop_vehicle) gameloft::ai::LocalTransitionList(retail_npc_transitions::cop_vehicle_trans, 45);
-        new (gameloft::ai::guard) gameloft::ai::LocalTransitionList(retail_npc_transitions::guard_trans, 42);
-        new (gameloft::ai::scripted_vehicle) gameloft::ai::LocalTransitionList(retail_npc_transitions::scripted_vehicle_trans, 21);
+        new (gameloft::ai::civ_passive) gameloft::ai::LocalTransitionList(gameloft::ai::civPassive_trans, 75);
+        new (gameloft::ai::npc_scripted) gameloft::ai::LocalTransitionList(gameloft::ai::scriptedNpc_trans, 12);
+        new (gameloft::ai::civ_agressive) gameloft::ai::LocalTransitionList(gameloft::ai::civAggressive_trans, 57);
+        new (gameloft::ai::gang_member) gameloft::ai::LocalTransitionList(gameloft::ai::gangMember_trans, 3);
+        new (gameloft::ai::cop) gameloft::ai::LocalTransitionList(gameloft::ai::cop_trans, 78);
+        new (gameloft::ai::swat) gameloft::ai::LocalTransitionList(gameloft::ai::swat_trans, 3);
+        new (gameloft::ai::civ_vehicle) gameloft::ai::LocalTransitionList(gameloft::ai::civ_vehicle_trans, 36);
+        new (gameloft::ai::cop_vehicle) gameloft::ai::LocalTransitionList(gameloft::ai::cop_vehicle_trans, 45);
+        new (gameloft::ai::guard) gameloft::ai::LocalTransitionList(gameloft::ai::guard_trans, 42);
+        new (gameloft::ai::scripted_vehicle) gameloft::ai::LocalTransitionList(gameloft::ai::scripted_vehicle_trans, 21);
     }
 }
 
 extern "C" {
 static void _GLOBAL__I__ZN3NPC16s_combatSXFTimerE() __attribute__((used));
+// The unit's static constructor entry: the retail .init_array word
+// (docs/matches/static-constructors.md).
+static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN3NPC16s_combatSXFTimerE;
 static void _GLOBAL__I__ZN3NPC16s_combatSXFTimerE()
 {
     __static_initialization_and_destruction_0(1, 65535);

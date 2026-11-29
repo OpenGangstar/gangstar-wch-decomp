@@ -60,7 +60,8 @@
             "offset": 864
         },
         ".reloader_reloaded_message",
-        ".reloader_open_error"
+        ".reloader_open_error",
+        ".init_array_sdk_startup_datareloadermanager"
     ],
     "retail_got": true,
     "external_thumb_functions": [

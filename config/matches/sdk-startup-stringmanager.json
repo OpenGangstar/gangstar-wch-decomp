@@ -79,7 +79,11 @@
         ".format_amount_table",
         ".format_amount_html_suffix",
         ".format_amount_space_suffix",
-        ".format_amount_nbsp"
+        ".format_amount_nbsp",
+        ".init_array_sdk_startup_stringmanager",
+        ".data_sdk_startup_stringmanager_rel_local__ZN13StringManager9LANGUAGESE",
+        ".data_sdk_startup_stringmanager_rel__ZN13StringManager6SHEETSE",
+        ".data_sdk_startup_stringmanager_amountReversedNbsp"
     ],
     "retail_got": true,
     "external_thumb_functions": [
