@@ -539,3 +539,4 @@ INCLUDE config/linker/init-array/game-object-manager.ld
 INCLUDE config/linker/data/level-object.ld
 INCLUDE config/linker/data/path-name.ld
 INCLUDE config/linker/data/gs3d-stuff.ld
+INCLUDE config/linker/data/game-object-list.ld

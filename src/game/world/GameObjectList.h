@@ -10,10 +10,10 @@ public:
     virtual void Apply(LevelObject& object, int context) = 0;
 };
 
-// Call interface only; the base vtable and pure-virtual runtime linkage remain retail.
+// Abstract condition: the retail vtable's only slot is __cxa_pure_virtual.
 class IterationCondition {
 public:
-    virtual bool IsRespected(LevelObject& object, int context) const;
+    virtual bool IsRespected(LevelObject& object, int context) const = 0;
 };
 
 class IterationConditionName : public IterationCondition {

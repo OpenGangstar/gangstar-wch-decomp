@@ -59,3 +59,4 @@ ASSERT(SIZEOF(.set_character_focus) == 356, "SetFocus native356 exact extent");
 INCLUDE config/linker/RenderFXSetMemberValue.ld
 
 ASSERT(SIZEOF(.can_handle_mouse) == 92, "CanHandleMouse native92 exact extent");
+INCLUDE config/linker/data/renderfx-animation.ld

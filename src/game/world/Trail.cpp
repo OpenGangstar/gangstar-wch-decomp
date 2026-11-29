@@ -256,6 +256,8 @@ extern "C" void _ZN3irr5scene5SMeshC1Ev(irr::scene::SMesh*) __attribute__((weak)
 namespace trail_assets {
 extern const char meshName[] __attribute__((visibility("hidden")));
 extern const char texturePath[] __attribute__((visibility("hidden")));
+const char meshName[] = "TrailMesh";
+const char texturePath[] = "./trail.tga";
 }
 
 // Observed scene-manager prefix used only by the mesh factory call. Keeping

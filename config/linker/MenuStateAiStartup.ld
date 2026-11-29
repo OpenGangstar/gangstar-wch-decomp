@@ -47,6 +47,7 @@ ogsAll = 0x0041b0a4;
 INCLUDE config/linker/data/menu-manager-helpers.ld
 INCLUDE config/linker/data/ai-startup-menuwidget.ld
 INCLUDE config/linker/data/ai-startup-menustate.ld
+INCLUDE config/linker/data/renderfx-animation.ld
 SECTIONS
 {
     .menustate_service_missions_notify 0x002eb9dc : { *ai-startup-menustate.o(.text._ZN5Menus15ServiceMissions6NotifyEPK10MenuWidgeti) }

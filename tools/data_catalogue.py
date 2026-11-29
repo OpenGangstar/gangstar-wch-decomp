@@ -227,6 +227,41 @@ def file_origins(elf: ElfFile) -> tuple[dict[str, str], dict[str, str]]:
     return origin, area
 
 
+def reassign_by_reference(elf: ElfFile, items: list["DataItem"], function_owner: dict[int, str],
+                          origin: dict[str, str]) -> None:
+    """Give an unnamed .rodata row to the one source whose code references it.
+
+    PIC code reaches a literal through a GOT-relative word in its literal
+    pool. When every such word that points into an unnamed row of a game
+    file comes from functions of a single other source file, the row is that
+    source's literal: it sits after the anchor owner's last local symbol.
+    """
+    got = elf.section(".got")
+    text = elf.section(".text")
+    if got is None or text is None:
+        return
+    rows = [i for i in items if i.symbol == "-" and i.section == ".rodata"
+            and origin.get(i.owner) == "game"]
+    starts = [i.address for i in rows]
+    references: dict[int, set[str]] = defaultdict(set)
+    for function in elf.functions(".symtab"):
+        lo = (function.st_value & ~1) + 3 & ~3
+        hi = (function.st_value & ~1) + function.st_size
+        source = function_owner.get(function.st_value, "-")
+        tag = source
+        for address in range(lo, hi - 3, 4):
+            word = struct.unpack_from("<I", elf.data, text.file_offset(address))[0]
+            target = (got.sh_addr + word) & 0xFFFFFFFF
+            index = bisect.bisect_right(starts, target) - 1
+            if index >= 0 and target < rows[index].end:
+                references[index].add(tag)
+    for index, sources in references.items():
+        if len(sources) == 1:
+            source = sources.pop()
+            if source not in ("-", rows[index].owner):
+                rows[index].owner = source
+
+
 def row_origin(item: "DataItem", file_origin: str) -> str:
     """A named object in a game file can still be library data by its name."""
     from .provenance import classify
@@ -307,9 +342,11 @@ def collect_items(elf: ElfFile) -> list[DataItem]:
                                       owner_at(start)))
                 continue
             data = elf.read_at(start, stop - start)
-            if (stop - start < MAX_PADDING and not any(data)
-                    and stop % address_alignment(stop) == 0 and stop != start
-                    and any(s == stop for s, _ in outer)):
+            before_object = (stop - start < MAX_PADDING and stop % address_alignment(stop) == 0
+                             and any(s == stop for s, _ in outer))
+            # A tail from an unaligned address up to the next word.
+            word_tail = stop - start < 4 and start % 4 != 0 and stop % 4 == 0
+            if not any(data) and stop != start and (before_object or word_tail):
                 items.append(DataItem(start, stop - start, name, "padding", owner_at(start)))
                 continue
             for offset, end, kind in split_anonymous(data):
@@ -329,6 +366,7 @@ def collect_items(elf: ElfFile) -> list[DataItem]:
                 item.owner = scope + ".cpp"
 
     items.sort(key=lambda item: (item.address, item.size))
+    reassign_by_reference(elf, items, function_owner, origin)
     for item in items:
         item.origin = row_origin(item, origin.get(item.owner, "-"))
         item.area = area.get(item.owner, "-") if item.origin == "game" else "-"

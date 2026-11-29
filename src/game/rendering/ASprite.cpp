@@ -45,6 +45,8 @@ bool Rct<T>::isIntersecting(T x, T y) const
 
 template bool Rct<int>::isIntersecting(int, int) const;
 
+irr::video::SColor* ASprite::s_global_color;
+
 int ASprite::GetTransformFromFlags(unsigned int flags)
 {
     if (flags & 16) {

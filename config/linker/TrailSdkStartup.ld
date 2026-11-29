@@ -1,7 +1,5 @@
 PROVIDE(__aeabi_fdiv = 0x001c4520);
 _Znwj = 0x001c4814;
-_ZN12trail_assets8meshNameE = 0x00435a30;
-_ZN12trail_assets11texturePathE = 0x00435a3c;
 OUTPUT_FORMAT("elf32-littlearm")
 OUTPUT_ARCH(arm)
 INCLUDE build/matches/sdk-startup-trail/retail-symbols.ld
@@ -48,3 +46,4 @@ ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(SIZEOF(.trail_mesh) == 500, "mesh native500 extent");
 ASSERT(ADDR(.trail_mesh)+SIZEOF(.trail_mesh) == 0x00348ef0, "mesh next Init");
 INCLUDE config/linker/init-array/sdk-startup-trail.ld
+INCLUDE config/linker/data/sdk-startup-trail.ld
