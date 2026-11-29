@@ -79,6 +79,28 @@ for target selection, analysis, verification, and reporting.
    bytes. The comparison is the only proof that counts.
 5. Delete `asm/<area>/<symbol>.s` when the function matches.
 
+## Data matching and linking
+
+Game data is tracked in `config/data.tsv`, separately from code; read
+`docs/DATA.md`. Every matching change follows these rules:
+
+- **Generate the table.** `config/data.tsv` is written by
+  `tools/data_catalogue.py` from the retail library and fresh
+  `tools/build.py --all` images. Never edit it by hand.
+- **Verify bytes and relocations.** A data object is matched only when that
+  run verified its bytes and its relocations at its retail address.
+  Declarations, compiling, copied bytes and opaque byte arrays earn nothing.
+- **Write real definitions.** Use readable C or C++ definitions (structs,
+  arrays, strings, pointers) that make the compiler emit the retail bytes.
+- **Link only the unit's own copy.** A unit's data is linked only when its
+  own verification image uses its reconstructed definition. Linking it
+  through an absolute retail-address symbol leaves it unlinked.
+- **Completion needs code and data.** A source unit is complete only when
+  both are. Keep code and data measures independent; never adjust either to
+  move a percentage.
+- **Check before committing.** Run `python3 tools/data_check.py` before every
+  commit. CI runs it before it publishes the ByteMatch report.
+
 ## Rules that are not negotiable
 
 - **A match is a byte for byte comparison**, not a "looks right". Report the

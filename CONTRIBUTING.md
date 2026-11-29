@@ -106,6 +106,7 @@ assembly file in place.
 python3 -m unittest discover -s tests
 python3 tools/check_repository.py
 python3 tools/progress.py --check
+python3 tools/data_check.py
 ```
 
 If you changed the tooling or the tables, regenerate them and commit the
@@ -116,6 +117,17 @@ python3 tools/catalogue.py
 python3 tools/symbol_map.py
 python3 tools/disasm.py
 python3 tools/scaffold.py
+python3 tools/progress.py
+```
+
+After any change to source, match manifests or linker scripts, run the full
+verification build and regenerate the data catalogue from its images. A data
+object counts only when that run verifies its bytes and relocations; see
+[docs/DATA.md](docs/DATA.md):
+
+```sh
+python3 tools/build.py --all
+python3 tools/data_catalogue.py
 python3 tools/progress.py
 ```
 

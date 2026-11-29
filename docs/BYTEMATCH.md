@@ -6,10 +6,12 @@ catalogue and README checks. Successful push runs on main become history;
 pull request artifacts can support comparisons. No upload token is needed.
 
 Run `python tools/bytematch.py` to reproduce the report locally. This exports
-the checked-in game catalogue into objdiff's version-2 report schema; it does
-not run objdiff or reverify retail bytes in CI. Match evidence remains the
-linked comparisons recorded in docs/matches and pull requests. Regenerate the
-catalogue after verifying functions, following CONTRIBUTING.md.
+the checked-in game function and data catalogues into objdiff's version-2
+report schema. It does not run objdiff or reverify retail bytes in CI. Match
+evidence remains the linked comparisons recorded in docs/matches and pull
+requests. Regenerate both catalogues after verifying functions or data,
+following CONTRIBUTING.md. CI runs `tools/data_check.py` first, and the
+exporter validates every measure before it writes the report.
 
 The report uses the same game-only scope and symbol accounting as
 `tools/progress.py`, including constructor/destructor aliases. Units are grouped
@@ -22,20 +24,28 @@ code would additionally count measured partial matches if those were tracked.
 
 Fully Linked code follows OpenRAC's complete-unit convention. An original
 `source_file` qualifies only when every game function attributed to it has
-`status == matched`. Its report units then receive `metadata.complete = true`,
-their entire code size as `complete_code`, and `complete_units = 1`. Totals and
+`status == matched`. Its report units then receive their entire code size as
+`complete_code`. They receive `metadata.complete = true` and
+`complete_units = 1` only when the source's data is also complete. Totals and
 categories sum those unit contributions; they are not all-or-nothing tests of
 the entire project. Existing area/source unit names remain stable. Startup
 helpers sometimes appear under another area, so a fully matched fragment is
 still incomplete if any function from the same source file is pending elsewhere.
 
-This is code completion within the report's existing game-only scope, not a
-claim that the whole Android shared library, its data, or the Windows port is
-finished. External calls resolved by verification bindings do not substitute
-for an incomplete unit's own functions. The native checker excludes absolute
-symbols from function selection and compares executable definitions. Data totals
-and complete-data measures remain zero because comprehensive data coverage is
-not tracked. Linked and matched code overlap; their percentages must not be added.
+Data comes from `config/data.tsv`.
+
+- `total_data`, `matched_data` and `complete_data` count verified bytes. Linked
+  data counts only units whose data is fully linked.
+- Unit `sections` items give each retail data section's match percentage.
+- A `bss` category reports uninitialized storage, which is verified by
+  placement only and never enters `total_data`.
+- `metadata.complete` and `complete_units` now need both code and data to be
+  complete. `complete_code` keeps its code-only meaning and history.
+- `fuzzy_match_percent` stays code-based.
+- Linked and matched measures overlap, so their percentages must not be
+  added.
+
+See [DATA.md](DATA.md) for the definitions, exclusions and limitations.
 
 See [Fully Linked investigation](BYTEMATCH-LINKED-AUDIT.md) for upstream source
 references, qualification checks and the before/after report. CI validates the

@@ -28,7 +28,13 @@ jobs:
         # check below verifies the parts that do not need the retail library.
         run: python tools/progress.py --check
 
+      - name: Validate the data catalogue
+        # Overlaps, gaps, statuses, evidence and report invariants. A failure
+        # here stops the report from being exported or uploaded.
+        run: python tools/data_check.py
+
       - name: Export verified byte progress for ByteMatch
+        # Validates every measure (linked <= matched <= total) before writing.
         run: python tools/bytematch.py
 
       - name: Validate the ByteMatch report with objdiff
