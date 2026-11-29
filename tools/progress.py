@@ -24,9 +24,11 @@ from pathlib import Path
 
 from .project import read_tsv, repo_path
 
-#: The markers that delimit the generated table in the README.
+#: The markers that delimit the generated tables in the README.
 TABLE_START = "<!-- progress:start -->"
 TABLE_END = "<!-- progress:end -->"
+DATA_START = "<!-- data-progress:start -->"
+DATA_END = "<!-- data-progress:end -->"
 
 
 def collect(functions_path: Path) -> dict:
@@ -78,18 +80,62 @@ def render(report: dict) -> str:
     return "\n".join(lines)
 
 
-def update_readme(readme: Path, table: str) -> bool:
-    """Rewrite the generated table in *readme*.  Returns True when it changed."""
+def collect_data(data_path: Path) -> dict:
+    """Gather the data progress figures from the data catalogue."""
+    rows = [r for r in read_tsv(data_path) if r["origin"] == "game" and r["status"] != "excluded"]
+    sections: dict[str, dict[str, int]] = {}
+    for row in rows:
+        entry = sections.setdefault(row["section"], {"rows": 0, "total": 0, "matched": 0, "linked": 0})
+        size = int(row["size"], 16)
+        entry["rows"] += 1
+        entry["total"] += size
+        entry["matched"] += size if row["status"] == "matched" else 0
+        entry["linked"] += size if row["link"] == "linked" else 0
+    return {"sections": sections}
+
+
+def render_data(report: dict) -> str:
+    """Render the data progress table: stored sections, a total, then .bss."""
+    lines = ["| Data section | Objects | Bytes | Matched | Linked |",
+             "| --- | ---: | ---: | ---: | ---: |"]
+    order = (".rodata", ".init_array", ".data.rel.ro", ".data")
+    sections = report["sections"]
+    total = {"rows": 0, "total": 0, "matched": 0, "linked": 0}
+
+    def line(name: str, entry: dict, bold: bool = False) -> str:
+        cells = [name, str(entry["rows"]), str(entry["total"]),
+                 "%.2f%%" % (100.0 * entry["matched"] / max(1, entry["total"])),
+                 "%.2f%%" % (100.0 * entry["linked"] / max(1, entry["total"]))]
+        if bold:
+            cells = [f"**{c}**" for c in cells]
+        return "| " + " | ".join(cells) + " |"
+
+    for name in order:
+        if name in sections:
+            lines.append(line(f"`{name}`", sections[name]))
+            for key in total:
+                total[key] += sections[name][key]
+    lines.append(line("stored data", total, bold=True))
+    if ".bss" in sections:
+        lines.append(line("`.bss` (placement only)", sections[".bss"]))
+    return "\n".join(lines)
+
+
+def replace_block(text: str, start: str, end: str, table: str) -> str:
+    if start not in text or end not in text:
+        return text
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.DOTALL)
+    return pattern.sub(lambda _: f"{start}\n{table}\n{end}", text)
+
+
+def update_readme(readme: Path, table: str, data_table: str | None = None) -> bool:
+    """Rewrite the generated tables in *readme*.  Returns True when it changed."""
     if not readme.exists():
         return False
     text = readme.read_text(encoding="utf-8")
-    if TABLE_START not in text or TABLE_END not in text:
-        return False
-    pattern = re.compile(
-        re.escape(TABLE_START) + r".*?" + re.escape(TABLE_END), re.DOTALL
-    )
-    replacement = f"{TABLE_START}\n{table}\n{TABLE_END}"
-    updated = pattern.sub(replacement, text)
+    updated = replace_block(text, TABLE_START, TABLE_END, table)
+    if data_table is not None:
+        updated = replace_block(updated, DATA_START, DATA_END, data_table)
     if updated == text:
         return False
     readme.write_text(updated, encoding="utf-8", newline="\n")
@@ -103,6 +149,12 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=repo_path("config", "functions.tsv"),
         help="the function catalogue to report on",
+    )
+    parser.add_argument(
+        "--data",
+        type=Path,
+        default=repo_path("config", "data.tsv"),
+        help="the data catalogue to report on",
     )
     parser.add_argument(
         "--readme",
@@ -119,6 +171,8 @@ def main(argv: list[str] | None = None) -> int:
 
     report = collect(args.functions)
     table = render(report)
+    data_report = collect_data(args.data)
+    data_table = render_data(data_report)
 
     print("Gangstar: West Coast Hustle -- decompilation progress")
     print(
@@ -134,17 +188,26 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
     print(f"  vendored code  : {report['vendored_functions']} functions (not in scope)")
+    stored = [v for k, v in data_report["sections"].items() if k != ".bss"]
+    total = sum(v["total"] for v in stored)
+    print("  game data      : %d / %d bytes matched (%.2f%%), %d linked (%.2f%%)"
+          % (sum(v["matched"] for v in stored), total,
+             100.0 * sum(v["matched"] for v in stored) / max(1, total),
+             sum(v["linked"] for v in stored),
+             100.0 * sum(v["linked"] for v in stored) / max(1, total)))
     print()
     print(table)
+    print()
+    print(data_table)
 
     if args.check:
         current = args.readme.read_text(encoding="utf-8") if args.readme.exists() else ""
-        if table not in current:
+        if table not in current or f"{DATA_START}\n{data_table}\n{DATA_END}" not in current:
             print(f"\n{args.readme} is out of date", file=sys.stderr)
             return 1
         return 0
 
-    if update_readme(args.readme, table):
+    if update_readme(args.readme, table, data_table):
         print(f"\nupdated the table in {args.readme}")
     return 0
 

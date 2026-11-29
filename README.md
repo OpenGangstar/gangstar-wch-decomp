@@ -32,6 +32,19 @@ source.
 | **total** | **4550** | **561716** | **100.00%** |
 <!-- progress:end -->
 
+Game data, from `config/data.tsv` (see [docs/DATA.md](docs/DATA.md)):
+
+<!-- data-progress:start -->
+| Data section | Objects | Bytes | Matched | Linked |
+| --- | ---: | ---: | ---: | ---: |
+| `.rodata` | 934 | 139872 | 11.22% | 8.32% |
+| `.init_array` | 147 | 588 | 0.00% | 0.00% |
+| `.data.rel.ro` | 309 | 21624 | 97.21% | 97.21% |
+| `.data` | 31 | 1597 | 11.46% | 11.46% |
+| **stored data** | **1421** | **163681** | **22.54%** | **20.06%** |
+| `.bss` (placement only) | 1361 | 31836 | 90.91% | 90.79% |
+<!-- data-progress:end -->
+
 ---
 
 ## Why this project is unusually tractable
