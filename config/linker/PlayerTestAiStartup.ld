@@ -43,6 +43,7 @@ PROVIDE(atan2f = 0x001c4718);
 PROVIDE(sinf = 0x001c476c);
 PROVIDE(cosf = 0x001c4304);
 PROVIDE(sqrt = 0x001c401c);
+INCLUDE config/linker/data/ai-startup-physicattributes.ld
 SECTIONS
 {
     .playertest_move 0x003026b8 : { *ai-startup-playertest.o(.text._ZN10PlayerTest4moveEff) }
