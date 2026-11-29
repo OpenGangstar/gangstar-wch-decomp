@@ -49,3 +49,5 @@ raises Fully Linked to 104,088/575,264 bytes (18.09%), across 120/208 report uni
 This does not claim complete engine or data reconstruction. The two C exports
 `GetNativeSoundRaw` and `GetNativeResourceSoundRawLength` remain pending: their
 signatures were not established by the DEX or native reference audit.
+Both have since been matched as parameterless empty `void` bodies; see
+[jni-native-sound-raw.md](jni-native-sound-raw.md).
