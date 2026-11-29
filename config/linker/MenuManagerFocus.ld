@@ -43,7 +43,6 @@ strlen = 0x001c48bc;
 strcat = 0x001c43a0;
 memcpy = 0x001c4190;
 /* The suffix is pooled inside the complete Asian font format string. */
-asianFontEnd = ADDR(.menu_manager_asian_font_format) + 20;
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 __aeabi_atexit = 0x001c494c;
@@ -126,7 +125,8 @@ SECTIONS
     .menu_manager_format_buffer 0x004b721c (NOLOAD) : { *menu-manager-helpers.o(.bss.menuTextFormatBuffer) }
     .menu_manager_character_text 0x002e45c4 : { *menu-manager-helpers.o(.text._ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb) }
     .menu_manager_named_text 0x002e462c : { *menu-manager-helpers.o(.text._ZN11MenuManager13setMenuFXTextEPKcS1_bb) }
-    .menu_manager_asian_font_format 0x00418d58 : { *menu-manager-helpers.o(.rodata.asianFontFormat) }
+    /* "</font>" is the tail of the format string. */
+    .menu_manager_asian_font_format 0x00418d58 : { asianFontEnd = . + 20; *menu-manager-helpers.o(.rodata.asianFontFormat) }
     .menu_manager_text_buffer 0x004b761c (NOLOAD) : { *menu-manager-helpers.o(.bss.asianFontTextBuffer) }
     .menu_manager_top_visibility 0x002e4668 : { *menu-manager-helpers.o(.text._ZN11MenuManager13topSetVisibleEb) }
     .menu_manager_push 0x002e64bc : { *menu-manager-helpers.o(.text._ZN11MenuManager4pushEPKcb) }

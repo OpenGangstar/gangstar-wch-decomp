@@ -622,3 +622,9 @@ extern "C" bool _ZN7ASprite19GetPixelInfoInFrameEiiiRiS0_(ASprite* sprite, int f
     }
     return false;
 }
+
+// ASprite::s_global_transform's storage: the startup callback above
+// constructs the matrix in place (16 elements and its identity flag), as for
+// the other startup-constructed objects in LocalStartupStorage.h.
+struct LocalMatrix4Storage { float elements[16]; bool identity; };
+extern "C" { LocalMatrix4Storage _ZN7ASprite18s_global_transformE; }

@@ -1,4 +1,3 @@
-mapLegendButtonName = 0x0041aab8;
 SECTIONS {
  .widgets_mission_event 0x002ed214 : { *ai-startup-menuwidget.o(.text._ZN7Widgets7Mission7OnEventERN8RenderFX5EventE) }
  ASSERT(SIZEOF(.widgets_mission_event) == 132, "native Mission OnEvent strict span")

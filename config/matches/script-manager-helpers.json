@@ -347,7 +347,12 @@
         ".script_manager_reach_running",
         ".script_manager_clean_command",
         ".script_manager_clean_command_table",
-        ".script_manager_set_state_table"
+        ".script_manager_set_state_table",
+        ".ai_transitions_script_manager_helpers",
+        ".init_array_script_manager_helpers",
+        ".data_script_manager_helpers__ZN13ScriptManager7debugOnE",
+        ".data_script_manager_helpers__ZN13ScriptManager15s_fadeIntensityE",
+        ".data_script_manager_helpers__ZN13ScriptManager10s_fadeTimeE"
     ],
     "retail_got": true,
     "external_thumb_functions": [

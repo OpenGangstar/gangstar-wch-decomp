@@ -1,4 +1,3 @@
-objectiveButtonLabel = 0x0041aad4;
 SECTIONS {
  .widgets_objective_event 0x002ef900 : { *ai-startup-menuwidget.o(.text._ZN7Widgets9Objective7OnEventERN8RenderFX5EventE) }
  ASSERT(SIZEOF(.widgets_objective_event) == 252, "native widgets_objective_event strict span")

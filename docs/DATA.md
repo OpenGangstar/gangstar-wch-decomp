@@ -56,10 +56,19 @@ without gaps or overlaps, and `data_check.py` enforces this.
   after the wrong object's last anchor. When a single game source's
   compiled object emitted a matched unnamed row at its retail address, that
   source owns the row.
-  Before verification, an unnamed `.rodata` row of a game file whose
-  GOT-relative references (PIC literal-pool words) all come from a single
-  other source file belongs to that source. Library literals placed after a
-  game object's last anchor thus become library data.
+  Before verification, references decide the owner of an unnamed `.rodata`
+  row of a game file. References are GOT-relative literal-pool words in code
+  and retail `R_ARM_RELATIVE` pointers in data tables.
+  - If they all come from a single other source file, that source owns it.
+  - If only library code references it, the row is that library's data,
+    even inside a game file (an inlined STLport template, say).
+  - If several libraries reference it, the most frequent one wins.
+- **Named library objects.** Vtables, typeinfo, guards and local statics are
+  classified by the entity they belong to (`_ZTVN7gameswf...` is gameswf,
+  `_ZGVZN3irr...` is Irrlicht), as code is.
+- **Mixed chunks.** A binary chunk that ends in a NUL-terminated string,
+  such as a jump table followed by a format string, is split at the
+  string's word-aligned start.
 - **Origin and area.** A source file that compiled any game function is a
   game translation unit. Its area is the most common area of those
   functions. A named object in such a file is still library data when its
@@ -114,6 +123,11 @@ sections that meet all of these conditions:
   nothing. The generator prints the reason.
 - Verification images older than their manifest, source or linker script stop
   the generator.
+
+A row may end in up to 3 bytes of zero padding to the next word, such as
+a 7-byte string or a 1-byte `.bss` static. If every byte before that padding
+is verified, the row counts as matched. Coverage is computed over the union
+of all verified pieces, because pieces from different units overlap.
 
 **`.bss` storage** has no bytes to compare. A `.bss` row is matched when a
 compiled `NOBITS` section occupies its whole retail range. These rows are

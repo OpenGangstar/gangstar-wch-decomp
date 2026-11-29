@@ -5,8 +5,6 @@ PROVIDE(__aeabi_fsub = 0x001c4328);
 PROVIDE(__aeabi_i2f = 0x001c41e4);
 PROVIDE(__aeabi_uidiv = 0x001c4604);
 PROVIDE(__aeabi_fcmpgt = 0x001c419c);
-PROVIDE(_ZN26retail_player_context_text4jailE = 0x0041df7c);
-PROVIDE(_ZN26retail_player_context_text6normalE = 0x0041df94);
 PROVIDE(_ZN26retail_player_context_text3bipE = 0x0041d8d0);
 PROVIDE(__aeabi_ui2f = 0x001c4574);
 PROVIDE(cosf = 0x001c4304);
@@ -45,6 +43,7 @@ PROVIDE(sinf = 0x001c476c);
 PROVIDE(cosf = 0x001c4304);
 PROVIDE(sqrt = 0x001c401c);
 INCLUDE config/linker/data/ai-startup-physicattributes.ld
+INCLUDE config/linker/data/ai-startup-playertest.ld
 SECTIONS
 {
     .playertest_move 0x003026b8 : { *ai-startup-playertest.o(.text._ZN10PlayerTest4moveEff) }
