@@ -78,3 +78,4 @@ ASSERT(SIZEOF(.state_instance_guard) == 4, "StateMachine guard extent");
 ASSERT(SIZEOF(.state_instance_storage) == 40, "StateMachine storage extent");
 ASSERT(SIZEOF(.gsfailure_draw2d) == 308, "Native _ZN9GSFailure6draw2dEPK12StateMachine extent");
 INCLUDE config/linker/init-array/state-hooks-gsfailure.ld
+INCLUDE config/linker/data/state-hooks-gsfailure.ld

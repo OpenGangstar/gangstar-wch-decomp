@@ -90,3 +90,4 @@ ASSERT(SIZEOF(.menu_startup_storage_11) == 8, "MenuManager _ZN8gameloft2ai5guard
 ASSERT(SIZEOF(.menu_startup_storage_12) == 8, "MenuManager _ZN8gameloft2ai16scripted_vehicleE extent");
 ASSERT(SIZEOF(.menu_startup_storage_13) == 32, "MenuManager _ZN11MenuManager22s_cheatActivationZonesE extent");
 INCLUDE config/linker/init-array/menu-manager-helpers.ld
+INCLUDE config/linker/data/menu-manager-helpers.ld

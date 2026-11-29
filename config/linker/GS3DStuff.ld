@@ -196,3 +196,4 @@ ASSERT(SIZEOF(.gs_set_alpha) == 168, "Native GS3DStuff SetAlpha extent");
 ASSERT(SIZEOF(.gs_set_color) == 440, "Native GS3DStuff SetColor extent");
 ASSERT(SIZEOF(.gs_print_node_properties) == 528, "Native GS3DStuff PrintNodeProperties extent");
 INCLUDE config/linker/init-array/gs3d-stuff.ld
+INCLUDE config/linker/data/gs3d-stuff.ld

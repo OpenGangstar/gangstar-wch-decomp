@@ -47,3 +47,4 @@ ASSERT(SIZEOF(.sdk_startup_storage_0) == 32, "_ZN3irr5scene6quake315irrEmptyStri
 ASSERT(SIZEOF(.sdk_startup_storage_1) == 12, "_ZN3irr2ps5vHalfE extent");
 ASSERT(SIZEOF(.win32_mouse_down) == 1, "OnEvent mouse state extent");
 INCLUDE config/linker/init-array/sdk-startup-touchscreenwin32.ld
+INCLUDE config/linker/data/string-startup-touchscreenbase.ld

@@ -269,3 +269,5 @@ void CopController::onEvent(const IEvent* event, const EventManager* manager)
         break;
     }
 }
+
+bool CopController::s_hasAttemptedArrest;

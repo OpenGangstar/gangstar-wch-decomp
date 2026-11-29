@@ -33,6 +33,7 @@ INCLUDE config/linker/CharacterStateSections.ld
 INCLUDE config/linker/CHudManagerWeaponSections.ld
 INCLUDE config/linker/NPCTargetEventSections.ld
 INCLUDE config/linker/NPCFunctionSections.ld
+INCLUDE config/linker/data/ai-startup-character.ld
 _ZdlPv = 0x001c42b0;
 INCLUDE config/linker/CHudManagerCleanupSections.ld
 INCLUDE config/linker/CHudManagerUpdateSections.ld

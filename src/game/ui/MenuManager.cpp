@@ -1829,3 +1829,84 @@ extern "C" void _ZN11MenuManager8tearDownEv(MenuManager* manager)
         s_textures.end = s_textures.begin;
     manager->cleanupMap();
 }
+
+// Uncached rental table filled by setup() from CarRentals.gmap.
+extern "C" {
+int _ZN11MenuManager20s_CarRentalDataCountE;
+Structs::CarRental** _ZN11MenuManager15s_CarRentalDataE;
+}
+
+// Glyph preload table: font, glyph size and the text slot whose glyphs are cached.
+static const char glyphFontInit[] = "init";
+static const char glyphFontMenu[] = "menu";
+static const char glyphSizeButton[] = "button";
+static const char glyphMainMenuButton[] = "widgetMainMenu.btnMain0.text";
+static const char glyphSizeLabelMedium[] = "labelmedium";
+static const char glyphSizeLabelSmall[] = "labelsmall";
+static const char glyphSizeLabelTiny[] = "labeltiny";
+static const char glyphMapLegend[] = "widgetMapLegend.group.txt0";
+static const char glyphFontGlobal[] = "global";
+static const char glyphSizeCarName[] = "carname";
+static const char glyphSizeDialog[] = "dialog";
+static const char glyphSizeLabelBig[] = "labelbig";
+static const char glyphSizeTutorialContent[] = "tutorialcontent";
+static const char glyphTutorialContent[] = "widgetTutorial.group.btnScroll.txtContent";
+static const char glyphSizeTutorialTitle[] = "tutorialtitle";
+static const char glyphTutorialTitle[] = "widgetTutorial.group.txtTitle";
+// Strings pooled with other objects: "default" (engine), and the widget paths
+// that Widgets::Mission and Widgets::IGMenu also name.
+extern const char glyphSizeDefault[] __attribute__((visibility("hidden")));
+extern const char glyphMissionMessage[] __attribute__((visibility("hidden")));
+extern const char glyphMissionLocationTitle[] __attribute__((visibility("hidden")));
+extern const char glyphIGMenuTitle[] __attribute__((visibility("hidden")));
+
+extern "C" const GlyphOptimizerEntry _ZN11MenuManager19s_GlypOptimizerDataE[14] = {
+    { glyphFontInit, glyphSizeDefault, textLoadingPerc },
+    { glyphFontMenu, glyphSizeButton, glyphMainMenuButton },
+    { glyphFontMenu, glyphSizeLabelMedium, glyphMissionMessage },
+    { glyphFontMenu, glyphSizeLabelSmall, glyphMissionLocationTitle },
+    { glyphFontMenu, glyphSizeLabelTiny, glyphMapLegend },
+    // "title" is the pooled tail of "tutorialtitle".
+    { glyphFontMenu, &glyphSizeTutorialTitle[8], glyphIGMenuTitle },
+    { glyphFontGlobal, glyphSizeCarName, textCarName },
+    { glyphFontGlobal, glyphSizeDialog, textCutsceneDialog },
+    { glyphFontGlobal, glyphSizeLabelBig, textMissionCompleted },
+    { glyphFontGlobal, glyphSizeLabelMedium, textFailureCause },
+    { glyphFontGlobal, glyphSizeLabelSmall, textTimer },
+    { glyphFontGlobal, glyphSizeLabelTiny, textCopyright },
+    { glyphFontGlobal, glyphSizeTutorialContent, glyphTutorialContent },
+    { glyphFontGlobal, glyphSizeTutorialTitle, glyphTutorialTitle },
+};
+extern "C" const int _ZN11MenuManager24s_GlypOptimizerDataCountE = 14;
+
+// Weapon shop offers: price, item code (index << 16 | category), text, frame
+// and whether the offer is restricted outside the in-game shop.
+struct WeaponShopOffer {
+    int price;
+    int code;
+    int textId;
+    const char* frame;
+    bool contextRestricted;
+};
+static const char weaponFrameHealth[] = "health";
+static const char weaponFrameVest[] = "vest";
+static const char weaponFrameBeretta[] = "beretta";
+static const char weaponFrameUzi[] = "uzi";
+static const char weaponFrameShotgun[] = "shotgun";
+static const char weaponFrameAk47[] = "ak47";
+static const char weaponFrameSniper[] = "sniper";
+static const char weaponFrameRpg[] = "rpg";
+extern "C" const WeaponShopOffer _ZN11MenuManager16s_WeaponShopDataE[8] = {
+    { 100, 2 << 16 | 73, 0x3045, weaponFrameHealth, false },
+    { 200, 1 << 16 | 73, 0x3046, weaponFrameVest, true },
+    { 250, 1 << 16 | 163, 0x303f, weaponFrameBeretta, false },
+    { 750, 5 << 16 | 163, 0x3040, weaponFrameUzi, false },
+    { 1000, 4 << 16 | 163, 0x3041, weaponFrameShotgun, false },
+    { 1500, 3 << 16 | 163, 0x3042, weaponFrameAk47, true },
+    { 2500, 8 << 16 | 163, 0x3043, weaponFrameSniper, true },
+    { 5000, 7 << 16 | 163, 0x3044, weaponFrameRpg, true },
+};
+extern "C" const int _ZN11MenuManager21s_WeaponShopDataCountE = 8;
+
+// Touch zones (0 = top left, 1 = top right) of the cheat unlock sequence.
+extern "C" const int _ZN11MenuManager25s_cheatActivationSequenceE[8] = { 0, 0, 1, 1, 0, 1, 1, 0 };

@@ -99,6 +99,9 @@ STATIC_TYPES = {R_ARM_REL32, R_ARM_PREL31}
 #: Zero runs shorter than this before an aligned object are padding.
 MAX_PADDING = 8
 
+#: Kinds with vague linkage: any object that uses them may emit them.
+VAGUE_KINDS = {"guard", "vtable", "vtt", "typeinfo", "typeinfo_name"}
+
 
 @dataclass
 class DataItem:
@@ -505,7 +508,11 @@ def apply_verification(items: list[DataItem], pieces: list[Piece],
             elif lo > cursor:
                 break
             index += 1
-        if cursor >= item.end:
+        # An unnamed .bss row can hold a 1- or 2-byte static and its padding
+        # up to the next word; the uncovered tail is that padding.
+        padded_tail = (item.section == ".bss" and item.address < cursor < item.end
+                       and item.end - cursor < 4 and item.end % 4 == 0)
+        if cursor >= item.end or padded_tail:
             item.status = "matched"
             item.evidence = sorted(units)
     # Merged string sections carry no local symbols, so an anonymous row can
@@ -529,8 +536,13 @@ def apply_verification(items: list[DataItem], pieces: list[Piece],
             if item.counted:
                 item.link = "unlinked"
             continue
+        # Vague-linkage objects (guards, vtables, typeinfo) are emitted by
+        # whichever objects use them; the anchor owner may not be one. Their
+        # emitting units decide whether a unit still uses the retail copy.
+        units = (item.evidence if name_kind(item.symbol) in VAGUE_KINDS
+                 else by_source.get(item.owner, ()))
         retail_backed = any(item.address <= value < item.end
-                            for unit in by_source.get(item.owner, ())
+                            for unit in units
                             for value, _ in absolute.get(unit, ()))
         item.link = "unlinked" if retail_backed else "linked"
 

@@ -123,3 +123,4 @@ ASSERT(SIZEOF(.script_next_command) == 252, "nextCommand native input252");
 ASSERT(ADDR(.script_next_command) + SIZEOF(.script_next_command) == 0x0033cf14, "nextCommand native next boundary");
 ASSERT(SIZEOF(.script_rewind) == 656, "Native Script rewind extent");
 INCLUDE config/linker/init-array/ai-startup-script.ld
+INCLUDE config/linker/data/ai-startup-script.ld

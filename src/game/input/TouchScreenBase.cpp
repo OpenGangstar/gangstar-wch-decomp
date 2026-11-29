@@ -92,12 +92,14 @@ void TouchScreenBase::touchCancelled(const Point2D<short>&, long id)
         --slotCount;
 }
 
+const double TouchScreenBase::CLEAN_UP_DELAY = 0.5;
+
 void TouchScreenBase::update(double elapsed)
 {
     currentTime = elapsed;
     for (int i = 0; i < 8; ++i) {
         _TouchPointInfo& slot = points[i];
-        if (!slot.hasPoints && slot.lastTouchTime + 0.5 < currentTime) {
+        if (!slot.hasPoints && slot.lastTouchTime + CLEAN_UP_DELAY < currentTime) {
             if (slot.active) {
                 slot.active = false;
                 slot.externalId = -1;

@@ -1,15 +1,31 @@
 {
     "source": "src/game/core/Logs.cpp",
     "compiler_flags": [
-        "-O2", "-fpic", "-fno-toplevel-reorder",
-        "-fno-strict-aliasing", "-fno-rtti", "-fno-exceptions",
-        "-mthumb", "-mthumb-interwork", "-march=armv5te",
-        "-mtune=xscale", "-mfloat-abi=softfp",
+        "-O2",
+        "-fpic",
+        "-fno-toplevel-reorder",
+        "-fno-strict-aliasing",
+        "-fno-rtti",
+        "-fno-exceptions",
+        "-mthumb",
+        "-mthumb-interwork",
+        "-march=armv5te",
+        "-mtune=xscale",
+        "-mfloat-abi=softfp",
         "-fno-short-enums"
     ],
-    "assembler_flags": ["-march=armv5te", "-mfloat-abi=softfp", "-mfpu=vfp", "-meabi=4"],
+    "assembler_flags": [
+        "-march=armv5te",
+        "-mfloat-abi=softfp",
+        "-mfpu=vfp",
+        "-meabi=4"
+    ],
     "linker_script": "config/linker/Logs.ld",
-    "sections": [".text", ".rodata"],
+    "sections": [
+        ".text",
+        ".rodata",
+        ".data_logs_data"
+    ],
     "functions": [
         "_ZN4Logs5debugEPKc",
         "_ZN4Logs5traceEPKcS1_",

@@ -42,6 +42,7 @@ INCLUDE config/linker/ApplicationOnEventSections.ld
 INCLUDE config/linker/CHudManagerCleanupSections.ld
 INCLUDE config/linker/CHudManagerUpdateSections.ld
 INCLUDE config/linker/CHudManagerUpdateText.ld
+INCLUDE config/linker/data/application-helpers.ld
 SECTIONS
 {
     .application_ctor 0x002d51f8 : { *application-helpers.o(.text._ZN11ApplicationC1Ev) }

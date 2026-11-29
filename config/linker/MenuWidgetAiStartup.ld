@@ -27,6 +27,7 @@ INCLUDE config/linker/WidgetMissionMapLegendEvents.ld
 INCLUDE config/linker/WidgetDialogObjectiveLanguageEvents.ld
 INCLUDE config/linker/WidgetControlsEvent.ld
 
+INCLUDE config/linker/data/ai-startup-menuwidget.ld
 SECTIONS
 {
     .renderfx_invoke_as_callback 0x003eefac : { *renderfx-animation.o(.text._ZN8RenderFX16InvokeASCallbackEPN7gameswf9characterEPKc) }

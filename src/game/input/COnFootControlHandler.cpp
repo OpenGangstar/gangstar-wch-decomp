@@ -245,7 +245,14 @@ struct OnFootKeyboardEvent : public IEvent {
     bool pressed;
 };
 
-extern Vehicle* car;
+class NPC;
+
+// Globals of the on-foot debug key handler; npc1, npc2 and item are never
+// read by any retail code, so their pointer types follow their names.
+Vehicle* car;
+NPC* npc1;
+NPC* npc2;
+Item* item;
 
 // Character::positionInVehicle and Character::show are private members.
 extern "C" void _ZN9Character17positionInVehicleEb(Character*, bool);

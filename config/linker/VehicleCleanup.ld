@@ -26,7 +26,6 @@ _Znwj = 0x001c4814;
 atoi = 0x001c4880;
 __stack_chk_fail = 0x001c42e0;
 _ZN21GameFactoryProperties9billboardE = 0x004144b8;
-_ZN8gameloft7vehicle13gear_profiles8profilesE = 0x004b8810;
 sqrt = 0x001c401c;
 __aeabi_d2f = 0x001c4310;
 __aeabi_fcmpgt = 0x001c419c;
@@ -47,18 +46,6 @@ __aeabi_fsub = 0x001c4328;
 __cxa_pure_virtual = 0;
 __cxa_pure_virtual = 0;
 INCLUDE config/linker/ai-transitions/vehicle-cleanup.ld
-_ZN8gameloft7vehicle13gear_profiles21car0_gearChangeSpeedsE = 0x0041fdd8;
-_ZN8gameloft7vehicle13gear_profiles15car0_gearPowersE = 0x0041fde8;
-_ZN8gameloft7vehicle13gear_profiles20car0_peakPowerSpeedsE = 0x0041fdfc;
-_ZN8gameloft7vehicle13gear_profiles21car1_gearChangeSpeedsE = 0x0041fe10;
-_ZN8gameloft7vehicle13gear_profiles15car1_gearPowersE = 0x0041fe20;
-_ZN8gameloft7vehicle13gear_profiles20car1_peakPowerSpeedsE = 0x0041fe34;
-_ZN8gameloft7vehicle13gear_profiles21car2_gearChangeSpeedsE = 0x0041fe48;
-_ZN8gameloft7vehicle13gear_profiles15car2_gearPowersE = 0x0041fe54;
-_ZN8gameloft7vehicle13gear_profiles20car2_peakPowerSpeedsE = 0x0041fe68;
-_ZN8gameloft7vehicle13gear_profiles23truck1_gearChangeSpeedsE = 0x0041fe78;
-_ZN8gameloft7vehicle13gear_profiles17truck1_gearPowersE = 0x0041fe88;
-_ZN8gameloft7vehicle13gear_profiles22truck1_peakPowerSpeedsE = 0x0041fe9c;
 SECTIONS
 {
     .vehicle_create_body 0x0030fac8 : { *vehicle-cleanup.o(.text._ZN7Vehicle10CreateBodyEv) }
@@ -350,3 +337,4 @@ ASSERT(SIZEOF(.vehicle_empty_string) == 32, "Vehicle empty string extent");
 
 ASSERT(SIZEOF(.vehicle_startup_objects) == 0xcc, "Vehicle startup objects extent");
 INCLUDE config/linker/init-array/vehicle-cleanup.ld
+INCLUDE config/linker/data/vehicle-cleanup.ld

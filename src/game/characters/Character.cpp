@@ -2563,3 +2563,5 @@ extern "C" void _ZN9Character11runToTargetEi(Character* self, int distance)
         self->runToLocation(view->target->GetPosition());
     }
 }
+
+int Character::s_fistsCombatSequence[7];

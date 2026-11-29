@@ -505,7 +505,9 @@
         ".widget_igmenu_goto_frame",
         ".widgets_statistics_show",
         ".ai_transitions_ai_startup_menuwidget",
-        ".init_array_ai_startup_menuwidget"
+        ".init_array_ai_startup_menuwidget",
+        ".data_ai_startup_menuwidget__ZN7Widgets8Controls17s_choiceSteeringsE",
+        ".data_ai_startup_menuwidget__ZN7Widgets8Controls17s_choiceThrottlesE"
     ],
     "retail_got": true,
     "external_thumb_functions": [

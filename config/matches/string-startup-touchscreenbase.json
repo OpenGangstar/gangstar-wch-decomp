@@ -216,7 +216,8 @@
         ".touchscreen_base_updatable_delete",
         ".touchscreen_base_updatable_destructor",
         ".touchscreen_id_list",
-        ".init_array_string_startup_touchscreenbase"
+        ".init_array_string_startup_touchscreenbase",
+        ".data_string_startup_touchscreenbase__ZN15TouchScreenBase14CLEAN_UP_DELAYE"
     ],
     "retail_got": true,
     "external_thumb_functions": [

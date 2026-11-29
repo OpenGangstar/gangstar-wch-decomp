@@ -80,7 +80,7 @@ static void _GLOBAL__I_mouseLButtHeld()
 }
 
 extern "C" {
-extern int m_timerForResume;
+int m_timerForResume;
 void appResume()
 {
     m_timerForResume = 1;
@@ -114,8 +114,8 @@ extern "C" void appOnKeyDown(int key)
 #include "IrrlichtDevice.h"
 static irr::IrrlichtDevice* device;
 extern "C" {
-extern bool mouseLButtHeld;
-extern int __pointerId;
+bool mouseLButtHeld;
+int __pointerId;
 void appOnTouch(int pointerId, int action, int x, int y)
 {
     __pointerId = pointerId;
@@ -169,7 +169,7 @@ namespace irr { namespace os {
 class Timer { public: static void tick(); };
 } }
 extern "C" {
-extern int mTimeCallbackFinished;
+int mTimeCallbackFinished = 1;
 void appRun()
 {
     if (m_timerForResume > 0) {
@@ -217,8 +217,8 @@ extern "C" void appPause()
 
 #include "DeviceFactory.h"
 extern "C" {
-extern int _IRR_REAL_RES_SIZE_;
-extern char* _IRR_REAL_RES_PATH_;
+char* _IRR_REAL_RES_PATH_;
+int _IRR_REAL_RES_SIZE_;
 extern int sWindowWidth, sWindowHeight;
 }
 static const char wrapperResourcePath[] __attribute__((section(".rodata.wrapper_resource_path"))) =

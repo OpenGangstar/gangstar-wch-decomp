@@ -1615,7 +1615,15 @@ struct IconEntry {
     int textId;
     const char* icon;
 };
-extern const IconEntry icons[] __attribute__((visibility("hidden")));
+// Achievement categories: title text id and icon frame.
+static const char storyIcon[] = "story";
+static const char discoveryIcon[] = "discovery";
+static const char performanceIcon[] = "performance";
+const IconEntry icons[3] = {
+    { 0x308d, storyIcon },
+    { 0x309a, discoveryIcon },
+    { 0x30a1, performanceIcon },
+};
 }
 void Menus::Achievement::SetAchievement(const AchievementManager::Achievement* achievement)
 {
@@ -1675,7 +1683,29 @@ struct HelpSpecializedEntry {
     int textId;
     const char* icon;
 };
-extern const HelpSpecializedEntry s_helpSpecializedEntries[] __attribute__((visibility("hidden")));
+// Help pages with their own icon frame, by text id.
+static const char helpControlsIcon[] = "controle";
+static const char helpGetInIcon[] = "getin";
+static const char helpCarControlBIcon[] = "carControlB";
+static const char helpCarControlAIcon[] = "carControlA";
+static const char helpAttackIcon[] = "Attack";
+static const char helpWeaponIcon[] = "weapon";
+static const char helpRepairIcon[] = "repair";
+static const char helpRadioIcon[] = "Radio";
+static const char helpCBIcon[] = "CB";
+static const char helpWantedIcon[] = "wanted";
+const HelpSpecializedEntry s_helpSpecializedEntries[10] = {
+    { 0x1062, helpControlsIcon },
+    { 0x1065, helpGetInIcon },
+    { 0x1066, helpCarControlBIcon },
+    { 0x1067, helpCarControlAIcon },
+    { 0x106b, helpAttackIcon },
+    { 0x106c, helpWeaponIcon },
+    { 0x106f, helpRepairIcon },
+    { 0x1072, helpRadioIcon },
+    { 0x1073, helpCBIcon },
+    { 0x107c, helpWantedIcon },
+};
 }
 static const char helpEmptyIcon[] = "empty";
 
@@ -1861,10 +1891,29 @@ const char* _ZN11Preferences18GetDefaultFilenameEv();
 bool _ZN11Preferences13SampleAndSaveEPKc(OptionGameSettingPreferencesView*, const char*);
 }
 
+// Game settings pages: id, widget type (0 toggle, 1 action, 2 list), title
+// text id (-1: literal title) and the number of values.
+static const char ogsShowTutorials[] = "Show Tutorials";
+static const char ogsCheatGodMode[] = "CHEAT\nGOD Mode";
+static const char ogsCheatInfiniteAmmo[] = "CHEAT\nInfinite Ammo";
+static const char ogsCheatInfiniteMoney[] = "CHEAT\nInfinite Money";
+static const char ogsCheatWeapons[] = "CHEAT\nWeapons";
+static const char ogsCheatRestartMission[] = "CHEAT\nRestart Mission";
+static const char ogsCheatJumpTo[] = "CHEAT\nJump To";
+const OptionGameSettingEntryView _ZN5Menus18OptionGameSettings14s_gameSettingsE[7] = {
+    { 0, 0, 0x100b, ogsShowTutorials, 2 },
+    { 1, 0, -1, ogsCheatGodMode, 2 },
+    { 2, 0, -1, ogsCheatInfiniteAmmo, 2 },
+    { 3, 0, -1, ogsCheatInfiniteMoney, 2 },
+    { 4, 2, -1, ogsCheatWeapons, 2 },
+    { 6, 1, -1, ogsCheatRestartMission, 0 },
+    { 7, 2, -1, ogsCheatJumpTo, 6 },
+};
+
 // Retail strings shared through the merged string pool; placed by the linker.
 extern const char ogsNone[] __attribute__((visibility("hidden")));
-extern const char ogsChapterOne[] __attribute__((visibility("hidden")));
-extern const char ogsChapterFormat[] __attribute__((visibility("hidden")));
+static const char ogsChapterOne[] = "Chapter 1";
+static const char ogsChapterFormat[] = "Chapter %d";
 extern const char ogsAll[] __attribute__((visibility("hidden")));
 
 inline void* ogsWidget26(MenuManager* manager, int index)

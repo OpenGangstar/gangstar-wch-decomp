@@ -2007,3 +2007,15 @@ if(_ZN6Script17s_driveBadVehicleE) {
     }
 }
 
+
+// "Drive badly" objective state.
+extern "C" {
+float _ZN6Script16s_driveBadPointsE;
+float _ZN6Script20s_driveBadLastHealthE;
+float _ZN6Script21s_driveBadPointsSpeedE;
+float _ZN6Script23s_driveBadPointsJumpingE;
+float _ZN6Script24s_driveBadPointsDriftingE;
+float _ZN6Script27s_driveBadPointsWantedLevelE;
+int _ZN6Script25s_driveBadLastWantedLevelE;
+Vehicle* _ZN6Script17s_driveBadVehicleE;
+}

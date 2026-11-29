@@ -282,3 +282,4 @@ ASSERT(SIZEOF(.gs_load_switch) == 56, "load switch extent");
 ASSERT(SIZEOF(.gs_load_weights) == 56, "load weights extent");
 INCLUDE config/linker/init-array/level-object.ld
 INCLUDE config/linker/data/level-object.ld
+INCLUDE config/linker/data/gs3d-stuff.ld

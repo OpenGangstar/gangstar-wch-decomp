@@ -34,6 +34,9 @@ public:
     virtual int getSwipeDirection(long id) const;
     virtual TouchIDList getTouchIDList() const;
 
+    // Seconds a released slot is kept before update() frees it.
+    static const double CLEAN_UP_DELAY;
+
     static void ConvertCoord(Point2D<short>& point);
     void clear();
     void clearTouchPoint(long id);

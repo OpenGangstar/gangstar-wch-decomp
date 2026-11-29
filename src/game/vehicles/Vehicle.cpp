@@ -28,6 +28,11 @@
 #include "../hud/CHudManager.h"
 #include "../core/NativeStdio.h"
 #include "../core/MemHint.h"
+
+const int Vehicle::s_smallImpactSounds[3] = { 117, 109, 108 };
+const int Vehicle::s_mediumImpactSounds[3] = { 115, 118, 102 };
+const int Vehicle::s_hardImpactSounds[3] = { 112, 105, 121 };
+
 namespace GameFactoryProperties {
 extern const char billboard[] __attribute__((visibility("hidden")));
 }
@@ -264,7 +269,7 @@ struct GearProfile {
     const unsigned int* shiftSpeeds;
     unsigned char unknown20[8];
 };
-extern GearProfile profiles[] __attribute__((visibility("hidden")));
+static GearProfile profiles[4];
 } } }
 
 int Vehicle::getVelDirec()
@@ -2698,18 +2703,18 @@ static LocalTransitionListStorage scripted_vehicle;
 } }
 
 namespace gameloft { namespace vehicle { namespace gear_profiles {
-extern const unsigned int car0_gearChangeSpeeds[] __attribute__((visibility("hidden")));
-extern const float car0_gearPowers[] __attribute__((visibility("hidden")));
-extern const unsigned int car0_peakPowerSpeeds[] __attribute__((visibility("hidden")));
-extern const unsigned int car1_gearChangeSpeeds[] __attribute__((visibility("hidden")));
-extern const float car1_gearPowers[] __attribute__((visibility("hidden")));
-extern const unsigned int car1_peakPowerSpeeds[] __attribute__((visibility("hidden")));
-extern const unsigned int car2_gearChangeSpeeds[] __attribute__((visibility("hidden")));
-extern const float car2_gearPowers[] __attribute__((visibility("hidden")));
-extern const unsigned int car2_peakPowerSpeeds[] __attribute__((visibility("hidden")));
-extern const unsigned int truck1_gearChangeSpeeds[] __attribute__((visibility("hidden")));
-extern const float truck1_gearPowers[] __attribute__((visibility("hidden")));
-extern const unsigned int truck1_peakPowerSpeeds[] __attribute__((visibility("hidden")));
+static const unsigned int car0_gearChangeSpeeds[] = { 50, 90, 130, 160 };
+static const float car0_gearPowers[] = { 1.7f, 1.5f, 0.9f, 0.5f, 0.25f };
+static const unsigned int car0_peakPowerSpeeds[] = { 40, 80, 120, 150, 170 };
+static const unsigned int car1_gearChangeSpeeds[] = { 45, 75, 100, 130 };
+static const float car1_gearPowers[] = { 1.4f, 1.2f, 0.9f, 0.6f, 0.4f };
+static const unsigned int car1_peakPowerSpeeds[] = { 25, 50, 80, 110, 120 };
+static const unsigned int car2_gearChangeSpeeds[] = { 40, 65, 90 };
+static const float car2_gearPowers[] = { 0.75f, 0.75f, 1.25f, 0.75f, 0.75f };
+static const unsigned int car2_peakPowerSpeeds[] = { 25, 35, 65, 85 };
+static const unsigned int truck1_gearChangeSpeeds[] = { 40, 75, 110, 130 };
+static const float truck1_gearPowers[] = { 1.3f, 1.3f, 1.0f, 0.8f, 0.4f };
+static const unsigned int truck1_peakPowerSpeeds[] = { 20, 60, 90, 130, 150 };
 
 struct GearProfileStorage {
     unsigned int gearCount;

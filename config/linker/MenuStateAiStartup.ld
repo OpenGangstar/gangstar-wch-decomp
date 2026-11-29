@@ -18,7 +18,6 @@ __stack_chk_fail = 0x001c42e0;
 __aeabi_i2d = 0x001c452c;
 __aeabi_dsub = 0x001c4454;
 __aeabi_d2iz = 0x001c4844;
-_ZN23retail_achievement_menu5iconsE = 0x0047b1a0;
 strcmp = 0x001c4658;
 __aeabi_atexit = 0x001c494c;
 INCLUDE config/linker/ai-transitions/ai-startup-menustate.ld
@@ -27,7 +26,6 @@ __cxa_guard_release = 0x001c46c4;
 INCLUDE config/linker/MenuWidgetFunctions.ld
 INCLUDE config/linker/MenuManagerFocus.ld
 INCLUDE config/linker/RenderFXAnimationFunctions.ld
-_ZN5Menus24s_helpSpecializedEntriesE = 0x0047b1b8;
 INCLUDE config/linker/MenuWidgetMissionSections.ld
 INCLUDE config/linker/WidgetVolumesLocalizationSections.ld
 INCLUDE config/linker/WidgetTutorialLocalization.ld
@@ -45,9 +43,10 @@ INCLUDE config/linker/MapNotifySections.ld
 
 carRentalTutorialPartFormat = 0x00419e70;
 ogsNone = 0x0040d754;
-ogsChapterOne = 0x00419f5c;
-ogsChapterFormat = 0x00419f68;
 ogsAll = 0x0041b0a4;
+INCLUDE config/linker/data/menu-manager-helpers.ld
+INCLUDE config/linker/data/ai-startup-menuwidget.ld
+INCLUDE config/linker/data/ai-startup-menustate.ld
 SECTIONS
 {
     .menustate_service_missions_notify 0x002eb9dc : { *ai-startup-menustate.o(.text._ZN5Menus15ServiceMissions6NotifyEPK10MenuWidgeti) }

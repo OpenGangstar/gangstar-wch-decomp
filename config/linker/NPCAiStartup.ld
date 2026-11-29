@@ -33,6 +33,7 @@ INCLUDE config/linker/CharacterStateSections.ld
 INCLUDE config/linker/NPCTargetEventSections.ld
 INCLUDE config/linker/NPCFunctionSections.ld
 INCLUDE config/linker/data/ai-startup-physicattributes.ld
+INCLUDE config/linker/data/ai-startup-character.ld
 SECTIONS
 {
     .physic_get_height 0x0031ff48 : { *ai-startup-physicattributes.o(.text._ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib) }

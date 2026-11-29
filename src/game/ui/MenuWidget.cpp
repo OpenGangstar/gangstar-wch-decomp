@@ -2507,6 +2507,17 @@ static const char controlsSteeringValue[] = "widgetControls.steering.txtValue";
 static const char controlsThrottleTitle[] = "widgetControls.throttle.txtTitle";
 static const char controlsThrottleValue[] = "widgetControls.throttle.txtValue";
 
+// Selectable HUD modes and their text ids, in menu order.
+const ControlChoice Widgets::Controls::s_choiceSteerings[3] = {
+    { CHudManager::ObservedSteering200000, 0x101b },
+    { CHudManager::ObservedSteering800000, 0x101a },
+    { CHudManager::ObservedSteering2, 0x1018 },
+};
+const ControlChoice Widgets::Controls::s_choiceThrottles[2] = {
+    { CHudManager::ObservedThrottleA, 0x101b },
+    { CHudManager::ObservedThrottleC, 0x101c },
+};
+
 void Widgets::Controls::UpdateLocalization()
 {
     MenuWidget::UpdateLocalization();

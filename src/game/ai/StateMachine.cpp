@@ -29,6 +29,8 @@ typedef char StateStackExtent[sizeof(StateStackPrefix) == 12 ? 1 : -1];
 typedef char StatePointerCopyTagExtent[sizeof(StatePointerCopyTag) == 1 ? 1 : -1];
 typedef char GS3DStuffAllocationExtent[sizeof(GS3DStuff) == 28 ? 1 : -1];
 
+bool StateBase::s_musicPlaying;
+
 void StateMachine::_trace(const char*) const {}
 
 double StateMachine::getTimeStamp() const { return timestamp; }

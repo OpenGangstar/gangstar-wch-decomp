@@ -396,7 +396,22 @@
         ".vehicle_is_door_clear",
         ".vehicle_step",
         ".ai_transitions_vehicle_cleanup",
-        ".init_array_vehicle_cleanup"
+        ".init_array_vehicle_cleanup",
+        ".data_vehicle_cleanup__ZN7Vehicle19s_smallImpactSoundsE",
+        ".data_vehicle_cleanup__ZN7Vehicle20s_mediumImpactSoundsE",
+        ".data_vehicle_cleanup__ZN7Vehicle18s_hardImpactSoundsE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles21car0_gearChangeSpeedsE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles15car0_gearPowersE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles20car0_peakPowerSpeedsE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles21car1_gearChangeSpeedsE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles15car1_gearPowersE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles20car1_peakPowerSpeedsE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles21car2_gearChangeSpeedsE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles15car2_gearPowersE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles20car2_peakPowerSpeedsE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles23truck1_gearChangeSpeeds",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles17truck1_gearPowersE",
+        ".data_vehicle_cleanup__ZN8gameloft7vehicle13gear_profiles22truck1_peakPowerSpeedsE"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -30,6 +30,14 @@ private:
     int fadeState;
 };
 
+CarSoundParameters::CarSoundParameters()
+{
+}
+
+CarSoundParameters::~CarSoundParameters()
+{
+}
+
 SoundFade::SoundFade()
 {
     fadeState = 0;
@@ -304,14 +312,6 @@ void CarSounds::SetRPMFilterCoefficients(float frequency)
     rpmFeedbackCoefficient = static_cast<float>(sqrt(factor * factor - 1.0f) - factor);
     rpmInputCoefficient = rpmFeedbackCoefficient + 1.0f;
     filteredRpm = 0.0f;
-}
-
-CarSoundParameters::CarSoundParameters()
-{
-}
-
-CarSoundParameters::~CarSoundParameters()
-{
 }
 
 void SoundFade::InitFadeGains(int frames)
@@ -665,35 +665,7 @@ void CarSounds::RegisterCallbacks(const CarSoundCallbacks& value)
     s_SoundCallbacks = value;
 }
 
-extern void* __dso_handle;
-extern "C" int __aeabi_atexit(void*, void (*)(void*), void*);
-extern "C" {
-static void __tcf_0() __attribute__((used));
-static void __tcf_0()
-{
-    CarSounds::s_SoundCallbacks.~CarSoundCallbacks();
-}
-}
-
-static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
-static void __static_initialization_and_destruction_0(int initialize, int priority)
-{
-    if (initialize == 1 && priority == 65535) {
-        new (&CarSounds::s_SoundCallbacks) CarSoundCallbacks();
-        __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_0), &__dso_handle);
-    }
-}
-
-extern "C" {
-static void _GLOBAL__I__ZN18CarSoundParametersC2Ev() __attribute__((used));
-// The unit's static constructor entry: the retail .init_array word
-// (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN18CarSoundParametersC2Ev;
-static void _GLOBAL__I__ZN18CarSoundParametersC2Ev()
-{
-    __static_initialization_and_destruction_0(1, 65535);
-}
-}
+CarSoundCallbacks CarSounds::s_SoundCallbacks;
 
 void CarSounds::UnregisterCallbacks()
 {
@@ -886,3 +858,8 @@ void CarSounds::UpdateTurboSounds()
         }
     }
 }
+
+float* SoundFade::s_fadeGains;
+int SoundFade::s_nbFadeFrames;
+bool CarSounds::s_onOffFadingInitialized;
+int CarSounds::s_onOffCrossFadeDuration = 4;
