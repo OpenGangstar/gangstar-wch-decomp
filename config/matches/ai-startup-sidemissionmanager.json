@@ -71,7 +71,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".state_machine_cleanup"
+        ".state_machine_cleanup",
+        ".ai_transitions_ai_startup_sidemissionmanager"
     ],
     "retail_got": true,
     "external_thumb_functions": [

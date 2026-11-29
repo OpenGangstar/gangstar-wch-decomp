@@ -9,26 +9,8 @@ __aeabi_d2iz = 0x001c4844;
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 __aeabi_atexit = 0x001c494c;
-_ZN34retail_gscarrepairmenu_transitions16civPassive_transE = 0x00415e30;
-_ZN34retail_gscarrepairmenu_transitions17scriptedNpc_transE = 0x00415f5c;
-_ZN34retail_gscarrepairmenu_transitions19civAggressive_transE = 0x00415f8c;
-_ZN34retail_gscarrepairmenu_transitions16gangMember_transE = 0x00416070;
-_ZN34retail_gscarrepairmenu_transitions9cop_transE = 0x0041607c;
-_ZN34retail_gscarrepairmenu_transitions10swat_transE = 0x004161b4;
-_ZN34retail_gscarrepairmenu_transitions17civ_vehicle_transE = 0x004161c0;
-_ZN34retail_gscarrepairmenu_transitions17cop_vehicle_transE = 0x00416250;
-_ZN34retail_gscarrepairmenu_transitions11guard_transE = 0x00416304;
-_ZN34retail_gscarrepairmenu_transitions22scripted_vehicle_transE = 0x004163ac;
-_ZN30retail_chudmanager_transitions16civPassive_transE = 0x00421de4;
-_ZN30retail_chudmanager_transitions17scriptedNpc_transE = 0x00421f10;
-_ZN30retail_chudmanager_transitions19civAggressive_transE = 0x00421f40;
-_ZN30retail_chudmanager_transitions16gangMember_transE = 0x00422024;
-_ZN30retail_chudmanager_transitions9cop_transE = 0x00422030;
-_ZN30retail_chudmanager_transitions10swat_transE = 0x00422168;
-_ZN30retail_chudmanager_transitions17civ_vehicle_transE = 0x00422174;
-_ZN30retail_chudmanager_transitions17cop_vehicle_transE = 0x00422204;
-_ZN30retail_chudmanager_transitions11guard_transE = 0x004222b8;
-_ZN30retail_chudmanager_transitions22scripted_vehicle_transE = 0x00422360;
+INCLUDE config/linker/ai-transitions/state-hooks-gscarrepairmenu.ld
+INCLUDE config/linker/ai-transitions/hud-manager-helpers.ld
 _ZN32retail_scriptmanager_transitions16civPassive_transE = 0x0042f464;
 _ZN32retail_scriptmanager_transitions17scriptedNpc_transE = 0x0042f590;
 _ZN32retail_scriptmanager_transitions19civAggressive_transE = 0x0042f5c0;
@@ -39,16 +21,7 @@ _ZN32retail_scriptmanager_transitions17civ_vehicle_transE = 0x0042f7f4;
 _ZN32retail_scriptmanager_transitions17cop_vehicle_transE = 0x0042f884;
 _ZN32retail_scriptmanager_transitions11guard_transE = 0x0042f938;
 _ZN32retail_scriptmanager_transitions22scripted_vehicle_transE = 0x0042f9e0;
-_ZN30retail_menumanager_transitions16civPassive_transE = 0x00419250;
-_ZN30retail_menumanager_transitions17scriptedNpc_transE = 0x0041937c;
-_ZN30retail_menumanager_transitions19civAggressive_transE = 0x004193ac;
-_ZN30retail_menumanager_transitions16gangMember_transE = 0x00419490;
-_ZN30retail_menumanager_transitions9cop_transE = 0x0041949c;
-_ZN30retail_menumanager_transitions10swat_transE = 0x004195d4;
-_ZN30retail_menumanager_transitions17civ_vehicle_transE = 0x004195e0;
-_ZN30retail_menumanager_transitions17cop_vehicle_transE = 0x00419670;
-_ZN30retail_menumanager_transitions11guard_transE = 0x00419724;
-_ZN30retail_menumanager_transitions22scripted_vehicle_transE = 0x004197cc;
+INCLUDE config/linker/ai-transitions/menu-manager-helpers.ld
 INCLUDE config/linker/CHudManagerSpySections.ld
 INCLUDE config/linker/CHudManagerWalkingSections.ld
 INCLUDE config/linker/ScriptManagerQuerySections.ld

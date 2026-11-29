@@ -16,16 +16,7 @@ __aeabi_fsub = 0x001c4328;
 __aeabi_fcmpeq = 0x001c470c;
 sqrtf = 0x001c4184;
 __aeabi_atexit = 0x001c494c;
-_ZN28retail_fpscamera_transitions16civPassive_transE = 0x004295a4;
-_ZN28retail_fpscamera_transitions17scriptedNpc_transE = 0x004296d0;
-_ZN28retail_fpscamera_transitions19civAggressive_transE = 0x00429700;
-_ZN28retail_fpscamera_transitions16gangMember_transE = 0x004297e4;
-_ZN28retail_fpscamera_transitions9cop_transE = 0x004297f0;
-_ZN28retail_fpscamera_transitions10swat_transE = 0x00429928;
-_ZN28retail_fpscamera_transitions17civ_vehicle_transE = 0x00429934;
-_ZN28retail_fpscamera_transitions17cop_vehicle_transE = 0x004299c4;
-_ZN28retail_fpscamera_transitions11guard_transE = 0x00429a78;
-_ZN28retail_fpscamera_transitions22scripted_vehicle_transE = 0x00429b20;
+INCLUDE config/linker/ai-transitions/ai-startup-fpscamera.ld
 SECTIONS
 {
     .fps_scroll 0x00333e40 : { *ai-startup-fpscamera.o(.text._ZN9FPSCamera6scrollERKSt4listIP7Point2DIsESaIS3_EE) }

@@ -5,16 +5,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-confootcontrolhandler/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN40retail_confootcontrolhandler_transitions16civPassive_transE = 0x004264a4;
-_ZN40retail_confootcontrolhandler_transitions17scriptedNpc_transE = 0x004265d0;
-_ZN40retail_confootcontrolhandler_transitions19civAggressive_transE = 0x00426600;
-_ZN40retail_confootcontrolhandler_transitions16gangMember_transE = 0x004266e4;
-_ZN40retail_confootcontrolhandler_transitions9cop_transE = 0x004266f0;
-_ZN40retail_confootcontrolhandler_transitions10swat_transE = 0x00426828;
-_ZN40retail_confootcontrolhandler_transitions17civ_vehicle_transE = 0x00426834;
-_ZN40retail_confootcontrolhandler_transitions17cop_vehicle_transE = 0x004268c4;
-_ZN40retail_confootcontrolhandler_transitions11guard_transE = 0x00426978;
-_ZN40retail_confootcontrolhandler_transitions22scripted_vehicle_transE = 0x00426a20;
+INCLUDE config/linker/ai-transitions/ai-startup-confootcontrolhandler.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 __cxa_pure_virtual = 0;

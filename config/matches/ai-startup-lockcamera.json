@@ -24,7 +24,9 @@
         "-meabi=4"
     ],
     "source": "src/game/core/LockCamera.cpp",
-    "dependencies": ["string-startup-camera"],
+    "dependencies": [
+        "string-startup-camera"
+    ],
     "linker_script": "config/linker/LockCameraAiStartup.ld",
     "functions": [
         "_ZN10LockCamera5debugEPN3irr5video12IVideoDriverE",
@@ -58,8 +60,11 @@
             "offset": 864
         },
         ".lock_camera_init",
-        ".lock_camera_update"
+        ".lock_camera_update",
+        ".ai_transitions_ai_startup_lockcamera"
     ],
     "retail_got": true,
-    "external_thumb_functions": ["_ZN10PlayerTest10_GetTargetEv"]
+    "external_thumb_functions": [
+        "_ZN10PlayerTest10_GetTargetEv"
+    ]
 }

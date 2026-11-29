@@ -75,7 +75,8 @@
         {
             "name": ".got",
             "offset": 864
-        }
+        },
+        ".ai_transitions_race"
     ],
     "external_thumb_functions": [
         "_ZNK4Path7getSizeEv",

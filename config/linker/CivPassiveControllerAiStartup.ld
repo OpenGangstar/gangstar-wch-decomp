@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-civpassivecontroller/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN39retail_civpassivecontroller_transitions16civPassive_transE = 0x00430678;
-_ZN39retail_civpassivecontroller_transitions17scriptedNpc_transE = 0x004307a4;
-_ZN39retail_civpassivecontroller_transitions19civAggressive_transE = 0x004307d4;
-_ZN39retail_civpassivecontroller_transitions16gangMember_transE = 0x004308b8;
-_ZN39retail_civpassivecontroller_transitions9cop_transE = 0x004308c4;
-_ZN39retail_civpassivecontroller_transitions10swat_transE = 0x004309fc;
-_ZN39retail_civpassivecontroller_transitions17civ_vehicle_transE = 0x00430a08;
-_ZN39retail_civpassivecontroller_transitions17cop_vehicle_transE = 0x00430a98;
-_ZN39retail_civpassivecontroller_transitions11guard_transE = 0x00430b4c;
-_ZN39retail_civpassivecontroller_transitions22scripted_vehicle_transE = 0x00430bf4;
+INCLUDE config/linker/ai-transitions/ai-startup-civpassivecontroller.ld
 SECTIONS
 {
     .civ_passive_event 0x00340cd4 : { *ai-startup-civpassivecontroller.o(.text._ZN20CivPassiveController7onEventEPK6IEventPK12EventManager) }

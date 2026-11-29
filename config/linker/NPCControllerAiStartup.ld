@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-npccontroller/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN32retail_npccontroller_transitions16civPassive_transE = 0x00431e10;
-_ZN32retail_npccontroller_transitions17scriptedNpc_transE = 0x00431f3c;
-_ZN32retail_npccontroller_transitions19civAggressive_transE = 0x00431f6c;
-_ZN32retail_npccontroller_transitions16gangMember_transE = 0x00432050;
-_ZN32retail_npccontroller_transitions9cop_transE = 0x0043205c;
-_ZN32retail_npccontroller_transitions10swat_transE = 0x00432194;
-_ZN32retail_npccontroller_transitions17civ_vehicle_transE = 0x004321a0;
-_ZN32retail_npccontroller_transitions17cop_vehicle_transE = 0x00432230;
-_ZN32retail_npccontroller_transitions11guard_transE = 0x004322e4;
-_ZN32retail_npccontroller_transitions22scripted_vehicle_transE = 0x0043238c;
+INCLUDE config/linker/ai-transitions/ai-startup-npccontroller.ld
 __cxa_pure_virtual = 0;
 SECTIONS
 {

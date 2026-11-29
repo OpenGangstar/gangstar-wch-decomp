@@ -5,16 +5,7 @@ _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
-_ZN24retail_world_transitions16civPassive_transE = 0x00421228;
-_ZN24retail_world_transitions17scriptedNpc_transE = 0x00421354;
-_ZN24retail_world_transitions19civAggressive_transE = 0x00421384;
-_ZN24retail_world_transitions16gangMember_transE = 0x00421468;
-_ZN24retail_world_transitions9cop_transE = 0x00421474;
-_ZN24retail_world_transitions10swat_transE = 0x004215ac;
-_ZN24retail_world_transitions17civ_vehicle_transE = 0x004215b8;
-_ZN24retail_world_transitions17cop_vehicle_transE = 0x00421648;
-_ZN24retail_world_transitions11guard_transE = 0x004216fc;
-_ZN24retail_world_transitions22scripted_vehicle_transE = 0x004217a4;
+INCLUDE config/linker/ai-transitions/ai-startup-world.ld
 SECTIONS
 {
     .world_ctor 0x003227e0 : { *ai-startup-world.o(.text._ZN5WorldC1Ev .text._ZN5WorldC2Ev) }

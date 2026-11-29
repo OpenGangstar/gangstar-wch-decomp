@@ -14,16 +14,7 @@ _Znwj = 0x001c4814;
 __aeabi_fadd = 0x001c4154;
 __aeabi_fmul = 0x001c4724;
 __aeabi_atexit = 0x001c494c;
-_ZN35retail_physicattributes_transitions16civPassive_transE = 0x00420aa4;
-_ZN35retail_physicattributes_transitions17scriptedNpc_transE = 0x00420bd0;
-_ZN35retail_physicattributes_transitions19civAggressive_transE = 0x00420c00;
-_ZN35retail_physicattributes_transitions16gangMember_transE = 0x00420ce4;
-_ZN35retail_physicattributes_transitions9cop_transE = 0x00420cf0;
-_ZN35retail_physicattributes_transitions10swat_transE = 0x00420e28;
-_ZN35retail_physicattributes_transitions17civ_vehicle_transE = 0x00420e34;
-_ZN35retail_physicattributes_transitions17cop_vehicle_transE = 0x00420ec4;
-_ZN35retail_physicattributes_transitions11guard_transE = 0x00420f78;
-_ZN35retail_physicattributes_transitions22scripted_vehicle_transE = 0x00421020;
+INCLUDE config/linker/ai-transitions/ai-startup-physicattributes.ld
 INCLUDE config/linker/PhysicAttributesResetSections.ld
 sqrtf = 0x001c4184;
 SECTIONS

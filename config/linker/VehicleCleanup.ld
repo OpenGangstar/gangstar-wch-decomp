@@ -46,16 +46,7 @@ __aeabi_fadd = 0x001c4154;
 __aeabi_fsub = 0x001c4328;
 __cxa_pure_virtual = 0;
 __cxa_pure_virtual = 0;
-_ZN8gameloft2ai16civPassive_transE = 0x0041f808;
-_ZN8gameloft2ai17scriptedNpc_transE = 0x0041f934;
-_ZN8gameloft2ai19civAggressive_transE = 0x0041f964;
-_ZN8gameloft2ai16gangMember_transE = 0x0041fa48;
-_ZN8gameloft2ai9cop_transE = 0x0041fa54;
-_ZN8gameloft2ai10swat_transE = 0x0041fb8c;
-_ZN8gameloft2ai17civ_vehicle_transE = 0x0041fb98;
-_ZN8gameloft2ai17cop_vehicle_transE = 0x0041fc28;
-_ZN8gameloft2ai11guard_transE = 0x0041fcdc;
-_ZN8gameloft2ai22scripted_vehicle_transE = 0x0041fd84;
+INCLUDE config/linker/ai-transitions/vehicle-cleanup.ld
 _ZN8gameloft7vehicle13gear_profiles21car0_gearChangeSpeedsE = 0x0041fdd8;
 _ZN8gameloft7vehicle13gear_profiles15car0_gearPowersE = 0x0041fde8;
 _ZN8gameloft7vehicle13gear_profiles20car0_peakPowerSpeedsE = 0x0041fdfc;

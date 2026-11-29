@@ -14,16 +14,7 @@ _ZdaPv = 0x001c461c;
 __aeabi_idivmod = 0x001c4934;
 __aeabi_fmul = 0x001c4724;
 __aeabi_atexit = 0x001c494c;
-_ZN29retail_spawnpoint_transitions16civPassive_transE = 0x0041eee0;
-_ZN29retail_spawnpoint_transitions17scriptedNpc_transE = 0x0041f00c;
-_ZN29retail_spawnpoint_transitions19civAggressive_transE = 0x0041f03c;
-_ZN29retail_spawnpoint_transitions16gangMember_transE = 0x0041f120;
-_ZN29retail_spawnpoint_transitions9cop_transE = 0x0041f12c;
-_ZN29retail_spawnpoint_transitions10swat_transE = 0x0041f264;
-_ZN29retail_spawnpoint_transitions17civ_vehicle_transE = 0x0041f270;
-_ZN29retail_spawnpoint_transitions17cop_vehicle_transE = 0x0041f300;
-_ZN29retail_spawnpoint_transitions11guard_transE = 0x0041f3b4;
-_ZN29retail_spawnpoint_transitions22scripted_vehicle_transE = 0x0041f45c;
+INCLUDE config/linker/ai-transitions/ai-startup-spawnpoint.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 PROVIDE(__aeabi_i2f = 0x001c41e4);

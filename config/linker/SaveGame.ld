@@ -35,36 +35,9 @@ __aeabi_idivmod = 0x001c4934;
 _Znaj = 0x001c3ff8;
 __aeabi_idiv = 0x001c43dc;
 __aeabi_atexit = 0x001c494c;
-_ZN26retail_manager_transitions16civPassive_transE = 0x004283f8;
-_ZN26retail_manager_transitions17scriptedNpc_transE = 0x00428524;
-_ZN26retail_manager_transitions19civAggressive_transE = 0x00428554;
-_ZN26retail_manager_transitions16gangMember_transE = 0x00428638;
-_ZN26retail_manager_transitions9cop_transE = 0x00428644;
-_ZN26retail_manager_transitions10swat_transE = 0x0042877c;
-_ZN26retail_manager_transitions17civ_vehicle_transE = 0x00428788;
-_ZN26retail_manager_transitions17cop_vehicle_transE = 0x00428818;
-_ZN26retail_manager_transitions11guard_transE = 0x004288cc;
-_ZN26retail_manager_transitions22scripted_vehicle_transE = 0x00428974;
-_ZN25retail_weapon_transitions16civPassive_transE = 0x00427e00;
-_ZN25retail_weapon_transitions17scriptedNpc_transE = 0x00427f2c;
-_ZN25retail_weapon_transitions19civAggressive_transE = 0x00427f5c;
-_ZN25retail_weapon_transitions16gangMember_transE = 0x00428040;
-_ZN25retail_weapon_transitions9cop_transE = 0x0042804c;
-_ZN25retail_weapon_transitions10swat_transE = 0x00428184;
-_ZN25retail_weapon_transitions17civ_vehicle_transE = 0x00428190;
-_ZN25retail_weapon_transitions17cop_vehicle_transE = 0x00428220;
-_ZN25retail_weapon_transitions11guard_transE = 0x004282d4;
-_ZN25retail_weapon_transitions22scripted_vehicle_transE = 0x0042837c;
-_ZN27retail_savegame_transitions16civPassive_transE = 0x004336b8;
-_ZN27retail_savegame_transitions17scriptedNpc_transE = 0x004337e4;
-_ZN27retail_savegame_transitions19civAggressive_transE = 0x00433814;
-_ZN27retail_savegame_transitions16gangMember_transE = 0x004338f8;
-_ZN27retail_savegame_transitions9cop_transE = 0x00433904;
-_ZN27retail_savegame_transitions10swat_transE = 0x00433a3c;
-_ZN27retail_savegame_transitions17civ_vehicle_transE = 0x00433a48;
-_ZN27retail_savegame_transitions17cop_vehicle_transE = 0x00433ad8;
-_ZN27retail_savegame_transitions11guard_transE = 0x00433b8c;
-_ZN27retail_savegame_transitions22scripted_vehicle_transE = 0x00433c34;
+INCLUDE config/linker/ai-transitions/weapon-manager.ld
+INCLUDE config/linker/ai-transitions/weapon.ld
+INCLUDE config/linker/ai-transitions/save-game.ld
 _ZdlPv = 0x001c42b0;
 _Znwj = 0x001c4814;
 __cxa_guard_acquire = 0x001c4958;
@@ -83,16 +56,7 @@ puts = 0x001c41b4;
 __aeabi_fmul = 0x001c4724;
 __aeabi_i2f = 0x001c41e4;
 
-_ZN24retail_level_transitions16civPassive_transE = 0x00420498;
-_ZN24retail_level_transitions17scriptedNpc_transE = 0x004205c4;
-_ZN24retail_level_transitions19civAggressive_transE = 0x004205f4;
-_ZN24retail_level_transitions16gangMember_transE = 0x004206d8;
-_ZN24retail_level_transitions9cop_transE = 0x004206e4;
-_ZN24retail_level_transitions10swat_transE = 0x0042081c;
-_ZN24retail_level_transitions17civ_vehicle_transE = 0x00420828;
-_ZN24retail_level_transitions17cop_vehicle_transE = 0x004208b8;
-_ZN24retail_level_transitions11guard_transE = 0x0042096c;
-_ZN24retail_level_transitions22scripted_vehicle_transE = 0x00420a14;
+INCLUDE config/linker/ai-transitions/level-object.ld
 __aeabi_fsub = 0x001c4328;
 __aeabi_fadd = 0x001c4154;
 sqrt = 0x001c401c;
@@ -102,26 +66,8 @@ __aeabi_fdiv = 0x001c4520;
 __aeabi_fcmpgt = 0x001c419c;
 __aeabi_fcmpeq = 0x001c470c;
 __aeabi_fcmplt = 0x001c479c;
-_ZN26retail_wrapper_transitions16civPassive_transE = 0x00413508;
-_ZN26retail_wrapper_transitions17scriptedNpc_transE = 0x00413634;
-_ZN26retail_wrapper_transitions19civAggressive_transE = 0x00413664;
-_ZN26retail_wrapper_transitions16gangMember_transE = 0x00413748;
-_ZN26retail_wrapper_transitions9cop_transE = 0x00413754;
-_ZN26retail_wrapper_transitions10swat_transE = 0x0041388c;
-_ZN26retail_wrapper_transitions17civ_vehicle_transE = 0x00413898;
-_ZN26retail_wrapper_transitions17cop_vehicle_transE = 0x00413928;
-_ZN26retail_wrapper_transitions11guard_transE = 0x004139dc;
-_ZN26retail_wrapper_transitions22scripted_vehicle_transE = 0x00413a84;
-_ZN28retail_gs3dstuff_transitions16civPassive_transE = 0x0041467c;
-_ZN28retail_gs3dstuff_transitions17scriptedNpc_transE = 0x004147a8;
-_ZN28retail_gs3dstuff_transitions19civAggressive_transE = 0x004147d8;
-_ZN28retail_gs3dstuff_transitions16gangMember_transE = 0x004148bc;
-_ZN28retail_gs3dstuff_transitions9cop_transE = 0x004148c8;
-_ZN28retail_gs3dstuff_transitions10swat_transE = 0x00414a00;
-_ZN28retail_gs3dstuff_transitions17civ_vehicle_transE = 0x00414a0c;
-_ZN28retail_gs3dstuff_transitions17cop_vehicle_transE = 0x00414a9c;
-_ZN28retail_gs3dstuff_transitions11guard_transE = 0x00414b50;
-_ZN28retail_gs3dstuff_transitions22scripted_vehicle_transE = 0x00414bf8;
+INCLUDE config/linker/ai-transitions/path-name.ld
+INCLUDE config/linker/ai-transitions/gs3d-stuff.ld
 INCLUDE config/linker/GS3DSceneTraversal.ld
 INCLUDE config/linker/LevelObjectNavigationSections.ld
 SECTIONS {

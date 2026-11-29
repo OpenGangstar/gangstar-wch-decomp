@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-snipercontrolhandler/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN39retail_snipercontrolhandler_transitions16civPassive_transE = 0x00426bfc;
-_ZN39retail_snipercontrolhandler_transitions17scriptedNpc_transE = 0x00426d28;
-_ZN39retail_snipercontrolhandler_transitions19civAggressive_transE = 0x00426d58;
-_ZN39retail_snipercontrolhandler_transitions16gangMember_transE = 0x00426e3c;
-_ZN39retail_snipercontrolhandler_transitions9cop_transE = 0x00426e48;
-_ZN39retail_snipercontrolhandler_transitions10swat_transE = 0x00426f80;
-_ZN39retail_snipercontrolhandler_transitions17civ_vehicle_transE = 0x00426f8c;
-_ZN39retail_snipercontrolhandler_transitions17cop_vehicle_transE = 0x0042701c;
-_ZN39retail_snipercontrolhandler_transitions11guard_transE = 0x004270d0;
-_ZN39retail_snipercontrolhandler_transitions22scripted_vehicle_transE = 0x00427178;
+INCLUDE config/linker/ai-transitions/ai-startup-snipercontrolhandler.ld
 __cxa_pure_virtual = 0;
 SECTIONS
 {

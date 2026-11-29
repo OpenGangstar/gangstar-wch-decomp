@@ -62,7 +62,8 @@
         ".character_base_event_vtable",
         ".character_base_event_dtor",
         ".character_base_event_delete",
-        ".character_base_event_id"
+        ".character_base_event_id",
+        ".ai_transitions_ai_startup_civagressivecontroller"
     ],
     "retail_got": true,
     "external_thumb_functions": [

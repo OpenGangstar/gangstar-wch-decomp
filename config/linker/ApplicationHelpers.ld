@@ -15,16 +15,7 @@ _Znwj = 0x001c4814;
 OUTPUT_FORMAT("elf32-littlearm")
 OUTPUT_ARCH(arm)
 INCLUDE build/matches/application-helpers/retail-symbols.ld
-_ZN30retail_application_transitions16civPassive_transE = 0x00413df8;
-_ZN30retail_application_transitions17scriptedNpc_transE = 0x00413f24;
-_ZN30retail_application_transitions19civAggressive_transE = 0x00413f54;
-_ZN30retail_application_transitions16gangMember_transE = 0x00414038;
-_ZN30retail_application_transitions9cop_transE = 0x00414044;
-_ZN30retail_application_transitions10swat_transE = 0x0041417c;
-_ZN30retail_application_transitions17civ_vehicle_transE = 0x00414188;
-_ZN30retail_application_transitions17cop_vehicle_transE = 0x00414218;
-_ZN30retail_application_transitions11guard_transE = 0x004142cc;
-_ZN30retail_application_transitions22scripted_vehicle_transE = 0x00414374;
+INCLUDE config/linker/ai-transitions/application-helpers.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
 INCLUDE config/linker/ApplicationEventSections.ld

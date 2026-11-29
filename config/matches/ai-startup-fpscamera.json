@@ -67,7 +67,8 @@
             "offset": 864
         },
         ".fps_scroll",
-        ".fps_update_touch_inputs"
+        ".fps_update_touch_inputs",
+        ".ai_transitions_ai_startup_fpscamera"
     ],
     "retail_got": true,
     "external_thumb_functions": [

@@ -63,7 +63,8 @@
         ".control_handler_vtable",
         ".receiver_delete",
         ".receiver_destructor",
-        ".receiver_vtable"
+        ".receiver_vtable",
+        ".ai_transitions_ai_startup_cdrivinghud"
     ],
     "retail_got": true,
     "external_thumb_functions": [

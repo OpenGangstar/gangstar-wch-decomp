@@ -503,7 +503,8 @@
         ".widget_help_set_icon",
         ".widget_achievement_set_icon",
         ".widget_igmenu_goto_frame",
-        ".widgets_statistics_show"
+        ".widgets_statistics_show",
+        ".ai_transitions_ai_startup_menuwidget"
     ],
     "retail_got": true,
     "external_thumb_functions": [

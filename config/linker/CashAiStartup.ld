@@ -5,16 +5,7 @@ INCLUDE build/matches/ai-startup-cash/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 strlen = 0x001c48bc;
 __aeabi_atexit = 0x001c494c;
-_ZN23retail_cash_transitions16civPassive_transE = 0x004235f0;
-_ZN23retail_cash_transitions17scriptedNpc_transE = 0x0042371c;
-_ZN23retail_cash_transitions19civAggressive_transE = 0x0042374c;
-_ZN23retail_cash_transitions16gangMember_transE = 0x00423830;
-_ZN23retail_cash_transitions9cop_transE = 0x0042383c;
-_ZN23retail_cash_transitions10swat_transE = 0x00423974;
-_ZN23retail_cash_transitions17civ_vehicle_transE = 0x00423980;
-_ZN23retail_cash_transitions17cop_vehicle_transE = 0x00423a10;
-_ZN23retail_cash_transitions11guard_transE = 0x00423ac4;
-_ZN23retail_cash_transitions22scripted_vehicle_transE = 0x00423b6c;
+INCLUDE config/linker/ai-transitions/ai-startup-cash.ld
 SECTIONS
 {
     .cash_draw2d_thunk 0x00327bd4 : { *ai-startup-cash.o(.text._ZThn4_NK4Cash6draw2dEv) }

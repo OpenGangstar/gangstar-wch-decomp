@@ -5,16 +5,7 @@ PROVIDE(_Znwj = 0x001c4814);
 INCLUDE build/matches/ai-startup-aimanager/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN28retail_aimanager_transitions16civPassive_transE = 0x0042fad8;
-_ZN28retail_aimanager_transitions17scriptedNpc_transE = 0x0042fc04;
-_ZN28retail_aimanager_transitions19civAggressive_transE = 0x0042fc34;
-_ZN28retail_aimanager_transitions16gangMember_transE = 0x0042fd18;
-_ZN28retail_aimanager_transitions9cop_transE = 0x0042fd24;
-_ZN28retail_aimanager_transitions10swat_transE = 0x0042fe5c;
-_ZN28retail_aimanager_transitions17civ_vehicle_transE = 0x0042fe68;
-_ZN28retail_aimanager_transitions17cop_vehicle_transE = 0x0042fef8;
-_ZN28retail_aimanager_transitions11guard_transE = 0x0042ffac;
-_ZN28retail_aimanager_transitions22scripted_vehicle_transE = 0x00430054;
+INCLUDE config/linker/ai-transitions/ai-startup-aimanager.ld
 __cxa_pure_virtual = 0;
 INCLUDE config/linker/ApplicationEventSections.ld
 SECTIONS

@@ -7,16 +7,7 @@ __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 __aeabi_atexit = 0x001c494c;
 
-_ZN30retail_menumanager_transitions16civPassive_transE = 0x00419250;
-_ZN30retail_menumanager_transitions17scriptedNpc_transE = 0x0041937c;
-_ZN30retail_menumanager_transitions19civAggressive_transE = 0x004193ac;
-_ZN30retail_menumanager_transitions16gangMember_transE = 0x00419490;
-_ZN30retail_menumanager_transitions9cop_transE = 0x0041949c;
-_ZN30retail_menumanager_transitions10swat_transE = 0x004195d4;
-_ZN30retail_menumanager_transitions17civ_vehicle_transE = 0x004195e0;
-_ZN30retail_menumanager_transitions17cop_vehicle_transE = 0x00419670;
-_ZN30retail_menumanager_transitions11guard_transE = 0x00419724;
-_ZN30retail_menumanager_transitions22scripted_vehicle_transE = 0x004197cc;
+INCLUDE config/linker/ai-transitions/menu-manager-helpers.ld
 INCLUDE config/linker/MenuManagerFocus.ld
 SECTIONS
 {

@@ -3,16 +3,7 @@ abort = 0x001c42d4;
 OUTPUT_FORMAT("elf32-littlearm")
 OUTPUT_ARCH(arm)
 INCLUDE build/matches/hud-manager-helpers/retail-symbols.ld
-_ZN30retail_chudmanager_transitions16civPassive_transE = 0x00421de4;
-_ZN30retail_chudmanager_transitions17scriptedNpc_transE = 0x00421f10;
-_ZN30retail_chudmanager_transitions19civAggressive_transE = 0x00421f40;
-_ZN30retail_chudmanager_transitions16gangMember_transE = 0x00422024;
-_ZN30retail_chudmanager_transitions9cop_transE = 0x00422030;
-_ZN30retail_chudmanager_transitions10swat_transE = 0x00422168;
-_ZN30retail_chudmanager_transitions17civ_vehicle_transE = 0x00422174;
-_ZN30retail_chudmanager_transitions17cop_vehicle_transE = 0x00422204;
-_ZN30retail_chudmanager_transitions11guard_transE = 0x004222b8;
-_ZN30retail_chudmanager_transitions22scripted_vehicle_transE = 0x00422360;
+INCLUDE config/linker/ai-transitions/hud-manager-helpers.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
 INCLUDE config/linker/CHudManagerSpySections.ld

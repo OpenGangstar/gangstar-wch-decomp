@@ -70,7 +70,8 @@
         ".character_base_event_dtor",
         ".character_base_event_delete",
         ".character_base_event_id",
-        ".cop_controller_on_event"
+        ".cop_controller_on_event",
+        ".ai_transitions_ai_startup_copcontroller"
     ],
     "retail_got": true,
     "external_thumb_functions": [

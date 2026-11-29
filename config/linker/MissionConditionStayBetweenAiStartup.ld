@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-missionconditionstaybetween/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN46retail_missionconditionstaybetween_transitions16civPassive_transE = 0x0042d0e0;
-_ZN46retail_missionconditionstaybetween_transitions17scriptedNpc_transE = 0x0042d20c;
-_ZN46retail_missionconditionstaybetween_transitions19civAggressive_transE = 0x0042d23c;
-_ZN46retail_missionconditionstaybetween_transitions16gangMember_transE = 0x0042d320;
-_ZN46retail_missionconditionstaybetween_transitions9cop_transE = 0x0042d32c;
-_ZN46retail_missionconditionstaybetween_transitions10swat_transE = 0x0042d464;
-_ZN46retail_missionconditionstaybetween_transitions17civ_vehicle_transE = 0x0042d470;
-_ZN46retail_missionconditionstaybetween_transitions17cop_vehicle_transE = 0x0042d500;
-_ZN46retail_missionconditionstaybetween_transitions11guard_transE = 0x0042d5b4;
-_ZN46retail_missionconditionstaybetween_transitions22scripted_vehicle_transE = 0x0042d65c;
+INCLUDE config/linker/ai-transitions/ai-startup-missionconditionstaybetween.ld
 __cxa_pure_virtual = 0;
 __aeabi_fsub = 0x001c4328;
 __aeabi_fadd = 0x001c4154;

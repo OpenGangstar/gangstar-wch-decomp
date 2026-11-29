@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-taxisidemission/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN34retail_taxisidemission_transitions16civPassive_transE = 0x00435460;
-_ZN34retail_taxisidemission_transitions17scriptedNpc_transE = 0x0043558c;
-_ZN34retail_taxisidemission_transitions19civAggressive_transE = 0x004355bc;
-_ZN34retail_taxisidemission_transitions16gangMember_transE = 0x004356a0;
-_ZN34retail_taxisidemission_transitions9cop_transE = 0x004356ac;
-_ZN34retail_taxisidemission_transitions10swat_transE = 0x004357e4;
-_ZN34retail_taxisidemission_transitions17civ_vehicle_transE = 0x004357f0;
-_ZN34retail_taxisidemission_transitions17cop_vehicle_transE = 0x00435880;
-_ZN34retail_taxisidemission_transitions11guard_transE = 0x00435934;
-_ZN34retail_taxisidemission_transitions22scripted_vehicle_transE = 0x004359dc;
+INCLUDE config/linker/ai-transitions/ai-startup-taxisidemission.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 __cxa_pure_virtual = 0;

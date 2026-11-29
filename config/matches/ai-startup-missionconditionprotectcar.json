@@ -62,7 +62,8 @@
         ".mission_protect_00337718",
         ".mission_protect_003378a0",
         ".mission_protect_003378dc",
-        ".mission_protect_vtable"
+        ".mission_protect_vtable",
+        ".ai_transitions_ai_startup_missionconditionprotectcar"
     ],
     "retail_got": true,
     "external_thumb_functions": [

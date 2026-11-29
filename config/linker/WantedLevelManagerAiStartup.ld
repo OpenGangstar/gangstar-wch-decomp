@@ -6,16 +6,7 @@ _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
 PROVIDE(__aeabi_dadd = 0x001c4394);
 PROVIDE(__aeabi_dcmpge = 0x001c4448);
-_ZN37retail_wantedlevelmanager_transitions16civPassive_transE = 0x00432a7c;
-_ZN37retail_wantedlevelmanager_transitions17scriptedNpc_transE = 0x00432ba8;
-_ZN37retail_wantedlevelmanager_transitions19civAggressive_transE = 0x00432bd8;
-_ZN37retail_wantedlevelmanager_transitions16gangMember_transE = 0x00432cbc;
-_ZN37retail_wantedlevelmanager_transitions9cop_transE = 0x00432cc8;
-_ZN37retail_wantedlevelmanager_transitions10swat_transE = 0x00432e00;
-_ZN37retail_wantedlevelmanager_transitions17civ_vehicle_transE = 0x00432e0c;
-_ZN37retail_wantedlevelmanager_transitions17cop_vehicle_transE = 0x00432e9c;
-_ZN37retail_wantedlevelmanager_transitions11guard_transE = 0x00432f50;
-_ZN37retail_wantedlevelmanager_transitions22scripted_vehicle_transE = 0x00432ff8;
+INCLUDE config/linker/ai-transitions/ai-startup-wantedlevelmanager.ld
 __cxa_pure_virtual = 0;
 INCLUDE config/linker/ApplicationEventSections.ld
 __cxa_guard_acquire = 0x001c4958;

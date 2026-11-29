@@ -7,16 +7,7 @@ __aeabi_fmul = 0x001c4724;
 INCLUDE config/linker/CameraSections.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN29retail_lockcamera_transitions16civPassive_transE = 0x00429b74;
-_ZN29retail_lockcamera_transitions17scriptedNpc_transE = 0x00429ca0;
-_ZN29retail_lockcamera_transitions19civAggressive_transE = 0x00429cd0;
-_ZN29retail_lockcamera_transitions16gangMember_transE = 0x00429db4;
-_ZN29retail_lockcamera_transitions9cop_transE = 0x00429dc0;
-_ZN29retail_lockcamera_transitions10swat_transE = 0x00429ef8;
-_ZN29retail_lockcamera_transitions17civ_vehicle_transE = 0x00429f04;
-_ZN29retail_lockcamera_transitions17cop_vehicle_transE = 0x00429f94;
-_ZN29retail_lockcamera_transitions11guard_transE = 0x0042a048;
-_ZN29retail_lockcamera_transitions22scripted_vehicle_transE = 0x0042a0f0;
+INCLUDE config/linker/ai-transitions/ai-startup-lockcamera.ld
 SECTIONS
 {
     .lock_camera_vtable 0x004accf0 : { *ai-startup-lockcamera.o(.data.rel.ro._ZTV10LockCamera) }

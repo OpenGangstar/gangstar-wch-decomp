@@ -14,16 +14,7 @@ memset = 0x001c45d4;
 __aeabi_idivmod = 0x001c4934;
 __stack_chk_fail = 0x001c42e0;
 __aeabi_atexit = 0x001c494c;
-_ZN29retail_menuwidget_transitions16civPassive_transE = 0x0041b6c8;
-_ZN29retail_menuwidget_transitions17scriptedNpc_transE = 0x0041b7f4;
-_ZN29retail_menuwidget_transitions19civAggressive_transE = 0x0041b824;
-_ZN29retail_menuwidget_transitions16gangMember_transE = 0x0041b908;
-_ZN29retail_menuwidget_transitions9cop_transE = 0x0041b914;
-_ZN29retail_menuwidget_transitions10swat_transE = 0x0041ba4c;
-_ZN29retail_menuwidget_transitions17civ_vehicle_transE = 0x0041ba58;
-_ZN29retail_menuwidget_transitions17cop_vehicle_transE = 0x0041bae8;
-_ZN29retail_menuwidget_transitions11guard_transE = 0x0041bb9c;
-_ZN29retail_menuwidget_transitions22scripted_vehicle_transE = 0x0041bc44;
+INCLUDE config/linker/ai-transitions/ai-startup-menuwidget.ld
 INCLUDE config/linker/MenuWidgetFunctions.ld
 INCLUDE config/linker/RenderFXAnimationFunctions.ld
 INCLUDE config/linker/MenuWidgetMissionSections.ld

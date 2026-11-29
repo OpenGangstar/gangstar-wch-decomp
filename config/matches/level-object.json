@@ -256,7 +256,8 @@
         ".gs_load_highlights",
         ".gs_load_blood_puddle",
         ".gs_load_blood_particle",
-        ".level_can_go_to_point"
+        ".level_can_go_to_point",
+        ".ai_transitions_level_object"
     ],
     "external_thumb_functions": [
         "_ZN17GameObjectManager7despawnEP11LevelObject",

@@ -3,16 +3,7 @@ OUTPUT_ARCH(arm)
 INCLUDE build/matches/ai-startup-armorbar/retail-symbols.ld
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN27retail_armorbar_transitions16civPassive_transE = 0x00422a50;
-_ZN27retail_armorbar_transitions17scriptedNpc_transE = 0x00422b7c;
-_ZN27retail_armorbar_transitions19civAggressive_transE = 0x00422bac;
-_ZN27retail_armorbar_transitions16gangMember_transE = 0x00422c90;
-_ZN27retail_armorbar_transitions9cop_transE = 0x00422c9c;
-_ZN27retail_armorbar_transitions10swat_transE = 0x00422dd4;
-_ZN27retail_armorbar_transitions17civ_vehicle_transE = 0x00422de0;
-_ZN27retail_armorbar_transitions17cop_vehicle_transE = 0x00422e70;
-_ZN27retail_armorbar_transitions11guard_transE = 0x00422f24;
-_ZN27retail_armorbar_transitions22scripted_vehicle_transE = 0x00422fcc;
+INCLUDE config/linker/ai-transitions/ai-startup-armorbar.ld
 __aeabi_idiv = 0x001c43dc;
 SECTIONS
 {

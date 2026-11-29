@@ -20,16 +20,7 @@ __aeabi_fdiv = 0x001c4520;
 __aeabi_fadd = 0x001c4154;
 __aeabi_fsub = 0x001c4328;
 __aeabi_atexit = 0x001c494c;
-_ZN32retail_cameramanager_transitions16civPassive_transE = 0x004289dc;
-_ZN32retail_cameramanager_transitions17scriptedNpc_transE = 0x00428b08;
-_ZN32retail_cameramanager_transitions19civAggressive_transE = 0x00428b38;
-_ZN32retail_cameramanager_transitions16gangMember_transE = 0x00428c1c;
-_ZN32retail_cameramanager_transitions9cop_transE = 0x00428c28;
-_ZN32retail_cameramanager_transitions10swat_transE = 0x00428d60;
-_ZN32retail_cameramanager_transitions17civ_vehicle_transE = 0x00428d6c;
-_ZN32retail_cameramanager_transitions17cop_vehicle_transE = 0x00428dfc;
-_ZN32retail_cameramanager_transitions11guard_transE = 0x00428eb0;
-_ZN32retail_cameramanager_transitions22scripted_vehicle_transE = 0x00428f58;
+INCLUDE config/linker/ai-transitions/ai-startup-cameramanager.ld
 __cxa_pure_virtual = 0;
 SECTIONS
 {

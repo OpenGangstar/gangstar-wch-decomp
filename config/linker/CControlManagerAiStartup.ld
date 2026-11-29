@@ -4,16 +4,7 @@ INCLUDE build/matches/ai-startup-ccontrolmanager/retail-symbols.ld
 _Znwj = 0x001c4814;
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN34retail_ccontrolmanager_transitions16civPassive_transE = 0x004253a8;
-_ZN34retail_ccontrolmanager_transitions17scriptedNpc_transE = 0x004254d4;
-_ZN34retail_ccontrolmanager_transitions19civAggressive_transE = 0x00425504;
-_ZN34retail_ccontrolmanager_transitions16gangMember_transE = 0x004255e8;
-_ZN34retail_ccontrolmanager_transitions9cop_transE = 0x004255f4;
-_ZN34retail_ccontrolmanager_transitions10swat_transE = 0x0042572c;
-_ZN34retail_ccontrolmanager_transitions17civ_vehicle_transE = 0x00425738;
-_ZN34retail_ccontrolmanager_transitions17cop_vehicle_transE = 0x004257c8;
-_ZN34retail_ccontrolmanager_transitions11guard_transE = 0x0042587c;
-_ZN34retail_ccontrolmanager_transitions22scripted_vehicle_transE = 0x00425924;
+INCLUDE config/linker/ai-transitions/ai-startup-ccontrolmanager.ld
 __cxa_pure_virtual = 0;
 SECTIONS
 {

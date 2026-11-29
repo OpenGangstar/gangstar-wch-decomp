@@ -4,16 +4,7 @@ INCLUDE build/matches/ai-startup-message/retail-symbols.ld
 _Znwj = 0x001c4814;
 _ZdlPv = 0x001c42b0;
 __aeabi_atexit = 0x001c494c;
-_ZN26retail_message_transitions16civPassive_transE = 0x004241b8;
-_ZN26retail_message_transitions17scriptedNpc_transE = 0x004242e4;
-_ZN26retail_message_transitions19civAggressive_transE = 0x00424314;
-_ZN26retail_message_transitions16gangMember_transE = 0x004243f8;
-_ZN26retail_message_transitions9cop_transE = 0x00424404;
-_ZN26retail_message_transitions10swat_transE = 0x0042453c;
-_ZN26retail_message_transitions17civ_vehicle_transE = 0x00424548;
-_ZN26retail_message_transitions17cop_vehicle_transE = 0x004245d8;
-_ZN26retail_message_transitions11guard_transE = 0x0042468c;
-_ZN26retail_message_transitions22scripted_vehicle_transE = 0x00424734;
+INCLUDE config/linker/ai-transitions/ai-startup-message.ld
 strcpy = 0x001c3fd4;
 __aeabi_i2d = 0x001c452c;
 __aeabi_dsub = 0x001c4454;

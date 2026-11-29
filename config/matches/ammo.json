@@ -86,7 +86,8 @@
             "name": ".got",
             "offset": 864
         },
-        ".shared_startup_empty_text"
+        ".shared_startup_empty_text",
+        ".ai_transitions_ammo"
     ],
     "functions": [
         "_ZN4Ammo9setWeaponEP6Weapon",

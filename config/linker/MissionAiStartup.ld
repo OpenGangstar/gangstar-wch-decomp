@@ -11,16 +11,7 @@ strcpy = 0x001c3fd4;
 __aeabi_idiv = 0x001c43dc;
 __stack_chk_fail = 0x001c42e0;
 __aeabi_atexit = 0x001c494c;
-_ZN26retail_mission_transitions16civPassive_transE = 0x0042a72c;
-_ZN26retail_mission_transitions17scriptedNpc_transE = 0x0042a858;
-_ZN26retail_mission_transitions19civAggressive_transE = 0x0042a888;
-_ZN26retail_mission_transitions16gangMember_transE = 0x0042a96c;
-_ZN26retail_mission_transitions9cop_transE = 0x0042a978;
-_ZN26retail_mission_transitions10swat_transE = 0x0042aab0;
-_ZN26retail_mission_transitions17civ_vehicle_transE = 0x0042aabc;
-_ZN26retail_mission_transitions17cop_vehicle_transE = 0x0042ab4c;
-_ZN26retail_mission_transitions11guard_transE = 0x0042ac00;
-_ZN26retail_mission_transitions22scripted_vehicle_transE = 0x0042aca8;
+INCLUDE config/linker/ai-transitions/ai-startup-mission.ld
 __cxa_guard_acquire = 0x001c4958;
 __cxa_guard_release = 0x001c46c4;
 SECTIONS

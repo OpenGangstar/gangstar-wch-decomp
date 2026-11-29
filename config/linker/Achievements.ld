@@ -18,16 +18,7 @@ sprintf = 0x001c46ac;
 strcpy = 0x001c3fd4;
 __stack_chk_fail = 0x001c42e0;
 __aeabi_atexit = 0x001c494c;
-_ZN30retail_achievement_transitions16civPassive_transE = 0x00433cc8;
-_ZN30retail_achievement_transitions17scriptedNpc_transE = 0x00433df4;
-_ZN30retail_achievement_transitions19civAggressive_transE = 0x00433e24;
-_ZN30retail_achievement_transitions16gangMember_transE = 0x00433f08;
-_ZN30retail_achievement_transitions9cop_transE = 0x00433f14;
-_ZN30retail_achievement_transitions10swat_transE = 0x0043404c;
-_ZN30retail_achievement_transitions17civ_vehicle_transE = 0x00434058;
-_ZN30retail_achievement_transitions17cop_vehicle_transE = 0x004340e8;
-_ZN30retail_achievement_transitions11guard_transE = 0x0043419c;
-_ZN30retail_achievement_transitions22scripted_vehicle_transE = 0x00434244;
+INCLUDE config/linker/ai-transitions/achievements.ld
 _ZdaPv = 0x001c461c;
 SECTIONS {
     .achievement_stat_value 0x00344d8c : { *achievements.o(.text._ZNK18AchievementManager4Stat8getValueEv) }

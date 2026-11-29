@@ -234,7 +234,8 @@
         ".character_switch_combat_animation",
         ".character_switch_combat_animation_table",
         ".character_run_to_target",
-        ".character_update_animation"
+        ".character_update_animation",
+        ".ai_transitions_ai_startup_character"
     ],
     "dependencies": [
         "ai-startup-physicattributes"

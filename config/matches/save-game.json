@@ -269,7 +269,8 @@
         ".gs_load_scripts",
         ".gs_load_highlights",
         ".gs_load_blood_puddle",
-        ".gs_load_blood_particle"
+        ".gs_load_blood_particle",
+        ".ai_transitions_save_game"
     ],
     "functions": [
         "_ZN8SaveGame12SampleObjectEP11LevelObject",
