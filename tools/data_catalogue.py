@@ -297,7 +297,11 @@ def collect_items(elf: ElfFile) -> list[DataItem]:
             if index >= 0 and covered[index][0] <= start < covered[index][1]:
                 continue
             if section.sh_type == SHT_NOBITS:
-                items.append(DataItem(start, stop - start, name, "bss", owner_at(start)))
+                # No contents to inspect: a short gap from an unaligned
+                # address up to a word boundary is alignment padding.
+                padding = stop - start < 4 and start % 4 != 0 and stop % 4 == 0
+                items.append(DataItem(start, stop - start, name, "padding" if padding else "bss",
+                                      owner_at(start)))
                 continue
             data = elf.read_at(start, stop - start)
             if (stop - start < MAX_PADDING and not any(data)

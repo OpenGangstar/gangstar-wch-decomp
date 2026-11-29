@@ -94,7 +94,7 @@ static const char preferenceFilename[] = "Gangstar2.preferences";
 
 const char* Preferences::GetDefaultFilename()
 {
-    static char preferenceFile[256];
+    static char preferenceFile[1024];
     if (!preferenceFile[0])
         sprintf(preferenceFile, preferenceFilenameFormat,
             Application::GetInstance()->GetFileSystem()->getSaveFilesPath(), preferenceFilename);

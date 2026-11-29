@@ -57,7 +57,7 @@ ASSERT(SIZEOF(.ai_startup_storage_9) == 8, "_ZN8gameloft2ai11cop_vehicleE extent
 ASSERT(SIZEOF(.ai_startup_storage_10) == 8, "_ZN8gameloft2ai5guardE extent");
 ASSERT(SIZEOF(.ai_startup_storage_11) == 8, "_ZN8gameloft2ai16scripted_vehicleE extent");
 
-ASSERT(SIZEOF(.preferences_filename_storage) == 256, "preferences filename extent");
+ASSERT(SIZEOF(.preferences_filename_storage) == 1024, "preferences filename extent");
 
 ASSERT(SIZEOF(.preferences_get_orientation) == 176, "native GetOrientation extent");
 

@@ -76,8 +76,9 @@ def check_rows(header: list[str], rows: list[dict], units: dict[str, dict]) -> l
         excluded = row["origin"] != "game" or row["kind"] == "padding"
         if excluded != (row["status"] == "excluded") or excluded != (row["link"] == "excluded"):
             errors.append(f"{where}: excluded status disagrees with origin/kind")
-        if (row["section"] == ".bss") != (row["kind"] == "bss"):
-            errors.append(f"{where}: .bss rows must be exactly the bss kind")
+        in_bss = row["section"] == ".bss"
+        if (in_bss and row["kind"] not in ("bss", "padding")) or (not in_bss and row["kind"] == "bss"):
+            errors.append(f"{where}: .bss rows must be exactly the bss kind (or padding)")
         if row["section"] == ".init_array" and (size != 4 or address % 4):
             errors.append(f"{where}: init_array entries are aligned words")
         if row["link"] == "linked" and row["status"] != "matched":
