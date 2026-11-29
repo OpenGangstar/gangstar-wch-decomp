@@ -119,7 +119,14 @@
         ".physic_get_height",
         ".physic_intersect_segment_heightmap",
         ".ai_transitions_ai_startup_physicattributes",
-        ".init_array_ai_startup_physicattributes"
+        ".init_array_ai_startup_physicattributes",
+        ".data_ai_startup_physicattributes__ZN16PhysicAttributes22MATERIAL_TYPE_SIDEWALKE",
+        ".data_ai_startup_physicattributes__ZN16PhysicAttributes18MATERIAL_TYPE_PARKE",
+        ".data_ai_startup_physicattributes__ZN16PhysicAttributes27MATERIAL_TYPE_BUILDING_BASEE",
+        ".data_ai_startup_physicattributes__ZN16PhysicAttributes26MATERIAL_TYPE_INTERSECTIONE",
+        ".data_ai_startup_physicattributes__ZN16PhysicAttributes19MATERIAL_TYPE_CLIFFE",
+        ".data_ai_startup_physicattributes__ZN16PhysicAttributes19MATERIAL_TYPE_WATERE",
+        ".data_ai_startup_physicattributes__ZN16PhysicAttributes25MATERIAL_TYPE_DEATH_WATERE"
     ],
     "retail_got": true,
     "external_thumb_functions": [

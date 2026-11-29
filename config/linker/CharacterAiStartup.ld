@@ -12,6 +12,7 @@ memset = 0x001c45d4;
 memcpy = 0x001c4190;
 __aeabi_fdiv = 0x001c4520;
 INCLUDE config/linker/CharacterStateSections.ld
+INCLUDE config/linker/data/ai-startup-physicattributes.ld
 SECTIONS
 {
     .contact_filter_should_collide 0x0031dc7c : { *ai-startup-physicattributes.o(.text._ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_) }
