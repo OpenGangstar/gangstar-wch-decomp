@@ -49,6 +49,7 @@ SECTIONS
     .physic_polygon_def_dtor 0x002df3f4 : { *ai-startup-physicattributes.o(.gnu.linkonce.t._ZN12b2PolygonDefD1Ev) }
     .physic_polygon_def_vtable 0x004a8ac8 : { *ai-startup-physicattributes.o(.gnu.linkonce.d.rel.ro._ZTV12b2PolygonDef) }
     .physic_add_collision_shapes 0x0031e284 : { *ai-startup-physicattributes.o(.text._ZN16PhysicAttributes18AddCollisionShapesEit) }
+    .physic_compute_shortest_path 0x00320ca0 : { *ai-startup-physicattributes.o(.text._ZN16PhysicAttributes19ComputeShortestPathEiiN3irr4core8vector3dIfEES3_f) }
     .physic_get_height 0x0031eb98 : { *ai-startup-physicattributes.o(.text._ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb) }
     .physic_set_height_attributes_node 0x0031b3e8 : { *ai-startup-physicattributes.o(.text._ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo) }
     .physic_intersect_segment_heightmap 0x0031b9a8 : { *ai-startup-physicattributes.o(.text._ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN3irr4core7plane3dIfEERKNS3_8vector3dIfEESB_RS9_SC_) }

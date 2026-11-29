@@ -223,33 +223,7 @@ native linking or owner/GOT checks. No second factoring form was tried.
 The preferred snapshot-corrected 1,672-byte candidate remains preserved;
 these negative controls establish no new match or original compiler-option claim.
 
-## Spill-order candidate (`ComputeShortestPath-spill-order.patch`)
 
-Unapplied and unmatched. It emits the native 1,668 bytes, and the probe
-reports 27 unmasked differing offsets. Every spill slot pairs one-to-one with
-retail. The other sections of the object are byte-identical to the canonical
-build.
+## Matched
 
-- **Spill-slot order.** gcse PRE hashes its expressions into
-  `S = max(n/4, 11) | 1` buckets, where `n` is the cse1 instruction count.
-  Reaching registers are created in bucket order, so `S` decides the slot
-  order. Frame-address hashes are fixed, so only `S = 159` (`n` 636..639)
-  gives retail's order. The candidate sits at `n = 639`. It got there by:
-  - shift-form index arithmetic in `unsigned int` locals;
-  - identity pointers through `__builtin_frob_return_addr`;
-  - sharing the identical-arm store;
-  - a selector-shaped `erase_sel`.
-- **Register and operand order.** No-code hints fix the path-loop reload
-  rotation and the SSA versions that set commutative operand order:
-  - a labelled crossjumped selector;
-  - dead empty loops and a dead shift chain;
-  - a union search key with an overlapping array subvariable, so tree-sink
-    and sched2 place the key stores as retail does.
-- **Remaining differences:**
-  - *Erase copy (0x177-0x18e).* Opcodes and order match; `r2`/`r3` are
-    swapped. local-alloc gives the destination chain the higher priority
-    (13 refs / life 12 against 8 / 8). Retail's order implies expand copies
-    that cse1 deletes here.
-  - *Found-arm search (0x50d-0x543).* The ivtmp pseudo outranks `found` in
-    global allocation. cse picks the PRE temporary as the class head, which
-    shortens the ivtmp's live range.
+The function is now matched; see `docs/matches/physic-attributes-compute-shortest-path.md`.
