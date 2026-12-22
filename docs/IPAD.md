@@ -766,6 +766,72 @@ Android gate gives 5,700 OK.
   `getLockTarget` (0x38510 is); 0x2a988 is not `SetMaterialTexture`;
   0x7bb74 holds two functions; many menu structor rows are shifted.
 
+## Seventh matching wave (2026-12-23)
+
+This wave targets rows that match apart from references and are held back
+by calls to functions not yet located.
+
+**Named helpers and bodies:**
+- Vehicle: `stepPhysic` (0x48ad8), `setChasing` (0x5c82c, used by
+  `Script.cpp` in place of a local helper), `_setYaw`, and the weak
+  `vector3d::rotateXYBy` (0x4b9ec) and `reciprocal` (0x255d0);
+- `SoundManager::playRadio` is a weak inline on the iPad (0x4b84c);
+- RadioStationController: the three queue refill members (0x8bc14,
+  0x8bc68, 0x8bcbc) and the three `selectRandom` members;
+- `array<T>::reallocate` and `push_back` with the fork's growth step, and
+  `array<LevelObject*>` and `array<NPC*>` instances;
+- `LevelObject::canSeeLevelObject`, `GameObjectManager::getAttackableTarget`
+  and `getDistanceFromAttackableTarget`;
+- `MissionConditionStayBetween::evaluate` and `onEvent`, `Trail::AddPoint`
+  and `BuildPoint`, `GS3DStuff::loadCityPart` and `AddXRef`,
+  `ScriptManager::resetGame`;
+- menus: the `ConfirmPayment` constructor, `RenderFX::Event::GetCharacterPath`,
+  `AnimatedButton::setWeaponAnim(int, bool, bool)` (0x55e6c) and the
+  `ServiceWeaponShop::Refresh` rewrite (same size, two differences left).
+
+`Script::executeCommand` is 15,852 bytes against 15,888. Case 90 now
+matches, with its shared tail in the cold area.
+
+**Cold blocks.** Under `-Os`, GCC 4.2 jump-threads only empty blocks with
+several predecessors. A flag tested in such a block, entered first from
+the path that stays in place (a switch whose `default:` is the test),
+moves the following block to the function's end, as retail's cold area
+does. A float ternary written as an if/else statement gives retail's
+`vcmpe`.
+
+**Tool changes:**
+- `version_catalogue.py`: a `b` from one function into another, landing
+  right after a terminator, starts a function. This finds functions only
+  tail-called, such as a C2 after a leaf; 42 starts were missing.
+- `ipad_reuse.py`: a caller the catalogue names, whose bytes check EXACT
+  or REFS there, places its unknown callees when two or more callers agree
+  and the callee's own bytes check there too. This places the menu `D2`
+  destructors.
+- `ipad_reuse.py`: `MenuState.cpp` builds with `-fno-builtin-strcpy
+  -fno-builtin-strcat`. Retail calls both where GCC would fold them inline.
+
+| | After wave 6 | After wave 7 |
+| --- | ---: | ---: |
+| Game functions matched | 1,619 of 2,954 (27.14%) | 1,724 of 2,978 (145,708 bytes, 29.27%) |
+| Data matched | 10,165 of 39,699 bytes | 10,509 of 39,152 bytes (26.84%) |
+
+The Android gate gives 5,700 OK. Three passes of the pipeline give the
+same tables.
+
+**Still open:**
+- placeholders: `unknownd49dc` (radio helper), `unknown9d458` (scene
+  manager helper), `unknowna3190` (achievement stats reset),
+  `unknown7f290` and `unknown7f2dc` (weapon skin animations);
+- `GSMainMenu` and `GSInGameMenu` constructors (iPad: vtable only, and a
+  C1 branching to C2);
+- the `CHudManager` constructor needs an iPad rewrite with new
+  constructor arguments;
+- stalls: `isDoorClear` and `_processAIFlags` (one late block each),
+  `quaternion::slerp` (operand order), `switchAnim` (two registers),
+  `Character::shoot`, `initPhysic` (store order), `OptionControls::Notify`,
+  `Infos` D1, `ASprite::PaintFrame`, `CameraManager::processTouch` (a dead
+  store).
+
 ## Phases still to do
 
 5. **Source layout.** Darwin-correct shared headers, plus iPad translation

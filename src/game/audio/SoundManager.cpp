@@ -235,6 +235,7 @@ void SoundManager::pause(int id)
         nativePauseSoundBig(id);
 }
 
+#if !defined(__APPLE__)
 void SoundManager::playRadio(int station)
 {
     if (!(flags & 1)) {
@@ -245,6 +246,7 @@ void SoundManager::playRadio(int station)
         flags |= 1;
     }
 }
+#endif
 
 void SoundManager::stopRadio()
 {

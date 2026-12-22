@@ -389,7 +389,11 @@ void Trail::BuildPoint(int index, bool transparent)
     float length = 0.0f;
     if (index != activePointCount) {
         Vector d = center - points[index + 1].left;
+#if defined(__APPLE__)
+        length += sqrt(static_cast<double>(d.X * d.X + d.Y * d.Y + d.Z * d.Z));
+#else
         length += sqrtf(d.X * d.X + d.Y * d.Y + d.Z * d.Z);
+#endif
     }
 
     irr::scene::IMeshBuffer* buffer =

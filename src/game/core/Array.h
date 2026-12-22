@@ -20,6 +20,8 @@
 // Item's TU initializes and cleans up its static instance explicitly.
 #if defined(__APPLE__)
 void operator delete(void*) throw();
+#include "MemHint.h"
+#include "PlacementNew.h"
 #endif
 namespace irr { namespace core {
 template<class T> class irrAllocator;
@@ -49,6 +51,50 @@ public:
     }
 #endif
 };
+
+#if defined(__APPLE__)
+// iPad 1.0.0: the fork's weak array bodies (array<LevelObject*> reallocate 0x38590,
+// push_back 0x3864c; array<NPC*> 0x386cc, 0x38788). unknown16 is the growth granularity.
+// The fork's allocator construct(): a placement new that checks its address (NDK <new> form lacks throw()).
+template<class T> inline void arrayConstruct(T* p, const T& value)
+{
+    if (p)
+        new ((void*)p) T(value);
+}
+
+template<class T, class Alloc>
+void array<T, Alloc>::reallocate(unsigned int new_size)
+{
+    int granularity = (int)unknown16;
+    if (granularity > 1 && (int)new_size % granularity != 0)
+        new_size = ((int)new_size / granularity) * granularity + granularity;
+    if (allocated == new_size)
+        return;
+    T* old_data = data;
+    data = static_cast<T*>(::operator new(new_size * sizeof(T), irr::DefaultMemHint));
+    allocated = new_size;
+    int end = used < new_size ? used : new_size;
+    for (int i = 0; i < end; ++i)
+        arrayConstruct(&data[i], old_data[i]);
+    if (used > allocated)
+        used = allocated;
+    ::operator delete(old_data);
+}
+
+template<class T, class Alloc>
+void array<T, Alloc>::push_back(const T& element)
+{
+    if (used + 1 > allocated) {
+        // Copy first: the element may live in this array.
+        T e(element);
+        reallocate(used * 2 + 1);
+        arrayConstruct(&data[used++], e);
+    } else {
+        arrayConstruct(&data[used++], element);
+    }
+    is_sorted = false;
+}
+#endif
 } }
 
 #endif

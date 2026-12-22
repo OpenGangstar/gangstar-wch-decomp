@@ -666,6 +666,23 @@ LevelObject* GameObjectManager::getAttackableTarget(Character* character)
 {
     LevelObject* best = 0;
     int bestDistance;
+#if defined(__APPLE__)
+    // iPad 1.0.0: plain loop; weapon types from 9 up are +1.
+    for (LevelObject* object = s_gom->GetFirst(0); object; object = object->next) {
+        if (LevelObject::s_type[object->getObjectType()] != 5)
+            continue;
+        if (object->isEnabled() || (object->unknown4 & 0x80)) {
+            int distance = getDistanceFromAttackableTarget(character, character->getWeapon()->getRange(),
+                object, character->getWeapon()->getWeaponType() != 10);
+            if (distance <= -1)
+                continue;
+            if (!best || distance < bestDistance) {
+                bestDistance = distance;
+                best = object;
+            }
+        }
+    }
+#else
     LevelObject* object = s_gom->GetFirst(0);
     if (object) {
         for (; object; object = object->next) {
@@ -683,6 +700,7 @@ LevelObject* GameObjectManager::getAttackableTarget(Character* character)
             }
         }
     }
+#endif
     if (LevelObject::s_type[character->getObjectType()] == 5
         && static_cast<NPC*>(character)->faction == 2) {
         int distance = getDistanceFromAttackableTarget(character, character->getWeapon()->getRange(),
@@ -729,10 +747,15 @@ int GameObjectManager::getDistanceFromAttackableTarget(Character* character, int
     }
     irr::core::vector3d<float> targetPos = target->GetPosition();
     irr::core::vector3d<float> characterPos = character->GetPosition();
+#if defined(__APPLE__)
+    // iPad 1.0.0 calls the weak out-of-line vector3d::getDistanceFrom (0x389bc).
+    int distance = (int)targetPos.getDistanceFrom(characterPos);
+#else
     float dx = targetPos.X - characterPos.X;
     float dy = targetPos.Y - characterPos.Y;
     float dz = targetPos.Z - characterPos.Z;
     int distance = (int)(float)sqrt((double)(dx * dx + dy * dy + dz * dz));
+#endif
     if (character->isPlayer() && distance > range)
         return -1;
     return distance;

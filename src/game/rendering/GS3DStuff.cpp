@@ -1264,6 +1264,45 @@ const char cityPropsAlpha[] = "props_alpha.tga";
 const char cityPropsAlphaAlt[] = "props_alpha_01.tga";
 }
 
+#if defined(__APPLE__)
+// iPad 0x9d458: an unnamed CCustomSceneManager helper that lazily creates the
+// scene node kept at manager+0x3e0 (its ISceneNode base lies at +4).
+extern "C" char* unknown9d458(irr::scene::ISceneManager* manager);
+
+void GS3DStuff::loadCityPart(const WorldDescriptor& descriptor, irr::scene::ISceneNode*& parent)
+{
+    irr::IrrlichtDevice* device = Application::GetInstance()->GetDevice();
+    irr::scene::ISceneManager* manager = device->getSceneManager();
+    irr::video::IVideoDriver* driver = device->getVideoDriver();
+    irr::scene::ISceneNode* node = irr::collada::CColladaDatabase::constructScene(
+        descriptor.scenePath, &irr::collada::CColladaDatabase::DefaultFactory);
+    if (node) {
+        SetMaterialTypeCondition(node, irr::video::MaterialType15, driver->getTexture(cityPropsAlpha));
+        SetMaterialTypeCondition(node, irr::video::MaterialType15, driver->getTexture(cityPropsAlphaAlt));
+        AddXRef(node);
+        SetMaterialFlag(node, irr::video::MaterialFlag2, false);
+        SetMaterialFlag(node, irr::video::MaterialFlag4, true);
+        SetMaterialFlag(node, irr::video::MaterialFlag16, true);
+        SetMaterialFiltering(node, false, true);
+        SetCulling(node, irr::scene::EAC_FRUSTUM_BOX);
+        if (!parent)
+            parent = manager->addEmptySceneNode(0, -1);
+        parent->addChild(node);
+        node->drop();
+    }
+
+    irr::scene::ISceneNode* overlay = irr::collada::CColladaDatabase::constructScene(
+        descriptor.unknown12, CGameFactory::getInstance());
+    if (!overlay)
+        return;
+    SetMaterialFlag(overlay, irr::video::MaterialFlag2, false);
+    SetMaterialFlag(overlay, irr::video::MaterialFlag4, true);
+    SetMaterialFlag(overlay, irr::video::MaterialFlag16, true);
+    unknown9d458(manager);
+    reinterpret_cast<irr::scene::ISceneNode*>(unknown9d458(manager) + 4)->addChild(overlay);
+    overlay->drop();
+}
+#else
 void GS3DStuff::loadCityPart(const WorldDescriptor& descriptor, irr::scene::ISceneNode*& parent)
 {
     irr::IrrlichtDevice* device = Application::GetInstance()->GetDevice();
@@ -1287,6 +1326,7 @@ void GS3DStuff::loadCityPart(const WorldDescriptor& descriptor, irr::scene::ISce
     parent->addChild(node);
     node->drop();
 }
+#endif
 
 void GS3DStuff::loadCityVisual(const WorldDescriptor& descriptor)
 {
@@ -2892,6 +2932,117 @@ struct LODSceneNodeView {
 extern "C" void _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_(
     irr::scene::ISceneNode*, irr::scene::ISceneNode*, irr::scene::ISceneNode*, irr::scene::ISceneNode*);
 
+#if defined(__APPLE__)
+// iPad: the non-billboard arm sits after the return and rejoins the shared
+// attach tail; the locals are declared up front so the gotos cross no
+// initialisation (retail block order).
+void GS3DStuff::AddXRef(irr::scene::ISceneNode* node)
+{
+    bool replaced;
+    int i;
+    irr::scene::ISceneNode* xref;
+    LODSceneNode* lod;
+    const LODSceneNodeView* lodView;
+    irr::scene::ISceneNode* mesh;
+    irr::scene::ISceneNode* parent;
+    char value[256];
+    const ColladaSceneNodeView* view;
+    const ColladaInstanceView* instance;
+
+    ++node->references;
+    node->updateAbsolutePosition(false);
+    irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+
+    if (node->getType() == colladaSceneNode) {
+        replaced = false;
+        view = reinterpret_cast<const ColladaSceneNodeView*>(node);
+        if (view->sourceNode) {
+            for (i = 0; i < view->sourceNode->instanceCount; ++i) {
+                instance = &view->sourceNode->instances[i];
+                if (instance->type != colladaInstanceNode || !*instance->url)
+                    continue;
+
+                xref = irr::collada::CColladaDatabase::constructScene(
+                    *instance->url, CGameFactory::getInstance());
+                SetMaterialTypeCondition(xref, irr::video::MaterialType15, driver->getTexture(cityPropsAlpha));
+                SetMaterialTypeCondition(xref, irr::video::MaterialType15, driver->getTexture(cityPropsAlphaAlt));
+                {
+                    irr::video::SColor black;
+                    const unsigned int wide = reinterpret_cast<unsigned int>(xref);
+                    reinterpret_cast<signed char&>(black.b) = static_cast<signed char>(wide * wide * wide * wide * wide * wide * wide * wide * wide);
+                    new (&black) irr::video::SColor(0, 0, 0, 0);
+                    SetColor(xref, black, Color3);
+                }
+                SetCulling(xref, irr::scene::EAC_FRUSTUM_BOX);
+                lod = parseSceneNodeForLOD(xref, 0);
+                xref->setPosition(node->getPosition());
+                xref->setRotation(node->getRotation());
+                if (lod) {
+                    lod->setLODNodesPosition(node->getPosition());
+                    lod->setLODNodesRotation(node->getRotation());
+                    lodView = reinterpret_cast<const LODSceneNodeView*>(lod);
+                    lodView->levels[0].sceneNode->setVisible(true);
+                    mesh = FindAMesh(lodView->levels[0].sceneNode);
+                    if (!getProperty(lodView->levels[0].sceneNode->getUserProperty(),
+                            GameFactoryProperties::billboard, value))
+                        goto nonBillboard;
+                    goto billboardCheck;
+                } else {
+                    mesh = FindAMesh(xref);
+                    _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_(
+                        xref, mesh, mesh, node);
+                    parent = xref->getParent();
+                    node->getParent()->addChild(xref);
+                    if (parent)
+                        goto xrefClean;
+                    goto xrefDrop;
+                }
+            billboardCheck:
+                if (atoi(value) != 1)
+                    goto nonBillboard;
+                _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_(
+                    xref, lodView->levels[0].sceneNode, mesh, 0);
+                lodView->levels[0].sceneNode->setVisible(false);
+            attach:
+                parent = lodView->levels[0].sceneNode->getParent();
+                node->getParent()->addChild(lodView->levels[0].sceneNode);
+                if (parent)
+                    CCustomSceneManager::CleanParents(parent);
+                lod->drop();
+                goto xrefDrop;
+            xrefClean:
+                CCustomSceneManager::CleanParents(parent);
+            xrefDrop:
+                xref->drop();
+
+                parent = node->getParent();
+                node->remove();
+                if (parent)
+                    CCustomSceneManager::CleanParents(parent);
+                replaced = true;
+            }
+        }
+        if (replaced)
+            goto release;
+    }
+
+    {
+        irr::scene::SceneNodeList::Node* child = node->getChildren().begin();
+        while (child != node->getChildren().end()) {
+            irr::scene::ISceneNode* current = child->value;
+            child = child->next;
+            AddXRef(current);
+        }
+    }
+release:
+    node->drop();
+    return;
+
+nonBillboard:
+    _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_(xref, mesh, mesh, 0);
+    goto attach;
+}
+#else
 void GS3DStuff::AddXRef(irr::scene::ISceneNode* node)
 {
     ++node->references;
@@ -2983,6 +3134,7 @@ void GS3DStuff::AddXRef(irr::scene::ISceneNode* node)
             }
         }
 
+#if !defined(__APPLE__)
         if (node->getParent() && reinterpret_cast<const unsigned int&>(node->getChildren().first) ==
                 reinterpret_cast<unsigned int>(node->getChildren().end())) {
             irr::scene::ISceneNode* parent = node->getParent();
@@ -2991,6 +3143,7 @@ void GS3DStuff::AddXRef(irr::scene::ISceneNode* node)
                 CCustomSceneManager::CleanParents(parent);
             goto release;
         }
+#endif
         if (replaced)
             goto release;
     }
@@ -3006,6 +3159,7 @@ void GS3DStuff::AddXRef(irr::scene::ISceneNode* node)
 release:
     node->drop();
 }
+#endif
 
 extern "C" bool _ZN9GS3DStuff21checkVehicleProximityERSt6vectorIP7VehicleSaIS2_EE(GS3DStuff* self, std::vector<Vehicle*>& vehicles)
 {

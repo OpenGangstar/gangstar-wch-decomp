@@ -323,7 +323,13 @@ void CameraManager::processTouch(long id)
 
     if (id != -1) {
         const Point2D<short> displacement = screen->getTouchDisplacement(id);
+#if defined(__APPLE__)
+        // iPad 1.0.0 scales the horizontal drag by 2 * 5/6 before use.
+        short horizontal = displacement.x * 2;
+        horizontal -= horizontal / 6;
+#else
         const short horizontal = displacement.x;
+#endif
         const short vertical = displacement.y;
         if (!flag154) {
             flag154 = true;
@@ -333,7 +339,11 @@ void CameraManager::processTouch(long id)
         value164 += horizontal < 0 ? -horizontal : horizontal;
         value168 += vertical < 0 ? -vertical : vertical;
         if (currentCamera == followCamera)
+#if defined(__APPLE__)
+            followCamera->updateAngles(horizontal, vertical);
+#else
             followCamera->updateAngles(2 * horizontal, vertical);
+#endif
         if (currentCamera == vehicleCamera)
             vehicleCamera->updateAngles(horizontal, vertical);
     }

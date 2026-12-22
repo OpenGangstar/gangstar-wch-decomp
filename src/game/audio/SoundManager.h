@@ -121,7 +121,7 @@ public:
     unsigned int flags;
     float unknown60;
 #if defined(__APPLE__)
-    int ipadUnknown72;
+    void* ipadUnknown72; // iPad: an object of an unknown class (receiver of the helper at 0xd49dc)
 #endif
     int frequencyCount;
     int frequenciesRemaining;
@@ -168,6 +168,27 @@ inline int SoundManager::unknown316fc(int id, bool flag, int value2, bool flag2)
     const int channel = playEx(id, 0, flag, 1.0f, value2, flag2, 1.0f, 0);
     unknown140 = false;
     return channel;
+}
+
+// iPad 0xd49dc: an unnamed member of the object at SoundManager+0x48 (sets its +4 to 0,
+// then calls 0xd4e24 on its first word). Placeholder until the class is known.
+extern "C" void unknownd49dc(void* object);
+
+// iPad 0x4b84c: playRadio is a header inline on the iPad (weak copy emitted in Vehicle's range).
+inline void SoundManager::playRadio(int station)
+{
+    if (!(flags & 1)) {
+        if ((flags & 0x120) == 0x20)
+            unknownd49dc(ipadUnknown72);
+        else {
+            if (station != -1)
+                radioStation = station;
+            radioTrack = _getRadioTrack(radioStation);
+            if (!(flags & 16))
+                unknown316fc(radioTrack, false, 2000, true);
+        }
+        flags |= 1;
+    }
 }
 #endif
 

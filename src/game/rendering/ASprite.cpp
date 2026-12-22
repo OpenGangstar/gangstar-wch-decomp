@@ -252,8 +252,15 @@ int ASprite::GetNumberOfFrameMarkers(int frame) const
 void ASprite::PaintFrame(int frame, int x, int y, int flags) const
 {
     const char* bytes = reinterpret_cast<const char*>(data);
+#if defined(__APPLE__)
+    // iPad: the module count is read through a packed record (byte loads).
+    struct __attribute__((packed)) PackedFrameCount { short moduleCount; };
+    const PackedFrameCount* entry = reinterpret_cast<const PackedFrameCount*>(bytes + (data->frames + frame * 28));
+    short count = entry->moduleCount;
+#else
     const SpriteFrame* entry = reinterpret_cast<const SpriteFrame*>(bytes + (data->frames + frame * 28));
     short count = entry->moduleCount;
+#endif
     for (int i = 0; i < count; ++i)
         PaintFModule(frame, i, x, y, flags);
 }

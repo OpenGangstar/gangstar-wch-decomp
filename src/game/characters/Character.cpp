@@ -1546,7 +1546,9 @@ bool Character::shoot(float speed, bool pressed)
         movementFlags &= ~0x10000000u;
         // No-code hint (PRED_CALL on the ready edge): balances the fail-block
         // prefetch so the isReady branch is predicted even.
+#if !defined(__APPLE__)
         __builtin_prefetch(this);
+#endif
         if (pressed) {
             movementFlags &= ~0x200000u;
             goToIdle();
@@ -1554,6 +1556,58 @@ bool Character::shoot(float speed, bool pressed)
             movementFlags |= 0x4000000u;
             switchCombatAnimation();
         }
+#if defined(__APPLE__)
+        // iPad 1.0.0 block order follows this case order.
+        if (movementFlags & 0x200000u) {
+            switch (currentAnimation) {
+            case 140:
+                movementFlags |= 0x10000000u;
+                switch (type) {
+                    case 1: setAnimation(53,speed,false,false,false); break;
+                    case 5: setAnimation(52,speed,false,false,false); break;
+                    }
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 141:
+                movementFlags |= 0x10000000u;
+                setAnimation(57,speed,false,false,false);
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 142:
+                movementFlags |= 0x10000000u;
+                switch (type) {
+                    case 2: setAnimation(62,speed,false,false,false); break;
+                    case 6: setAnimation(61,speed,false,false,false); break;
+                    }
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 146:
+                movementFlags |= 0x10000000u;
+                switch (type) {
+                    case 3: setAnimation(78,speed,false,false,false); break;
+                    case 4: setAnimation(77,speed,false,false,false); break;
+                    }
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 145:
+                movementFlags |= 0x10000000u;
+                switch (type) {
+                    case 8: setAnimation(70,speed,false,false,false); break;
+                    case 7: setAnimation(69,speed,false,false,false); break;
+                    }
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 138:
+                movementFlags |= 0x10000000u;
+                setAnimation(69,speed,false,false,false);
+                movementFlags &= ~0x200000u;
+                goto fail;
+            default:
+                movementFlags &= ~0x200000u;
+                goto fail;
+            }
+        }
+#else
         if (movementFlags & 0x200000u) {
             switch (currentAnimation) {
             case 138:
@@ -1603,11 +1657,14 @@ bool Character::shoot(float speed, bool pressed)
                 goto fail;
             }
         }
+#endif
         switch (currentAnimation) {
+#if !defined(__APPLE__)
         case 36: case 42: case 165: case 166: case 169:
             movementFlags |= 0x200000u;
             ready(1.0f);
             break;
+#endif
         case 50:
             movementFlags |= 0x10000000u;
             switch (type) {
@@ -1626,6 +1683,28 @@ bool Character::shoot(float speed, bool pressed)
                 case 6: setAnimation(61,speed,false,false,false); break;
                 }
             break;
+#if defined(__APPLE__)
+        // iPad 1.0.0 block order follows this case order; weapon type 9 is iPad-only.
+        case 73:
+            movementFlags |= 0x10000000u;
+            switch (type) {
+                case 3: setAnimation(78,speed,false,false,false); break;
+                case 4: setAnimation(77,speed,false,false,false); break;
+                case 9: setAnimation(77,speed,false,false,false); break;
+                }
+            break;
+        case 64:
+            movementFlags |= 0x10000000u;
+            switch (type) {
+                case 8: setAnimation(70,speed,false,false,false); break;
+                case 7: setAnimation(69,speed,false,false,false); break;
+                }
+            break;
+        case 36: case 42: case 165: case 166: case 169:
+            movementFlags |= 0x200000u;
+            ready(1.0f);
+            break;
+#else
         case 64:
             movementFlags |= 0x10000000u;
             switch (type) {
@@ -1640,6 +1719,7 @@ bool Character::shoot(float speed, bool pressed)
                 case 4: setAnimation(77,speed,false,false,false); break;
                 }
             break;
+#endif
         case 52: case 53: case 57: case 61: case 62: case 69: case 70: case 77: case 78:
         {
             LevelObject* hit = 0;
@@ -1702,8 +1782,11 @@ bool Character::shoot(float speed, bool pressed)
                         break;
                     }
                     default:
+#if !defined(__APPLE__)
                         // No-code hint (PRED_CALL): balances the call heuristic on case 8.
                         __builtin_prefetch(this);
+#endif
+                        ;
                     }
                 }
             } else if (weapon->isProjectile()) {
@@ -1731,7 +1814,9 @@ bool Character::shoot(float speed, bool pressed)
         fail:
         // No-code hint (Thumb-1 has no prefetch insn): keeps the shared
         // return-false block from being removed as a tree forwarder.
+#if !defined(__APPLE__)
         __builtin_prefetch(this);
+#endif
         return false;
     }
 }
@@ -2845,9 +2930,12 @@ void Character::initPhysic()
     if (!unknown24) unknown24 = new PhysicAttributes(1,0);
     if (vehicle) unknown24->SetPhysicInfo(*vehicle->unknown24->info,0);
     b2BodyDef body;
+#if !defined(__APPLE__)
+    // iPad 1.0.0 leaves these to the out-of-line b2BodyDef constructor.
     body.linearDamping = 0.0f;
     body.angularDamping = 0.0f;
     body.isBullet = false;
+#endif
     body.position = b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f);
     body.allowSleep = false;
     collisionBody = PhysicAttributes::s_world->CreateBody(&body);

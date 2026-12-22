@@ -84,6 +84,10 @@ public:
     virtual int getMarkerType();
     void stopSiren();
     void playSiren();
+#if defined(__APPLE__)
+    // iPad 0x5c82c: weak out-of-line chase-flag setter (first emitted by Script.cpp).
+    inline void setChasing(bool on) __attribute__((noinline));
+#endif
     void clearOnAlert();
     void cleanupTargetDetection();
     void notifyHitNPCofDespawn();
@@ -443,4 +447,16 @@ private:
     unsigned char init1007;
     float init1008;
 };
+#if defined(__APPLE__)
+extern "C" int rand();
+inline void Vehicle::setChasing(bool on)
+{
+    if (on) {
+        const unsigned int savedFlags = flags344 | 0x400800;
+        flags344 = savedFlags;
+        flags344 = savedFlags | (!(rand() & 1) ? 0x200000 : 0x100000);
+    } else
+        flags344 &= ~0x400000;
+}
+#endif
 #endif

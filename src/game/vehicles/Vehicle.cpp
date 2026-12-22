@@ -3792,6 +3792,75 @@ Vehicle::Vehicle(int type)
 #include "../core/Geometry.h"
 extern "C" float acosf(float);
 extern "C" float fabsf(float);
+#if defined(__APPLE__)
+extern "C" int abs(int);
+// iPad 0x48ad8: rotated body offset, out-of-line vector helpers, an integer abs
+// on the pitch test and a slerp towards the new rotation for the player's car.
+void Vehicle::stepPhysic()
+{
+    using irr::core::vector3d;
+    using irr::core::quaternion;
+    using irr::core::clamp;
+    vector3d<float> offset;
+    sceneNode->getAbsoluteTransformation().rotateVect(offset, bodyOffset);
+    const b2Vec2& bodyPosition = collisionBody->GetXForm().position;
+    const float x = 100.0f * bodyPosition.x;
+    const float y = 100.0f * bodyPosition.y;
+    const float height = (wheelPosition0.Z + wheelPosition1.Z + wheelPosition2.Z + wheelPosition3.Z) * 0.25f;
+    vector3d<float> position(x, y, height - offset.Z);
+    vector3d<float> forward = (wheelPosition1 + wheelPosition0) / 2.0f - (wheelPosition3 + wheelPosition2) / 2.0f;
+    vector3d<float> right = (wheelPosition1 + wheelPosition3) / 2.0f - (wheelPosition0 + wheelPosition2) / 2.0f;
+    forward.normalize();
+    right.normalize();
+    vector3d<float> normal = right.crossProduct(forward);
+    normal.normalize();
+    if (static_cast<float>(abs(static_cast<int>(forward.Z))) > 0.95f) {
+        unknown506 = false;
+        unknown507 = false;
+        unknown508 = false;
+        unknown509 = false;
+        init1008 = 1000.0f;
+    }
+    vector3d<float> flatForward(forward);
+    vector3d<float> flatRight(right);
+    flatForward.Z = 0.0f;
+    flatRight.Z = 0.0f;
+    flatForward.normalize();
+    flatRight.normalize();
+    float forwardAngle = acosf(clamp(flatForward.dotProduct(forward), -1.0f, 1.0f));
+    float rightAngle = acosf(clamp(flatRight.dotProduct(right), -1.0f, 1.0f));
+    if (vector3d<float>(0, 0, 1).dotProduct(forward) < 0.0f)
+        forwardAngle = -forwardAngle;
+    if (vector3d<float>(0, 0, 1).dotProduct(right) < 0.0f)
+        rightAngle = -rightAngle;
+    quaternion yaw;
+    quaternion pitch;
+    quaternion roll;
+    yaw.fromAngleAxis(rotationZ * 0.01745329238474369f, vector3d<float>(0, 0, 1));
+    pitch.fromAngleAxis(forwardAngle, vector3d<float>(1, 0, 0));
+    roll.fromAngleAxis(-rightAngle, vector3d<float>(0, 1, 0));
+    const quaternion rotation = yaw * pitch * roll;
+    // Player first: retail compares in this operand order here only.
+    if (reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())) == driver) {
+        const quaternion current = sceneNode->getRotation();
+        quaternion smoothed;
+        smoothed.slerp(current, rotation, 0.1f);
+        sceneNode->setRotation(smoothed);
+    } else
+        sceneNode->setRotation(rotation);
+    sceneNode->setPosition(position);
+    sceneNode->updateAbsolutePosition(false);
+    if (driver == reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer()))) {
+        float distance = position.getDistanceFrom(previousPosition);
+        PlayerTest::GetPlayer()->addDistanceDriven(distance);
+        if (skidAmount > 0.0f)
+            PlayerTest::GetPlayer()->addCurrentDriftDistance(distance);
+        if (unknown505)
+            PlayerTest::GetPlayer()->addCurrentJumpDistance(distance);
+    }
+    previousPosition = position;
+}
+#else
 void Vehicle::stepPhysic()
 {
     using irr::core::vector3d;
@@ -3851,6 +3920,7 @@ void Vehicle::stepPhysic()
     }
     previousPosition = position;
 }
+#endif
 
 #include "../combat/Explosion.h"
 #include "../meta/Achievements.h"
@@ -5707,7 +5777,11 @@ void Vehicle::_processAIFlags()
         return;
     EventManager* events = Application::GetInstance()->GetEventManager();
     if (flags344 & 0x08000000u)
+#if defined(__APPLE__)
+        SoundManager::getInstance()->setSourcePos(242, sirenChannel, GetPosition()); // iPad siren id
+#else
         SoundManager::getInstance()->setSourcePos(241, sirenChannel, GetPosition());
+#endif
     if (flags344 & 0x80u) {
         if (unknown132 == 1) {
             brake(1.0f);
@@ -5720,7 +5794,12 @@ void Vehicle::_processAIFlags()
         return;
     }
     if ((flags344 & 0x2000u) && aiTarget) {
+#if defined(__APPLE__)
+        // iPad: the squared distance is written out here (inlined, no weak call).
+        const float distanceSQ = (aiTarget->GetPosition() - GetPosition()).getLengthSQ();
+#else
         const float distanceSQ = aiTarget->GetPosition().getDistanceFromSQ(GetPosition());
+#endif
         vector3df visiblePoint;
         if (distanceSQ < 9000000.0f && canSeeLevelObject(aiTarget, visiblePoint)) {
             if (!(flags344 & 0x4000u)) {
@@ -5740,6 +5819,18 @@ void Vehicle::_processAIFlags()
                 const float frontY = front.Y;
                 float resultX;
                 float productY;
+#if defined(__APPLE__)
+                // iPad: product first in the X sum of the first copy.
+                if ((irr::os::Randomizer::rand() & 1) == 0) {
+                    const float productX = frontY * 200.0f;
+                    resultX = productX + targetX;
+                    productY = frontX * 200.0f;
+                } else {
+                    const float productX = frontY * -200.0f;
+                    resultX = productX + targetX;
+                    productY = frontX * -200.0f;
+                }
+#else
                 if ((irr::os::Randomizer::rand() & 1) == 0) {
                     const float productX = frontY * 200.0f;
                     resultX = targetX + productX;
@@ -5749,6 +5840,7 @@ void Vehicle::_processAIFlags()
                     resultX = targetX + productX;
                     productY = frontX * -200.0f;
                 }
+#endif
                 destination.X = resultX;
                 destination.Y = productY + targetY;
                 destination.Z = targetPosition.Z;
@@ -5892,6 +5984,18 @@ void Vehicle::_processAIFlags()
     vector3df steeringDirection = direction;
     steeringDirection.rotateXYBy(90.0, vector3df());
     const float side = steeringDirection.dotProduct(GetFront());
+#if defined(__APPLE__)
+    // iPad: no snapshot copy, and the acos call is skipped for a tiny displacement.
+    const vector3df displacement = vector3df(adjustedDestination.X, adjustedDestination.Y, adjustedDestination.Z) - GetPosition();
+    const float cosine = displacement.dotProduct(-GetFront()) /
+        (displacement.getLength() * -GetFront().getLength());
+    const float clamped = irr::core::clamp(cosine, -1.0f, 1.0f);
+    float angle;
+    if (static_cast<double>(displacement.getLengthSQ()) < 0.1)
+        angle = 0.0f;
+    else
+        angle = acosf(clamped);
+#else
     const vector3df adjustedSnapshot = adjustedDestination;
     const vector3df displacement = adjustedSnapshot - GetPosition();
     const float cosine = displacement.dotProduct(-GetFront()) /
@@ -5899,6 +6003,7 @@ void Vehicle::_processAIFlags()
     float angle = acosf(irr::core::clamp(cosine, -1.0f, 1.0f));
     if (static_cast<double>(displacement.getLengthSQ()) < 0.1)
         angle = 0.0f;
+#endif
     if (flags344 & 0x80000u) {
         if (side > 0.0f)
             turn(false, 1.0f);
@@ -5908,7 +6013,15 @@ void Vehicle::_processAIFlags()
         if (((init372 * turnFrontSnapshot.X + init376 * turnFrontSnapshot.Y) + init380 * turnFrontSnapshot.Z) < 0.0f || angle < 0.2f)
             flags344 &= ~0x80000u;
     } else if (!(flags344 & 2)) {
+#if defined(__APPLE__)
+        float amount;
+        if (angle > 1.5707963705062866f)
+            amount = 1.0f;
+        else
+            amount = angle / 1.5707963705062866f;
+#else
         const float amount = angle > 1.5707963705062866f ? 1.0f : angle / 1.5707963705062866f;
+#endif
         if (side < 0.0f)
             turn(false, amount);
         else
@@ -5970,9 +6083,15 @@ extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle* self, bool le
     for (int i = 0; i < 20; ++i) {
         b2Shape* shape = shapes[i];
         if (!shape) break;
+#if defined(__APPLE__)
+        // iPad: one combined filter test keeps the mask check on the fall-through path
+        if (shape->GetFilterData().categoryBits == 0 && (otherGroup(shape, self) || shape->GetFilterData().maskBits == 0)) continue;
+        if (shape->IsSensor() || skipBody(shape, body, view)) continue;
+#else
         if (shape->GetFilterData().categoryBits == 0 && otherGroup(shape, self)) continue;
         if (shape->GetFilterData().categoryBits == 0 && shape->GetFilterData().maskBits == 0) continue;
         if (shape->IsSensor() || skipBody(shape, body, view)) continue;
+#endif
         if (shape->TestSegment(shape->GetBody()->GetXForm(), &fraction, &normal, first, 1.0f)) return false;
         if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, second, 1.0f)) return false;
     }
