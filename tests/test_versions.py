@@ -184,3 +184,15 @@ class VersionReportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IpadAssemblerTests(unittest.TestCase):
+    def test_only_pre_ual_block_transfers_are_respelled(self):
+        from tools.ipad_asm import to_ual
+        text = ("\tldmgtfd\tsp!, {r4, r7, pc}\n\tstmeqia\tr0, {r1, r2}\n"
+                "\tldmfd\tsp!, {r4, pc}\n\tldrgt\tr0, [r1]\n\tldmgtfdx\tr0, {r1}\n")
+        out, count = to_ual(text)
+        self.assertEqual(count, 2)
+        self.assertEqual(out.splitlines(), ["\tldmfdgt\tsp!, {r4, r7, pc}", "\tstmiaeq\tr0, {r1, r2}",
+                                            "\tldmfd\tsp!, {r4, pc}", "\tldrgt\tr0, [r1]",
+                                            "\tldmgtfdx\tr0, {r1}"])

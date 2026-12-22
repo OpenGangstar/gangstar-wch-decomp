@@ -70,7 +70,7 @@ VERSIONS = (
     Version("ipad", "ipad-hd-1.0.0", "iPad HD 1.0.0", "iOS 3.2, Mach-O armv7 (ARM mode)",
             "ipad/GangstariPadUS",
             "d094744044ff7ea110b081ab5cdd25d6f033e259cf41b568768499e32e2bdf4d", "macho", "I",
-            "Apple GCC 4.2 for iOS 3.2 (Xcode 3.2.x); not available to this project"),
+            "Apple GCC 4.2 build 5664 for iOS 3.2, rebuilt by tools/ipad_toolchain.sh"),
 )
 PRIMARY = next(v for v in VERSIONS if v.primary)
 BY_KEY = {v.key: v for v in VERSIONS}
