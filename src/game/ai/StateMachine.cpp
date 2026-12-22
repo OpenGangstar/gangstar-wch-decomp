@@ -26,7 +26,9 @@
 
 typedef char StateMachineExtent[sizeof(StateMachine) == 40 ? 1 : -1];
 typedef char StateStackExtent[sizeof(StateStackPrefix) == 12 ? 1 : -1];
+#if !defined(__APPLE__)
 typedef char StatePointerCopyTagExtent[sizeof(StatePointerCopyTag) == 1 ? 1 : -1];
+#endif
 typedef char GS3DStuffAllocationExtent[sizeof(GS3DStuff) == 28 ? 1 : -1];
 
 bool StateBase::s_musicPlaying;
@@ -57,11 +59,19 @@ static inline bool operator!=(const ReverseStateIterator& a, const ReverseStateI
     return a.base() != b.base();
 }
 
+#if defined(__APPLE__)
+void StateMachine::sleep()
+{
+    for (StateStackPrefix::reverse_iterator it = states.rbegin(); it != states.rend(); ++it)
+        (*it)->sleep(this);
+}
+#else
 void StateMachine::sleep()
 {
     for (ReverseStateIterator it(states.last); it != ReverseStateIterator(states.first); ++it)
         (*it)->sleep(this);
 }
+#endif
 
 void StateMachine::draw() const
 {
@@ -137,6 +147,15 @@ void StateMachine::_switchState(StateBase* value)
     _pushState(value);
 }
 
+#if defined(__APPLE__)
+StateMachine::~StateMachine()
+{
+    for (StateStackPrefix::reverse_iterator it = states.rbegin(); it != states.rend(); ++it) {
+        (*it)->dtor(this);
+        delete *it;
+    }
+}
+#else
 StateMachine::~StateMachine()
 {
     for (ReverseStateIterator it(states.last); it != ReverseStateIterator(states.first); ++it) {
@@ -144,6 +163,7 @@ StateMachine::~StateMachine()
         delete *it;
     }
 }
+#endif
 
 template GS3DStuff* StateMachine::switchState<GS3DStuff>();
 

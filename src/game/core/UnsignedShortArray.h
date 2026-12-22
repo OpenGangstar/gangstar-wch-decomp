@@ -32,7 +32,12 @@ public:
     bool free_when_destroyed;
     bool is_sorted;
     unsigned int unknown16;
+#if defined(__APPLE__)
+    // The iPad keeps a weak out-of-line copy (0x71aa4) that SafeDeleteArray calls.
+    ~array() __attribute__((noinline)) { if (free_when_destroyed) ::operator delete(data); }
+#else
     ~array() { if (free_when_destroyed) ::operator delete(data); }
+#endif
     void reallocate(unsigned int size) __attribute__((weak));
     void insert(const unsigned short& value, unsigned int index) __attribute__((weak));
     void push_back(const unsigned short& value) __attribute__((weak));

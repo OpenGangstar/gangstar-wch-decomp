@@ -108,6 +108,20 @@ void __attribute__((weak)) LevelObject::setNextAnimation(int, int, bool, bool, b
 
 void __attribute__((weak)) LevelObject::shooted(int, LevelObject*) {}
 
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x3c85c): the base fields are initialised before the string
+// member is constructed, the rest after it.
+LevelObject::LevelObject(int)
+    : unknown4(0), previous(0), next(0), sceneNode(0), unknown20(0), unknown24(0)
+{
+    unknown28 = 0;
+    objectList = 0;
+    objectType = 0xff;
+    unknown40 = -1;
+    unknown44 = -1;
+    unknown48 = -1;
+}
+#else
 LevelObject::LevelObject(int)
 {
     unknown4 = 0;
@@ -123,6 +137,7 @@ LevelObject::LevelObject(int)
     unknown44 = -1;
     unknown48 = -1;
 }
+#endif
 
 unsigned short LevelObject::GetMatID() const
 {
@@ -279,6 +294,10 @@ void LevelObject::showHighlight(int id)
         GS3DStuff::SetMaterialFlag(unknown20, irr::video::MaterialFlag2, true);
         GS3DStuff::SetMaterialFlag(unknown20, irr::video::MaterialFlag4, true);
         GS3DStuff::SetMaterialFlag(unknown20, irr::video::MaterialFlag16, true);
+#if defined(__APPLE__)
+        // iPad 1.0.0 (0x3bb14) also whitens the highlight's first colour.
+        GS3DStuff::SetColor(unknown20, irr::video::SColor(255, 255, 255, 255), GS3DStuff::Color0);
+#endif
         sceneNode->addChild(unknown20);
         unknown20->setVisible(true);
         unknown20->getAnimators().first->animator->getTimelineCtrl()->setLoop(true);
@@ -351,6 +370,10 @@ void LevelObject::Load(const Structs::GameObjectBasic& data, irr::collada::CColl
         s_nodePoolMinimumSize[objectType] = data.poolSize;
     }
     if (data.sceneName[0]) {
+#if defined(__APPLE__)
+        // iPad 1.0.0 (0x3c4dc): the scene name is kept in the string member.
+        unknown28String = data.sceneName;
+#endif
         if (data.nodeName[0]) {
             sceneNode = irr::collada::CColladaDatabase::constructNode(data.sceneName, data.nodeName, factory);
         } else if (unknown4 & 0x200) {

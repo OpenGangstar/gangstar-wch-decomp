@@ -19,6 +19,11 @@
 extern "C" double sqrt(double);
 
 namespace irr { namespace core {
+#if defined(__APPLE__)
+template<class T> class vector3d;
+// iPad keeps one weak out-of-line cross product (0x2f62c): other first, self second.
+template<class T> vector3d<T> crossProductOf(const vector3d<T>& other, const vector3d<T>& self) __attribute__((noinline));
+#endif
 // Observed three-component value type and nontrivial copy ABI.
 template<class T> class vector3d {
 public:
@@ -33,13 +38,21 @@ public:
     vector3d<T>& operator=(const vector3d<T>& other) { X=other.X; Y=other.Y; Z=other.Z; return *this; }
     vector3d<T>& operator+=(const vector3d<T>& other) { X+=other.X; Y+=other.Y; Z+=other.Z; return *this; }
     vector3d<T>& operator*=(T scalar) { X*=scalar; Y*=scalar; Z*=scalar; return *this; }
+#if defined(__APPLE__)
+    // iPad keeps Irrlicht's vector divide weak and out of line (0x2f928).
+    vector3d<T> operator/(T v) const __attribute__((noinline)) { T i=(T)1.0/v; return vector3d<T>(X * i, Y * i, Z * i); }
+#endif
     // Modified-fork/native-expression reconstruction of Irrlicht crossProduct.
     // Upstream 1.4.2 uses subtraction; retail preserves signed products plus adds.
     vector3d<T> crossProduct(const vector3d<T>& other) const
     {
+#if defined(__APPLE__)
+        return crossProductOf(other, *this);
+#else
         return vector3d<T>(-other.Y * Z + other.Z * Y,
                            -other.Z * X + Z * other.X,
                            Y * -other.X + other.Y * X);
+#endif
     }
     vector3d<T>& normalize() __attribute__((weak));
     T getLength() const { return (T) sqrt((double)(X*X + Y*Y + Z*Z)); }
@@ -58,6 +71,14 @@ public:
     void rotateXZBy(double degrees, const vector3d<T>& center) __attribute__((weak));
     void rotateYZBy(double degrees, const vector3d<T>& center) __attribute__((weak));
 };
+#if defined(__APPLE__)
+template<class T> vector3d<T> crossProductOf(const vector3d<T>& other, const vector3d<T>& self)
+{
+    return vector3d<T>(-other.Y * self.Z + other.Z * self.Y,
+                       -other.Z * self.X + self.Z * other.X,
+                       self.Y * -other.X + other.Y * self.X);
+}
+#endif
 template<class T> T lerp(const T&, const T&, float) __attribute__((weak));
 } }
 

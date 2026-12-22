@@ -33,6 +33,7 @@
 #include "../core/PlacementNew.h"
 #include "../app/ApplicationStorage.h"
 
+// STLport node types, also used directly by other units' local lists.
 namespace stlp_priv {
 struct _List_node_base {
     _List_node_base* _M_next;
@@ -43,6 +44,190 @@ template<> struct _List_node<long> : _List_node_base {
     long _M_data;
 };
 }
+
+#if defined(__APPLE__)
+// iPad 1.0.0 links Apple's libstdc++ (GCC 4.2): TouchIDList is its
+// std::list<long>, adapted from stl_list.h/list.tcc (Copyright (C) 2001-2006
+// Free Software Foundation, Inc., GPL with the runtime exception). The node
+// hook/transfer/swap and __throw_bad_alloc come from the system library; the
+// template members the iPad keeps out of line are noinline here.
+namespace std {
+struct _List_node_base {
+    _List_node_base* _M_next;
+    _List_node_base* _M_prev;
+    static void swap(_List_node_base& x, _List_node_base& y);
+    void transfer(_List_node_base* first, _List_node_base* last);
+    void hook(_List_node_base* position);
+};
+void __throw_bad_alloc() __attribute__((noreturn));
+}
+void* operator new(unsigned long size);
+void operator delete(void* pointer) throw();
+namespace touch_id_list_detail {
+typedef std::_List_node_base NodeBase;
+struct Node : NodeBase {
+    long _M_data;
+};
+// new_allocator<_List_node<long> >::allocate.
+struct Allocator {
+    __attribute__((noinline)) Node* allocate(unsigned long count, const void* = 0)
+    {
+        if (count > max_size())
+            std::__throw_bad_alloc();
+        return static_cast<Node*>(::operator new(count * sizeof(Node)));
+    }
+    unsigned long max_size() const { return static_cast<unsigned long>(-1) / sizeof(Node); }
+};
+struct ListImpl : Allocator {
+    NodeBase _M_node;
+    ListImpl() : Allocator(), _M_node() {}
+};
+struct Iterator {
+    NodeBase* _M_node;
+    Iterator() : _M_node() {}
+    explicit Iterator(NodeBase* node) : _M_node(node) {}
+    long& operator*() const { return static_cast<Node*>(_M_node)->_M_data; }
+    Iterator& operator++() { _M_node = _M_node->_M_next; return *this; }
+    bool operator==(const Iterator& other) const { return _M_node == other._M_node; }
+    bool operator!=(const Iterator& other) const { return _M_node != other._M_node; }
+};
+struct ConstIterator {
+    const NodeBase* _M_node;
+    ConstIterator() : _M_node() {}
+    explicit ConstIterator(const NodeBase* node) : _M_node(node) {}
+    ConstIterator(const Iterator& other) : _M_node(other._M_node) {}
+    const long& operator*() const { return static_cast<const Node*>(_M_node)->_M_data; }
+    ConstIterator& operator++() { _M_node = _M_node->_M_next; return *this; }
+    bool operator==(const ConstIterator& other) const { return _M_node == other._M_node; }
+    bool operator!=(const ConstIterator& other) const { return _M_node != other._M_node; }
+};
+// _List_base<long>: owns the sentinel and frees the nodes.
+struct ListBase {
+    typedef touch_id_list_detail::NodeBase NodeBase;
+    typedef touch_id_list_detail::Node Node;
+
+    ListImpl _M_impl;
+
+    ListBase() : _M_impl() { _M_init(); }
+    ~ListBase() { _M_clear(); }
+    void _M_init()
+    {
+        _M_impl._M_node._M_next = &_M_impl._M_node;
+        _M_impl._M_node._M_prev = &_M_impl._M_node;
+    }
+    __attribute__((noinline)) void _M_clear()
+    {
+        Node* current = static_cast<Node*>(_M_impl._M_node._M_next);
+        while (current != &_M_impl._M_node) {
+            Node* node = current;
+            current = static_cast<Node*>(current->_M_next);
+            ::operator delete(node);
+        }
+    }
+};
+}
+struct TouchIDList : touch_id_list_detail::ListBase {
+    typedef touch_id_list_detail::Iterator iterator;
+    typedef touch_id_list_detail::ConstIterator const_iterator;
+
+    TouchIDList() {}
+    TouchIDList(const TouchIDList& other) : touch_id_list_detail::ListBase()
+    {
+        for (const_iterator current = other.begin(); current != other.end(); ++current)
+            push_back(*current);
+    }
+
+    iterator begin() { return iterator(_M_impl._M_node._M_next); }
+    const_iterator begin() const { return const_iterator(_M_impl._M_node._M_next); }
+    iterator end() { return iterator(&_M_impl._M_node); }
+    const_iterator end() const { return const_iterator(&_M_impl._M_node); }
+    bool empty() const { return _M_impl._M_node._M_next == &_M_impl._M_node; }
+    unsigned int size() const
+    {
+        unsigned int count = 0;
+        for (const_iterator current = begin(); current != end(); ++current)
+            ++count;
+        return count;
+    }
+    void swap(TouchIDList& other) { NodeBase::swap(_M_impl._M_node, other._M_impl._M_node); }
+
+    __attribute__((noinline)) void push_back(const long& value) { _M_insert(end(), value); }
+
+    __attribute__((noinline)) void splice(iterator position, TouchIDList&, iterator i)
+    {
+        iterator j = i;
+        ++j;
+        if (position == i || position == j)
+            return;
+        _M_transfer(position, i, j);
+    }
+
+    __attribute__((noinline)) void merge(TouchIDList& other)
+    {
+        if (this != &other) {
+            iterator first1 = begin();
+            iterator last1 = end();
+            iterator first2 = other.begin();
+            iterator last2 = other.end();
+            while (first1 != last1 && first2 != last2)
+                if (*first2 < *first1) {
+                    iterator next = first2;
+                    _M_transfer(first1, first2, ++next);
+                    first2 = next;
+                } else
+                    ++first1;
+            if (first2 != last2)
+                _M_transfer(last1, first2, last2);
+        }
+    }
+
+    __attribute__((noinline)) void sort()
+    {
+        // Do nothing if the list has length 0 or 1.
+        if (_M_impl._M_node._M_next != &_M_impl._M_node &&
+            _M_impl._M_node._M_next->_M_next != &_M_impl._M_node) {
+            TouchIDList carry;
+            TouchIDList tmp[64];
+            TouchIDList* fill = &tmp[0];
+            TouchIDList* counter;
+            do {
+                carry.splice(carry.begin(), *this, begin());
+                for (counter = &tmp[0]; counter != fill && !counter->empty(); ++counter) {
+                    counter->merge(carry);
+                    carry.swap(*counter);
+                }
+                carry.swap(*counter);
+                if (counter == fill)
+                    ++fill;
+            } while (!empty());
+            for (counter = &tmp[1]; counter != fill; ++counter)
+                counter->merge(*(counter - 1));
+            swap(*(fill - 1));
+        }
+    }
+
+private:
+    Node* _M_create_node(const long& value)
+    {
+        Node* node = _M_impl.allocate(1);
+        // The library's placement new is throw(): it tests the address.
+        long* data = &node->_M_data;
+        if (data != 0)
+            *data = value;
+        return node;
+    }
+    void _M_insert(iterator position, const long& value)
+    {
+        Node* node = _M_create_node(value);
+        node->hook(position._M_node);
+    }
+    void _M_transfer(iterator position, iterator first, iterator last)
+    {
+        position._M_node->transfer(first._M_node, last._M_node);
+    }
+    TouchIDList& operator=(const TouchIDList&);
+};
+#else
 namespace std {
 template<> stlp_priv::_List_node<long>* allocator<stlp_priv::_List_node<long> >::allocate(unsigned int, const void*) __attribute__((weak));
 }
@@ -150,4 +335,5 @@ typedef char TouchListExtent[sizeof(TouchIDList) == 8 ? 1 : -1];
 typedef char TouchListLessExtent[sizeof(std::less<long>) == 1 ? 1 : -1];
 typedef char TouchListSentinelOffset[__builtin_offsetof(touch_id_list_detail::AllocProxy, _M_data) == 0 ? 1 : -1];
 typedef char TouchListValueOffset[__builtin_offsetof(stlp_priv::_List_node<long>, _M_data) == 8 ? 1 : -1];
+#endif
 #endif

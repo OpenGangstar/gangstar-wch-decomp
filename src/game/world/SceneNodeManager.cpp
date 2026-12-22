@@ -45,11 +45,13 @@ template<class A> inline irr::core::string<char, A>::string(const char* source)
     _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(this, source);
 }
 
+#if !defined(__APPLE__)
 template<class A> inline irr::core::string<char, A>::~string()
 {
     if (!reference && array && inlineBuffer != array)
         ::operator delete(array);
 }
+#endif
 
 struct SceneNodeManager::Pool {
     Pool(const char* name, irr::collada::CColladaFactory* factory, int size);

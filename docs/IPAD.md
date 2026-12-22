@@ -624,6 +624,79 @@ opcodes up to 122) and `ScriptManager::update`.
 **Catalogue mispairings** found this wave (Vehicle getters, CarSounds,
 Preferences and Menus structors, Trail) are listed in the wave reports.
 
+## Fifth matching wave (2026-12-23)
+
+This wave builds from shared source the iPad's out-of-line helpers, its
+libstdc++ containers and its new members.
+
+**Weak math helpers** (`Vector3.h`):
+- the vector cross product (0x2f62c) and `vector3d::operator/` (0x2f928)
+  are weak out-of-line functions on the iPad;
+- every `crossProduct` caller now calls 0x2f62c, as retail does.
+
+**libstdc++ containers.** The iPad's containers are GNU libstdc++, not
+STLport. Two are now local definitions with out-of-line members:
+- `StateMachine.h`: the state vector's `size`, `back`, `push_back` and
+  `_M_insert_aux`;
+- `TouchIDListSupport.h`: the touch list, a `std::list<long>`. The node
+  `hook`, `transfer` and `swap` functions are imported from the system
+  library, as in retail.
+
+**New iPad members:**
+- `TouchScreenBase::getPreviousTouchPoint`, the out-of-line
+  `regionContainsPoint`, and the 1024x768 coordinate conversion;
+- `AnalogStick`'s overrides of HudElement slots 17-19;
+- the out-of-line camera transition `begin` (0x64720);
+- `ObservedString`'s default constructor (0x3e92c) and
+  `operator=(const char*)` (0x2b00);
+- `ServiceWeaponShop`'s availability helpers (`GetEntryIndex`,
+  `UpdateAvailability`).
+
+**Bodies:**
+- Vehicle: `collision` and `shoot`;
+- PhysicAttributes: `Init`, `GetHeight`;
+- PlayerTest: `orientTowards`, `photo`, `updateAnim` and its structors;
+- StateMachine: `update`, `draw`, `_switchState`, `popState`;
+- CameraManager: `enterMode`, `goToSide`, `goBehind`;
+- the remaining menu `Notify` and `GotFocus` handlers;
+- AchievementManager: `recordDeath`, `evaluateRule`;
+- LevelObject: the constructor, `Load`, `showHighlight`.
+
+`Script::executeCommand` now has a full iPad copy:
+- opcodes below 22 stay; 22 to 42 move up 1; 43 and up move up 5;
+- the copy is 15,996 bytes against retail's 15,888;
+- the remaining gaps are per-case layout and register allocation, listed in
+  the wave report.
+
+| | After wave 4 | After wave 5 |
+| --- | ---: | ---: |
+| Game functions matched | 1,506 (23.57%) | 1,575 (129,972 bytes, 26.22%) |
+| Data matched | 9,034 bytes | 9,481 bytes |
+
+Android is unchanged: the full gate gives 5,700 OK. A third
+reuse/catalogue pass leaves both tables unchanged: they reach a fixed
+point.
+
+**Still open:**
+
+*Calls to unnamed iPad helpers.* These sites declare the helpers as
+`extern` placeholders, so they stay unverified until the helpers are named:
+- the Objective-C wrappers 0x210b8 and 0x210f4;
+- the armour setter 0x609b8;
+- the Weapon flag setters 0x803a8, 0x803c8 and 0x803e8. They need
+  `Weapon.h`'s +0x74 word split into two bools.
+
+*Out-of-line helpers still needed:*
+- the `PhysicsBodyData` and `b2BodyDef` constructors;
+- `array::clear` and `~array`;
+- the packed `SColor(u32)` constructor (0x20510);
+- `CControlManager::unknown4ccfc`.
+
+*Register-allocation gaps* where a single swap remains:
+- `BlockingTutorial::Notify`;
+- `CopController::switchState`;
+- `AnalogStick::processTouchRelease`.
+
 ## Phases still to do
 
 5. **Source layout.** Darwin-correct shared headers, plus iPad translation

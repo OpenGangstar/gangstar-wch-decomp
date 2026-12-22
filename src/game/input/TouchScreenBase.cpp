@@ -31,6 +31,27 @@ void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const ch
 
 void TouchScreenBase::ConvertCoord(Point2D<short>& point)
 {
+#if defined(__APPLE__)
+    // iPad screen: 1024 x 768.
+    switch (GS3DStuff::s_orientation) {
+    case 3: {
+        const short x = point.x;
+        point.x = point.y;
+        point.y = 768 - x;
+        break;
+    }
+    case 2:
+        point.x = 1024 - point.x;
+        point.y = 768 - point.y;
+        break;
+    case 1: {
+        const short x = point.x;
+        point.x = 1024 - point.y;
+        point.y = x;
+        break;
+    }
+    }
+#else
     switch (GS3DStuff::s_orientation) {
     case 1: {
         const short x = point.x;
@@ -49,6 +70,7 @@ void TouchScreenBase::ConvertCoord(Point2D<short>& point)
         point.y = 320 - point.y;
         break;
     }
+#endif
 }
 
 TouchScreenBase::TouchScreenBase()
@@ -93,7 +115,11 @@ void TouchScreenBase::touchCancelled(const Point2D<short>&, long id)
         --slotCount;
 }
 
+#if defined(__APPLE__)
+const double TouchScreenBase::CLEAN_UP_DELAY = 0.3;
+#else
 const double TouchScreenBase::CLEAN_UP_DELAY = 0.5;
+#endif
 
 void TouchScreenBase::update(double elapsed)
 {
@@ -131,12 +157,26 @@ void TouchScreenBase::touchMoved(const Point2D<short>& point, long id)
     const int currentY = slot.current.y;
     const int dx = firstX - currentX;
     const int dy = firstY - currentY;
+#if defined(__APPLE__)
+    // iPad 1.0.0 also records the vertical direction.
+    if (dx * dx + dy * dy >= 144 && slot.swipeDirection == 0) {
+        if (firstX < currentX)
+            slot.swipeDirection = 4;
+        else
+            slot.swipeDirection = 2;
+        if (slot.first.y < slot.current.y)
+            slot.swipeDirection |= 16;
+        else
+            slot.swipeDirection |= 8;
+    }
+#else
     if (dx * dx + dy * dy >= 144 && slot.swipeDirection == 0) {
         if (firstX < currentX)
             slot.swipeDirection = 2;
         else
             slot.swipeDirection = 1;
     }
+#endif
 }
 
 void TouchScreenBase::_trace(const char*) const
@@ -156,6 +196,15 @@ Point2D<short>* TouchScreenBase::getFirstTouchPoint(long id)
         return &points[id].first;
     return 0;
 }
+
+#if defined(__APPLE__)
+Point2D<short>* TouchScreenBase::getPreviousTouchPoint(long id)
+{
+    if (points[id].active && points[id].hasPoints)
+        return &points[id].previous;
+    return 0;
+}
+#endif
 
 int TouchScreenBase::getNumPoints(long id) const
 {
@@ -184,6 +233,10 @@ long TouchScreenBase::getID(long externalId)
     }
 
     // A new external ID requires a free touch slot.
+#if defined(__APPLE__)
+    // The iPad checks that one was found.
+    if (static_cast<unsigned long>(freeSlot) < 8)
+#endif
     points[freeSlot].externalId = externalId;
     return freeSlot;
 }
@@ -237,6 +290,23 @@ static void __tcf_0()
 
 template struct Rct<short>;
 
+#if defined(__APPLE__)
+// The iPad tests a float copy of the point with an out-of-line
+// Irrlicht-style rect::isPointInside (0x285e4).
+static bool __attribute__((noinline)) regionContainsPoint(const irr::core::rect<float>& region,
+                                                         const irr::core::position2d<float>& pos)
+{
+    return region.UpperLeftCorner.X <= pos.X && region.UpperLeftCorner.Y <= pos.Y &&
+           region.LowerRightCorner.X >= pos.X && region.LowerRightCorner.Y >= pos.Y;
+}
+
+static inline bool __attribute__((always_inline)) containsTouchPoint(const irr::core::rect<float>& region,
+                                                                    const Point2D<short>& point)
+{
+    return regionContainsPoint(region, irr::core::position2d<float>(point.x, point.y));
+}
+
+#else
 static inline bool containsTouchPoint(const irr::core::rect<float>& region,
                                       const Point2D<short>& point)
 {
@@ -254,6 +324,7 @@ static inline bool containsTouchPoint(const irr::core::rect<float>& region,
     const float bottom = region.LowerRightCorner.Y;
     return y <= bottom;
 }
+#endif
 
 long TouchScreenBase::getTouchIDInitiatedInRegion(const irr::core::rect<float>& region) const
 {
@@ -327,6 +398,20 @@ static void _GLOBAL__I__ZN15TouchScreenBase14CLEAN_UP_DELAYE()
 
 Point2D<short> TouchScreenBase::getTouchDisplacement(long id) const
 {
+#if defined(__APPLE__)
+    // The iPad shares one empty-result return.
+    if (points[id].active && points[id].hasPoints) {
+        const Point2D<short>& first = points[id].first;
+        const Point2D<short>& current = points[id].current;
+        const short currentX = current.x;
+        if (first.x == currentX && current.y == first.y)
+            return Point2D<short>();
+
+        const Point2D<short>& previous = points[id].previous;
+        return Point2D<short>(currentX - previous.x, current.y - previous.y);
+    }
+    return Point2D<short>();
+#else
     if (!points[id].active || !points[id].hasPoints)
         return Point2D<short>();
 
@@ -338,6 +423,7 @@ Point2D<short> TouchScreenBase::getTouchDisplacement(long id) const
 
     const Point2D<short>& previous = points[id].previous;
     return Point2D<short>(currentX - previous.x, current.y - previous.y);
+#endif
 }
 
 static const char beginMessage[] = "Finger pression detected";
@@ -358,7 +444,12 @@ void TouchScreenBase::touchBegan(const Point2D<short>& point, long id)
 
     slot.previous = slot.current;
     slot.current = point;
+#if defined(__APPLE__)
+    slot.hasPoints = true;
+    slot.active = true;
+#else
     slot.active = true;
     slot.hasPoints = true;
+#endif
     slot.lastTouchTime = currentTime;
 }

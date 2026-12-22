@@ -2,6 +2,9 @@
 #define WCH_SCRIPTING_SCRIPT_MANAGER_H
 
 #include "../characters/PlayerTest.h"
+#if defined(__APPLE__)
+#include "../core/Color.h"
+#endif
 namespace std {
 template<class T> class allocator;
 template<class T, class Alloc> class vector;
@@ -127,6 +130,14 @@ public:
     static int s_fadeIntensity;
     static PlayerTest* s_playerTest;
     static LevelObject* s_me;
+#if defined(__APPLE__)
+    // iPad only: the screen tint that script opcodes 44 and 45 start and
+    // update draws (state 1 fades in, -1 fades out).
+    static int s_tintTime;
+    static int s_tintState;
+    static int s_tintDuration;
+    static irr::video::SColor s_tintColor;
+#endif
 };
 
 #endif

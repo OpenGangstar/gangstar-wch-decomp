@@ -60,6 +60,11 @@ extern const char billboard[] __attribute__((visibility("hidden")));
 
 extern "C" float __aeabi_fmul(float, float) __attribute__((const));
 extern "C" float __aeabi_fadd(float, float) __attribute__((const));
+#if defined(__APPLE__)
+// iPad has hardware floats: the Android soft-float helper calls are plain operators.
+#define __aeabi_fmul(a, b) ((a) * (b))
+#define __aeabi_fadd(a, b) ((a) + (b))
+#endif
 extern "C" int puts(const char*);
 void aTransitionCallback(irr::scene::ITimelineController*, void*);
 
@@ -1893,6 +1898,16 @@ void Vehicle::shoot()
             }
         }
         if (target) {
+#if defined(__APPLE__)
+            // iPad: all three draws first, then one offset vector scaled and aimed.
+            const int rx = lrand48();
+            const int ry = lrand48();
+            const int rz = lrand48();
+            irr::core::vector3d<float> offset((float(rx % 100) - 50.0f) / 50.0f, (float(ry % 100) - 50.0f) / 50.0f, (float(rz % 100) - 50.0f) / 50.0f);
+            const irr::core::vector3d<float>& targetPosition = target->GetPosition();
+            const float deviation = 200.0f - float(shooter->unknown252 * 2);
+            shotDirection = offset * deviation + targetPosition - source;
+#else
             float x = (float(lrand48() % 100) - 50.0f) / 50.0f;
             float y = (float(lrand48() % 100) - 50.0f) / 50.0f;
             float z = float(lrand48() % 100) - 50.0f;
@@ -1913,6 +1928,7 @@ void Vehicle::shoot()
             targetZ = z * deviation + targetZ;
             sourceY = y - sourceY;
             shotDirection = irr::core::vector3d<float>(x, sourceY, targetZ) - irr::core::vector3d<float>(sourceX, 0.0f, source.Z);
+#endif
             if (LevelObject::s_type[target->getObjectType()] == 3)
                 shotDirection.Z += 100.0f;
             shotDirection.normalize();
@@ -1945,7 +1961,9 @@ void Vehicle::shoot()
     unsigned int storage[sizeof(EvPlayer) / sizeof(unsigned int)];
     EvPlayer* event = new (storage) EvPlayer(2);
     events->raise(*event);
-    _ZN8EvPlayerD1Ev(event);
+#if !defined(__APPLE__)
+    _ZN8EvPlayerD1Ev(event); // iPad: the event's trivial destructor emits nothing
+#endif
     if (weapon->getClip() <= 0 && application->GetWeaponManager()->getAmmo(weapon->getAmmoType(), PlayerTest::AnyContext) > 0)
         weapon->reload(false);
 }
@@ -3885,6 +3903,79 @@ void Vehicle::explode()
 }
 #endif
 
+#if defined(__APPLE__)
+// iPad: divides through the out-of-line vector divide, clamps the visual
+// weights through setters and plays the impact through unknown316fc.
+void Vehicle::collision(irr::core::vector3d<float> impact, int type)
+{
+    using irr::core::vector3d;
+    using irr::core::clamp;
+    flags344 |= 0x20000u;
+    unknown511 = 0;
+    if (type == -1) {
+        if (flags344 & 0x80000u)
+            flags344 &= ~0x80000u;
+        else {
+            const vector3d<float>& previousFront = GetFront();
+            init372 = previousFront.X;
+            init376 = previousFront.Y;
+            init380 = previousFront.Z;
+            flags344 |= 0x80000u;
+        }
+    }
+    float impactSpeed = impact.getLength() / 1000.0f * 3600.0f;
+    unknown128 = impactSpeed;
+    if (impactSpeed > 10.0f) {
+    float amount = unknown912 * (impactSpeed / 100.0f);
+    vector3d<float> front = GetFront();
+    float frontDot = front.dotProduct(impact / impactSpeed);
+    int damage;
+    if (type == 5 || type == 8)
+        damage = static_cast<int>(amount * 0.0f);
+    else {
+        if (repairVisualState) {
+            if (frontDot >= 0.0f)
+                repairVisualState->setValue12(amount + repairVisualState->block->value12);
+            else
+                repairVisualState->setValue20(amount + repairVisualState->block->value20);
+        }
+        damage = static_cast<int>(amount * 90.0f);
+    }
+    health -= damage;
+    if (!(static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle() == this ||
+        (flags344 & 0x1000u) || unknown240 == 6))
+        unknown511 |= 1;
+    else
+        AchievementManager::s_achievementManager->recordDamage(damage);
+    if (type != 5 && type != 8 && unknown506 && unknown507 && unknown508 && unknown509) {
+        vector3d<float> right = GetRight();
+        float rightDot = right.dotProduct(impact / impactSpeed);
+        init732 += clamp((rightDot - frontDot) * impactSpeed * 30.0f, 0.0f, 700.0f);
+        init736 += clamp((-frontDot - rightDot) * impactSpeed * 30.0f, 0.0f, 700.0f);
+        init740 += clamp((frontDot + rightDot) * impactSpeed * 30.0f, 0.0f, 700.0f);
+        init744 += clamp((frontDot - rightDot) * impactSpeed * 30.0f, 0.0f, 700.0f);
+        unknown506 = false;
+        unknown507 = false;
+        unknown508 = false;
+        unknown509 = false;
+    }
+    if (!(GetSpeed() > 10.0f))
+        return;
+    int sound;
+    if (type == 5 || type == 8) {
+        unknown511 |= 2;
+        sound = s_smallImpactSounds[lrand48() % 3];
+    } else if (impactSpeed > 60.0f)
+        sound = s_hardImpactSounds[lrand48() % 3];
+    else if (impactSpeed > 30.0f)
+        sound = s_mediumImpactSounds[lrand48() % 3];
+    else
+        sound = s_smallImpactSounds[lrand48() % 3];
+    if (static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle() == this || type == 8)
+        SoundManager::getInstance()->unknown316fc(sound, false, 0, true);
+    }
+}
+#else
 void Vehicle::collision(irr::core::vector3d<float> impact, int type)
 {
     using irr::core::vector3d;
@@ -3982,6 +4073,7 @@ void Vehicle::collision(irr::core::vector3d<float> impact, int type)
         sounds->unknown140 = false;
     }
 }
+#endif
 
 #include "../characters/PhysicInfo.h"
 #include "../meta/Achievements.h"

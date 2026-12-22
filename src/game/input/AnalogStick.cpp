@@ -34,6 +34,44 @@ void AnalogStick::switchMode(Mode value)
     mode = value;
 }
 
+#if defined(__APPLE__)
+void AnalogStick::unknown56820()
+{
+    if (ipadUnknown105) {
+        const float dx = ipadUnknown108, dy = ipadUnknown112;
+        touchRegion.coordinates[0] += dx;
+        touchRegion.coordinates[1] += dy;
+        touchRegion.coordinates[2] += dx;
+        touchRegion.coordinates[3] += dy;
+        ipadUnknown108 = 0.0f;
+        ipadUnknown112 = 0.0f;
+    }
+}
+
+void AnalogStick::unknown564c8()
+{
+    HudElement::unknown564c8();
+    reset();
+    ipadUnknown64 = ipadUnknown72;
+    ipadUnknown68 = ipadUnknown76;
+}
+
+void AnalogStick::unknown56554(float dx, float dy)
+{
+    if (ipadUnknown105) {
+        ipadUnknown64 += dx;
+        ipadUnknown68 += dy;
+        // HudElement::unknown56554, inlined.
+        irr::core::position2d<float> p(unknown32 + dx, unknown36 + dy);
+        unknown32 = p.X;
+        unknown36 = p.Y;
+        ipadUnknown108 += dx;
+        ipadUnknown112 += dy;
+        unknown564b4();
+    }
+}
+#endif
+
 void AnalogStick::reset()
 {
     flags &= ~2u;
@@ -74,8 +112,15 @@ void AnalogStick::draw2d() const
         setHudColor(colors[3],128,255);
         ASprite::s_global_color = colors;
     }
+#if defined(__APPLE__)
+    // The iPad draws at the element origin, lifted by ipadUnknown84.
+    sprite->PaintFrame(frame,static_cast<int>(unknown32),static_cast<int>(unknown36 + ipadUnknown84),0);
+    sprite->PaintFrame(stickFrame,static_cast<int>(displacementY + unknown32),
+                       static_cast<int>(unknown36 + magnitude + ipadUnknown84),0);
+#else
     sprite->PaintFrame(frame,0,0,0);
     sprite->PaintFrame(stickFrame,static_cast<int>(displacementY),static_cast<int>(magnitude),0);
+#endif
     ASprite::s_global_color = 0;
 }
 
@@ -139,6 +184,124 @@ extern "C" float sqrtf(float);
 extern "C" float atan2f(float, float);
 extern "C" int printf(const char* format, ...);
 
+#if defined(__APPLE__)
+extern "C" double sqrt(double);
+extern "C" double atan2(double, double);
+
+void AnalogStick::processTouch(long id)
+{
+    if (!(flags & 1u))
+        return;
+
+    TouchScreenBase* screen = Application::GetInstance()->GetTouchScreen();
+    const Point2D<short>* current = screen->getTouchPoint(id);
+    if (!current) {
+        printf("AnalogStick::processTouch: received invalid touchID: %i\n", static_cast<int>(id));
+        return;
+    }
+
+    Point2D<short> delta = screen->getTouchDisplacement(id);
+    if (!(flags & 2u)) {
+        if ((delta.x < 0 ? -delta.x : delta.x) > 1 && (delta.y < 0 ? -delta.y : delta.y) > 1)
+            return;
+        if (delta.x == 0 && delta.y == 0)
+            return;
+    }
+
+    const Point2D<short>* first = screen->getFirstTouchPoint(id);
+    if (!first)
+        first = current;
+    const float positionY = static_cast<float>(current->y - first->x) + WCH_STICK_ORIGIN_Y;
+    drawPositionX = WCH_STICK_ORIGIN_X + static_cast<float>(current->x - first->x);
+    drawPositionY = positionY;
+
+    int dy = first->y - current->y;
+    int dx = current->x - first->x;
+    if (mode == Mode0)
+        dy = 0;
+    else if (mode == Mode1)
+        dx = 0;
+    releasedHorizontal = dx > 0;
+    releasedVertical = dy > 0;
+    if (dx == 0 && dy == 0)
+        return;
+
+    float offsetX;
+    if (dy == 0 && dx != 0) {
+        const int length = dx < 0 ? -dx : dx;
+        const int radius = stickRadius;
+        if (length > radius) {
+            const float sign = releasedHorizontal ? 1.0f : -1.0f;
+            displacementX = 1.0f;
+            dx = static_cast<int>(sign * static_cast<float>(radius));
+            offsetX = static_cast<float>(dx);
+        } else {
+            offsetX = static_cast<float>(dx);
+            const float extent = static_cast<float>(radius);
+            const float fraction = offsetX / extent;
+            displacementX = fraction > 0.0f ? fraction : -offsetX / extent;
+        }
+        displacement = dx <= 0 ? 1.5707964f : -1.5707964f;
+    } else if (dx == 0 && dy != 0) {
+        const int length = dy < 0 ? -dy : dy;
+        const int radius = stickRadius;
+        if (length > radius) {
+            const float sign = releasedVertical ? 1.0f : -1.0f;
+            displacementX = 1.0f;
+            dy = static_cast<int>(sign * static_cast<float>(radius));
+        } else {
+            const float offset = static_cast<float>(dy);
+            const float extent = static_cast<float>(radius);
+            const float fraction = offset / extent;
+            displacementX = fraction > 0.0f ? fraction : -offset / extent;
+        }
+        offsetX = static_cast<float>(dx);
+        displacement = dy > 0 ? 0.0f : 3.1415927f;
+    } else {
+        const float radius = static_cast<float>(stickRadius);
+        offsetX = static_cast<float>(dx);
+        float offsetY = static_cast<float>(dy);
+        // The iPad's sqrt and atan2 are the double functions.
+        const float length = static_cast<float>(sqrt(static_cast<double>(offsetX) * offsetX +
+                                                     static_cast<double>(offsetY) * offsetY));
+        if (radius < length) {
+            const float scale = radius / length;
+            displacementX = 1.0f;
+            dy = static_cast<int>(offsetY * scale);
+            dx = static_cast<int>(offsetX * scale);
+            offsetX = static_cast<float>(dx);
+            offsetY = static_cast<float>(dy);
+        } else {
+            displacementX = length / radius;
+        }
+        displacement = -static_cast<float>(atan2(offsetX, offsetY));
+    }
+
+    if (!ipadUnknown105) {
+        unsigned int horizontalStorage[sizeof(EvLeftRightStickMove) / sizeof(unsigned int)];
+        unsigned int verticalStorage[sizeof(EvUpDownStickMove) / sizeof(unsigned int)];
+        unsigned int stickStorage[sizeof(EvStickMove) / sizeof(unsigned int)];
+        // The iPad never destroys these events (trivial storage reuse).
+        if (mode == Mode0) {
+            EventManager* events = Application::GetInstance()->GetEventManager();
+            EvLeftRightStickMove* event = new (horizontalStorage) EvLeftRightStickMove(releasedHorizontal, displacementX);
+            events->raise(*event);
+        } else if (mode == Mode1) {
+            EventManager* events = Application::GetInstance()->GetEventManager();
+            EvUpDownStickMove* event = new (verticalStorage) EvUpDownStickMove(releasedVertical, displacementX);
+            events->raise(*event);
+        } else {
+            EventManager* events = Application::GetInstance()->GetEventManager();
+            EvStickMove* event = new (stickStorage) EvStickMove(displacement, displacementX);
+            events->raise(*event);
+        }
+    }
+    displacementY = offsetX;
+    magnitude = static_cast<float>(-dy);
+    unknown56554(current->x - ipadUnknown64, current->y - ipadUnknown68);
+    flags |= 2u;
+}
+#else
 void AnalogStick::processTouch(long id)
 {
     if (!(flags & 1u))
@@ -316,11 +479,43 @@ horizontalTest:
         goto horizontalInside;
     }
 }
+#endif
 
 extern "C" void _ZN15EvStickReleasedD1Ev(void*) __attribute__((weak));
 extern "C" void _ZN24EvLeftRightStickReleasedD1Ev(void*) __attribute__((weak));
 extern "C" void _ZN21EvUpDownStickReleasedD1Ev(void*) __attribute__((weak));
 
+#if defined(__APPLE__)
+void AnalogStick::processTouchRelease()
+{
+    if (!(flags & 1u))
+        return;
+
+    unsigned int horizontalStorage[sizeof(EvLeftRightStickReleased) / sizeof(unsigned int)];
+    unsigned int verticalStorage[sizeof(EvUpDownStickReleased) / sizeof(unsigned int)];
+    unsigned int stickStorage[sizeof(EvStickReleased) / sizeof(unsigned int)];
+    if (flags & 2u) {
+        // The iPad never destroys these events (trivial storage reuse).
+        if (mode == Mode0) {
+            EventManager* events = Application::GetInstance()->GetEventManager();
+            EvLeftRightStickReleased* event = new (horizontalStorage) EvLeftRightStickReleased(releasedHorizontal, displacementX);
+            events->raise(*event);
+        } else if (mode == Mode1) {
+            EventManager* events = Application::GetInstance()->GetEventManager();
+            EvUpDownStickReleased* event = new (verticalStorage) EvUpDownStickReleased(releasedVertical, displacementX);
+            events->raise(*event);
+        } else {
+            EventManager* events = Application::GetInstance()->GetEventManager();
+            EvStickReleased* event = new (stickStorage) EvStickReleased(displacement, displacementX);
+            events->raise(*event);
+        }
+    }
+    displacementY = 0.0f;
+    magnitude = 0.0f;
+    flags &= ~2u;
+    unknown56820();
+}
+#else
 void AnalogStick::processTouchRelease()
 {
     if (!(flags & 1u))
@@ -351,6 +546,7 @@ void AnalogStick::processTouchRelease()
     magnitude = 0.0f;
     flags &= ~2u;
 }
+#endif
 
 // Second access paths to the frame-module origin and module width. The
 // constructor reads the base origin and width again for the right edge;
@@ -372,6 +568,62 @@ struct ModuleExtent {
 };
 }
 
+#if defined(__APPLE__)
+namespace {
+// The iPad reads sprite records unaligned: its ASprite structures are packed.
+struct __attribute__((packed)) PackedFrame {
+    unsigned char unknown0[20];
+    short firstModule;
+};
+struct __attribute__((packed)) PackedFrameModule {
+    unsigned short module;
+    short x;
+    short y;
+};
+struct __attribute__((packed)) PackedModule {
+    unsigned char unknown0[6];
+    short width;
+    short height;
+};
+}
+
+AnalogStick::AnalogStick(ASprite* image, int baseFrame, int handleFrame)
+    : HudElement(image, baseFrame, true), displacement(0.0f), releasedHorizontal(false), releasedVertical(false),
+      displacementX(0.0f), displacementY(0.0f), magnitude(0.0f),
+      drawPositionX(0.0f), drawPositionY(0.0f), mode(Mode2), stickFrame(handleFrame)
+{
+    const PackedFrame* base = reinterpret_cast<const PackedFrame*>(sprite->GetFrame(frame));
+    const PackedFrameModule* basePart =
+        reinterpret_cast<const PackedFrameModule*>(sprite->GetFModule(base->firstModule));
+    const PackedModule* baseModule = reinterpret_cast<const PackedModule*>(sprite->GetModule(basePart->module));
+    const float left = basePart->x - 70 + baseModule->width / 2;
+    const float top = basePart->y - 70 + baseModule->height / 2;
+    touchRegion.coordinates[0] = left;
+    touchRegion.coordinates[2] = left + 140.0f;
+    touchRegion.coordinates[1] = top;
+    touchRegion.coordinates[3] = top + 140.0f;
+
+    const PackedFrame* handle = reinterpret_cast<const PackedFrame*>(sprite->GetFrame(stickFrame));
+    const PackedFrameModule* handlePart =
+        reinterpret_cast<const PackedFrameModule*>(sprite->GetFModule(handle->firstModule));
+    displacementY = 0.0f;
+    magnitude = 0.0f;
+    const PackedModule* handleModule = reinterpret_cast<const PackedModule*>(sprite->GetModule(handlePart->module));
+    const float restY = handlePart->y + (handleModule->height >> 1);
+    const float restX = handlePart->x + (handleModule->width >> 1);
+    ipadUnknown68 = restY;
+    ipadUnknown64 = restX;
+    ipadUnknown72 = restX;
+    ipadUnknown76 = restY;
+    stickRadius = static_cast<int>(static_cast<float>((baseModule->width >> 1) - (handleModule->width >> 1)) + 30.0f);
+    ipadUnknown40.coordinates[0] = touchRegion.coordinates[0];
+    ipadUnknown40.coordinates[1] = touchRegion.coordinates[1];
+    ipadUnknown40.coordinates[2] = touchRegion.coordinates[2];
+    ipadUnknown40.coordinates[3] = touchRegion.coordinates[3];
+    ipadUnknown56 = unknown32;
+    ipadUnknown60 = unknown36;
+}
+#else
 AnalogStick::AnalogStick(ASprite* image, int baseFrame, int handleFrame)
     : HudElement(image, baseFrame, true), displacement(0.0f), releasedHorizontal(false), releasedVertical(false),
 #if defined(__APPLE__)
@@ -408,3 +660,4 @@ AnalogStick::AnalogStick(ASprite* image, int baseFrame, int handleFrame)
     WCH_STICK_ORIGIN_Y = centerY;
     stickRadius = static_cast<int>(static_cast<float>((baseModule->width >> 1) - (handleModule->width >> 1)) + 30.0f);
 }
+#endif

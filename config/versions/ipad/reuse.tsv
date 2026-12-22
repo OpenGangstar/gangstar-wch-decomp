@@ -10,6 +10,8 @@ _ZN3irr4core10quaternion3setEfff	-	0	callee	0x00031614	solve	placed by the calls
 _ZN3irr4core10quaternion9normalizeEv	-	0	callee	0x00030dc4	solve	placed by the calls of solved callers; no compiled body
 _ZN3irr4core10quaternionaSERKNS0_8CMatrix4IfEE	-	0	callee	0x00030e50	solve	placed by the calls of solved callers; no compiled body
 _ZN3irr4core10quaternionmLERKS1_	-	0	callee	0x0007bb74	solve	placed by the calls of solved callers; no compiled body
+_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE5clearEv	-	0	callee	0x00038808	solve	placed by the calls of solved callers; no compiled body
+_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev	-	0	callee	0x00038838	solve	placed by the calls of solved callers; no compiled body
 _ZN3irr4core8CMatrix4IfEC1ERKS2_NS2_12eConstructorE	-	0	callee	0x00025e7c	solve	placed by the calls of solved callers; no compiled body
 _ZN3irr4core8vector3dIfE9normalizeEv	-	0	callee	0x00030d50	solve	placed by the calls of solved callers; no compiled body
 _ZN3irr5scene10ISceneNode15setMaterialFlagENS_5video15E_MATERIAL_FLAGEb	-	0	callee	0x002ce344	solve	placed by the calls of solved callers; no compiled body
@@ -76,7 +78,7 @@ _ZN20CivPassiveControllerD1Ev	src/game/ai/CivPassiveController.cpp	4	unplaced	-	
 _ZN20CivPassiveControllerD2Ev	src/game/ai/CivPassiveController.cpp	84	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN13CopController20s_hasAttemptedArrestE	src/game/ai/CopController.cpp	12	unplaced	-	-	no catalogued function of this name
 _ZN13CopController11switchStateEN8gameloft2ai7StateIDENS1_19TransitionConditionE	src/game/ai/CopController.cpp	608	differs	0x0008293c	pair	bytes differ at +0xdd
-_ZN13CopController7onEventEPK6IEventPK12EventManager	src/game/ai/CopController.cpp	1116	refs	0x000823ac	solve	+0x458: __data:0xe7c -> retail __data:0x4eeb7c; +0x454: __data:0xe7c -> retail __data:0x4eeb7c; +0x2bc: calls unlocated _ZN3NPC12attackTargetEP11LevelObject -> 
+_ZN13CopController7onEventEPK6IEventPK12EventManager	src/game/ai/CopController.cpp	1116	refs	0x000823ac	solve	+0x458: __data:0xe7c -> retail __data:0x4eeb7c; +0x454: __data:0xe7c -> retail __data:0x4eeb7c
 _ZN13CopControllerC1EP3NPCN8gameloft2ai7StateIDE	src/game/ai/CopController.cpp	4	shared	0x00082c40	solve	-
 _ZN13CopControllerC2EP3NPCN8gameloft2ai7StateIDE	src/game/ai/CopController.cpp	164	shared	0x00082b9c	solve	data verified in place; +0xa0: __const:0xeac -> retail __const:0x4b4b48; +0x9c: __bss:0x153c -> retail __bss:0x4f4b6c
 _ZN13CopControllerD0Ev	src/game/ai/CopController.cpp	156	refs	0x000828a0	solve	+0x98: __data:0xe7c -> retail __data:0x4eeb7c; +0x94: __const:0xeac -> retail __const:0x4b4b48
@@ -111,6 +113,7 @@ _ZN10EvNPCDeathD0Ev	src/game/ai/NPC.cpp	36	unplaced	-	-	no catalogued function o
 _ZN10EvNPCDeathD1Ev	src/game/ai/NPC.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN10PhysicInfoC1Ev	src/game/ai/NPC.cpp	16	unplaced	-	-	no catalogued function of this name
 _ZN10PhysicInfoC2Ev	src/game/ai/NPC.cpp	124	shared	0x00071d38	solve	-
+_ZN10PlayerTest11setArrestedEb	src/game/ai/NPC.cpp	60	shared	0x00038a00	solve	-
 _ZN12SoundManager11getInstanceEv	src/game/ai/NPC.cpp	60	differs	0x00020a48	solve	+0x28 calls _ZN12SoundManagerC1Ev, retail calls 0x737f4
 _ZN3NPC10isUnderCarEv	src/game/ai/NPC.cpp	316	unplaced	-	-	no catalogued function of this name
 _ZN3NPC10switchAnimEv	src/game/ai/NPC.cpp	192	shared	0x0005255c	solve	-
@@ -119,10 +122,10 @@ _ZN3NPC11applyDamageEiP11LevelObjectb	src/game/ai/NPC.cpp	32	shared	0x00051750	s
 _ZN3NPC11equipWeaponEbb	src/game/ai/NPC.cpp	260	refs	0x00051808	solve	+0x100: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
 _ZN3NPC11goToVehicleEP7Vehiclebbbb	src/game/ai/NPC.cpp	364	shared	0x00053048	solve	-
 _ZN3NPC11isHostileToEP11LevelObject	src/game/ai/NPC.cpp	176	refs	0x00052998	solve	+0xac: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x44: calls unlocated _ZN8Factions14isFactionEnemyEi -> 0xd55a0
-_ZN3NPC11setHitByCarEb	src/game/ai/NPC.cpp	164	refs	0x0005261c	solve	+0xa0: __const_coal:0x4bdc -> retail __const:0x4b2ef8; +0x9c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
-_ZN3NPC12attackTargetEP11LevelObject	src/game/ai/NPC.cpp	104	unplaced	-	-	no catalogued function of this name
+_ZN3NPC11setHitByCarEb	src/game/ai/NPC.cpp	164	refs	0x0005261c	solve	+0xa0: __const_coal:0x4c0c -> retail __const:0x4b2ef8; +0x9c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
+_ZN3NPC12attackTargetEP11LevelObject	src/game/ai/NPC.cpp	104	differs	0x00052090	solve	size 104 against 108
 _ZN3NPC12attackTargetEv	src/game/ai/NPC.cpp	2500	unplaced	-	-	no catalogued function of this name
-_ZN3NPC12clearOnAlertEv	src/game/ai/NPC.cpp	128	refs	0x00052a48	solve	+0x78: __const_coal:0x4bdc -> retail __const:0x4b2ef8
+_ZN3NPC12clearOnAlertEv	src/game/ai/NPC.cpp	128	refs	0x00052a48	solve	+0x78: __const_coal:0x4c0c -> retail __const:0x4b2ef8
 _ZN3NPC12getNextPointERN3irr4core8vector3dIfEE	src/game/ai/NPC.cpp	228	shared	0x00051e98	solve	-
 _ZN3NPC12goToLocationERKN3irr4core8vector3dIfEE	src/game/ai/NPC.cpp	28	shared	0x00051524	solve	-
 _ZN3NPC12isTargetableEv	src/game/ai/NPC.cpp	68	unplaced	-	-	no catalogued function of this name
@@ -132,8 +135,8 @@ _ZN3NPC13dropSceneNodeEv	src/game/ai/NPC.cpp	48	shared	0x00052390	solve	-
 _ZN3NPC13goToNextPointEb	src/game/ai/NPC.cpp	132	shared	0x00051f7c	solve	-
 _ZN3NPC13grabSceneNodeEiPPPv	src/game/ai/NPC.cpp	116	shared	0x000523c0	solve	-
 _ZN3NPC13runToLocationERKN3irr4core8vector3dIfEE	src/game/ai/NPC.cpp	92	shared	0x00051c80	solve	-
-_ZN3NPC14notifyAttackedEP11LevelObject	src/game/ai/NPC.cpp	96	refs	0x000516f0	solve	+0x5c: __const_coal:0x4bdc -> retail __const:0x4b2ef8
-_ZN3NPC14notifyTargetedEbP9Character	src/game/ai/NPC.cpp	256	refs	0x00052c1c	solve	+0xfc: __const_coal:0x4bdc -> retail __const:0x4b2ef8; +0xf8: __const_coal:0x4bdc -> retail __const:0x4b2ef8; +0xf4: __const_coal:0x4bdc -> retail __const:0x4b2
+_ZN3NPC14notifyAttackedEP11LevelObject	src/game/ai/NPC.cpp	96	refs	0x000516f0	solve	+0x5c: __const_coal:0x4c0c -> retail __const:0x4b2ef8
+_ZN3NPC14notifyTargetedEbP9Character	src/game/ai/NPC.cpp	256	refs	0x00052c1c	solve	+0xfc: __const_coal:0x4c0c -> retail __const:0x4b2ef8; +0xf8: __const_coal:0x4c0c -> retail __const:0x4b2ef8; +0xf4: __const_coal:0x4c0c -> retail __const:0x4b2
 _ZN3NPC14setupSceneNodeEiPN3irr5scene10ISceneNodeEiPPv	src/game/ai/NPC.cpp	208	shared	0x000522c0	solve	-
 _ZN3NPC14walkToLocationERKN3irr4core8vector3dIfEE	src/game/ai/NPC.cpp	92	shared	0x00051db8	solve	-
 _ZN3NPC15UpdateSceneNodeEv	src/game/ai/NPC.cpp	56	shared	0x00052000	solve	-
@@ -161,17 +164,17 @@ _ZN3NPC6UpdateEi	src/game/ai/NPC.cpp	3652	unplaced	-	-	no catalogued function of
 _ZN3NPC6WarmUpEv	src/game/ai/NPC.cpp	72	shared	0x00053000	solve	data verified in place; +0x44: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364
 _ZN3NPC6enableEv	src/game/ai/NPC.cpp	48	shared	0x000521f4	solve	-
 _ZN3NPC6freezeEv	src/game/ai/NPC.cpp	272	unplaced	-	-	no catalogued function of this name
-_ZN3NPC7_arrestEv	src/game/ai/NPC.cpp	52	unplaced	-	-	no catalogued function of this name
+_ZN3NPC7_arrestEv	src/game/ai/NPC.cpp	24	shared	0x000517f0	solve	-
 _ZN3NPC7_detectEv	src/game/ai/NPC.cpp	1044	unplaced	-	-	no catalogued function of this name
-_ZN3NPC7disableEv	src/game/ai/NPC.cpp	340	refs	0x00052ac8	solve	+0x150: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x14c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x148: __const_coal:0x4bdc -
-_ZN3NPC9OnDespawnEv	src/game/ai/NPC.cpp	312	refs	0x00052d1c	solve	+0x134: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x130: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x12c: __const_coal:0x4bdc -
+_ZN3NPC7disableEv	src/game/ai/NPC.cpp	340	refs	0x00052ac8	solve	+0x150: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x14c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x148: __const_coal:0x4c0c -
+_ZN3NPC9OnDespawnEv	src/game/ai/NPC.cpp	312	refs	0x00052d1c	solve	+0x134: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x130: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x12c: __const_coal:0x4c0c -
 _ZN3NPC9SetTargetEP11LevelObject	src/game/ai/NPC.cpp	424	unplaced	-	-	no catalogued function of this name
 _ZN3NPC9SetWeaponEi	src/game/ai/NPC.cpp	152	refs	0x0005215c	solve	+0x94: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x90: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x8c: pointer to _ZN17GameObje
 _ZN3NPCC1Ei	src/game/ai/NPC.cpp	4	shared	0x00052558	solve	-
-_ZN3NPCC2Ei	src/game/ai/NPC.cpp	188	refs	0x0005249c	solve	+0xb4: __const:0x4ad8 -> retail __const:0x4b2e08
-_ZN3NPCD0Ev	src/game/ai/NPC.cpp	108	refs	0x00052808	solve	+0x68: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x64: __const:0x4ad8 -> retail __const:0x4b2e08
+_ZN3NPCC2Ei	src/game/ai/NPC.cpp	188	refs	0x0005249c	solve	+0xb4: __const:0x4b08 -> retail __const:0x4b2e08
+_ZN3NPCD0Ev	src/game/ai/NPC.cpp	108	refs	0x00052808	solve	+0x68: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x64: __const:0x4b08 -> retail __const:0x4b2e08
 _ZN3NPCD1Ev	src/game/ai/NPC.cpp	4	shared	0x00052498	solve	-
-_ZN3NPCD2Ev	src/game/ai/NPC.cpp	100	refs	0x00052434	solve	+0x60: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x5c: __const:0x4ad8 -> retail __const:0x4b2e08
+_ZN3NPCD2Ev	src/game/ai/NPC.cpp	100	refs	0x00052434	solve	+0x60: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x5c: __const:0x4b08 -> retail __const:0x4b2e08
 _ZN5EvNPCD0Ev	src/game/ai/NPC.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN5EvNPCD1Ev	src/game/ai/NPC.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN9AIManager11getInstanceEv	src/game/ai/NPC.cpp	120	differs	0x00031494	solve	+0x6c refers to __tcf_0
@@ -203,26 +206,26 @@ _ZN10PlayerTest10stopMovingEb	src/game/ai/PlayerTest.cpp	140	shared	0x00034b88	s
 _ZN10PlayerTest10switchAnimEv	src/game/ai/PlayerTest.cpp	2324	unplaced	-	-	no catalogued function of this name
 _ZN10PlayerTest10teleportToEPK11LevelObject	src/game/ai/PlayerTest.cpp	488	shared	0x00034140	solve	data verified in place; +0x1e4: pointer to _ZN9GS3DStuff9s_vehicleE -> retail @4ee220
 _ZN10PlayerTest10toggleLockEv	src/game/ai/PlayerTest.cpp	44	shared	0x00033890	solve	-
-_ZN10PlayerTest10updateAnimEf	src/game/ai/PlayerTest.cpp	148	unplaced	-	-	no catalogued function of this name
+_ZN10PlayerTest10updateAnimEf	src/game/ai/PlayerTest.cpp	148	refs	0x00036078	solve	+0x90: pointer to _ZN16PhysicAttributes19MATERIAL_TYPE_CLIFFE -> retail @4ee67c; +0x38: calls unlocated _ZN10PlayerTest10switchAnimEv -> 0x357c0; +0x28: calls u
 _ZN10PlayerTest11applyDamageEiP11LevelObjectb	src/game/ai/PlayerTest.cpp	212	shared	0x00033a80	solve	data verified in place; +0xd0: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
-_ZN10PlayerTest11initDrivingEb	src/game/ai/PlayerTest.cpp	256	differs	0x00033770	pair	size 256 against 288
-_ZN10PlayerTest11stopDrivingEN10playertest14PlayerCarState15ePlayerCarStateEb	src/game/ai/PlayerTest.cpp	452	refs	0x00033f7c	solve	+0x1c0: __const_coal:0x7454 -> retail __const:0x4b1df4; +0x1b8: __common:0x7de8 -> retail __common:0x4f1b34
+_ZN10PlayerTest11initDrivingEb	src/game/ai/PlayerTest.cpp	288	refs	0x00033770	solve	+0x84: calls unlocated _ZN15CControlManager12unknown4ccfcEb -> 0x4ccfc; +0x44: calls unlocated _ZN15CControlManager12unknown4ccfcEb -> 0x4ccfc
+_ZN10PlayerTest11stopDrivingEN10playertest14PlayerCarState15ePlayerCarStateEb	src/game/ai/PlayerTest.cpp	452	refs	0x00033f7c	solve	+0x1c0: __const_coal:0x7488 -> retail __const:0x4b1df4; +0x1b8: __common:0x7e3c -> retail __common:0x4f1b34
 _ZN10PlayerTest12hideAllAnimsEv	src/game/ai/PlayerTest.cpp	20	unplaced	-	-	no catalogued function of this name
 _ZN10PlayerTest12jumpFinishedEv	src/game/ai/PlayerTest.cpp	76	shared	0x00033944	solve	data verified in place; +0x48: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
 _ZN10PlayerTest12justStoleCarEP7Vehicle	src/game/ai/PlayerTest.cpp	112	refs	0x00032c58	solve	+0x6c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20; +0x64: calls unlocated _ZN7Vehicle16resetPreviousPosEv -> 0x3f050
-_ZN10PlayerTest12startDrivingEv	src/game/ai/PlayerTest.cpp	192	refs	0x00033d48	solve	+0xbc: __const_coal:0x7454 -> retail __const:0x4b1df4; +0xb8: __common:0x7de8 -> retail __common:0x4f1b34
+_ZN10PlayerTest12startDrivingEv	src/game/ai/PlayerTest.cpp	192	refs	0x00033d48	solve	+0xbc: __const_coal:0x7488 -> retail __const:0x4b1df4; +0xb8: __common:0x7e3c -> retail __common:0x4f1b34
 _ZN10PlayerTest12switchWeaponEb	src/game/ai/PlayerTest.cpp	172	shared	0x00032cfc	solve	data verified in place; +0xa8: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264
-_ZN10PlayerTest13acquireTargetEv	src/game/ai/PlayerTest.cpp	92	refs	0x000366d0	solve	+0x2c: calls unlocated _ZN10PlayerTest19getAttackableTargetEP11LevelObjectP6WeaponS1_ -> 0x36464
+_ZN10PlayerTest13acquireTargetEv	src/game/ai/PlayerTest.cpp	92	shared	0x000366d0	solve	-
 _ZN10PlayerTest13driftFinishedEv	src/game/ai/PlayerTest.cpp	76	shared	0x00033990	solve	data verified in place; +0x48: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
 _ZN10PlayerTest13getMarkerTypeEv	src/game/ai/PlayerTest.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTest13orientTowardsEN3irr4core8vector3dIfEE	src/game/ai/PlayerTest.cpp	324	unplaced	-	-	no catalogued function of this name
+_ZN10PlayerTest13orientTowardsEN3irr4core8vector3dIfEE	src/game/ai/PlayerTest.cpp	324	shared	0x00034a44	solve	-
 _ZN10PlayerTest13richAsCroesusEb	src/game/ai/PlayerTest.cpp	8	shared	0x00032b74	solve	-
 _ZN10PlayerTest13runToLocationERKN3irr4core8vector3dIfEE	src/game/ai/PlayerTest.cpp	88	shared	0x00033b5c	solve	-
-_ZN10PlayerTest13switchContextENS_8eContextEb	src/game/ai/PlayerTest.cpp	1168	differs	0x00034588	pair	size 1168 against 1212
+_ZN10PlayerTest13switchContextENS_8eContextEb	src/game/ai/PlayerTest.cpp	1184	differs	0x00034588	pair	size 1184 against 1212
 _ZN10PlayerTest14addPhotoTargetEP11LevelObject	src/game/ai/PlayerTest.cpp	36	refs	0x00032c20	solve	+0x18: calls unlocated _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE9push_backERKS3_ -> 0x3864c
 _ZN10PlayerTest14getCarAnimNameEPKcb	src/game/ai/PlayerTest.cpp	324	shared	0x00032f4c	solve	-
 _ZN10PlayerTest14isFacingTargetEv	src/game/ai/PlayerTest.cpp	216	shared	0x0003672c	solve	-
-_ZN10PlayerTest14onObjectKilledEP11LevelObject	src/game/ai/PlayerTest.cpp	892	unplaced	-	-	no catalogued function of this name
+_ZN10PlayerTest14onObjectKilledEP11LevelObject	src/game/ai/PlayerTest.cpp	696	refs	0x000332fc	solve	+0x2b4: __const_coal:0x7488 -> retail __const:0x4b1df4; +0x2b0: __const_coal:0x7488 -> retail __const:0x4b1df4; +0x2ac: __const_coal:0x7488 -> retail __const:0x
 _ZN10PlayerTest14setClosestShopEP4Shop	src/game/ai/PlayerTest.cpp	52	shared	0x00032cc8	solve	-
 _ZN10PlayerTest14walkToLocationERKN3irr4core8vector3dIfEE	src/game/ai/PlayerTest.cpp	88	shared	0x00033bbc	solve	-
 _ZN10PlayerTest15ResetPlayerTestEb	src/game/ai/PlayerTest.cpp	156	shared	0x00032da8	solve	-
@@ -231,26 +234,26 @@ _ZN10PlayerTest15onTargetReachedEv	src/game/ai/PlayerTest.cpp	76	shared	0x000335
 _ZN10PlayerTest15resumeAttackingEv	src/game/ai/PlayerTest.cpp	24	shared	0x00033d30	solve	-
 _ZN10PlayerTest16lockSwitchWeaponEv	src/game/ai/PlayerTest.cpp	12	shared	0x00032c08	solve	-
 _ZN10PlayerTest17addDistanceDrivenEf	src/game/ai/PlayerTest.cpp	88	shared	0x000339dc	solve	data verified in place; +0x54: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
-_ZN10PlayerTest17clearPhotoTargetsEv	src/game/ai/PlayerTest.cpp	48	unplaced	-	-	no catalogued function of this name
+_ZN10PlayerTest17clearPhotoTargetsEv	src/game/ai/PlayerTest.cpp	20	shared	0x00032c44	solve	-
 _ZN10PlayerTest17onTargetCancelledEv	src/game/ai/PlayerTest.cpp	60	shared	0x000331bc	solve	-
 _ZN10PlayerTest18setLastUsedVehicleEP7Vehicle	src/game/ai/PlayerTest.cpp	56	shared	0x000338bc	solve	-
 _ZN10PlayerTest18unlockSwitchWeaponEv	src/game/ai/PlayerTest.cpp	12	shared	0x00032c14	solve	-
 _ZN10PlayerTest19finishedStopDrivingEv	src/game/ai/PlayerTest.cpp	260	shared	0x000331f8	solve	-
-_ZN10PlayerTest19getAttackableTargetEP11LevelObjectP6WeaponS1_	src/game/ai/PlayerTest.cpp	656	unplaced	-	-	no catalogued function of this name
+_ZN10PlayerTest19getAttackableTargetEP11LevelObjectP6WeaponS1_	src/game/ai/PlayerTest.cpp	620	differs	0x00036464	solve	bytes differ at +0x15
 _ZN10PlayerTest20playCurAnimFromStartEv	src/game/ai/PlayerTest.cpp	20	differs	0x00101078	solve	+0xc calls _ZN9Character14resetAnimationEv, retail calls 0x2cce90
 _ZN10PlayerTest20updateCarInteractionEv	src/game/ai/PlayerTest.cpp	2192	unplaced	-	-	no catalogued function of this name
 _ZN10PlayerTest22addCurrentJumpDistanceEf	src/game/ai/PlayerTest.cpp	32	shared	0x00032be8	solve	-
 _ZN10PlayerTest23addCurrentDriftDistanceEf	src/game/ai/PlayerTest.cpp	32	shared	0x00032bc8	solve	-
 _ZN10PlayerTest4StopEv	src/game/ai/PlayerTest.cpp	84	shared	0x00033c1c	solve	-
-_ZN10PlayerTest4moveEff	src/game/ai/PlayerTest.cpp	2788	unplaced	-	-	no catalogued function of this name
+_ZN10PlayerTest4moveEff	src/game/ai/PlayerTest.cpp	2828	unplaced	-	-	no catalogued function of this name
 _ZN10PlayerTest5debugEPN3irr5video12IVideoDriverE	src/game/ai/PlayerTest.cpp	424	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTest5photoEP6Weapon	src/game/ai/PlayerTest.cpp	712	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTest5shootEfb	src/game/ai/PlayerTest.cpp	96	refs	0x00033e10	solve	+0x5c: __const_coal:0x7454 -> retail __const:0x4b1df4; +0x14: calls unlocated _ZN9Character5shootEfb -> 0x7ac44
-_ZN10PlayerTest5snipeEP6Weapon	src/game/ai/PlayerTest.cpp	856	refs	0x0003610c	solve	+0x354: __const_coal:0x7454 -> retail __const:0x4b1df4; +0x350: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x34c: pointer to _ZN11LevelObject6s_typ
+_ZN10PlayerTest5photoEP6Weapon	src/game/ai/PlayerTest.cpp	696	refs	0x00038010	solve	+0x1d4: calls unlocated _ZN11LevelObject17canSeeLevelObjectEPS_RN3irr4core8vector3dIfEE -> 0x3d5e0
+_ZN10PlayerTest5shootEfb	src/game/ai/PlayerTest.cpp	96	refs	0x00033e10	solve	+0x5c: __const_coal:0x7488 -> retail __const:0x4b1df4; +0x14: calls unlocated _ZN9Character5shootEfb -> 0x7ac44
+_ZN10PlayerTest5snipeEP6Weapon	src/game/ai/PlayerTest.cpp	856	refs	0x0003610c	solve	+0x354: __const_coal:0x7488 -> retail __const:0x4b1df4; +0x350: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x34c: pointer to _ZN11LevelObject6s_typ
 _ZN10PlayerTest6UpdateEv	src/game/ai/PlayerTest.cpp	2744	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTest6attackEb	src/game/ai/PlayerTest.cpp	536	refs	0x000382c8	solve	+0x214: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0xb4: calls unlocated _ZN10PlayerTest5photoEP6Weapon -> 0x38010
-_ZN10PlayerTest6moveToERK7Vehicle	src/game/ai/PlayerTest.cpp	704	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTest7RespawnEv	src/game/ai/PlayerTest.cpp	644	unplaced	-	-	no catalogued function of this name
+_ZN10PlayerTest6attackEb	src/game/ai/PlayerTest.cpp	536	shared	0x000382c8	solve	data verified in place; +0x214: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264
+_ZN10PlayerTest6moveToERK7Vehicle	src/game/ai/PlayerTest.cpp	656	refs	0x00036854	solve	+0xb4: calls unlocated _ZNK7Vehicle11isDoorClearEbP6b2Body -> 0x4263c; +0xa0: calls unlocated _ZNK7Vehicle11isDoorClearEbP6b2Body -> 0x4263c
+_ZN10PlayerTest7RespawnEv	src/game/ai/PlayerTest.cpp	608	refs	0x00034328	solve	+0x25c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x258: __common:0x7e3c -> retail __common:0x4f1b34; +0x254: __const_coal:0x7488 -> retail _
 _ZN10PlayerTest7addCashEii	src/game/ai/PlayerTest.cpp	80	shared	0x000338f4	solve	-
 _ZN10PlayerTest7setAnimEibbbf	src/game/ai/PlayerTest.cpp	116	shared	0x00032b00	solve	-
 _ZN10PlayerTest7setCashEi	src/game/ai/PlayerTest.cpp	32	shared	0x00032b84	solve	-
@@ -258,13 +261,13 @@ _ZN10PlayerTest7subCashEi	src/game/ai/PlayerTest.cpp	68	shared	0x00033a34	solve	
 _ZN10PlayerTest8SetSpeedEv	src/game/ai/PlayerTest.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN10PlayerTest8hideMeshEv	src/game/ai/PlayerTest.cpp	32	shared	0x00032a50	solve	-
 _ZN10PlayerTest8showMeshEv	src/game/ai/PlayerTest.cpp	32	shared	0x00032a70	solve	-
-_ZN10PlayerTest9GetPlayerEv	src/game/ai/PlayerTest.cpp	16	shared	0x00032af0	solve	data verified in place; +0xc: __common:0x7de8 -> retail __common:0x4f1b34
-_ZN10PlayerTestC1EP7b2World	src/game/ai/PlayerTest.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTestC2EP7b2World	src/game/ai/PlayerTest.cpp	792	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTestD0Ev	src/game/ai/PlayerTest.cpp	272	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTestD1Ev	src/game/ai/PlayerTest.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN10PlayerTestD2Ev	src/game/ai/PlayerTest.cpp	264	unplaced	-	-	no catalogued function of this name
-_ZN10b2ShapeDefC2Ev	src/game/ai/PlayerTest.cpp	80	refs	0x0002f438	solve	+0x48: __const_coal:0x7494 -> retail __const:0x4b1cbc
+_ZN10PlayerTest9GetPlayerEv	src/game/ai/PlayerTest.cpp	16	shared	0x00032af0	solve	data verified in place; +0xc: __common:0x7e3c -> retail __common:0x4f1b34
+_ZN10PlayerTestC1EP7b2World	src/game/ai/PlayerTest.cpp	4	shared	0x00034f28	solve	-
+_ZN10PlayerTestC2EP7b2World	src/game/ai/PlayerTest.cpp	788	refs	0x00034c14	solve	+0x310: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x304: __const_coal:0x74ac -> retail __const:0x4b1e14; +0x2fc: __common:0x7e3c -> retail __commo
+_ZN10PlayerTestD0Ev	src/game/ai/PlayerTest.cpp	260	refs	0x00033e78	solve	+0x100: __common:0x7e3c -> retail __common:0x4f1b34; +0xfc: __const:0x734c -> retail __const:0x4b1ccc; +0xf8: __const:0x734c -> retail __const:0x4b1ccc
+_ZN10PlayerTestD1Ev	src/game/ai/PlayerTest.cpp	4	shared	0x00032f48	solve	-
+_ZN10PlayerTestD2Ev	src/game/ai/PlayerTest.cpp	252	refs	0x00032e44	solve	+0xf8: __common:0x7e3c -> retail __common:0x4f1b34; +0xf4: __const:0x734c -> retail __const:0x4b1ccc; +0xf0: __const:0x734c -> retail __const:0x4b1ccc
+_ZN10b2ShapeDefC2Ev	src/game/ai/PlayerTest.cpp	80	refs	0x0002f438	solve	+0x48: __const_coal:0x74c8 -> retail __const:0x4b1cbc
 _ZN10b2ShapeDefD0Ev	src/game/ai/PlayerTest.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN10b2ShapeDefD1Ev	src/game/ai/PlayerTest.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN11b2CircleDefD0Ev	src/game/ai/PlayerTest.cpp	36	unplaced	-	-	no catalogued function of this name
@@ -275,6 +278,7 @@ _ZN12SoundManager12unknown316fcEibib	src/game/ai/PlayerTest.cpp	84	shared	0x0003
 _ZN12b2PolygonDefD0Ev	src/game/ai/PlayerTest.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN12b2PolygonDefD1Ev	src/game/ai/PlayerTest.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN3Map11getInstanceEv	src/game/ai/PlayerTest.cpp	120	differs	0x0003159c	solve	+0x6c refers to __tcf_0
+_ZN3irr4core14crossProductOfIfEENS0_8vector3dIT_EERKS4_S6_	src/game/ai/PlayerTest.cpp	64	shared	0x0002f62c	solve	-
 _ZN9Character6isDownEv	src/game/ai/PlayerTest.cpp	48	shared	0x00038914	solve	-
 _ZNK10PlayerTest10getVehicleEv	src/game/ai/PlayerTest.cpp	64	shared	0x000335bc	solve	-
 _ZNK10PlayerTest15getAmbientSoundEv	src/game/ai/PlayerTest.cpp	36	shared	0x00032ba4	solve	-
@@ -286,8 +290,8 @@ _ZThn4_N10PlayerTest13runToLocationERKN3irr4core8vector3dIfEE	src/game/ai/Player
 _ZThn4_N10PlayerTest14walkToLocationERKN3irr4core8vector3dIfEE	src/game/ai/PlayerTest.cpp	8	shared	0x00033bb4	solve	-
 _ZThn4_N10PlayerTest4StopEv	src/game/ai/PlayerTest.cpp	8	shared	0x00033c14	solve	-
 _ZThn4_N10PlayerTest5shootEfb	src/game/ai/PlayerTest.cpp	8	shared	0x00033e08	solve	-
-_ZThn4_N10PlayerTestD0Ev	src/game/ai/PlayerTest.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZThn4_N10PlayerTestD1Ev	src/game/ai/PlayerTest.cpp	8	unplaced	-	-	no catalogued function of this name
+_ZThn4_N10PlayerTestD0Ev	src/game/ai/PlayerTest.cpp	8	shared	0x00033e70	solve	-
+_ZThn4_N10PlayerTestD1Ev	src/game/ai/PlayerTest.cpp	8	shared	0x00032f40	solve	-
 _ZThn4_NK10PlayerTest10getVehicleEv	src/game/ai/PlayerTest.cpp	8	shared	0x000335b4	solve	-
 _ZThn4_NK10PlayerTest9getWeaponEv	src/game/ai/PlayerTest.cpp	8	shared	0x00033c70	solve	-
 _GLOBAL__I__ZN22RadioStationControllerC2Ev	src/game/ai/RadioStationController.cpp	12	unplaced	-	-	no catalogued function of this name
@@ -303,47 +307,53 @@ _ZN10ISleepableD0Ev	src/game/ai/StateMachine.cpp	36	unplaced	-	-	no catalogued f
 _ZN10ISleepableD1Ev	src/game/ai/StateMachine.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN10IUpdatableD0Ev	src/game/ai/StateMachine.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN10IUpdatableD1Ev	src/game/ai/StateMachine.cpp	24	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine10_pushStateEP9StateBase	src/game/ai/StateMachine.cpp	104	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine10isDrawableEv	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
+_ZN12StateMachine10_pushStateEP9StateBase	src/game/ai/StateMachine.cpp	116	shared	0x00024464	solve	-
+_ZN12StateMachine10isDrawableEv	src/game/ai/StateMachine.cpp	56	shared	0x0002437c	solve	-
 _ZN12StateMachine11getInstanceEv	src/game/ai/StateMachine.cpp	120	differs	0x00020e00	solve	+0x6c refers to __tcf_0
-_ZN12StateMachine11switchStateI10GSMainMenuEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x00020a18	solve	+0x18: calls unlocated _ZN10GSMainMenuC1Ev -> 0xd4564
+_ZN12StateMachine11switchStateI10GSMainMenuEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x00020edc	solve	+0x18: calls unlocated _ZN10GSMainMenuC1Ev -> 0x5150c
 _ZN12StateMachine11switchStateI13GSMoviePlayerEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
 _ZN12StateMachine11switchStateI8GSSplashEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
 _ZN12StateMachine11switchStateI9GS3DStuffEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine11switchStateI9GSLoadingEEPT_v	src/game/ai/StateMachine.cpp	48	differs	0x000612b8	solve	+0x18 calls _ZN9GSLoadingC1Ev, retail calls 0x9b1a0
-_ZN12StateMachine12_switchStateEP9StateBase	src/game/ai/StateMachine.cpp	116	differs	0x00024464	solve	call kind differs at +0x70
-_ZN12StateMachine5sleepEv	src/game/ai/StateMachine.cpp	56	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine6updateEd	src/game/ai/StateMachine.cpp	64	unplaced	-	-	no catalogued function of this name
+_ZN12StateMachine11switchStateI9GSLoadingEEPT_v	src/game/ai/StateMachine.cpp	48	differs	0x000cd188	pair	+0x24 calls _ZN12StateMachine12_switchStateEP9StateBase, retail calls 0x24464
+_ZN12StateMachine12_switchStateEP9StateBase	src/game/ai/StateMachine.cpp	124	shared	0x000244d8	solve	-
+_ZN12StateMachine5sleepEv	src/game/ai/StateMachine.cpp	96	shared	0x000246c0	solve	-
+_ZN12StateMachine6updateEd	src/game/ai/StateMachine.cpp	72	shared	0x00024334	solve	-
 _ZN12StateMachine6wakeupEv	src/game/ai/StateMachine.cpp	64	shared	0x000242f4	solve	-
-_ZN12StateMachine8popStateEv	src/game/ai/StateMachine.cpp	136	differs	0x00024554	solve	size 136 against 148
-_ZN12StateMachine9pushStateI12GSBustedMenuEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine9pushStateI12GSInGameMenuEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x00020edc	solve	+0x24: calls unlocated _ZN12StateMachine10_pushStateEP9StateBase -> 0x244d8; +0x18: calls unlocated _ZN12GSInGameMenuC1Ev -> 0x5150c
-_ZN12StateMachine9pushStateI15GSCarRentalMenuEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine9pushStateI15GSCarRepairMenuEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine9pushStateI16GSWeaponShopMenuEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine9pushStateI17GSSideMissionMenuEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
+_ZN12StateMachine8popStateEv	src/game/ai/StateMachine.cpp	148	shared	0x00024554	solve	-
+_ZN12StateMachine9pushStateI12GSBustedMenuEEPT_v	src/game/ai/StateMachine.cpp	48	shared	0x000c8280	solve	-
+_ZN12StateMachine9pushStateI12GSInGameMenuEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x00020a18	solve	+0x18: calls unlocated _ZN12GSInGameMenuC1Ev -> 0xd4564
+_ZN12StateMachine9pushStateI15GSCarRentalMenuEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x00093504	solve	+0x18: calls unlocated _ZN15GSCarRentalMenuC1Ev -> 0x93618
+_ZN12StateMachine9pushStateI15GSCarRepairMenuEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x000934d4	solve	+0x18: calls unlocated _ZN15GSCarRepairMenuC1Ev -> 0x9a6c4
+_ZN12StateMachine9pushStateI16GSWeaponShopMenuEEPT_v	src/game/ai/StateMachine.cpp	48	differs	0x000934a4	solve	+0x18 calls _ZN16GSWeaponShopMenuC1Ev, retail calls 0x9274c
+_ZN12StateMachine9pushStateI17GSSideMissionMenuEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x000a5cd8	solve	+0x18: calls unlocated _ZN17GSSideMissionMenuC1Ev -> 0xa7fb0
 _ZN12StateMachine9pushStateI18GSBlockingTutorialEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine9pushStateI6GSFadeEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachine9pushStateI9GSFailureEEPT_v	src/game/ai/StateMachine.cpp	48	unplaced	-	-	no catalogued function of this name
+_ZN12StateMachine9pushStateI6GSFadeEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x000a56b4	solve	+0x18: calls unlocated _ZN6GSFadeC1Ev -> 0xc7b04
+_ZN12StateMachine9pushStateI9GSFailureEEPT_v	src/game/ai/StateMachine.cpp	48	refs	0x000612b8	solve	+0x18: calls unlocated _ZN9GSFailureC1Ev -> 0x9b1a0
 _ZN12StateMachineC1Ev	src/game/ai/StateMachine.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN12StateMachineC2Ev	src/game/ai/StateMachine.cpp	108	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachineD0Ev	src/game/ai/StateMachine.cpp	156	unplaced	-	-	no catalogued function of this name
+_ZN12StateMachineD0Ev	src/game/ai/StateMachine.cpp	200	unplaced	-	-	no catalogued function of this name
 _ZN12StateMachineD1Ev	src/game/ai/StateMachine.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN12StateMachineD2Ev	src/game/ai/StateMachine.cpp	148	unplaced	-	-	no catalogued function of this name
+_ZN12StateMachineD2Ev	src/game/ai/StateMachine.cpp	192	unplaced	-	-	no catalogued function of this name
+_ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_	src/game/ai/StateMachine.cpp	256	refs	0x000248c0	solve	+0xc8: calls unlocated _ZN18state_stack_detail18uninitialized_copyEPP9StateBaseS2_S2_ -> 0x24860; +0xac: calls unlocated _ZN18state_stack_detail18uninitialized_
+_ZN16StateStackPrefix4backEv	src/game/ai/StateMachine.cpp	12	shared	0x00020870	solve	-
+_ZN16StateStackPrefix9push_backERKP9StateBase	src/game/ai/StateMachine.cpp	60	shared	0x000249c0	solve	-
+_ZN18state_stack_detaileqERKNS_15ReverseIteratorES2_	src/game/ai/StateMachine.cpp	24	shared	0x000247f4	solve	-
 _ZN9IDrawableD0Ev	src/game/ai/StateMachine.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN9IDrawableD1Ev	src/game/ai/StateMachine.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZNK12StateMachine11recurseDrawEv	src/game/ai/StateMachine.cpp	104	unplaced	-	-	no catalogued function of this name
 _ZNK12StateMachine12getTimeStampEv	src/game/ai/StateMachine.cpp	12	shared	0x000242d0	solve	-
 _ZNK12StateMachine15getDrawingLayerEv	src/game/ai/StateMachine.cpp	8	shared	0x000242e4	pair	-
-_ZNK12StateMachine4drawEv	src/game/ai/StateMachine.cpp	72	unplaced	-	-	no catalogued function of this name
+_ZNK12StateMachine4drawEv	src/game/ai/StateMachine.cpp	80	shared	0x00024414	solve	-
 _ZNK12StateMachine6_traceEPKc	src/game/ai/StateMachine.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZNK12StateMachine6draw2dEv	src/game/ai/StateMachine.cpp	72	unplaced	-	-	no catalogued function of this name
+_ZNK12StateMachine6draw2dEv	src/game/ai/StateMachine.cpp	80	shared	0x000243bc	solve	-
+_ZNK16StateStackPrefix4backEv	src/game/ai/StateMachine.cpp	12	shared	0x0002480c	solve	-
+_ZNK16StateStackPrefix4sizeEv	src/game/ai/StateMachine.cpp	16	shared	0x000206d4	solve	-
 _ZThn4_N12StateMachineD0Ev	src/game/ai/StateMachine.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZThn4_N12StateMachineD1Ev	src/game/ai/StateMachine.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZThn4_NK12StateMachine15getDrawingLayerEv	src/game/ai/StateMachine.cpp	8	shared	0x000242dc	pair	-
-_ZThn4_NK12StateMachine4drawEv	src/game/ai/StateMachine.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZThn4_NK12StateMachine6draw2dEv	src/game/ai/StateMachine.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZThn8_N12StateMachine5sleepEv	src/game/ai/StateMachine.cpp	8	unplaced	-	-	no catalogued function of this name
+_ZThn4_NK12StateMachine4drawEv	src/game/ai/StateMachine.cpp	8	shared	0x0002440c	solve	-
+_ZThn4_NK12StateMachine6draw2dEv	src/game/ai/StateMachine.cpp	8	shared	0x000243b4	solve	-
+_ZThn8_N12StateMachine5sleepEv	src/game/ai/StateMachine.cpp	8	shared	0x000246b8	solve	-
 _ZThn8_N12StateMachine6wakeupEv	src/game/ai/StateMachine.cpp	8	shared	0x000242ec	solve	-
 _ZThn8_N12StateMachineD0Ev	src/game/ai/StateMachine.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZThn8_N12StateMachineD1Ev	src/game/ai/StateMachine.cpp	8	unplaced	-	-	no catalogued function of this name
@@ -367,8 +377,8 @@ _ZN11Application10LogoUpdateEv	src/game/app/Application.cpp	88	unplaced	-	-	no c
 _ZN11Application10SetDrawAllEb	src/game/app/Application.cpp	8	shared	0x0001f17c	solve	-
 _ZN11Application11GetInstanceEv	src/game/app/Application.cpp	120	differs	0x0001fce8	solve	+0x6c refers to __tcf_1
 _ZN11Application11ReInitWin32EPN3irr14IrrlichtDeviceE	src/game/app/Application.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN11Application13appKeyPressedEi	src/game/app/Application.cpp	496	unplaced	-	-	no catalogued function of this name
-_ZN11Application14appKeyReleasedEi	src/game/app/Application.cpp	616	unplaced	-	-	no catalogued function of this name
+_ZN11Application13appKeyPressedEi	src/game/app/Application.cpp	524	unplaced	-	-	no catalogued function of this name
+_ZN11Application14appKeyReleasedEi	src/game/app/Application.cpp	652	unplaced	-	-	no catalogued function of this name
 _ZN11Application14stopMonitoringEPv	src/game/app/Application.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN11Application15ProcessKeyEventEbi	src/game/app/Application.cpp	420	unplaced	-	-	no catalogued function of this name
 _ZN11Application15startMonitoringEPvPKc	src/game/app/Application.cpp	44	unplaced	-	-	no catalogued function of this name
@@ -382,7 +392,7 @@ _ZN11Application18SetDefaultLanguageEi	src/game/app/Application.cpp	12	shared	0x
 _ZN11Application19GetMaterialRendererEv	src/game/app/Application.cpp	16	unplaced	-	-	no catalogued function of this name
 _ZN11Application19StartGlobalResumingEv	src/game/app/Application.cpp	124	unplaced	-	-	no catalogued function of this name
 _ZN11Application19UnRegisterForUpdateEP10IUpdatable	src/game/app/Application.cpp	84	unplaced	-	-	no catalogued function of this name
-_ZN11Application20GlobalResumingUpdateEv	src/game/app/Application.cpp	420	unplaced	-	-	no catalogued function of this name
+_ZN11Application20GlobalResumingUpdateEv	src/game/app/Application.cpp	432	unplaced	-	-	no catalogued function of this name
 _ZN11Application20InitIPhoneFileSystemEv	src/game/app/Application.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN11Application20IsGlobalResumingOverEv	src/game/app/Application.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN11Application21dumpMonitoredPointersEv	src/game/app/Application.cpp	4	unplaced	-	-	no catalogued function of this name
@@ -398,8 +408,8 @@ _ZN11Application4QuitEv	src/game/app/Application.cpp	528	unplaced	-	-	no catalog
 _ZN11Application5PauseEv	src/game/app/Application.cpp	80	unplaced	-	-	no catalogued function of this name
 _ZN11Application5_DrawEv	src/game/app/Application.cpp	436	unplaced	-	-	no catalogued function of this name
 _ZN11Application6ReInitEPN3irr14IrrlichtDeviceE	src/game/app/Application.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZN11Application6ResumeEv	src/game/app/Application.cpp	492	unplaced	-	-	no catalogued function of this name
-_ZN11Application6UpdateEv	src/game/app/Application.cpp	344	unplaced	-	-	no catalogued function of this name
+_ZN11Application6ResumeEv	src/game/app/Application.cpp	500	unplaced	-	-	no catalogued function of this name
+_ZN11Application6UpdateEv	src/game/app/Application.cpp	352	unplaced	-	-	no catalogued function of this name
 _ZN11Application7OnEventERKN3irr6SEventE	src/game/app/Application.cpp	676	unplaced	-	-	no catalogued function of this name
 _ZN11Application7_UpdateEi	src/game/app/Application.cpp	164	unplaced	-	-	no catalogued function of this name
 _ZN11Application8LogoDrawEv	src/game/app/Application.cpp	276	unplaced	-	-	no catalogued function of this name
@@ -481,7 +491,7 @@ _ZN9GSLoading4dtorEPK12StateMachine	src/game/app/GSLoading.cpp	96	differs	0x0005
 _ZN9GSLoading6updateEP12StateMachine	src/game/app/GSLoading.cpp	140	differs	0x00051314	pair	size 140 against 204
 _ZN9GSLoading8isKindOfEi	src/game/app/GSLoading.cpp	16	unplaced	-	-	no catalogued function of this name
 _ZN9GSLoadingC1Ev	src/game/app/GSLoading.cpp	24	unplaced	-	-	no catalogued function of this name
-_ZN9GSLoadingC2Ev	src/game/app/GSLoading.cpp	24	differs	0x0009b1a0	pair	size 24 against 28
+_ZN9GSLoadingC2Ev	src/game/app/GSLoading.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN9GSLoadingD0Ev	src/game/app/GSLoading.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN9GSLoadingD1Ev	src/game/app/GSLoading.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN9GSLoadingD2Ev	src/game/app/GSLoading.cpp	24	unplaced	-	-	no catalogued function of this name
@@ -499,7 +509,7 @@ _GLOBAL__I_m_splash	src/game/app/GSSplash.cpp	12	unplaced	-	-	no catalogued func
 _ZN8GSSplash4ctorEPK12StateMachine	src/game/app/GSSplash.cpp	116	unplaced	-	-	no catalogued function of this name
 _ZN8GSSplash4dtorEPK12StateMachine	src/game/app/GSSplash.cpp	100	unplaced	-	-	no catalogued function of this name
 _ZN8GSSplash6updateEP12StateMachine	src/game/app/GSSplash.cpp	276	unplaced	-	-	no catalogued function of this name
-_ZN8GSSplash8isKindOfEi	src/game/app/GSSplash.cpp	16	differs	0x00020a00	pair	size 16 against 24
+_ZN8GSSplash8isKindOfEi	src/game/app/GSSplash.cpp	16	unplaced	-	-	no catalogued function of this name
 _ZN8GSSplashC1Ev	src/game/app/GSSplash.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN8GSSplashC2Ev	src/game/app/GSSplash.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN8GSSplashD0Ev	src/game/app/GSSplash.cpp	36	unplaced	-	-	no catalogued function of this name
@@ -872,20 +882,20 @@ _ZN9Character10turnTowardEN3irr4core8vector3dIfEEf	src/game/characters/Character
 _ZN9Character10turnTowardERKN3irr4core8vector3dIfEE	src/game/characters/Character.cpp	280	shared	0x00078aac	solve	-
 _ZN9Character11SetPositionERKN3irr4core8vector3dIfEE	src/game/characters/Character.cpp	136	shared	0x000771b8	solve	data verified in place; +0x84: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
 _ZN9Character11cleanPhysicEv	src/game/characters/Character.cpp	124	shared	0x00075ae8	solve	data verified in place; +0x78: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
-_ZN9Character11exitVehicleEb	src/game/characters/Character.cpp	604	unplaced	-	-	no catalogued function of this name
+_ZN9Character11exitVehicleEb	src/game/characters/Character.cpp	604	refs	0x00078f84	solve	+0x258: __const_coal:0x8c78 -> retail __const:0x4b2ef8; +0x254: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264
 _ZN9Character11getSkinMeshEv	src/game/characters/Character.cpp	8	shared	0x00038554	pair	-
 _ZN9Character11goToVehicleEP7Vehiclebbbb	src/game/characters/Character.cpp	332	shared	0x000797c0	solve	-
 _ZN9Character11runToTargetEi	src/game/characters/Character.cpp	360	unplaced	-	-	no catalogued function of this name
 _ZN9Character12enterVehicleEbbb	src/game/characters/Character.cpp	136	shared	0x0007a168	solve	-
 _ZN9Character12getInVehicleEb	src/game/characters/Character.cpp	268	shared	0x000776ec	solve	-
 _ZN9Character12getSpawnTypeEv	src/game/characters/Character.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZN9Character12setAnimationEPKcibbb	src/game/characters/Character.cpp	112	shared	0x0007468c	solve	data verified in place; +0x6c: __common:0x95d0 -> retail __common:0x4f1b3c
-_ZN9Character12setAnimationEifbbb	src/game/characters/Character.cpp	536	shared	0x00075b64	solve	data verified in place; +0x214: __common:0x95d0 -> retail __common:0x4f1b3c
+_ZN9Character12setAnimationEPKcibbb	src/game/characters/Character.cpp	112	shared	0x0007468c	solve	data verified in place; +0x6c: __common:0x95c4 -> retail __common:0x4f1b3c
+_ZN9Character12setAnimationEifbbb	src/game/characters/Character.cpp	536	shared	0x00075b64	solve	data verified in place; +0x214: __common:0x95c4 -> retail __common:0x4f1b3c
 _ZN9Character12setSpawnTypeEi	src/game/characters/Character.cpp	8	shared	0x00038508	solve	-
 _ZN9Character12switchWeaponEv	src/game/characters/Character.cpp	148	shared	0x00076df4	solve	-
 _ZN9Character12updatePhysicEi	src/game/characters/Character.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN9Character12walkToTargetEv	src/game/characters/Character.cpp	96	unplaced	-	-	no catalogued function of this name
-_ZN9Character13bindAnimationEPKcRNS_13AnimationInfoEPN3irr5scene10ISceneNodeE	src/game/characters/Character.cpp	596	refs	0x00076ec8	solve	+0x24c: __common:0x95d4 -> retail __common:0x4f1b40; +0x248: __common:0x95d0 -> retail __common:0x4f1b3c; +0x240: pointer to _ZN3irr7collada16CColladaDatabase14
+_ZN9Character13bindAnimationEPKcRNS_13AnimationInfoEPN3irr5scene10ISceneNodeE	src/game/characters/Character.cpp	596	refs	0x00076ec8	solve	+0x24c: __common:0x95c8 -> retail __common:0x4f1b40; +0x248: __common:0x95c4 -> retail __common:0x4f1b3c; +0x240: pointer to _ZN3irr7collada16CColladaDatabase14
 _ZN9Character13initInVehicleEP7Vehicle	src/game/characters/Character.cpp	488	shared	0x0007990c	solve	-
 _ZN9Character13runToLocationERKN3irr4core8vector3dIfEE	src/game/characters/Character.cpp	140	shared	0x00078bc4	solve	-
 _ZN9Character13setLockTargetEPS_	src/game/characters/Character.cpp	4	unplaced	-	-	no catalogued function of this name
@@ -895,31 +905,31 @@ _ZN9Character14positionAtDoorEb	src/game/characters/Character.cpp	232	shared	0x0
 _ZN9Character14resetAnimationEv	src/game/characters/Character.cpp	12	shared	0x000746fc	pair	-
 _ZN9Character14setDestinationERKN3irr4core8vector3dIfEEi	src/game/characters/Character.cpp	36	shared	0x00076e88	solve	-
 _ZN9Character14throwOutDriverEb	src/game/characters/Character.cpp	400	refs	0x00079d64	solve	+0x158: calls unlocated _ZN7Vehicle21getLeftEjectAnimationEv -> 0x405cc
-_ZN9Character14updatePositionEN3irr4core10quaternionE	src/game/characters/Character.cpp	452	differs	0x00079380	solve	size 452 against 440
+_ZN9Character14updatePositionEN3irr4core10quaternionE	src/game/characters/Character.cpp	440	differs	0x00079380	solve	bytes differ at +0xed
 _ZN9Character14walkToLocationERKN3irr4core8vector3dIfEE	src/game/characters/Character.cpp	120	shared	0x00078c50	solve	-
 _ZN9Character15getOutOfVehicleEbb	src/game/characters/Character.cpp	308	shared	0x00079ef4	solve	-
 _ZN9Character15isTargetInRangeEff	src/game/characters/Character.cpp	376	differs	0x0007810c	solve	bytes differ at +0x110
 _ZN9Character15openVehicleDoorEb	src/game/characters/Character.cpp	320	shared	0x0007a028	solve	-
 _ZN9Character15resetCollisionsEv	src/game/characters/Character.cpp	88	shared	0x00075060	solve	data verified in place; +0x54: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
 _ZN9Character15setCameraOffsetERKN3irr4core8vector3dIfEE	src/game/characters/Character.cpp	28	shared	0x00038574	solve	-
-_ZN9Character15showBloodPuddleEN3irr4core8vector3dIfEE	src/game/characters/Character.cpp	296	shared	0x00074bec	solve	data verified in place; +0x120: __data:0x8c18 -> retail __data:0x4ee69c; +0x11c: __data:0x8c14 -> retail __data:0x4ee6a4
-_ZN9Character15showBloodSplashEN3irr4core8vector3dIfEES3_	src/game/characters/Character.cpp	388	refs	0x00074a18	solve	+0x17c: __data:0x8c1c -> retail __data:0x4ee6a0; +0x178: __data:0x8c20 -> retail __data:0x4ee698; +0x174: __data:0x8c14 -> retail __data:0x4ee6a4
+_ZN9Character15showBloodPuddleEN3irr4core8vector3dIfEE	src/game/characters/Character.cpp	296	shared	0x00074bec	solve	data verified in place; +0x120: __data:0x8c0c -> retail __data:0x4ee69c; +0x11c: __data:0x8c08 -> retail __data:0x4ee6a4
+_ZN9Character15showBloodSplashEN3irr4core8vector3dIfEES3_	src/game/characters/Character.cpp	388	refs	0x00074a18	solve	+0x17c: __data:0x8c10 -> retail __data:0x4ee6a0; +0x178: __data:0x8c14 -> retail __data:0x4ee698; +0x174: __data:0x8c08 -> retail __data:0x4ee6a4
 _ZN9Character15switchAnimationEv	src/game/characters/Character.cpp	108	refs	0x0007aa9c	solve	+0x60: calls unlocated _ZN9Character21switchCombatAnimationEv -> 0x76724; +0x48: calls unlocated _ZN9Character19switchMoveAnimationEv -> 0x7a1f0
 _ZN9Character15updateAnimationEf	src/game/characters/Character.cpp	896	unplaced	-	-	no catalogued function of this name
 _ZN9Character15updateSceneNodeEi	src/game/characters/Character.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN9Character16CheckDestinationEv	src/game/characters/Character.cpp	136	shared	0x00077428	solve	-
 _ZN9Character16ejectFromVehicleEb	src/game/characters/Character.cpp	228	unplaced	-	-	no catalogued function of this name
-_ZN9Character16freeBloodObjectsEv	src/game/characters/Character.cpp	124	refs	0x00074d14	solve	+0x78: __data:0x8c20 -> retail __data:0x4ee698; +0x74: __data:0x8c1c -> retail __data:0x4ee6a0; +0x70: __data:0x8c18 -> retail __data:0x4ee69c
-_ZN9Character16loadBloodObjectsEPKcS1_	src/game/characters/Character.cpp	132	shared	0x00074d90	solve	data verified in place; +0x80: __data:0x8c1c -> retail __data:0x4ee6a0; +0x7c: __data:0x8c18 -> retail __data:0x4ee69c; +0x78: __data:0x8c14 -> retail __data:0x4ee6a4
+_ZN9Character16freeBloodObjectsEv	src/game/characters/Character.cpp	124	refs	0x00074d14	solve	+0x78: __data:0x8c14 -> retail __data:0x4ee698; +0x74: __data:0x8c10 -> retail __data:0x4ee6a0; +0x70: __data:0x8c0c -> retail __data:0x4ee69c
+_ZN9Character16loadBloodObjectsEPKcS1_	src/game/characters/Character.cpp	132	shared	0x00074d90	solve	data verified in place; +0x80: __data:0x8c10 -> retail __data:0x4ee6a0; +0x7c: __data:0x8c0c -> retail __data:0x4ee69c; +0x78: __data:0x8c08 -> retail __data:0x4ee6a4
 _ZN9Character16onRocketLaunchedEv	src/game/characters/Character.cpp	20	shared	0x000771a4	solve	-
 _ZN9Character16removeCollisionsEv	src/game/characters/Character.cpp	96	shared	0x000750b8	solve	data verified in place; +0x5c: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
-_ZN9Character16setNextAnimationEPKcibbb	src/game/characters/Character.cpp	120	shared	0x0007712c	solve	data verified in place; +0x74: __common:0x95d0 -> retail __common:0x4f1b3c
+_ZN9Character16setNextAnimationEPKcibbb	src/game/characters/Character.cpp	120	shared	0x0007712c	solve	data verified in place; +0x74: __common:0x95c4 -> retail __common:0x4f1b3c
 _ZN9Character16setNextAnimationEiibbb	src/game/characters/Character.cpp	16	shared	0x0007711c	solve	-
 _ZN9Character16setTurnDirectionEN3irr4core8vector3dIfEE	src/game/characters/Character.cpp	28	shared	0x00076eac	solve	-
 _ZN9Character16turnTowardTargetEP11LevelObjectf	src/game/characters/Character.cpp	368	shared	0x00077f60	solve	-
 _ZN9Character16turnTowardTargetEf	src/game/characters/Character.cpp	60	shared	0x000780d0	solve	-
 _ZN9Character17positionInVehicleEb	src/game/characters/Character.cpp	624	shared	0x00079af4	solve	-
-_ZN9Character17removeBloodPuddleEv	src/game/characters/Character.cpp	100	shared	0x00074948	solve	data verified in place; +0x60: __data:0x8c14 -> retail __data:0x4ee6a4
+_ZN9Character17removeBloodPuddleEv	src/game/characters/Character.cpp	100	shared	0x00074948	solve	data verified in place; +0x60: __data:0x8c08 -> retail __data:0x4ee6a4
 _ZN9Character18goFromCombatToIdleEv	src/game/characters/Character.cpp	508	shared	0x000764c8	solve	-
 _ZN9Character18isCurrentAnimationEi	src/game/characters/Character.cpp	20	shared	0x00074708	solve	-
 _ZN9Character19isInFlinchAnimationEv	src/game/characters/Character.cpp	28	unplaced	-	-	no catalogued function of this name
@@ -928,9 +938,9 @@ _ZN9Character20checkForWeaponReloadEv	src/game/characters/Character.cpp	188	unpl
 _ZN9Character20getSpecificAnimationEi	src/game/characters/Character.cpp	1020	shared	0x00075f44	solve	-
 _ZN9Character21isInHitByCarAnimationEv	src/game/characters/Character.cpp	24	shared	0x000747f0	solve	-
 _ZN9Character21switchCombatAnimationEv	src/game/characters/Character.cpp	1712	unplaced	-	-	no catalogued function of this name
-_ZN9Character23cleanTimelineControllerEv	src/game/characters/Character.cpp	60	shared	0x00074648	solve	data verified in place; +0x38: __common:0x95d0 -> retail __common:0x4f1b3c
+_ZN9Character23cleanTimelineControllerEv	src/game/characters/Character.cpp	60	shared	0x00074648	solve	data verified in place; +0x38: __common:0x95c4 -> retail __common:0x4f1b3c
 _ZN9Character24setReloadWeaponAnimationEi	src/game/characters/Character.cpp	288	shared	0x00074808	solve	data verified in place; +0x11c: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264
-_ZN9Character25canAnimationBeInterruptedEi	src/game/characters/Character.cpp	132	shared	0x000745b0	solve	data verified in place; +0x80: __common:0x95d4 -> retail __common:0x4f1b40
+_ZN9Character25canAnimationBeInterruptedEi	src/game/characters/Character.cpp	132	shared	0x000745b0	solve	data verified in place; +0x80: __common:0x95c8 -> retail __common:0x4f1b40
 _ZN9Character25openVehicleDoorFromInsideEb	src/game/characters/Character.cpp	108	unplaced	-	-	no catalogued function of this name
 _ZN9Character26closeVehicleDoorFromInsideEb	src/game/characters/Character.cpp	192	shared	0x00074ed0	solve	-
 _ZN9Character27setAnimationSpeedMultiplierEi	src/game/characters/Character.cpp	8	shared	0x00074684	solve	-
@@ -938,7 +948,7 @@ _ZN9Character3dieEb	src/game/characters/Character.cpp	312	shared	0x00077240	solv
 _ZN9Character4StopEv	src/game/characters/Character.cpp	92	shared	0x000775a8	solve	-
 _ZN9Character4hideEv	src/game/characters/Character.cpp	168	refs	0x00074fb8	solve	+0xa4: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
 _ZN9Character4initEv	src/game/characters/Character.cpp	32	shared	0x00074928	solve	-
-_ZN9Character4kickEv	src/game/characters/Character.cpp	480	refs	0x00077c7c	solve	+0x1dc: __common:0x95d4 -> retail __common:0x4f1b40; +0x1d8: __common:0x95d4 -> retail __common:0x4f1b40; +0x1a4: calls unlocated _ZN9Character7punchedEiiP11Lev
+_ZN9Character4kickEv	src/game/characters/Character.cpp	480	refs	0x00077c7c	solve	+0x1dc: __common:0x95c8 -> retail __common:0x4f1b40; +0x1d8: __common:0x95c8 -> retail __common:0x4f1b40; +0x1a4: calls unlocated _ZN9Character7punchedEiiP11Lev
 _ZN9Character4showEv	src/game/characters/Character.cpp	648	refs	0x00079538	solve	+0x284: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
 _ZN9Character5blockEi	src/game/characters/Character.cpp	88	unplaced	-	-	no catalogued function of this name
 _ZN9Character5cleanEv	src/game/characters/Character.cpp	88	shared	0x000774b0	solve	-
@@ -964,10 +974,10 @@ _ZN9Character9SetTargetEP11LevelObject	src/game/characters/Character.cpp	8	share
 _ZN9Character9nextPunchEv	src/game/characters/Character.cpp	28	shared	0x000747b8	solve	-
 _ZN9Character9startTurnEf	src/game/characters/Character.cpp	120	unplaced	-	-	no catalogued function of this name
 _ZN9CharacterC1Ei	src/game/characters/Character.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN9CharacterC2Ei	src/game/characters/Character.cpp	284	refs	0x00075e28	solve	+0x118: __const:0x8cac -> retail __const:0x4b3b04
-_ZN9CharacterD0Ev	src/game/characters/Character.cpp	176	refs	0x00077378	solve	+0xac: __data:0x8c18 -> retail __data:0x4ee69c; +0xa8: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364; +0xa4: __const:0x8cac -> retail __const:0x4
+_ZN9CharacterC2Ei	src/game/characters/Character.cpp	284	refs	0x00075e28	solve	+0x118: __const:0x8ca0 -> retail __const:0x4b3b04
+_ZN9CharacterD0Ev	src/game/characters/Character.cpp	176	refs	0x00077378	solve	+0xac: __data:0x8c0c -> retail __data:0x4ee69c; +0xa8: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364; +0xa4: __const:0x8ca0 -> retail __const:0x4
 _ZN9CharacterD1Ev	src/game/characters/Character.cpp	4	shared	0x00075e24	solve	-
-_ZN9CharacterD2Ev	src/game/characters/Character.cpp	168	refs	0x00075d7c	solve	+0xa4: __data:0x8c18 -> retail __data:0x4ee69c; +0xa0: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364; +0x9c: __const:0x8cac -> retail __const:0x4
+_ZN9CharacterD2Ev	src/game/characters/Character.cpp	168	refs	0x00075d7c	solve	+0xa4: __data:0x8c0c -> retail __data:0x4ee69c; +0xa0: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364; +0x9c: __const:0x8ca0 -> retail __const:0x4
 _ZNK9Character10getVehicleEv	src/game/characters/Character.cpp	8	shared	0x00054ecc	solve	-
 _ZNK9Character12getMaxHealthEv	src/game/characters/Character.cpp	8	shared	0x00038520	pair	-
 _ZNK9Character12groundHeightEv	src/game/characters/Character.cpp	60	shared	0x00062298	solve	-
@@ -978,9 +988,9 @@ _ZNK9Character8isPlayerEv	src/game/characters/Character.cpp	40	shared	0x00074f90
 _ZNK9Character9getHealthEv	src/game/characters/Character.cpp	8	shared	0x00038528	solve	-
 _GLOBAL__I__ZN16PhysicAttributes11s_neighborsE	src/game/characters/PhysicAttributes.cpp	12	unplaced	-	-	no catalogued function of this name
 _Z10SafeDeleteI7b2WorldEvRPT_	src/game/characters/PhysicAttributes.cpp	52	refs	0x00071db4	pair	+0x1c: calls unlocated _ZN7b2WorldD1Ev -> 0x3422f4
-_Z15SafeDeleteArrayIN3irr4core5arrayItNS1_12irrAllocatorItEEEEEvRPT_	src/game/characters/PhysicAttributes.cpp	108	unplaced	-	-	no catalogued function of this name
+_Z15SafeDeleteArrayIN3irr4core5arrayItNS1_12irrAllocatorItEEEEEvRPT_	src/game/characters/PhysicAttributes.cpp	96	refs	0x00071ac4	solve	+0x40: calls unlocated _ZN3irr4core5arrayItNS0_12irrAllocatorItEEED1Ev -> 0x71aa4
 _ZN10PhysicInfo5ResetEP7b2World	src/game/characters/PhysicAttributes.cpp	216	shared	0x00071c60	solve	-
-_ZN12b2PolygonDefC2Ev	src/game/characters/PhysicAttributes.cpp	56	refs	0x0002f488	solve	+0x34: __const_coal:0x95d4 -> retail __const:0x4b1cac
+_ZN12b2PolygonDefC2Ev	src/game/characters/PhysicAttributes.cpp	56	refs	0x0002f488	solve	+0x34: __const_coal:0x966c -> retail __const:0x4b1cac
 _ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_	src/game/characters/PhysicAttributes.cpp	1312	unplaced	-	-	no catalogued function of this name
 _ZN13ContactFilterD0Ev	src/game/characters/PhysicAttributes.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN13ContactFilterD1Ev	src/game/characters/PhysicAttributes.cpp	24	unplaced	-	-	no catalogued function of this name
@@ -988,8 +998,8 @@ _ZN15ContactListener3AddEPK14b2ContactPoint	src/game/characters/PhysicAttributes
 _ZN15ContactListener6RemoveEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	200	shared	0x0006af48	solve	data verified in place; +0xc4: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0xc0: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264
 _ZN15ContactListener6ResultEPK15b2ContactResult	src/game/characters/PhysicAttributes.cpp	4	shared	0x0006a1ec	pair	-
 _ZN15ContactListener7PersistEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	768	differs	0x0006bee0	pair	bytes differ at +0x15
-_ZN15ContactListenerD0Ev	src/game/characters/PhysicAttributes.cpp	36	shared	0x00071e0c	pair	data verified in place; +0x20: __const:0x9578 -> retail __const:0x4b3ad0
-_ZN15ContactListenerD1Ev	src/game/characters/PhysicAttributes.cpp	24	shared	0x00071a6c	pair	data verified in place; +0x14: __const:0x9578 -> retail __const:0x4b3ad0
+_ZN15ContactListenerD0Ev	src/game/characters/PhysicAttributes.cpp	36	shared	0x00071e0c	pair	data verified in place; +0x20: __const:0x9610 -> retail __const:0x4b3ad0
+_ZN15ContactListenerD1Ev	src/game/characters/PhysicAttributes.cpp	24	shared	0x00071a6c	pair	data verified in place; +0x14: __const:0x9610 -> retail __const:0x4b3ad0
 _ZN16PhysicAttributes10CleanWorldEv	src/game/characters/PhysicAttributes.cpp	200	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes10GetPathPosEi	src/game/characters/PhysicAttributes.cpp	596	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes10LoadArraysEPc	src/game/characters/PhysicAttributes.cpp	1944	unplaced	-	-	no catalogued function of this name
@@ -998,7 +1008,7 @@ _ZN16PhysicAttributes13GetHeightFromEiRKN3irr4core8vector3dIfEEi	src/game/charac
 _ZN16PhysicAttributes13GetJumpHeightERKN3irr4core8vector3dIfEEi	src/game/characters/PhysicAttributes.cpp	364	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes13SetIsOnGroundEib	src/game/characters/PhysicAttributes.cpp	60	shared	0x0006a304	solve	-
 _ZN16PhysicAttributes13SetPhysicInfoERK10PhysicInfoi	src/game/characters/PhysicAttributes.cpp	260	shared	0x0006eec8	solve	-
-_ZN16PhysicAttributes15ResetPhysicInfoEv	src/game/characters/PhysicAttributes.cpp	104	shared	0x0006a474	solve	data verified in place; +0x64: __data:0x9544 -> retail __data:0x4ee65c
+_ZN16PhysicAttributes15ResetPhysicInfoEv	src/game/characters/PhysicAttributes.cpp	104	shared	0x0006a474	solve	data verified in place; +0x64: __data:0x95dc -> retail __data:0x4ee65c
 _ZN16PhysicAttributes16GetNextRandomPosEiiN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	2108	differs	0x0006f210	solve	size 2108 against 2188
 _ZN16PhysicAttributes16IsPositionOnJumpERKN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	68	shared	0x0006a340	solve	-
 _ZN16PhysicAttributes17FindLowerCostNodeEPN3irr4core5arrayI9AStarNodeNS1_12irrAllocatorIS3_EEEEPi	src/game/characters/PhysicAttributes.cpp	168	unplaced	-	-	no catalogued function of this name
@@ -1011,18 +1021,18 @@ _ZN16PhysicAttributes19SetCurrentJumpShapeEP7b2Shape	src/game/characters/PhysicA
 _ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo	src/game/characters/PhysicAttributes.cpp	1052	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes19SetHeightAttributesERKN3irr4core8vector3dIfEEP10PhysicInfo	src/game/characters/PhysicAttributes.cpp	1300	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes20GetRandomDestinationEtRtRKN3irr4core8vector3dIfEEff	src/game/characters/PhysicAttributes.cpp	704	unplaced	-	-	no catalogued function of this name
-_ZN16PhysicAttributes21UpdateEdgesCollisionsEi	src/game/characters/PhysicAttributes.cpp	580	differs	0x0006ec74	pair	size 580 against 596
+_ZN16PhysicAttributes21UpdateEdgesCollisionsEi	src/game/characters/PhysicAttributes.cpp	580	differs	0x0006ec74	solve	size 580 against 596
 _ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN3irr4core7plane3dIfEERKNS3_8vector3dIfEESB_RS9_SC_	src/game/characters/PhysicAttributes.cpp	5212	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes29IntersectSegmentWithHeightMapERKN3irr4core8vector3dIfEES5_RS3_S6_	src/game/characters/PhysicAttributes.cpp	480	unplaced	-	-	no catalogued function of this name
-_ZN16PhysicAttributes4InitEttRKN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	564	differs	0x0006efcc	solve	size 564 against 580
+_ZN16PhysicAttributes4InitEttRKN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	580	shared	0x0006efcc	solve	data verified in place; +0x240: __data:0x95d0 -> retail __data:0x4ee650
 _ZN16PhysicAttributes5CleanEv	src/game/characters/PhysicAttributes.cpp	552	unplaced	-	-	no catalogued function of this name
-_ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib	src/game/characters/PhysicAttributes.cpp	360	differs	0x000716e8	solve	bytes differ at +0x15
+_ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib	src/game/characters/PhysicAttributes.cpp	360	refs	0x000716e8	solve	+0x164: __data:0x960c -> retail __data:0x4ee68c; +0x10c: calls unlocated _ZN16PhysicAttributes13GetJumpHeightERKN3irr4core8vector3dIfEEi -> 0x6ccac; +0xb4: call
 _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb	src/game/characters/PhysicAttributes.cpp	6220	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes9InitWorldEv	src/game/characters/PhysicAttributes.cpp	288	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributesC1EiP6b2Body	src/game/characters/PhysicAttributes.cpp	4	shared	0x0006a7dc	solve	-
-_ZN16PhysicAttributesC2EiP6b2Body	src/game/characters/PhysicAttributes.cpp	380	shared	0x0006a660	solve	data verified in place; +0x178: __data:0x9570 -> retail __data:0x4ee688; +0x174: __data:0x9570 -> retail __data:0x4ee688; +0x170: __data:0x9570 -> retail __data:0x4ee688
-_ZN16PhysicAttributesD1Ev	src/game/characters/PhysicAttributes.cpp	4	refs	0x0006a470	solve	+0x0: calls unlocated _ZN16PhysicAttributesD2Ev -> 0x6a384
-_ZN16PhysicAttributesD2Ev	src/game/characters/PhysicAttributes.cpp	248	unplaced	-	-	no catalogued function of this name
+_ZN16PhysicAttributesC2EiP6b2Body	src/game/characters/PhysicAttributes.cpp	380	shared	0x0006a660	solve	data verified in place; +0x178: __data:0x9608 -> retail __data:0x4ee688; +0x174: __data:0x9608 -> retail __data:0x4ee688; +0x170: __data:0x9608 -> retail __data:0x4ee688
+_ZN16PhysicAttributesD1Ev	src/game/characters/PhysicAttributes.cpp	4	shared	0x0006a470	solve	-
+_ZN16PhysicAttributesD2Ev	src/game/characters/PhysicAttributes.cpp	236	refs	0x0006a384	solve	+0xe8: __data:0x95dc -> retail __data:0x4ee65c; +0xe4: __data:0x9608 -> retail __data:0x4ee688; +0xd8: calls unlocated _ZN16PhysicAttributes9PathArrayD1Ev -> 0x
 _ZN17b2ContactListener3AddEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN17b2ContactListener6RemoveEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN17b2ContactListener6ResultEPK15b2ContactResult	src/game/characters/PhysicAttributes.cpp	4	unplaced	-	-	no catalogued function of this name
@@ -1138,7 +1148,7 @@ _ZN6Weapon4LoadERKN7Structs6WeaponE	src/game/combat/Weapon.cpp	672	unplaced	-	-	
 _ZN6Weapon4hideEv	src/game/combat/Weapon.cpp	96	shared	0x0007ff50	solve	-
 _ZN6Weapon4lockEv	src/game/combat/Weapon.cpp	52	shared	0x0007fcfc	solve	data verified in place; +0x30: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
 _ZN6Weapon4showEv	src/game/combat/Weapon.cpp	96	shared	0x0007ffb0	solve	-
-_ZN6Weapon5photoEv	src/game/combat/Weapon.cpp	80	unplaced	-	-	no catalogued function of this name
+_ZN6Weapon5photoEv	src/game/combat/Weapon.cpp	80	differs	0x0007fcac	pair	bytes differ at +0x44
 _ZN6Weapon5shootEbRKN3irr4core8vector3dIfEERS3_	src/game/combat/Weapon.cpp	460	shared	0x0007fae0	solve	-
 _ZN6Weapon5snipeEbRKN3irr4core8vector3dIfEES5_RS3_	src/game/combat/Weapon.cpp	128	shared	0x0007f88c	solve	-
 _ZN6Weapon6reloadEb	src/game/combat/Weapon.cpp	188	shared	0x0007fd30	solve	-
@@ -1158,7 +1168,7 @@ _ZNK6Weapon13getWeaponTypeEv	src/game/combat/Weapon.cpp	8	shared	0x0007f1d0	solv
 _ZNK6Weapon17getShootfrequencyEv	src/game/combat/Weapon.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZNK6Weapon20getDryShootfrequencyEv	src/game/combat/Weapon.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZNK6Weapon5isGunEv	src/game/combat/Weapon.cpp	60	shared	0x0007f23c	solve	-
-_ZNK6Weapon7getClipEv	src/game/combat/Weapon.cpp	8	unplaced	-	-	no catalogued function of this name
+_ZNK6Weapon7getClipEv	src/game/combat/Weapon.cpp	8	shared	0x0007f1e8	solve	-
 _ZNK6Weapon7getConeEv	src/game/combat/Weapon.cpp	8	shared	0x0007f1f8	solve	-
 _ZNK6Weapon8getRangeEv	src/game/combat/Weapon.cpp	8	shared	0x0007f1f0	solve	-
 _ZNK6Weapon8isDoubleEv	src/game/combat/Weapon.cpp	12	shared	0x0007f220	solve	-
@@ -1230,28 +1240,29 @@ _ZN6CameraD2Ev	src/game/core/Camera.cpp	24	refs	0x000617ac	solve	+0x14: __const:
 _ZNK6Camera11getPositionEv	src/game/core/Camera.cpp	8	shared	0x000617c4	solve	-
 _ZNK6Camera9getLookAtEv	src/game/core/Camera.cpp	8	shared	0x000617cc	solve	-
 _GLOBAL__I__ZN13CameraManager4s_cmE	src/game/core/CameraManager.cpp	12	unplaced	-	-	no catalogued function of this name
-_ZN13CameraManager11getInstanceEv	src/game/core/CameraManager.cpp	100	shared	0x00063590	solve	data verified in place; +0x54: __data:0x1d98 -> retail __data:0x4ee600
+_ZN13CameraManager11getInstanceEv	src/game/core/CameraManager.cpp	100	shared	0x00063590	solve	data verified in place; +0x54: __data:0x1dec -> retail __data:0x4ee600
 _ZN13CameraManager12processTouchEl	src/game/core/CameraManager.cpp	380	differs	0x00063890	pair	size 380 against 392
 _ZN13CameraManager14setSceneCameraEP11SceneCamera	src/game/core/CameraManager.cpp	8	shared	0x00063230	solve	-
 _ZN13CameraManager14updateUpVectorEf	src/game/core/CameraManager.cpp	204	shared	0x00063fa8	solve	-
 _ZN13CameraManager16updateTransitionEf	src/game/core/CameraManager.cpp	220	shared	0x00063a18	solve	-
 _ZN13CameraManager19processTouchReleaseEv	src/game/core/CameraManager.cpp	596	differs	0x000644b0	pair	size 596 against 564
 _ZN13CameraManager20setTouchScreenInputsEb	src/game/core/CameraManager.cpp	8	shared	0x00063238	solve	-
-_ZN13CameraManager5cleanEv	src/game/core/CameraManager.cpp	172	refs	0x000637e4	solve	+0xa8: __data:0x1d98 -> retail __data:0x4ee600; +0xa4: __const:0x1da0 -> retail __const:0x4b3388; +0x70: calls unlocated _ZN9FPSCameraD1Ev -> 0x9946c
+_ZN13CameraManager5cleanEv	src/game/core/CameraManager.cpp	172	refs	0x000637e4	solve	+0xa8: __data:0x1dec -> retail __data:0x4ee600; +0xa4: __const:0x1df4 -> retail __const:0x4b3388; +0x70: calls unlocated _ZN9FPSCameraD1Ev -> 0x9946c
 _ZN13CameraManager5debugEPN3irr5video12IVideoDriverE	src/game/core/CameraManager.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN13CameraManager6getFOVEv	src/game/core/CameraManager.cpp	52	shared	0x000631f4	solve	-
 _ZN13CameraManager6setFOVEi	src/game/core/CameraManager.cpp	40	shared	0x000631cc	solve	-
 _ZN13CameraManager6updateEf	src/game/core/CameraManager.cpp	1208	unplaced	-	-	no catalogued function of this name
-_ZN13CameraManager8goBehindEP11LevelObject	src/game/core/CameraManager.cpp	216	unplaced	-	-	no catalogued function of this name
-_ZN13CameraManager8goToSideEb	src/game/core/CameraManager.cpp	216	unplaced	-	-	no catalogued function of this name
-_ZN13CameraManager9enterModeEiP11LevelObjectfi	src/game/core/CameraManager.cpp	336	differs	0x0006325c	solve	size 336 against 368
+_ZN13CameraManager8goBehindEP11LevelObject	src/game/core/CameraManager.cpp	248	shared	0x000636ec	solve	-
+_ZN13CameraManager8goToSideEb	src/game/core/CameraManager.cpp	248	shared	0x000635f4	solve	-
+_ZN13CameraManager9enterModeEiP11LevelObjectfi	src/game/core/CameraManager.cpp	368	shared	0x0006325c	solve	-
 _ZN13CameraManagerC1EfffP11LevelObject	src/game/core/CameraManager.cpp	4	shared	0x0006358c	solve	-
-_ZN13CameraManagerC2EfffP11LevelObject	src/game/core/CameraManager.cpp	428	shared	0x000633e0	solve	data verified in place; +0x1a4: __const:0x1da0 -> retail __const:0x4b3388
+_ZN13CameraManagerC2EfffP11LevelObject	src/game/core/CameraManager.cpp	428	shared	0x000633e0	solve	data verified in place; +0x1a4: __const:0x1df4 -> retail __const:0x4b3388
 _ZN13CameraManagerD1Ev	src/game/core/CameraManager.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN13CameraManagerD2Ev	src/game/core/CameraManager.cpp	24	unplaced	-	-	no catalogued function of this name
+_ZN14AnimatableTypeIN3irr4core8vector3dIfEEE5beginERKS3_S6_if	src/game/core/CameraManager.cpp	104	shared	0x00064720	solve	-
 _ZN14AnimatableTypeIN3irr4core8vector3dIfEEE6UpdateEf	src/game/core/CameraManager.cpp	416	shared	0x00064788	solve	-
 _ZN14AnimatableTypeIN3irr4core8vector3dIfEEEC2Ev	src/game/core/CameraManager.cpp	60	shared	0x000646e4	solve	-
-_ZN7Point2DIsED0Ev	src/game/core/CameraManager.cpp	36	differs	0x0005505c	pair	size 36 against 52
+_ZN7Point2DIsED0Ev	src/game/core/CameraManager.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN7Point2DIsED1Ev	src/game/core/CameraManager.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZNK13CameraManager11getPositionEv	src/game/core/CameraManager.cpp	20	shared	0x00063248	solve	-
 _ZNK13CameraManager12tappedTargetERKN3irr4core10position2dIiEERKNS1_8vector3dIfEE	src/game/core/CameraManager.cpp	304	refs	0x00064380	solve	+0xf4: calls unlocated _ZNK13CameraManager16getClickedTargetEN3irr4core6line3dIfEEb -> 0x64074; +0xc4: calls unlocated _ZNK13CameraManager16getClickedTargetEN3i
@@ -1277,7 +1288,7 @@ _ZN9FPSCamera5enterEv	src/game/core/FPSCamera.cpp	140	shared	0x000994d4	solve	-
 _ZN9FPSCamera6scrollERKSt4listIP7Point2DIsESaIS3_EE	src/game/core/FPSCamera.cpp	308	unplaced	-	-	no catalogued function of this name
 _ZN9FPSCamera6updateEf	src/game/core/FPSCamera.cpp	388	refs	0x00099804	solve	+0x14: calls unlocated _ZN9FPSCamera17updateTouchInputsEv -> 0x99688
 _ZN9FPSCameraC1Ev	src/game/core/FPSCamera.cpp	4	shared	0x00099b10	solve	-
-_ZN9FPSCameraC2Ev	src/game/core/FPSCamera.cpp	112	shared	0x00099aa0	solve	data verified in place; +0x64: __const:0xcf4 -> retail __const:0x4b5cd8
+_ZN9FPSCameraC2Ev	src/game/core/FPSCamera.cpp	112	shared	0x00099aa0	solve	data verified in place; +0x64: __const:0xd20 -> retail __const:0x4b5cd8
 _ZN9FPSCameraD1Ev	src/game/core/FPSCamera.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN9FPSCameraD2Ev	src/game/core/FPSCamera.cpp	36	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN12FollowCameraC2EP9Character	src/game/core/FollowCamera.cpp	12	unplaced	-	-	no catalogued function of this name
@@ -1357,7 +1368,7 @@ _Z10png_strlenPKc	src/game/core/png_helper.cpp	16	unplaced	-	-	no catalogued fun
 _Z17dump_memory_statsPKciS0_	src/game/core/utility.cpp	4	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I_mouseLButtHeld	src/game/core/wrapper.cpp	12	unplaced	-	-	no catalogued function of this name
 _Z21ekd_makestringfile255PKcPc	src/game/core/wrapper.cpp	56	unplaced	-	-	no catalogued function of this name
-appDeinit	src/game/core/wrapper.cpp	40	unplaced	-	-	no catalogued function of this name
+appDeinit	src/game/core/wrapper.cpp	40	differs	0x00021060	pair	size 40 against 44
 appInit	src/game/core/wrapper.cpp	256	unplaced	-	-	no catalogued function of this name
 appOnAccelerometer	src/game/core/wrapper.cpp	148	unplaced	-	-	no catalogued function of this name
 appOnKeyDown	src/game/core/wrapper.cpp	40	unplaced	-	-	no catalogued function of this name
@@ -1366,7 +1377,7 @@ appOnTouch	src/game/core/wrapper.cpp	236	unplaced	-	-	no catalogued function of 
 appPause	src/game/core/wrapper.cpp	44	unplaced	-	-	no catalogued function of this name
 appResume	src/game/core/wrapper.cpp	20	unplaced	-	-	no catalogued function of this name
 appRun	src/game/core/wrapper.cpp	120	unplaced	-	-	no catalogued function of this name
-launchTwitter	src/game/core/wrapper.cpp	28	unplaced	-	-	no catalogued function of this name
+launchTwitter	src/game/core/wrapper.cpp	28	differs	0x0002108c	solve	size 28 against 44
 _GLOBAL__I__ZN8ArmorBarC2EP7ASpriteiii	src/game/hud/ArmorBar.cpp	12	unplaced	-	-	no catalogued function of this name
 _ZN8ArmorBar4showEv	src/game/hud/ArmorBar.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN8ArmorBar6updateEd	src/game/hud/ArmorBar.cpp	132	unplaced	-	-	no catalogued function of this name
@@ -1433,7 +1444,7 @@ _ZN11CHudManager4lockEv	src/game/hud/CHudManager.cpp	12	shared	0x0004e994	solve	
 _ZN11CHudManager4showEv	src/game/hud/CHudManager.cpp	16	shared	0x0004e968	solve	-
 _ZN11CHudManager5blinkEi	src/game/hud/CHudManager.cpp	236	shared	0x0004eaac	solve	-
 _ZN11CHudManager6unlockEv	src/game/hud/CHudManager.cpp	12	shared	0x0004e9a0	solve	-
-_ZN11CHudManager6updateEd	src/game/hud/CHudManager.cpp	968	unplaced	-	-	no catalogued function of this name
+_ZN11CHudManager6updateEd	src/game/hud/CHudManager.cpp	980	unplaced	-	-	no catalogued function of this name
 _ZN11CHudManager7drivingEv	src/game/hud/CHudManager.cpp	96	shared	0x0004f334	solve	-
 _ZN11CHudManager7nearCarEv	src/game/hud/CHudManager.cpp	48	shared	0x0004f234	solve	-
 _ZN11CHudManager7snipingEv	src/game/hud/CHudManager.cpp	112	shared	0x0004f264	solve	-
@@ -1614,12 +1625,13 @@ _ZThn76_N18AccelerometerWin32D0Ev	src/game/input/AccelerometerWin32.cpp	8	unplac
 _ZThn76_N18AccelerometerWin32D1Ev	src/game/input/AccelerometerWin32.cpp	8	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN11AnalogStickC2EP7ASpriteii	src/game/input/AnalogStick.cpp	12	unplaced	-	-	no catalogued function of this name
 _ZN11AnalogStick10switchModeENS_4ModeE	src/game/input/AnalogStick.cpp	8	shared	0x00055000	solve	-
-_ZN11AnalogStick12processTouchEl	src/game/input/AnalogStick.cpp	1132	differs	0x000556d4	pair	size 1132 against 1180
-_ZN11AnalogStick19processTouchReleaseEv	src/game/input/AnalogStick.cpp	300	unplaced	-	-	no catalogued function of this name
+_ZN11AnalogStick12processTouchEl	src/game/input/AnalogStick.cpp	1176	differs	0x000556d4	pair	size 1176 against 1180
+_ZN11AnalogStick12unknown564c8Ev	src/game/input/AnalogStick.cpp	52	shared	0x0005505c	solve	-
+_ZN11AnalogStick19processTouchReleaseEv	src/game/input/AnalogStick.cpp	284	unplaced	-	-	no catalogued function of this name
 _ZN11AnalogStick5resetEv	src/game/input/AnalogStick.cpp	36	shared	0x00055390	solve	-
 _ZN11AnalogStick6updateEd	src/game/input/AnalogStick.cpp	100	unplaced	-	-	no catalogued function of this name
 _ZN11AnalogStickC1EP7ASpriteii	src/game/input/AnalogStick.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN11AnalogStickC2EP7ASpriteii	src/game/input/AnalogStick.cpp	448	unplaced	-	-	no catalogued function of this name
+_ZN11AnalogStickC2EP7ASpriteii	src/game/input/AnalogStick.cpp	664	unplaced	-	-	no catalogued function of this name
 _ZN11AnalogStickD0Ev	src/game/input/AnalogStick.cpp	88	unplaced	-	-	no catalogued function of this name
 _ZN11AnalogStickD1Ev	src/game/input/AnalogStick.cpp	16	unplaced	-	-	no catalogued function of this name
 _ZN11EvStickMoveD0Ev	src/game/input/AnalogStick.cpp	36	unplaced	-	-	no catalogued function of this name
@@ -1634,10 +1646,10 @@ _ZN21EvUpDownStickReleasedD0Ev	src/game/input/AnalogStick.cpp	36	unplaced	-	-	no
 _ZN21EvUpDownStickReleasedD1Ev	src/game/input/AnalogStick.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN24EvLeftRightStickReleasedD0Ev	src/game/input/AnalogStick.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN24EvLeftRightStickReleasedD1Ev	src/game/input/AnalogStick.cpp	24	unplaced	-	-	no catalogued function of this name
-_ZNK11AnalogStick6draw2dEv	src/game/input/AnalogStick.cpp	336	unplaced	-	-	no catalogued function of this name
+_ZNK11AnalogStick6draw2dEv	src/game/input/AnalogStick.cpp	384	shared	0x0005554c	solve	data verified in place; +0x17c: pointer to _ZN7ASprite14s_global_colorE -> retail @4f1aa0; +0x178: pointer to _ZN7ASprite14s_global_colorE -> retail @4f1aa0; +0x174: pointer to _ZN7ASp
 _ZThn4_N11AnalogStickD0Ev	src/game/input/AnalogStick.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZThn4_N11AnalogStickD1Ev	src/game/input/AnalogStick.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZThn4_NK11AnalogStick6draw2dEv	src/game/input/AnalogStick.cpp	8	unplaced	-	-	no catalogued function of this name
+_ZThn4_NK11AnalogStick6draw2dEv	src/game/input/AnalogStick.cpp	8	shared	0x00055544	solve	-
 _ZThn8_N11AnalogStick12processTouchEl	src/game/input/AnalogStick.cpp	8	shared	0x000556cc	pair	-
 _ZThn8_N11AnalogStick19processTouchReleaseEv	src/game/input/AnalogStick.cpp	8	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN15CControlManager16s_sniperTutorialE	src/game/input/CControlManager.cpp	12	unplaced	-	-	no catalogued function of this name
@@ -1686,7 +1698,7 @@ _ZN21COnFootControlHandler19handleStickReleasedEb	src/game/input/COnFootControlH
 _ZN21COnFootControlHandler19releaseKeyboardKeysEv	src/game/input/COnFootControlHandler.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN21COnFootControlHandler20handleAttackReleasedEv	src/game/input/COnFootControlHandler.cpp	156	unplaced	-	-	no catalogued function of this name
 _ZN21COnFootControlHandler20handleWeaponSwitchedEv	src/game/input/COnFootControlHandler.cpp	24	shared	0x0004da54	pair	-
-_ZN21COnFootControlHandler21handleEnterCarPressedEv	src/game/input/COnFootControlHandler.cpp	24	shared	0x0004dabc	pair	-
+_ZN21COnFootControlHandler21handleEnterCarPressedEv	src/game/input/COnFootControlHandler.cpp	24	shared	0x0004dabc	solve	-
 _ZN21COnFootControlHandler22handleEnterShopPressedEv	src/game/input/COnFootControlHandler.cpp	36	shared	0x0004da98	solve	-
 _ZN21COnFootControlHandler4initEv	src/game/input/COnFootControlHandler.cpp	24	shared	0x0004da3c	solve	-
 _ZN21COnFootControlHandler7onEventEPK6IEventPK12EventManager	src/game/input/COnFootControlHandler.cpp	684	unplaced	-	-	no catalogued function of this name
@@ -1715,39 +1727,41 @@ _ZN20SniperControlHandlerD0Ev	src/game/input/SniperControlHandler.cpp	48	unplace
 _ZN20SniperControlHandlerD1Ev	src/game/input/SniperControlHandler.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN20SniperControlHandlerD2Ev	src/game/input/SniperControlHandler.cpp	24	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN15TouchScreenBase14CLEAN_UP_DELAYE	src/game/input/TouchScreenBase.cpp	12	unplaced	-	-	no catalogued function of this name
-_ZN15TouchScreenBase10touchBeganERK7Point2DIsEl	src/game/input/TouchScreenBase.cpp	152	unplaced	-	-	no catalogued function of this name
+_ZL19regionContainsPointRKN3irr4core4rectIfEERKNS0_10position2dIfEE	src/game/input/TouchScreenBase.cpp	88	shared	0x000285e4	solve	-
+_ZN15TouchScreenBase10touchBeganERK7Point2DIsEl	src/game/input/TouchScreenBase.cpp	152	shared	0x00028468	solve	-
 _ZN15TouchScreenBase10touchEndedERK7Point2DIsEl	src/game/input/TouchScreenBase.cpp	12	unplaced	-	-	no catalogued function of this name
-_ZN15TouchScreenBase10touchMovedERK7Point2DIsEl	src/game/input/TouchScreenBase.cpp	176	unplaced	-	-	no catalogued function of this name
-_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE	src/game/input/TouchScreenBase.cpp	104	unplaced	-	-	no catalogued function of this name
+_ZN15TouchScreenBase10touchMovedERK7Point2DIsEl	src/game/input/TouchScreenBase.cpp	240	shared	0x00028150	solve	-
+_ZN15TouchScreenBase12ConvertCoordER7Point2DIsE	src/game/input/TouchScreenBase.cpp	112	shared	0x00027bc8	solve	data verified in place; +0x6c: pointer to _ZN9GS3DStuff13s_orientationE -> retail @4ee22c
 _ZN15TouchScreenBase13getTouchPointEl	src/game/input/TouchScreenBase.cpp	64	shared	0x00027c84	solve	-
 _ZN15TouchScreenBase14touchCancelledERK7Point2DIsEl	src/game/input/TouchScreenBase.cpp	80	shared	0x000280f4	solve	-
-_ZN15TouchScreenBase15_TouchPointInfoC2Ev	src/game/input/TouchScreenBase.cpp	68	refs	0x000285a0	solve	+0x40: __const_coal:0xe4c -> retail __const:0x4b1b64
+_ZN15TouchScreenBase15_TouchPointInfoC2Ev	src/game/input/TouchScreenBase.cpp	68	refs	0x000285a0	solve	+0x40: __const_coal:0x11c4 -> retail __const:0x4b1b64
 _ZN15TouchScreenBase15_TouchPointInfoD1Ev	src/game/input/TouchScreenBase.cpp	16	unplaced	-	-	no catalogued function of this name
-_ZN15TouchScreenBase15_TouchPointInfoD2Ev	src/game/input/TouchScreenBase.cpp	32	refs	0x000289a0	solve	+0x1c: __const_coal:0xe4c -> retail __const:0x4b1b64
+_ZN15TouchScreenBase15_TouchPointInfoD2Ev	src/game/input/TouchScreenBase.cpp	32	refs	0x000289a0	solve	+0x1c: __const_coal:0x11c4 -> retail __const:0x4b1b64
 _ZN15TouchScreenBase15clearTouchPointEl	src/game/input/TouchScreenBase.cpp	36	shared	0x00027c60	solve	-
 _ZN15TouchScreenBase18getFirstTouchPointEl	src/game/input/TouchScreenBase.cpp	64	shared	0x00027cc4	solve	-
+_ZN15TouchScreenBase21getPreviousTouchPointEl	src/game/input/TouchScreenBase.cpp	64	shared	0x00027d04	solve	-
 _ZN15TouchScreenBase5clearEv	src/game/input/TouchScreenBase.cpp	40	shared	0x00027c38	solve	-
-_ZN15TouchScreenBase5getIDEl	src/game/input/TouchScreenBase.cpp	100	differs	0x00027e50	pair	size 100 against 108
+_ZN15TouchScreenBase5getIDEl	src/game/input/TouchScreenBase.cpp	108	shared	0x00027e50	solve	-
 _ZN15TouchScreenBase6enableEv	src/game/input/TouchScreenBase.cpp	12	shared	0x00027ebc	solve	-
-_ZN15TouchScreenBase6updateEd	src/game/input/TouchScreenBase.cpp	140	unplaced	-	-	no catalogued function of this name
+_ZN15TouchScreenBase6updateEd	src/game/input/TouchScreenBase.cpp	148	shared	0x00027dbc	solve	-
 _ZN15TouchScreenBase7disableEv	src/game/input/TouchScreenBase.cpp	12	shared	0x00027ec8	solve	-
 _ZN15TouchScreenBaseC1Ev	src/game/input/TouchScreenBase.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN15TouchScreenBaseC2Ev	src/game/input/TouchScreenBase.cpp	96	refs	0x00027b68	solve	+0x5c: __const:0xe70 -> retail __const:0x4b1b00
-_ZN15TouchScreenBaseD0Ev	src/game/input/TouchScreenBase.cpp	84	refs	0x0002854c	solve	+0x50: __const:0xe70 -> retail __const:0x4b1b00
+_ZN15TouchScreenBaseC2Ev	src/game/input/TouchScreenBase.cpp	96	refs	0x00027b68	solve	+0x5c: __const:0x11e8 -> retail __const:0x4b1b00
+_ZN15TouchScreenBaseD0Ev	src/game/input/TouchScreenBase.cpp	84	refs	0x0002854c	solve	+0x50: __const:0x11e8 -> retail __const:0x4b1b00
 _ZN15TouchScreenBaseD1Ev	src/game/input/TouchScreenBase.cpp	4	shared	0x00028548	solve	-
-_ZN15TouchScreenBaseD2Ev	src/game/input/TouchScreenBase.cpp	72	refs	0x00028500	solve	+0x44: __const:0xe70 -> retail __const:0x4b1b00
+_ZN15TouchScreenBaseD2Ev	src/game/input/TouchScreenBase.cpp	72	refs	0x00028500	solve	+0x44: __const:0x11e8 -> retail __const:0x4b1b00
 _ZN3RctIsE9_validateEv	src/game/input/TouchScreenBase.cpp	108	shared	0x0002863c	solve	-
 _ZN3RctIsED0Ev	src/game/input/TouchScreenBase.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN3RctIsED1Ev	src/game/input/TouchScreenBase.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZNK15TouchScreenBase12getDimensionER3RctIsE	src/game/input/TouchScreenBase.cpp	116	shared	0x00027ed4	solve	-
-_ZNK15TouchScreenBase12getDimensionEv	src/game/input/TouchScreenBase.cpp	152	refs	0x00027fe8	solve	+0x94: __const_coal:0xe3c -> retail __const:0x4b1b74
+_ZNK15TouchScreenBase12getDimensionEv	src/game/input/TouchScreenBase.cpp	152	refs	0x00027fe8	solve	+0x94: __const_coal:0x11b4 -> retail __const:0x4b1b74
 _ZNK15TouchScreenBase12getNumPointsEl	src/game/input/TouchScreenBase.cpp	60	shared	0x00027d44	solve	-
-_ZNK15TouchScreenBase14getTouchIDListEv	src/game/input/TouchScreenBase.cpp	112	unplaced	-	-	no catalogued function of this name
-_ZNK15TouchScreenBase15isRegionPressedERKN3irr4core4rectIfEE	src/game/input/TouchScreenBase.cpp	148	unplaced	-	-	no catalogued function of this name
+_ZNK15TouchScreenBase14getTouchIDListEv	src/game/input/TouchScreenBase.cpp	116	refs	0x00028080	solve	+0x70: __const:0x124c -> retail __const:0x453228; +0x60: calls unlocated _ZN11TouchIDList4sortEv -> 0x28800; +0x48: calls unlocated _ZN11TouchIDList9push_backER
+_ZNK15TouchScreenBase15isRegionPressedERKN3irr4core4rectIfEE	src/game/input/TouchScreenBase.cpp	160	shared	0x00027f48	solve	-
 _ZNK15TouchScreenBase17getSwipeDirectionEl	src/game/input/TouchScreenBase.cpp	60	shared	0x00027d80	solve	-
-_ZNK15TouchScreenBase18getTouchIDInRegionERKN3irr4core4rectIfEE	src/game/input/TouchScreenBase.cpp	148	unplaced	-	-	no catalogued function of this name
-_ZNK15TouchScreenBase20getTouchDisplacementEl	src/game/input/TouchScreenBase.cpp	212	unplaced	-	-	no catalogued function of this name
-_ZNK15TouchScreenBase27getTouchIDInitiatedInRegionERKN3irr4core4rectIfEE	src/game/input/TouchScreenBase.cpp	148	unplaced	-	-	no catalogued function of this name
+_ZNK15TouchScreenBase18getTouchIDInRegionERKN3irr4core4rectIfEE	src/game/input/TouchScreenBase.cpp	160	shared	0x00028240	solve	-
+_ZNK15TouchScreenBase20getTouchDisplacementEl	src/game/input/TouchScreenBase.cpp	232	refs	0x00028380	solve	+0xe4: __const_coal:0x11c4 -> retail __const:0x4b1b64; +0xe0: __const_coal:0x11c4 -> retail __const:0x4b1b64; +0xdc: __const_coal:0x11c4 -> retail __const:0x4b1
+_ZNK15TouchScreenBase27getTouchIDInitiatedInRegionERKN3irr4core4rectIfEE	src/game/input/TouchScreenBase.cpp	160	shared	0x000282e0	solve	-
 _ZNK15TouchScreenBase6_traceEPKc	src/game/input/TouchScreenBase.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZNK15TouchScreenBase9isEnabledEv	src/game/input/TouchScreenBase.cpp	8	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN17TouchScreenIPhoneC2Effff	src/game/input/TouchScreenIPhone.cpp	12	unplaced	-	-	no catalogued function of this name
@@ -1774,15 +1788,15 @@ _ZN16TouchScreenWin32C2Ev	src/game/input/TouchScreenWin32.cpp	60	unplaced	-	-	no
 _ZN16TouchScreenWin32D0Ev	src/game/input/TouchScreenWin32.cpp	68	unplaced	-	-	no catalogued function of this name
 _ZN16TouchScreenWin32D1Ev	src/game/input/TouchScreenWin32.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN16TouchScreenWin32D2Ev	src/game/input/TouchScreenWin32.cpp	56	unplaced	-	-	no catalogued function of this name
-_ZNK16TouchScreenWin3215isRegionPressedERKN3irr4core4rectIfEE	src/game/input/TouchScreenWin32.cpp	16	unplaced	-	-	no catalogued function of this name
-_ZNK16TouchScreenWin3218getTouchIDInRegionERKN3irr4core4rectIfEE	src/game/input/TouchScreenWin32.cpp	16	unplaced	-	-	no catalogued function of this name
+_ZNK16TouchScreenWin3215isRegionPressedERKN3irr4core4rectIfEE	src/game/input/TouchScreenWin32.cpp	16	shared	0x000289d0	solve	-
+_ZNK16TouchScreenWin3218getTouchIDInRegionERKN3irr4core4rectIfEE	src/game/input/TouchScreenWin32.cpp	16	shared	0x000289c0	solve	-
 _GLOBAL__I__ZN18AchievementManager11s_statCountE	src/game/meta/Achievements.cpp	12	unplaced	-	-	no catalogued function of this name
 _ZN18AchievementManager10recordJumpEi	src/game/meta/Achievements.cpp	12	shared	0x000a35c4	solve	-
 _ZN18AchievementManager10setMaxStatEii	src/game/meta/Achievements.cpp	48	shared	0x000a3594	solve	data verified in place; +0x2c: __common:0x1d34 -> retail __common:0x4f1c0c
 _ZN18AchievementManager10updateRuleEi	src/game/meta/Achievements.cpp	132	shared	0x000a34a4	solve	data verified in place; +0x80: __common:0x1d38 -> retail __common:0x4f1c10; +0x7c: __common:0x1d38 -> retail __common:0x4f1c10
 _ZN18AchievementManager10updateStatEi	src/game/meta/Achievements.cpp	108	shared	0x000a3528	solve	data verified in place; +0x68: __common:0x1d34 -> retail __common:0x4f1c0c; +0x64: __common:0x1d34 -> retail __common:0x4f1c0c
 _ZN18AchievementManager11recordArmorERK4Item	src/game/meta/Achievements.cpp	56	shared	0x000a37f0	solve	-
-_ZN18AchievementManager11recordDeathER9Character	src/game/meta/Achievements.cpp	164	differs	0x000a38c0	pair	call kind differs at +0x68
+_ZN18AchievementManager11recordDeathER9Character	src/game/meta/Achievements.cpp	164	refs	0x000a38c0	solve	+0x5c: calls unlocated _ZN3NPC5isCopEv -> 0x516bc
 _ZN18AchievementManager11recordDriftEi	src/game/meta/Achievements.cpp	44	shared	0x000a3710	solve	-
 _ZN18AchievementManager12recordDamageEi	src/game/meta/Achievements.cpp	12	shared	0x000a3a88	solve	-
 _ZN18AchievementManager12recordOnJumpEi	src/game/meta/Achievements.cpp	12	shared	0x000a3618	solve	-
@@ -1827,7 +1841,7 @@ _ZN18AchievementManager5setupEv	src/game/meta/Achievements.cpp	16	unplaced	-	-	n
 _ZN7Structs11Achievement4ReadER10DataStream	src/game/meta/Achievements.cpp	128	shared	0x000a4124	solve	-
 _ZN7Structs15AchievementRule4ReadER10DataStream	src/game/meta/Achievements.cpp	56	shared	0x000a40ec	pair	-
 _ZN7Structs4Stat4ReadER10DataStream	src/game/meta/Achievements.cpp	56	shared	0x000a40b4	pair	-
-_ZNK18AchievementManager12evaluateRuleERNS_15AchievementRuleE	src/game/meta/Achievements.cpp	248	differs	0x000a2e68	solve	size 248 against 268
+_ZNK18AchievementManager12evaluateRuleERNS_15AchievementRuleE	src/game/meta/Achievements.cpp	268	shared	0x000a2e68	solve	data verified in place; +0x108: __common:0x1d34 -> retail __common:0x4f1c0c
 _ZNK18AchievementManager13getStatFromIDEi	src/game/meta/Achievements.cpp	32	shared	0x000a2e48	solve	data verified in place; +0x1c: __common:0x1d34 -> retail __common:0x4f1c0c
 _ZNK18AchievementManager20getAchievementFromIDEi	src/game/meta/Achievements.cpp	32	shared	0x000a2e28	solve	data verified in place; +0x1c: __common:0x1d3c -> retail __common:0x4f1c14
 _ZNK18AchievementManager24getAchievementRuleFromIDEi	src/game/meta/Achievements.cpp	32	unplaced	-	-	no catalogued function of this name
@@ -1986,7 +2000,7 @@ _ZN25MissionConditionDriveWellD1Ev	src/game/missions/MissionConditionDriveWell.c
 _ZN25MissionConditionDriveWellD2Ev	src/game/missions/MissionConditionDriveWell.cpp	60	refs	0x0009ac90	solve	+0x38: __const:0xa24 -> retail __const:0x4b5e04
 _GLOBAL__I__ZN33MissionConditionPhotographQuicklyC2EP11LevelObjecti	src/game/missions/MissionConditionPhotographQuickly.cpp	12	unplaced	-	-	no catalogued function of this name
 _ZN33MissionConditionPhotographQuickly4drawEv	src/game/missions/MissionConditionPhotographQuickly.cpp	4	shared	0x000d5d00	pair	-
-_ZN33MissionConditionPhotographQuickly8evaluateEi	src/game/missions/MissionConditionPhotographQuickly.cpp	316	refs	0x000d5d7c	solve	+0x44: calls unlocated _ZN10PlayerTest17clearPhotoTargetsEv -> 0x32c44
+_ZN33MissionConditionPhotographQuickly8evaluateEi	src/game/missions/MissionConditionPhotographQuickly.cpp	316	shared	0x000d5d7c	solve	-
 _ZN33MissionConditionPhotographQuicklyC1EP11LevelObjecti	src/game/missions/MissionConditionPhotographQuickly.cpp	4	refs	0x000d5ef8	pair	+0x0: calls unlocated _ZN33MissionConditionPhotographQuicklyC2EP11LevelObjecti -> 0xd5eb8
 _ZN33MissionConditionPhotographQuicklyC2EP11LevelObjecti	src/game/missions/MissionConditionPhotographQuickly.cpp	64	unplaced	-	-	no catalogued function of this name
 _ZN33MissionConditionPhotographQuicklyD0Ev	src/game/missions/MissionConditionPhotographQuickly.cpp	64	unplaced	-	-	no catalogued function of this name
@@ -2064,7 +2078,7 @@ _ZN11SideMission10inProgressEv	src/game/missions/SideMission.cpp	16	shared	0x000
 _ZN11SideMission11updateTimerEi	src/game/missions/SideMission.cpp	52	shared	0x000a51a0	solve	-
 _ZN11SideMission13addCheckpointEiN3irr4core8vector3dIfEEfftRt	src/game/missions/SideMission.cpp	136	refs	0x000a4c68	solve	+0x84: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x2c: calls unlocated _ZN16PhysicAttributes20GetRandomDestinationEtRtRKN3irr4core8vector3dIf
 _ZN11SideMission13calculateTimeEN3irr4core8vector3dIfEES3_ii	src/game/missions/SideMission.cpp	144	shared	0x000a4b80	solve	-
-_ZN11SideMission13fadeInFadeOutEv	src/game/missions/SideMission.cpp	20	refs	0x000a4af0	solve	+0xc: calls unlocated _ZN12StateMachine9pushStateI6GSFadeEEPT_v -> 0xa56b4
+_ZN11SideMission13fadeInFadeOutEv	src/game/missions/SideMission.cpp	20	shared	0x000a4af0	solve	-
 _ZN11SideMission14calculateMoneyEN3irr4core8vector3dIfEES3_ii	src/game/missions/SideMission.cpp	104	unplaced	-	-	no catalogued function of this name
 _ZN11SideMission14getCheckpointsEiRN3irr4core5arrayIP10CheckpointNS1_12irrAllocatorIS4_EEEE	src/game/missions/SideMission.cpp	132	refs	0x000a4e40	solve	+0x80: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x7c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x64: calls unlocated _ZN3irr4
 _ZN11SideMission16removeCheckpointERP10Checkpoint	src/game/missions/SideMission.cpp	96	refs	0x000a4ec4	solve	+0x5c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
@@ -2083,9 +2097,9 @@ _ZN11SideMission8getTimerEv	src/game/missions/SideMission.cpp	8	unplaced	-	-	no 
 _ZN11SideMission9getRewardEv	src/game/missions/SideMission.cpp	16	shared	0x000a4ae0	solve	-
 _ZN11SideMission9removeNPCEv	src/game/missions/SideMission.cpp	56	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN18SideMissionManager22s_ambulanceSideMissionE	src/game/missions/SideMissionManager.cpp	12	unplaced	-	-	no catalogued function of this name
-_Z10SafeDeleteI15TaxiSideMissionEvRPT_	src/game/missions/SideMissionManager.cpp	52	unplaced	-	-	no catalogued function of this name
-_Z10SafeDeleteI19DeliverySideMissionEvRPT_	src/game/missions/SideMissionManager.cpp	52	unplaced	-	-	no catalogued function of this name
-_Z10SafeDeleteI20AmbulanceSideMissionEvRPT_	src/game/missions/SideMissionManager.cpp	52	unplaced	-	-	no catalogued function of this name
+_Z10SafeDeleteI15TaxiSideMissionEvRPT_	src/game/missions/SideMissionManager.cpp	52	refs	0x000a5d70	pair	+0x1c: calls unlocated _ZN15TaxiSideMissionD1Ev -> 0xa5da4
+_Z10SafeDeleteI19DeliverySideMissionEvRPT_	src/game/missions/SideMissionManager.cpp	52	refs	0x000a5d3c	pair	+0x1c: calls unlocated _ZN19DeliverySideMissionD1Ev -> 0xa4668
+_Z10SafeDeleteI20AmbulanceSideMissionEvRPT_	src/game/missions/SideMissionManager.cpp	52	refs	0x000a5d08	pair	+0x1c: calls unlocated _ZN20AmbulanceSideMissionD1Ev -> 0xa4208
 _ZN18SideMissionManager11initMissionEv	src/game/missions/SideMissionManager.cpp	144	shared	0x000a5900	solve	data verified in place; +0x8c: __common:0x136c -> retail __common:0x4f1c30; +0x88: __common:0x1368 -> retail __common:0x4f1c2c; +0x84: __common:0x136c -> retail __common:0x4f1c30
 _ZN18SideMissionManager15isInSideMissionEv	src/game/missions/SideMissionManager.cpp	36	shared	0x000a5744	solve	data verified in place; +0x20: __common:0x136c -> retail __common:0x4f1c30
 _ZN18SideMissionManager18isMissionAvailableEv	src/game/missions/SideMissionManager.cpp	76	shared	0x000a58b4	solve	data verified in place; +0x48: __common:0x1370 -> retail __common:0x4f1c38
@@ -2093,9 +2107,9 @@ _ZN18SideMissionManager19setNextMissionTimerEv	src/game/missions/SideMissionMana
 _ZN18SideMissionManager4drawEv	src/game/missions/SideMissionManager.cpp	308	unplaced	-	-	no catalogued function of this name
 _ZN18SideMissionManager4initEv	src/game/missions/SideMissionManager.cpp	128	shared	0x000a5a44	solve	data verified in place; +0x7c: __common:0x135c -> retail __common:0x4f1c34; +0x78: __common:0x136c -> retail __common:0x4f1c30; +0x74: __common:0x1368 -> retail __common:0x4f1c2c
 _ZN18SideMissionManager4stopEb	src/game/missions/SideMissionManager.cpp	104	shared	0x000a5990	solve	data verified in place; +0x64: __common:0x135c -> retail __common:0x4f1c34; +0x60: __common:0x136c -> retail __common:0x4f1c30
-_ZN18SideMissionManager5cleanEv	src/game/missions/SideMissionManager.cpp	76	refs	0x000a59f8	solve	+0x48: __common:0x136c -> retail __common:0x4f1c30; +0x44: __common:0x1368 -> retail __common:0x4f1c2c; +0x40: __common:0x1364 -> retail __common:0x4f1c28
+_ZN18SideMissionManager5cleanEv	src/game/missions/SideMissionManager.cpp	76	shared	0x000a59f8	solve	data verified in place; +0x48: __common:0x136c -> retail __common:0x4f1c30; +0x44: __common:0x1368 -> retail __common:0x4f1c2c; +0x40: __common:0x1364 -> retail __common:0x4f1c28
 _ZN18SideMissionManager5debugEv	src/game/missions/SideMissionManager.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN18SideMissionManager5startEv	src/game/missions/SideMissionManager.cpp	68	refs	0x000a5ac4	solve	+0x40: __common:0x135c -> retail __common:0x4f1c34; +0x38: calls unlocated _ZN12StateMachine9pushStateI17GSSideMissionMenuEEPT_v -> 0xa5cd8
+_ZN18SideMissionManager5startEv	src/game/missions/SideMissionManager.cpp	68	shared	0x000a5ac4	solve	data verified in place; +0x40: __common:0x135c -> retail __common:0x4f1c34
 _ZN18SideMissionManager6updateEj	src/game/missions/SideMissionManager.cpp	496	unplaced	-	-	no catalogued function of this name
 _ZN18SideMissionManager7confirmEv	src/game/missions/SideMissionManager.cpp	20	shared	0x000a56e4	solve	data verified in place; +0x10: __common:0x135c -> retail __common:0x4f1c34
 _GLOBAL__I__ZN18WantedLevelManager18s_bTutoWantedLevelE	src/game/missions/WantedLevelManager.cpp	12	unplaced	-	-	no catalogued function of this name
@@ -2758,17 +2772,18 @@ _ZN12EventManagerD2Ev	src/game/scripting/EventManager.cpp	40	unplaced	-	-	no cat
 _ZNK12EventManager10raiseAsyncEPK6IEvent	src/game/scripting/EventManager.cpp	52	unplaced	-	-	no catalogued function of this name
 _ZNK12EventManager6_traceEPKc	src/game/scripting/EventManager.cpp	4	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN6Script16s_driveBadPointsE	src/game/scripting/Script.cpp	12	unplaced	-	-	no catalogued function of this name
+_Z24scriptIsHighlightVisibleP11LevelObject	src/game/scripting/Script.cpp	32	shared	0x0005c570	solve	-
 _ZN6Script10addCommandEPN7Structs13ScriptCommandE	src/game/scripting/Script.cpp	52	unplaced	-	-	no catalogued function of this name
 _ZN6Script10lockScriptEi	src/game/scripting/Script.cpp	156	unplaced	-	-	no catalogued function of this name
 _ZN6Script11nextCommandEi	src/game/scripting/Script.cpp	356	shared	0x0005c324	solve	-
 _ZN6Script12freezeScriptEi	src/game/scripting/Script.cpp	40	unplaced	-	-	no catalogued function of this name
 _ZN6Script12unlockScriptEi	src/game/scripting/Script.cpp	40	shared	0x00057f08	solve	-
-_ZN6Script14executeCommandEPKN7Structs13ScriptCommandEii	src/game/scripting/Script.cpp	15964	differs	0x00058514	solve	size 15964 against 15888
+_ZN6Script14executeCommandEPKN7Structs13ScriptCommandEii	src/game/scripting/Script.cpp	15988	differs	0x00058514	solve	size 15988 against 15888
 _ZN6Script16executeSubScriptEii	src/game/scripting/Script.cpp	92	shared	0x0005c488	solve	-
 _ZN6Script21setScriptObjectActionEP11LevelObjectNS_13eScriptActionE	src/game/scripting/Script.cpp	48	refs	0x000583d4	solve	+0x18: calls unlocated _ZNSt3mapIP11LevelObjectiSt4lessIS1_ESaISt4pairIKS1_iEEEixIS1_EERiRKT_ -> 0x5ca8c
 _ZN6Script23clearScriptObjectActionEv	src/game/scripting/Script.cpp	16	unplaced	-	-	no catalogued function of this name
 _ZN6Script23unsetScriptObjectActionEP11LevelObjectNS_13eScriptActionE	src/game/scripting/Script.cpp	168	unplaced	-	-	no catalogued function of this name
-_ZN6Script6rewindEv	src/game/scripting/Script.cpp	864	refs	0x00057f30	solve	+0x35c: __common:0x6278 -> retail __data:0x4ee594; +0x358: pointer to _ZN13ScriptManager12s_playerTestE -> retail @4ee5c0; +0x350: pointer to _ZN13ScriptManager
+_ZN6Script6rewindEv	src/game/scripting/Script.cpp	864	refs	0x00057f30	solve	+0x35c: __common:0x6340 -> retail __data:0x4ee594; +0x358: pointer to _ZN13ScriptManager12s_playerTestE -> retail @4ee5c0; +0x350: pointer to _ZN13ScriptManager
 _ZN6Script7executeEi	src/game/scripting/Script.cpp	140	shared	0x0005c4e4	solve	-
 _ZN6Script8finalizeEv	src/game/scripting/Script.cpp	72	shared	0x00058290	solve	-
 _ZN6Script8setStateENS_5StateEN10PlayerTest8eContextE	src/game/scripting/Script.cpp	76	shared	0x00057ebc	solve	-
@@ -3097,7 +3112,7 @@ _ZN11MenuManager11getInstanceEv	src/game/ui/MenuManager.cpp	120	differs	0x0008ee
 _ZN11MenuManager13consumeCursorEv	src/game/ui/MenuManager.cpp	16	shared	0x0008e794	solve	-
 _ZN11MenuManager13preloadGlyphsEb	src/game/ui/MenuManager.cpp	556	differs	0x00090cf4	pair	size 556 against 524
 _ZN11MenuManager13setMenuFXTextEPKcS1_bb	src/game/ui/MenuManager.cpp	68	shared	0x0008e9a8	solve	-
-_ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb	src/game/ui/MenuManager.cpp	128	refs	0x0008e808	solve	+0x78: __bss:0x544c -> retail __bss:0x4f606c; +0x6c: calls unlocated _ZN8RenderFX7SetTextEPN7gameswf9characterEPKcb -> 0x3e1010
+_ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb	src/game/ui/MenuManager.cpp	128	refs	0x0008e808	solve	+0x78: __bss:0x547c -> retail __bss:0x4f606c; +0x6c: calls unlocated _ZN8RenderFX7SetTextEPN7gameswf9characterEPKcb -> 0x3e1010
 _ZN11MenuManager13setRepairCostEi	src/game/ui/MenuManager.cpp	8	shared	0x0008e72c	solve	-
 _ZN11MenuManager13topSetVisibleEb	src/game/ui/MenuManager.cpp	56	shared	0x0008ef40	solve	-
 _ZN11MenuManager13updateMarkersEv	src/game/ui/MenuManager.cpp	416	unplaced	-	-	no catalogued function of this name
@@ -3107,7 +3122,7 @@ _ZN11MenuManager15hideDialogArrowEv	src/game/ui/MenuManager.cpp	36	shared	0x0008
 _ZN11MenuManager15showDialogArrowEv	src/game/ui/MenuManager.cpp	36	shared	0x0008ea58	solve	-
 _ZN11MenuManager16formatMenuFXTextEPKcS1_z	src/game/ui/MenuManager.cpp	72	unplaced	-	-	no catalogued function of this name
 _ZN11MenuManager16formatMenuFXTextEPN7gameswf9characterEPKcz	src/game/ui/MenuManager.cpp	208	unplaced	-	-	no catalogued function of this name
-_ZN11MenuManager17allowCheatsUnlockEb	src/game/ui/MenuManager.cpp	24	shared	0x0008e744	solve	data verified in place; +0x14: __data:0x4758 -> retail __data:0x4eed6c
+_ZN11MenuManager17allowCheatsUnlockEb	src/game/ui/MenuManager.cpp	24	shared	0x0008e744	solve	data verified in place; +0x14: __data:0x4788 -> retail __data:0x4eed6c
 _ZN11MenuManager18updateLocalizationEv	src/game/ui/MenuManager.cpp	196	differs	0x00090198	pair	size 196 against 204
 _ZN11MenuManager19_positionMapOnPointERN3irr4core8vector2dIfEE	src/game/ui/MenuManager.cpp	316	differs	0x00091708	pair	size 316 against 360
 _ZN11MenuManager19getCharAutoLineFeedEv	src/game/ui/MenuManager.cpp	8	unplaced	-	-	no catalogued function of this name
@@ -3119,7 +3134,7 @@ _ZN11MenuManager4pushEPKcb	src/game/ui/MenuManager.cpp	172	shared	0x0008f09c	sol
 _ZN11MenuManager5popToEPKcbb	src/game/ui/MenuManager.cpp	120	shared	0x0008f024	solve	-
 _ZN11MenuManager5setupEb	src/game/ui/MenuManager.cpp	2448	differs	0x00090264	pair	size 2448 against 2704
 _ZN11MenuManager6popAllEb	src/game/ui/MenuManager.cpp	96	shared	0x0008eb94	solve	-
-_ZN11MenuManager6updateEP12StateMachine	src/game/ui/MenuManager.cpp	984	unplaced	-	-	no catalogued function of this name
+_ZN11MenuManager6updateEP12StateMachine	src/game/ui/MenuManager.cpp	988	unplaced	-	-	no catalogued function of this name
 _ZN11MenuManager7initMapEv	src/game/ui/MenuManager.cpp	560	differs	0x00091eb4	pair	size 560 against 532
 _ZN11MenuManager7setTextENS_5eTextEPKcPi	src/game/ui/MenuManager.cpp	1368	differs	0x0008fba4	solve	size 1368 against 1344
 _ZN11MenuManager7setTextENS_5eTextEiPi	src/game/ui/MenuManager.cpp	180	shared	0x000900e4	solve	-
@@ -3132,16 +3147,16 @@ _ZN11MenuManager9hideTextsEv	src/game/ui/MenuManager.cpp	36	shared	0x0008ea10	so
 _ZN11MenuManager9showTextsEv	src/game/ui/MenuManager.cpp	36	shared	0x0008e9ec	solve	-
 _ZN11MenuManager9updateMapEv	src/game/ui/MenuManager.cpp	440	differs	0x00091c68	pair	size 440 against 588
 _ZN11MenuManagerC1Ev	src/game/ui/MenuManager.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN11MenuManagerC2Ev	src/game/ui/MenuManager.cpp	348	refs	0x0008eca8	solve	+0x154: __const:0x48b4 -> retail __const:0x4b5364
+_ZN11MenuManagerC2Ev	src/game/ui/MenuManager.cpp	348	refs	0x0008eca8	solve	+0x154: __const:0x48e4 -> retail __const:0x4b5364
 _ZN11MenuManagerD0Ev	src/game/ui/MenuManager.cpp	72	unplaced	-	-	no catalogued function of this name
 _ZN11MenuManagerD1Ev	src/game/ui/MenuManager.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN11MenuManagerD2Ev	src/game/ui/MenuManager.cpp	64	unplaced	-	-	no catalogued function of this name
 _ZN7Structs9CarRental4ReadER10DataStream	src/game/ui/MenuManager.cpp	68	shared	0x000913b8	solve	-
 _ZN8MyMenuFX10ClearFocusEv	src/game/ui/MenuManager.cpp	24	shared	0x0008eea0	solve	-
 _ZN8MyMenuFX11ClearStatesEv	src/game/ui/MenuManager.cpp	84	refs	0x0008ebf4	solve	+0x4c: calls unlocated _ZN7gameswf5arrayIPN6MenuFX5StateEE6resizeEi -> 0x9127c
-_ZN8MyMenuFXD0Ev	src/game/ui/MenuManager.cpp	68	refs	0x000915ec	solve	+0x40: __const:0x48c4 -> retail __const:0x4b5374; +0x3c: __const:0x48c4 -> retail __const:0x4b5374
+_ZN8MyMenuFXD0Ev	src/game/ui/MenuManager.cpp	68	refs	0x000915ec	solve	+0x40: __const:0x48f4 -> retail __const:0x4b5374; +0x3c: __const:0x48f4 -> retail __const:0x4b5374
 _ZN8MyMenuFXD1Ev	src/game/ui/MenuManager.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN8MyMenuFXD2Ev	src/game/ui/MenuManager.cpp	56	refs	0x000913fc	solve	+0x34: __const:0x48c4 -> retail __const:0x4b5374; +0x30: __const:0x48c4 -> retail __const:0x4b5374
+_ZN8MyMenuFXD2Ev	src/game/ui/MenuManager.cpp	56	refs	0x000913fc	solve	+0x34: __const:0x48f4 -> retail __const:0x4b5374; +0x30: __const:0x48f4 -> retail __const:0x4b5374
 _ZNK11MenuManager10getMapModeEv	src/game/ui/MenuManager.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZNK11MenuManager11getPlaylistEv	src/game/ui/MenuManager.cpp	20	shared	0x0008e75c	solve	data verified in place; +0x10: pointer to _ZN7Widgets7Volumes10s_playlistE -> retail @4eef40
 _ZNK11MenuManager12isInGameMenuEv	src/game/ui/MenuManager.cpp	8	unplaced	-	-	no catalogued function of this name
@@ -3165,8 +3180,8 @@ _ZN5Menus10InGameMenu6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	148	refs	
 _ZN5Menus10InGameMenu8GotFocusEv	src/game/ui/MenuState.cpp	52	shared	0x000c9cd8	solve	-
 _ZN5Menus10InGameMenu9LostFocusEv	src/game/ui/MenuState.cpp	44	shared	0x000cbaa0	solve	-
 _ZN5Menus10InGameMenuC1EPKc	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN5Menus10InGameMenuC2EPKc	src/game/ui/MenuState.cpp	80	differs	0x000c8b04	solve	size 80 against 84
-_ZN5Menus10InGameMenuD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd6f8	pair	+0x2c: __const:0x6560 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus10InGameMenuC2EPKc	src/game/ui/MenuState.cpp	84	refs	0x000c8b04	solve	+0x50: __const:0x753c -> retail __const:0x48ff70; +0x4c: __const:0x6838 -> retail __const:0x4b9504
+_ZN5Menus10InGameMenuD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd6f8	pair	+0x2c: __const:0x6838 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus10InGameMenuD1Ev	src/game/ui/MenuState.cpp	24	differs	0x000cda6c	pair	size 24 against 48
 _ZN5Menus11Achievement14SetAchievementEPKN18AchievementManager11AchievementE	src/game/ui/MenuState.cpp	88	unplaced	-	-	no catalogued function of this name
 _ZN5Menus11Achievement4ShowEv	src/game/ui/MenuState.cpp	64	shared	0x000c87f8	solve	-
@@ -3174,15 +3189,15 @@ _ZN5Menus11Achievement6UpdateEv	src/game/ui/MenuState.cpp	172	shared	0x000c8730	
 _ZN5Menus11Achievement8GotFocusEv	src/game/ui/MenuState.cpp	52	shared	0x000c9d0c	solve	-
 _ZN5Menus11Achievement9LostFocusEv	src/game/ui/MenuState.cpp	44	shared	0x000ca770	solve	-
 _ZN5Menus11AchievementC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c9330	solve	-
-_ZN5Menus11AchievementC2Ev	src/game/ui/MenuState.cpp	92	shared	0x000c92d4	solve	data verified in place; +0x58: __const:0x6ab0 -> retail __const:0x4b9548
-_ZN5Menus11AchievementD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd5f0	pair	+0x2c: __const:0x6ab0 -> retail __const:0x4b9548; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus11AchievementC2Ev	src/game/ui/MenuState.cpp	92	shared	0x000c92d4	solve	data verified in place; +0x58: __const:0x6d88 -> retail __const:0x4b9548
+_ZN5Menus11AchievementD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd5f0	pair	+0x2c: __const:0x6d88 -> retail __const:0x4b9548; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus11AchievementD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cd620	pair	size 4 against 24
 _ZN5Menus13OptionVolumes6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	204	differs	0x000cc810	pair	size 204 against 220
 _ZN5Menus13OptionVolumes8GotFocusEv	src/game/ui/MenuState.cpp	108	shared	0x000cac20	solve	-
 _ZN5Menus13OptionVolumes9LostFocusEv	src/game/ui/MenuState.cpp	48	shared	0x000caa2c	solve	-
 _ZN5Menus13OptionVolumesC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c8fec	solve	-
-_ZN5Menus13OptionVolumesC2Ev	src/game/ui/MenuState.cpp	92	shared	0x000c8f90	solve	data verified in place; +0x58: __const:0x66f0 -> retail __const:0x4b925c
-_ZN5Menus13OptionVolumesD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdb5c	pair	+0x2c: __const:0x66f0 -> retail __const:0x4b925c; +0x1c: calls unlocated _ZN5Menus7OptionsD2Ev -> 0xcdb44
+_ZN5Menus13OptionVolumesC2Ev	src/game/ui/MenuState.cpp	92	shared	0x000c8f90	solve	data verified in place; +0x58: __const:0x69c8 -> retail __const:0x4b925c
+_ZN5Menus13OptionVolumesD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdb5c	pair	+0x2c: __const:0x6838 -> retail __const:0x4b925c; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdb44
 _ZN5Menus13OptionVolumesD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cdb8c	pair	size 4 against 36
 _ZN5Menus14ConfirmPayment8SetPriceEi	src/game/ui/MenuState.cpp	48	shared	0x000ca214	solve	-
 _ZN5Menus14ConfirmPayment9GetWidgetEv	src/game/ui/MenuState.cpp	36	shared	0x000c99e0	solve	-
@@ -3193,8 +3208,8 @@ _ZN5Menus14ConfirmPaymentD1Ev	src/game/ui/MenuState.cpp	36	unplaced	-	-	no catal
 _ZN5Menus14InfoStatistics11OnFSCommandEPKcS2_	src/game/ui/MenuState.cpp	84	shared	0x000c9a28	solve	-
 _ZN5Menus14InfoStatistics8GotFocusEv	src/game/ui/MenuState.cpp	52	shared	0x000cb644	solve	-
 _ZN5Menus14InfoStatisticsC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c8c00	solve	-
-_ZN5Menus14InfoStatisticsC2Ev	src/game/ui/MenuState.cpp	88	shared	0x000c8ba8	solve	data verified in place; +0x54: __const:0x68cc -> retail __const:0x4b8ff8
-_ZN5Menus14InfoStatisticsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd83c	pair	+0x2c: __const:0x6560 -> retail __const:0x4b8ff8; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcd728
+_ZN5Menus14InfoStatisticsC2Ev	src/game/ui/MenuState.cpp	88	shared	0x000c8ba8	solve	data verified in place; +0x54: __const:0x6ba4 -> retail __const:0x4b8ff8
+_ZN5Menus14InfoStatisticsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd83c	pair	+0x2c: __const:0x6838 -> retail __const:0x4b8ff8; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcd728
 _ZN5Menus14InfoStatisticsD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cd86c	pair	size 4 against 36
 _ZN5Menus14OptionControls8GotFocusEv	src/game/ui/MenuState.cpp	52	unplaced	-	-	no catalogued function of this name
 _ZN5Menus14OptionControlsC1Ev	src/game/ui/MenuState.cpp	4	differs	0x000c8f24	pair	size 4 against 104
@@ -3203,42 +3218,42 @@ _ZN5Menus14OptionControlsD0Ev	src/game/ui/MenuState.cpp	48	unplaced	-	-	no catal
 _ZN5Menus14OptionControlsD1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus14OptionLanguage8GotFocusEv	src/game/ui/MenuState.cpp	88	shared	0x000caa5c	solve	-
 _ZN5Menus14OptionLanguageC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c8f20	solve	-
-_ZN5Menus14OptionLanguageC2Ev	src/game/ui/MenuState.cpp	84	refs	0x000c8ecc	solve	+0x50: __const:0x6778 -> retail __const:0x4b9190
-_ZN5Menus14OptionLanguageD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdbb0	pair	+0x2c: __const:0x6778 -> retail __const:0x4b9218; +0x1c: calls unlocated _ZN5Menus7OptionsD2Ev -> 0xcdb44
+_ZN5Menus14OptionLanguageC2Ev	src/game/ui/MenuState.cpp	84	refs	0x000c8ecc	solve	+0x50: __const:0x6a50 -> retail __const:0x4b9190
+_ZN5Menus14OptionLanguageD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdbb0	pair	+0x2c: __const:0x6838 -> retail __const:0x4b9218; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdb44
 _ZN5Menus14OptionLanguageD1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus15InGameCarRental4HideEv	src/game/ui/MenuState.cpp	24	shared	0x000c9de0	pair	-
 _ZN5Menus15InGameCarRental8GotFocusEv	src/game/ui/MenuState.cpp	60	shared	0x000cb85c	solve	-
 _ZN5Menus15InGameCarRentalC1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus15InGameCarRentalC2Ev	src/game/ui/MenuState.cpp	112	unplaced	-	-	no catalogued function of this name
-_ZN5Menus15InGameCarRentalD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cde88	pair	+0x2c: __const:0x6450 -> retail __const:0x4b936c; +0x1c: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
+_ZN5Menus15InGameCarRentalD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cde88	pair	+0x2c: __const:0x6728 -> retail __const:0x4b936c; +0x1c: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
 _ZN5Menus15InGameCarRentalD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cdeb8	pair	size 4 against 36
 _ZN5Menus15ServiceMissions6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	388	differs	0x000cce34	pair	size 388 against 384
-_ZN5Menus15ServiceMissions8GotFocusEv	src/game/ui/MenuState.cpp	240	differs	0x000cb97c	pair	bytes differ at +0x54
+_ZN5Menus15ServiceMissions8GotFocusEv	src/game/ui/MenuState.cpp	240	refs	0x000cb97c	solve	+0xe0: calls unlocated _ZN9stlp_priv12_Vector_baseIP6ScriptSaIS2_EED2Ev -> 0xcd134; +0x9c: calls unlocated _ZNKSt6vectorIP6ScriptSaIS1_EE4sizeEv -> 0x60a08; +0x
 _ZN5Menus15ServiceMissions9LostFocusEv	src/game/ui/MenuState.cpp	44	shared	0x000ca8a4	pair	-
 _ZN5Menus15ServiceMissionsC1Ev	src/game/ui/MenuState.cpp	4	refs	0x000c925c	pair	+0x0: calls unlocated _ZN5Menus15ServiceMissionsC2Ev -> 0xc91fc
 _ZN5Menus15ServiceMissionsC2Ev	src/game/ui/MenuState.cpp	100	unplaced	-	-	no catalogued function of this name
-_ZN5Menus15ServiceMissionsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdcd4	pair	+0x2c: __const:0x6560 -> retail __const:0x4b9438; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdcbc
+_ZN5Menus15ServiceMissionsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdcd4	pair	+0x2c: __const:0x6940 -> retail __const:0x4b9438; +0x1c: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
 _ZN5Menus15ServiceMissionsD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cdd04	pair	size 4 against 36
 _ZN5Menus16BlockingTutorial6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	128	differs	0x000ca79c	pair	bytes differ at +0xd
 _ZN5Menus16BlockingTutorial8GotFocusEv	src/game/ui/MenuState.cpp	52	shared	0x000ca544	solve	-
 _ZN5Menus16BlockingTutorial9LostFocusEv	src/game/ui/MenuState.cpp	44	shared	0x000c9ad0	solve	-
 _ZN5Menus16BlockingTutorialC1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus16BlockingTutorialC2Ev	src/game/ui/MenuState.cpp	140	unplaced	-	-	no catalogued function of this name
-_ZN5Menus16BlockingTutorialD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd918	pair	+0x2c: __const:0x6910 -> retail __const:0x4b95d0; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus16BlockingTutorialD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd918	pair	+0x2c: __const:0x6be8 -> retail __const:0x4b95d0; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus16BlockingTutorialD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cd948	pair	size 4 against 48
 _ZN5Menus16InGameWeaponShop4HideEv	src/game/ui/MenuState.cpp	24	shared	0x000c9df8	pair	-
 _ZN5Menus16InGameWeaponShop8GotFocusEv	src/game/ui/MenuState.cpp	60	shared	0x000cb940	solve	-
 _ZN5Menus16InGameWeaponShopC1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus16InGameWeaponShopC2Ev	src/game/ui/MenuState.cpp	120	unplaced	-	-	no catalogued function of this name
-_ZN5Menus16InGameWeaponShopD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cde34	pair	+0x2c: __const:0x640c -> retail __const:0x4b93f4; +0x1c: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
+_ZN5Menus16InGameWeaponShopD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cde34	pair	+0x2c: __const:0x66e4 -> retail __const:0x4b93f4; +0x1c: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
 _ZN5Menus16InGameWeaponShopD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cde64	pair	size 4 against 36
 _ZN5Menus16InfoAchievements11OnFSCommandEPKcS2_	src/game/ui/MenuState.cpp	84	shared	0x000c9a7c	solve	-
-_ZN5Menus16InfoAchievements6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	276	refs	0x000cbe58	solve	+0x110: __const:0x6bc4 -> retail __const:0x4b9658; +0xc4: calls unlocated _ZNK7Widgets6Arrows14GetCurrentPageEv -> 0xce0b8; +0x80: calls unlocated _ZNK7Widgets6
+_ZN5Menus16InfoAchievements6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	276	refs	0x000cbe58	solve	+0x110: __const:0x6e9c -> retail __const:0x4b9658; +0x78: calls unlocated _ZN7Widgets5Title9SetTextIdEi -> 0xcdfb0
 _ZN5Menus16InfoAchievements8GotFocusEv	src/game/ui/MenuState.cpp	116	shared	0x000cb494	solve	-
 _ZN5Menus16InfoAchievements9LostFocusEv	src/game/ui/MenuState.cpp	88	shared	0x000cbacc	solve	-
 _ZN5Menus16InfoAchievementsC1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus16InfoAchievementsC2Ev	src/game/ui/MenuState.cpp	108	unplaced	-	-	no catalogued function of this name
-_ZN5Menus16InfoAchievementsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd7e8	pair	+0x2c: __const:0x6888 -> retail __const:0x4b903c; +0x1c: calls unlocated _ZN5Menus5InfosD2Ev -> 0xcd728
+_ZN5Menus16InfoAchievementsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd7e8	pair	+0x2c: __const:0x6838 -> retail __const:0x4b903c; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcd728
 _ZN5Menus16InfoAchievementsD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cd818	pair	size 4 against 36
 _ZN5Menus16ServiceCarRental6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	604	differs	0x000ccac0	pair	size 604 against 660
 _ZN5Menus16ServiceCarRental6UpdateEv	src/game/ui/MenuState.cpp	912	differs	0x000c9ea0	pair	size 912 against 884
@@ -3246,24 +3261,26 @@ _ZN5Menus16ServiceCarRental8GotFocusEv	src/game/ui/MenuState.cpp	180	refs	0x000c
 _ZN5Menus16ServiceCarRental9LostFocusEv	src/game/ui/MenuState.cpp	48	shared	0x000cbbdc	pair	-
 _ZN5Menus16ServiceCarRentalC1EPKc	src/game/ui/MenuState.cpp	4	differs	0x000c909c	pair	size 4 against 100
 _ZN5Menus16ServiceCarRentalC2EPKc	src/game/ui/MenuState.cpp	100	unplaced	-	-	no catalogued function of this name
-_ZN5Menus16ServiceCarRentalD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdd7c	pair	+0x2c: __const:0x6560 -> retail __const:0x4b936c; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdcbc
-_ZN5Menus16ServiceCarRentalD1Ev	src/game/ui/MenuState.cpp	36	refs	0x000cddac	pair	+0x20: __const:0x6450 -> retail __const:0x4b936c; +0x18: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
-_ZN5Menus17ServiceCorruption6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	212	differs	0x000cc9e4	pair	size 212 against 220
-_ZN5Menus17ServiceCorruption8GotFocusEv	src/game/ui/MenuState.cpp	108	refs	0x000cb73c	solve	+0x64: calls unlocated _ZN7Widgets10Corruption14SetWantedLevelEi -> 0xce0e8
+_ZN5Menus16ServiceCarRentalD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdd7c	pair	+0x2c: __const:0x6838 -> retail __const:0x4b936c; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdcbc
+_ZN5Menus16ServiceCarRentalD1Ev	src/game/ui/MenuState.cpp	36	refs	0x000cddac	pair	+0x20: __const:0x6728 -> retail __const:0x4b936c; +0x18: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
+_ZN5Menus17ServiceCorruption6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	220	shared	0x000cc9e4	solve	-
+_ZN5Menus17ServiceCorruption8GotFocusEv	src/game/ui/MenuState.cpp	108	shared	0x000cb73c	solve	-
 _ZN5Menus17ServiceCorruption9LostFocusEv	src/game/ui/MenuState.cpp	48	shared	0x000cbbac	solve	-
 _ZN5Menus17ServiceCorruptionC1Ev	src/game/ui/MenuState.cpp	4	refs	0x000c9098	pair	+0x0: calls unlocated _ZN5Menus17ServiceCorruptionC2Ev -> 0xc9038
 _ZN5Menus17ServiceCorruptionC2Ev	src/game/ui/MenuState.cpp	92	unplaced	-	-	no catalogued function of this name
-_ZN5Menus17ServiceCorruptionD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdd28	pair	+0x2c: __const:0x6560 -> retail __const:0x4b92e4; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdcbc
+_ZN5Menus17ServiceCorruptionD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdd28	pair	+0x2c: __const:0x6984 -> retail __const:0x4b92e4; +0x1c: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
 _ZN5Menus17ServiceCorruptionD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cdd58	pair	size 4 against 36
-_ZN5Menus17ServiceWeaponShop6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	216	differs	0x000ccd54	pair	size 216 against 224
-_ZN5Menus17ServiceWeaponShop6UpdateEv	src/game/ui/MenuState.cpp	436	differs	0x000cb0b0	pair	size 436 against 644
-_ZN5Menus17ServiceWeaponShop7RefreshEv	src/game/ui/MenuState.cpp	704	unplaced	-	-	no catalogued function of this name
-_ZN5Menus17ServiceWeaponShop8GotFocusEv	src/game/ui/MenuState.cpp	180	differs	0x000cb898	pair	size 180 against 168
+_ZN5Menus17ServiceWeaponShop13GetEntryIndexEi	src/game/ui/MenuState.cpp	96	refs	0x000c84a4	solve	+0x5c: pointer to _ZN11MenuManager16s_WeaponShopDataE -> retail @4eebfc; +0x58: pointer to _ZN11MenuManager21s_WeaponShopDataCountE -> retail @474f60
+_ZN5Menus17ServiceWeaponShop18UpdateAvailabilityEv	src/game/ui/MenuState.cpp	324	refs	0x000c85ec	solve	+0x13c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20; +0x134: pointer to _ZN11MenuManager16s_WeaponShopDataE -> retail @4eebfc; +
+_ZN5Menus17ServiceWeaponShop6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	224	refs	0x000ccd54	solve	+0x80: calls unlocated _ZNK7Widgets4Shop15GetSelectedItemEv -> 0xce0d0
+_ZN5Menus17ServiceWeaponShop6UpdateEv	src/game/ui/MenuState.cpp	644	refs	0x000cb0b0	solve	+0x280: pointer to _ZN11MenuManager16s_WeaponShopDataE -> retail @4eebfc; +0x1e0: calls unlocated unknown803c8 -> 0x803c8; +0x1cc: calls unlocated unknown803c8 
+_ZN5Menus17ServiceWeaponShop7RefreshEv	src/game/ui/MenuState.cpp	704	differs	0x000cac8c	solve	size 704 against 1060
+_ZN5Menus17ServiceWeaponShop8GotFocusEv	src/game/ui/MenuState.cpp	168	shared	0x000cb898	solve	-
 _ZN5Menus17ServiceWeaponShop9LostFocusEv	src/game/ui/MenuState.cpp	48	shared	0x000cbc0c	pair	-
 _ZN5Menus17ServiceWeaponShopC1EPKc	src/game/ui/MenuState.cpp	4	shared	0x000c91f8	solve	-
-_ZN5Menus17ServiceWeaponShopC2EPKc	src/game/ui/MenuState.cpp	108	shared	0x000c9144	solve	data verified in place; +0x68: __const:0x640c -> retail __const:0x4b93f4; +0x64: __const:0x724c -> retail __const:0x48ff4c
-_ZN5Menus17ServiceWeaponShopD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cddd0	pair	+0x2c: __const:0x6560 -> retail __const:0x4b93f4; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdcbc
-_ZN5Menus17ServiceWeaponShopD1Ev	src/game/ui/MenuState.cpp	36	refs	0x000cde00	pair	+0x20: __const:0x640c -> retail __const:0x4b93f4; +0x18: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
+_ZN5Menus17ServiceWeaponShopC2EPKc	src/game/ui/MenuState.cpp	108	shared	0x000c9144	solve	data verified in place; +0x68: __const:0x66e4 -> retail __const:0x4b93f4; +0x64: __const:0x7524 -> retail __const:0x48ff4c
+_ZN5Menus17ServiceWeaponShopD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cddd0	pair	+0x2c: __const:0x6838 -> retail __const:0x4b93f4; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdcbc
+_ZN5Menus17ServiceWeaponShopD1Ev	src/game/ui/MenuState.cpp	36	refs	0x000cde00	pair	+0x20: __const:0x66e4 -> retail __const:0x4b93f4; +0x18: calls unlocated _ZN5Menus8ServicesD2Ev -> 0xcdcbc
 _ZN5Menus18OptionGameSettings14GetOrientationEv	src/game/ui/MenuState.cpp	56	refs	0x000c850c	solve	+0x34: pointer to _ZN9GS3DStuff13s_orientationE -> retail @4ee22c; +0x30: pointer to _ZN9GS3DStuff11b_isAutoOriE -> retail @4ee230
 _ZN5Menus18OptionGameSettings14SetOrientationENS0_13stGameSetting12eOrientationE	src/game/ui/MenuState.cpp	40	unplaced	-	-	no catalogued function of this name
 _ZN5Menus18OptionGameSettings14SetOrientationEi	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
@@ -3272,59 +3289,59 @@ _ZN5Menus18OptionGameSettings7RefreshEv	src/game/ui/MenuState.cpp	92	shared	0x00
 _ZN5Menus18OptionGameSettings8GotFocusEv	src/game/ui/MenuState.cpp	180	shared	0x000cb334	solve	-
 _ZN5Menus18OptionGameSettings9LostFocusEv	src/game/ui/MenuState.cpp	88	shared	0x000cbb54	solve	-
 _ZN5Menus18OptionGameSettingsC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c8ec8	solve	-
-_ZN5Menus18OptionGameSettingsC2Ev	src/game/ui/MenuState.cpp	260	shared	0x000c8dc4	solve	data verified in place; +0xfc: __const:0x725c -> retail __const:0x48ff28; +0xf8: __const:0x67bc -> retail __const:0x4b914c
-_ZN5Menus18OptionGameSettingsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdc58	pair	+0x2c: __const:0x67bc -> retail __const:0x4b914c; +0x1c: calls unlocated _ZN5Menus7OptionsD2Ev -> 0xcdb44
+_ZN5Menus18OptionGameSettingsC2Ev	src/game/ui/MenuState.cpp	260	shared	0x000c8dc4	solve	data verified in place; +0xfc: __const:0x7534 -> retail __const:0x48ff28; +0xf8: __const:0x6a94 -> retail __const:0x4b914c
+_ZN5Menus18OptionGameSettingsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdc58	pair	+0x2c: __const:0x6838 -> retail __const:0x4b914c; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcdb44
 _ZN5Menus18OptionGameSettingsD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cdc88	pair	size 4 against 36
-_ZN5Menus3Map6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	292	differs	0x000ccfb4	pair	size 292 against 316
+_ZN5Menus3Map6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	316	refs	0x000ccfb4	solve	+0x5c: calls unlocated unknown210b8 -> 0x210b8
 _ZN5Menus3Map6UpdateEv	src/game/ui/MenuState.cpp	392	differs	0x000c95a0	pair	size 392 against 496
 _ZN5Menus3Map7OnEventERN8RenderFX5EventE	src/game/ui/MenuState.cpp	24	shared	0x000c9cc0	solve	-
-_ZN5Menus3Map8GotFocusEv	src/game/ui/MenuState.cpp	312	differs	0x000cb508	pair	size 312 against 316
+_ZN5Menus3Map8GotFocusEv	src/game/ui/MenuState.cpp	316	refs	0x000cb508	solve	+0x130: calls unlocated unknown210f4 -> 0x210f4; +0xf8: calls unlocated _ZN7Widgets9Objective16SetObjectiveTextEi -> 0xce000
 _ZN5Menus3Map9LostFocusEv	src/game/ui/MenuState.cpp	20	shared	0x000c940c	solve	-
 _ZN5Menus3MapC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c92d0	solve	-
-_ZN5Menus3MapC2Ev	src/game/ui/MenuState.cpp	112	shared	0x000c9260	solve	data verified in place; +0x6c: __const:0x7244 -> retail __const:0x48ff68; +0x68: __const:0x6af4 -> retail __const:0x4b94c0
-_ZN5Menus3MapD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cda9c	pair	+0x2c: __const:0x6560 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus3MapC2Ev	src/game/ui/MenuState.cpp	112	shared	0x000c9260	solve	data verified in place; +0x6c: __const:0x751c -> retail __const:0x48ff68; +0x68: __const:0x6dcc -> retail __const:0x4b94c0
+_ZN5Menus3MapD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cda9c	pair	+0x2c: __const:0x6838 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus3MapD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cdacc	pair	size 4 against 24
-_ZN5Menus5Infos6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	384	differs	0x000cbcd0	pair	size 384 against 392
-_ZN5Menus5Infos6UpdateEv	src/game/ui/MenuState.cpp	112	refs	0x000c9530	solve	+0x40: calls unlocated launchTwitter -> 0x2108c
-_ZN5Menus5Infos8GotFocusEv	src/game/ui/MenuState.cpp	212	differs	0x000caab4	solve	size 212 against 240
+_ZN5Menus5Infos6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	392	shared	0x000cbcd0	solve	-
+_ZN5Menus5Infos6UpdateEv	src/game/ui/MenuState.cpp	112	shared	0x000c9530	solve	-
+_ZN5Menus5Infos8GotFocusEv	src/game/ui/MenuState.cpp	240	shared	0x000caab4	solve	data verified in place; +0xe4: pointer to g_infosGotFocus -> retail @4ee141
 _ZN5Menus5InfosC1EPKc	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN5Menus5InfosC2EPKc	src/game/ui/MenuState.cpp	80	shared	0x000c8b58	solve	data verified in place; +0x4c: __const:0x651c -> retail __const:0x4b9108
-_ZN5Menus5InfosD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdae4	pair	+0x2c: __const:0x6560 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
-_ZN5Menus5InfosD1Ev	src/game/ui/MenuState.cpp	24	refs	0x000cdf24	pair	+0x14: __const:0x6560 -> retail __const:0x4b9504; +0x10: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus5InfosC2EPKc	src/game/ui/MenuState.cpp	80	shared	0x000c8b58	solve	data verified in place; +0x4c: __const:0x67f4 -> retail __const:0x4b9108
+_ZN5Menus5InfosD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdae4	pair	+0x2c: __const:0x6838 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus5InfosD1Ev	src/game/ui/MenuState.cpp	24	refs	0x000cdf24	pair	+0x14: __const:0x6838 -> retail __const:0x4b9504; +0x10: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus6Dialog10SetMessageEi	src/game/ui/MenuState.cpp	36	refs	0x000c8554	solve	+0x1c: calls unlocated _ZN7Widgets6Dialog10SetMessageEi -> 0xcdfd8
 _ZN5Menus6Dialog8GotFocusEv	src/game/ui/MenuState.cpp	52	shared	0x000c9980	solve	-
 _ZN5Menus6Dialog9LostFocusEv	src/game/ui/MenuState.cpp	32	shared	0x000c93ec	solve	-
 _ZN5Menus6DialogC1EPKc	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN5Menus6DialogC2EPKc	src/game/ui/MenuState.cpp	40	refs	0x000c8964	solve	+0x24: __const:0x637c -> retail __const:0x4b8fb0
-_ZN5Menus6DialogD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd6c8	pair	+0x2c: __const:0x637c -> retail __const:0x4b8fb0; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
-_ZN5Menus6DialogD1Ev	src/game/ui/MenuState.cpp	24	refs	0x000cd9c4	pair	+0x14: __const:0x637c -> retail __const:0x4b8fb0; +0x10: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus6DialogC2EPKc	src/game/ui/MenuState.cpp	40	refs	0x000c8964	solve	+0x24: __const:0x6654 -> retail __const:0x4b8fb0
+_ZN5Menus6DialogD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd6c8	pair	+0x2c: __const:0x6654 -> retail __const:0x4b8fb0; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus6DialogD1Ev	src/game/ui/MenuState.cpp	24	refs	0x000cd9c4	pair	+0x14: __const:0x6654 -> retail __const:0x4b8fb0; +0x10: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus6SplashC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c8960	solve	-
-_ZN5Menus6SplashC2Ev	src/game/ui/MenuState.cpp	84	refs	0x000c890c	solve	+0x50: __const:0x6b38 -> retail __const:0x4b96c0
-_ZN5Menus6SplashD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd638	pair	+0x2c: __const:0x6b38 -> retail __const:0x4b91d4; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus6SplashC2Ev	src/game/ui/MenuState.cpp	84	refs	0x000c890c	solve	+0x50: __const:0x6e10 -> retail __const:0x4b96c0
+_ZN5Menus6SplashD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd638	pair	+0x2c: __const:0x6e10 -> retail __const:0x4b91d4; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus6SplashD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cd668	pair	size 4 against 24
 _ZN5Menus7Confirm6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	116	unplaced	-	-	no catalogued function of this name
 _ZN5Menus7Confirm8GotFocusEv	src/game/ui/MenuState.cpp	28	unplaced	-	-	no catalogued function of this name
 _ZN5Menus7Confirm9GetWidgetEv	src/game/ui/MenuState.cpp	36	shared	0x000c9a04	solve	-
 _ZN5Menus7ConfirmC1EPKc	src/game/ui/MenuState.cpp	4	shared	0x000c8aa8	solve	-
-_ZN5Menus7ConfirmC2EPKc	src/game/ui/MenuState.cpp	80	refs	0x000c898c	solve	+0x4c: __const:0x65a4 -> retail __const:0x4b8f68
+_ZN5Menus7ConfirmC2EPKc	src/game/ui/MenuState.cpp	80	refs	0x000c898c	solve	+0x4c: __const:0x687c -> retail __const:0x4b8f68
 _ZN5Menus7ConfirmD0Ev	src/game/ui/MenuState.cpp	48	unplaced	-	-	no catalogued function of this name
 _ZN5Menus7ConfirmD1Ev	src/game/ui/MenuState.cpp	16	unplaced	-	-	no catalogued function of this name
-_ZN5Menus7Options6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	280	differs	0x000cc0dc	pair	size 280 against 248
+_ZN5Menus7Options6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	248	shared	0x000cc0dc	solve	-
 _ZN5Menus7Options8GotFocusEv	src/game/ui/MenuState.cpp	196	shared	0x000ca968	solve	-
 _ZN5Menus7OptionsC1EPKc	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN5Menus7OptionsC2EPKc	src/game/ui/MenuState.cpp	72	shared	0x000c8d7c	solve	data verified in place; +0x44: __const:0x64d8 -> retail __const:0x4b92a0
-_ZN5Menus7OptionsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdb14	pair	+0x2c: __const:0x6560 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
-_ZN5Menus7OptionsD1Ev	src/game/ui/MenuState.cpp	16	refs	0x000cdcac	pair	+0x8: calls unlocated _ZN5Menus7OptionsD2Ev -> 0xcdb44
+_ZN5Menus7OptionsC2EPKc	src/game/ui/MenuState.cpp	72	shared	0x000c8d7c	solve	data verified in place; +0x44: __const:0x67b0 -> retail __const:0x4b92a0
+_ZN5Menus7OptionsD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdb14	pair	+0x2c: __const:0x6838 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus7OptionsD1Ev	src/game/ui/MenuState.cpp	24	differs	0x000cdcac	pair	size 24 against 16
 _ZN5Menus8CopBribeC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c8a6c	pair	-
-_ZN5Menus8CopBribeC2Ev	src/game/ui/MenuState.cpp	52	refs	0x000c8a38	pair	+0x30: __const:0x69e0 -> retail __const:0x4b9704; +0x14: calls unlocated _ZN5Menus14ConfirmPaymentC2EPKc -> 0xc89dc
+_ZN5Menus8CopBribeC2Ev	src/game/ui/MenuState.cpp	52	refs	0x000c8a38	pair	+0x30: __const:0x6cb8 -> retail __const:0x4b9704; +0x14: calls unlocated _ZN5Menus14ConfirmPaymentC2EPKc -> 0xc89dc
 _ZN5Menus8CopBribeD0Ev	src/game/ui/MenuState.cpp	48	unplaced	-	-	no catalogued function of this name
 _ZN5Menus8CopBribeD1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN5Menus8InfoHelp6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	372	differs	0x000cbf6c	pair	size 372 against 368
-_ZN5Menus8InfoHelp8GotFocusEv	src/game/ui/MenuState.cpp	124	shared	0x000caba4	solve	data verified in place; +0x78: __bss:0x75bc -> retail __bss:0x4f9224
+_ZN5Menus8InfoHelp6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	368	differs	0x000cbf6c	pair	bytes differ at +0xa8
+_ZN5Menus8InfoHelp8GotFocusEv	src/game/ui/MenuState.cpp	124	shared	0x000caba4	solve	data verified in place; +0x78: __bss:0x78c0 -> retail __bss:0x4f9224
 _ZN5Menus8InfoHelp9LostFocusEv	src/game/ui/MenuState.cpp	48	shared	0x000cbb24	pair	-
 _ZN5Menus8InfoHelpC1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus8InfoHelpC2Ev	src/game/ui/MenuState.cpp	176	unplaced	-	-	no catalogued function of this name
-_ZN5Menus8InfoHelpD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd740	pair	+0x2c: __const:0x6560 -> retail __const:0x4b90c4; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcd728
+_ZN5Menus8InfoHelpD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd740	pair	+0x2c: __const:0x6838 -> retail __const:0x4b90c4; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcd728
 _ZN5Menus8InfoHelpD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cd770	pair	size 4 against 36
 _ZN5Menus8MainMenu6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	528	differs	0x000ca328	pair	size 528 against 428
 _ZN5Menus8MainMenu6UpdateEv	src/game/ui/MenuState.cpp	316	unplaced	-	-	no catalogued function of this name
@@ -3333,31 +3350,31 @@ _ZN5Menus8MainMenu8SetPauseEb	src/game/ui/MenuState.cpp	8	unplaced	-	-	no catalo
 _ZN5Menus8MainMenu9LostFocusEv	src/game/ui/MenuState.cpp	44	shared	0x000c99b4	solve	-
 _ZN5Menus8MainMenuC1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus8MainMenuC2Ev	src/game/ui/MenuState.cpp	104	unplaced	-	-	no catalogued function of this name
-_ZN5Menus8MainMenuD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd680	pair	+0x2c: __const:0x6b7c -> retail __const:0x4b8edc; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus8MainMenuD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd680	pair	+0x2c: __const:0x6e54 -> retail __const:0x4b8edc; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus8MainMenuD1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN5Menus8Services6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	244	differs	0x000cc8ec	pair	size 244 against 248
+_ZN5Menus8Services6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	248	shared	0x000cc8ec	solve	-
 _ZN5Menus8Services8GotFocusEv	src/game/ui/MenuState.cpp	196	shared	0x000cb678	solve	-
 _ZN5Menus8ServicesC1EPKc	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN5Menus8ServicesC2EPKc	src/game/ui/MenuState.cpp	72	shared	0x000c8ff0	solve	data verified in place; +0x44: __const:0x6494 -> retail __const:0x4b947c
-_ZN5Menus8ServicesD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdedc	pair	+0x2c: __const:0x6560 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus8ServicesC2EPKc	src/game/ui/MenuState.cpp	72	shared	0x000c8ff0	solve	data verified in place; +0x44: __const:0x676c -> retail __const:0x4b947c
+_ZN5Menus8ServicesD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cdedc	pair	+0x2c: __const:0x6838 -> retail __const:0x4b9504; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus8ServicesD1Ev	src/game/ui/MenuState.cpp	24	differs	0x000cde24	pair	size 24 against 16
 _ZN5Menus8Tutorial4ShowEv	src/game/ui/MenuState.cpp	52	shared	0x000c8838	solve	-
 _ZN5Menus8Tutorial6NotifyEPK10MenuWidgeti	src/game/ui/MenuState.cpp	112	shared	0x000ca4d4	solve	-
 _ZN5Menus8Tutorial8GotFocusEv	src/game/ui/MenuState.cpp	52	shared	0x000c9afc	solve	-
 _ZN5Menus8Tutorial9LostFocusEv	src/game/ui/MenuState.cpp	44	shared	0x000ca744	solve	-
 _ZN5Menus8TutorialC1EPKc	src/game/ui/MenuState.cpp	4	shared	0x000c93e8	solve	-
-_ZN5Menus8TutorialC2EPKc	src/game/ui/MenuState.cpp	72	refs	0x000c9334	solve	+0x44: __const:0x6910 -> retail __const:0x4b95d0
-_ZN5Menus8TutorialD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd890	pair	+0x2c: __const:0x6910 -> retail __const:0x4b95d0; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
+_ZN5Menus8TutorialC2EPKc	src/game/ui/MenuState.cpp	72	refs	0x000c9334	solve	+0x44: __const:0x6be8 -> retail __const:0x4b95d0
+_ZN5Menus8TutorialD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd890	pair	+0x2c: __const:0x6be8 -> retail __const:0x4b95d0; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xc97e4
 _ZN5Menus8TutorialD1Ev	src/game/ui/MenuState.cpp	24	differs	0x000cd8e8	pair	size 24 against 48
 _ZN5Menus9CarRepairC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c8aa4	pair	-
-_ZN5Menus9CarRepairC2Ev	src/game/ui/MenuState.cpp	52	refs	0x000c8a70	pair	+0x30: __const:0x6998 -> retail __const:0x4b974c; +0x14: calls unlocated _ZN5Menus14ConfirmPaymentC2EPKc -> 0xc89dc
+_ZN5Menus9CarRepairC2Ev	src/game/ui/MenuState.cpp	52	refs	0x000c8a70	pair	+0x30: __const:0x6c70 -> retail __const:0x4b974c; +0x14: calls unlocated _ZN5Menus14ConfirmPaymentC2EPKc -> 0xc89dc
 _ZN5Menus9CarRepairD0Ev	src/game/ui/MenuState.cpp	48	unplaced	-	-	no catalogued function of this name
 _ZN5Menus9CarRepairD1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN5Menus9InfoAbout11OnFSCommandEPKcS2_	src/game/ui/MenuState.cpp	84	refs	0x000c9e10	solve	+0x40: calls unlocated _ZN7Widgets5About6UpdateEb -> 0xce108
 _ZN5Menus9InfoAbout8GotFocusEv	src/game/ui/MenuState.cpp	52	shared	0x000cba6c	solve	-
 _ZN5Menus9InfoAboutC1Ev	src/game/ui/MenuState.cpp	4	shared	0x000c8cc8	solve	-
-_ZN5Menus9InfoAboutC2Ev	src/game/ui/MenuState.cpp	88	shared	0x000c8c70	solve	data verified in place; +0x54: __const:0x6800 -> retail __const:0x4b9080
-_ZN5Menus9InfoAboutD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd794	pair	+0x2c: __const:0x6560 -> retail __const:0x4b9080; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcd728
+_ZN5Menus9InfoAboutC2Ev	src/game/ui/MenuState.cpp	88	shared	0x000c8c70	solve	data verified in place; +0x54: __const:0x6ad8 -> retail __const:0x4b9080
+_ZN5Menus9InfoAboutD0Ev	src/game/ui/MenuState.cpp	48	refs	0x000cd794	pair	+0x2c: __const:0x6838 -> retail __const:0x4b9080; +0x1c: calls unlocated _ZN9MenuStateD2Ev -> 0xcd728
 _ZN5Menus9InfoAboutD1Ev	src/game/ui/MenuState.cpp	4	differs	0x000cd7c4	pair	size 4 against 36
 _ZN6MenuFX5State11OnFSCommandEPKcS2_	src/game/ui/MenuState.cpp	4	shared	0x000cd118	pair	-
 _ZN6MenuFX5State14CanHandleEventERN8RenderFX5EventE	src/game/ui/MenuState.cpp	8	shared	0x000cd11c	pair	-
@@ -3369,10 +3386,10 @@ _ZN6MenuFX5State6UpdateEv	src/game/ui/MenuState.cpp	4	shared	0x000cd104	pair	-
 _ZN6MenuFX5State7OnEventERN8RenderFX5EventE	src/game/ui/MenuState.cpp	4	shared	0x000cd114	pair	-
 _ZN6MenuFX5State8GotFocusEv	src/game/ui/MenuState.cpp	4	shared	0x000cd0fc	pair	-
 _ZN6MenuFX5State9LostFocusEv	src/game/ui/MenuState.cpp	4	shared	0x000cd100	pair	-
-_ZN6MenuFX5StateC2EPKc	src/game/ui/MenuState.cpp	84	shared	0x000cd3cc	solve	data verified in place; +0x50: __const:0x6630 -> retail __const:0x4b9794
-_ZN6MenuFX5StateD0Ev	src/game/ui/MenuState.cpp	76	shared	0x000cd518	solve	data verified in place; +0x48: __const:0x6630 -> retail __const:0x4b9794
+_ZN6MenuFX5StateC2EPKc	src/game/ui/MenuState.cpp	84	shared	0x000cd3cc	solve	data verified in place; +0x50: __const:0x6908 -> retail __const:0x4b9794
+_ZN6MenuFX5StateD0Ev	src/game/ui/MenuState.cpp	76	shared	0x000cd518	solve	data verified in place; +0x48: __const:0x6908 -> retail __const:0x4b9794
 _ZN6MenuFX5StateD1Ev	src/game/ui/MenuState.cpp	16	shared	0x000cd8d8	solve	-
-_ZN6MenuFX5StateD2Ev	src/game/ui/MenuState.cpp	68	shared	0x000cd564	solve	data verified in place; +0x40: __const:0x6630 -> retail __const:0x4b9794
+_ZN6MenuFX5StateD2Ev	src/game/ui/MenuState.cpp	68	shared	0x000cd564	solve	data verified in place; +0x40: __const:0x6908 -> retail __const:0x4b9794
 _ZN8RenderFX5Event16GetCharacterPathEv	src/game/ui/MenuState.cpp	256	unplaced	-	-	no catalogued function of this name
 _ZN9MenuState18UpdateLocalizationEv	src/game/ui/MenuState.cpp	108	shared	0x000c9b30	solve	-
 _ZN9MenuState4HideEv	src/game/ui/MenuState.cpp	160	shared	0x000c9d40	solve	-
@@ -3384,7 +3401,7 @@ _ZN9MenuState7OnEventERN8RenderFX5EventE	src/game/ui/MenuState.cpp	280	differs	0
 _ZN9MenuState8GotFocusEv	src/game/ui/MenuState.cpp	336	shared	0x000c9830	solve	-
 _ZN9MenuState9LostFocusEv	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN9MenuStateC1EPKc	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN9MenuStateC2EPKc	src/game/ui/MenuState.cpp	64	refs	0x000c886c	solve	+0x3c: __const:0x65ec -> retail __const:0x4b9614
+_ZN9MenuStateC2EPKc	src/game/ui/MenuState.cpp	64	refs	0x000c886c	solve	+0x3c: __const:0x68c4 -> retail __const:0x4b9614
 _ZN9MenuStateD0Ev	src/game/ui/MenuState.cpp	60	unplaced	-	-	no catalogued function of this name
 _ZN9MenuStateD1Ev	src/game/ui/MenuState.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN9MenuStateD2Ev	src/game/ui/MenuState.cpp	52	unplaced	-	-	no catalogued function of this name
@@ -3402,17 +3419,17 @@ _ZN10MenuWidget6EnableEv	src/game/ui/MenuWidget.cpp	100	shared	0x000cfc48	solve	
 _ZN10MenuWidget7DisableEv	src/game/ui/MenuWidget.cpp	140	shared	0x000cfb08	solve	-
 _ZN10MenuWidget7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	4	shared	0x000cdf64	pair	-
 _ZN10MenuWidgetC1EPKc	src/game/ui/MenuWidget.cpp	4	shared	0x000cee78	solve	-
-_ZN10MenuWidgetC2EPKc	src/game/ui/MenuWidget.cpp	116	shared	0x000ce634	solve	data verified in place; +0x70: __const:0x7e6c -> retail __const:0x4b9bf4
+_ZN10MenuWidgetC2EPKc	src/game/ui/MenuWidget.cpp	116	shared	0x000ce634	solve	data verified in place; +0x70: __const:0x7e70 -> retail __const:0x4b9bf4
 _ZN10MenuWidgetD1Ev	src/game/ui/MenuWidget.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN10MenuWidgetD2Ev	src/game/ui/MenuWidget.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets10ContentBox4ShowEv	src/game/ui/MenuWidget.cpp	4	shared	0x000cfa94	pair	-
 _ZN7Widgets10ContentBoxC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000cedbc	pair	-
-_ZN7Widgets10ContentBoxC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ced88	pair	data verified in place; +0x30: __const:0x7c6c -> retail __const:0x4b9b34
-_ZN7Widgets10Corruption14SetWantedLevelEi	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
+_ZN7Widgets10ContentBoxC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ced88	pair	data verified in place; +0x30: __const:0x7c70 -> retail __const:0x4b9b34
+_ZN7Widgets10Corruption14SetWantedLevelEi	src/game/ui/MenuWidget.cpp	8	shared	0x000ce0e8	solve	-
 _ZN7Widgets10Corruption18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	664	shared	0x000d2608	solve	-
 _ZN7Widgets10Corruption7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	96	shared	0x000d07fc	solve	-
 _ZN7Widgets10CorruptionC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce86c	pair	-
-_ZN7Widgets10CorruptionC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce830	pair	data verified in place; +0x38: __const:0x7b94 -> retail __const:0x4b98c8
+_ZN7Widgets10CorruptionC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce830	pair	data verified in place; +0x38: __const:0x7b98 -> retail __const:0x4b98c8
 _ZN7Widgets10Statistics18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	396	refs	0x000d1e14	solve	+0x188: __const_coal:0x5dcc -> retail ; +0x17c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
 _ZN7Widgets10Statistics4ShowEv	src/game/ui/MenuWidget.cpp	208	shared	0x000d1fa0	solve	data verified in place; +0xcc: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20; +0xc8: pointer to _ZN18AchievementManager11s_statCountE -> retail @4f1c00
 _ZN7Widgets10Statistics6EnableEv	src/game/ui/MenuWidget.cpp	48	shared	0x000cfcac	solve	-
@@ -3420,12 +3437,12 @@ _ZN7Widgets10Statistics6UpdateEb	src/game/ui/MenuWidget.cpp	140	shared	0x000ce23
 _ZN7Widgets10Statistics7DisableEv	src/game/ui/MenuWidget.cpp	60	shared	0x000cfb94	pair	-
 _ZN7Widgets10Statistics7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	620	shared	0x000d2b00	solve	-
 _ZN7Widgets10StatisticsC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000cf06c	solve	-
-_ZN7Widgets10StatisticsC2Ev	src/game/ui/MenuWidget.cpp	140	shared	0x000cefe0	solve	data verified in place; +0x84: __const:0x7b28 -> retail __const:0x4b97f0
+_ZN7Widgets10StatisticsC2Ev	src/game/ui/MenuWidget.cpp	140	shared	0x000cefe0	solve	data verified in place; +0x84: __const:0x7b2c -> retail __const:0x4b97f0
 _ZN7Widgets11Achievement18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	156	shared	0x000d0f6c	solve	-
 _ZN7Widgets11Achievement7SetIconEPKc	src/game/ui/MenuWidget.cpp	40	shared	0x000cf310	pair	-
 _ZN7Widgets11Achievement8SetTitleEi	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets11AchievementC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000cec8c	pair	-
-_ZN7Widgets11AchievementC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000cec50	pair	data verified in place; +0x38: __const:0x7db0 -> retail __const:0x4b9ac8
+_ZN7Widgets11AchievementC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000cec50	pair	data verified in place; +0x38: __const:0x7db4 -> retail __const:0x4b9ac8
 _ZN7Widgets11GameSetting10SetTitleIdEi	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets11GameSetting10SetValueIdEi	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets11GameSetting12HideButtonOkEv	src/game/ui/MenuWidget.cpp	36	shared	0x000ce458	solve	-
@@ -3437,7 +3454,7 @@ _ZN7Widgets11GameSetting7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	3
 _ZN7Widgets11GameSetting8SetTitleEPKc	src/game/ui/MenuWidget.cpp	44	shared	0x000ce340	solve	-
 _ZN7Widgets11GameSetting8SetValueEPKc	src/game/ui/MenuWidget.cpp	48	shared	0x000ce310	solve	-
 _ZN7Widgets11GameSettingC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce7ec	pair	-
-_ZN7Widgets11GameSettingC2Ev	src/game/ui/MenuWidget.cpp	64	shared	0x000ce7ac	pair	data verified in place; +0x3c: __const:0x7a98 -> retail __const:0x4b9880
+_ZN7Widgets11GameSettingC2Ev	src/game/ui/MenuWidget.cpp	64	shared	0x000ce7ac	pair	data verified in place; +0x3c: __const:0x7a9c -> retail __const:0x4b9880
 _ZN7Widgets12Achievements11SetCategoryEi	src/game/ui/MenuWidget.cpp	144	shared	0x000d22f0	solve	data verified in place; +0x8c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20; +0x88: pointer to _ZN18AchievementManager18s_achievementCountE -> retail @4f
 _ZN7Widgets12Achievements18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	640	refs	0x000d2070	solve	+0x270: __const_coal:0x5dcc -> retail ; +0x24c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20
 _ZN7Widgets12Achievements4ShowEv	src/game/ui/MenuWidget.cpp	100	shared	0x000cf6cc	solve	-
@@ -3447,11 +3464,11 @@ _ZN7Widgets12Achievements6UpdateEb	src/game/ui/MenuWidget.cpp	140	shared	0x000ce
 _ZN7Widgets12Achievements7DisableEv	src/game/ui/MenuWidget.cpp	60	shared	0x000cfbd0	solve	-
 _ZN7Widgets12Achievements7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	648	shared	0x000d2380	solve	-
 _ZN7Widgets12AchievementsC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000cefdc	solve	-
-_ZN7Widgets12AchievementsC2Ev	src/game/ui/MenuWidget.cpp	132	shared	0x000cef58	solve	data verified in place; +0x7c: __const:0x7df8 -> retail __const:0x4b9814
+_ZN7Widgets12AchievementsC2Ev	src/game/ui/MenuWidget.cpp	132	shared	0x000cef58	solve	data verified in place; +0x7c: __const:0x7dfc -> retail __const:0x4b9814
 _ZN7Widgets14ConfirmPayment18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	152	refs	0x000d3c6c	solve	+0x8c: __const_coal:0x5dcc -> retail 
 _ZN7Widgets14ConfirmPayment8SetPriceEi	src/game/ui/MenuWidget.cpp	8	shared	0x000cdfd0	solve	-
 _ZN7Widgets14ConfirmPaymentC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000cec4c	solve	-
-_ZN7Widgets14ConfirmPaymentC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000cec10	solve	data verified in place; +0x38: __const:0x7b4c -> retail __const:0x4b9aa4
+_ZN7Widgets14ConfirmPaymentC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000cec10	solve	data verified in place; +0x38: __const:0x7b50 -> retail __const:0x4b9aa4
 _ZN7Widgets16BackgroundInGame4ShowEv	src/game/ui/MenuWidget.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets16BackgroundInGameC1Ev	src/game/ui/MenuWidget.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets16BackgroundInGameC2Ev	src/game/ui/MenuWidget.cpp	52	unplaced	-	-	no catalogued function of this name
@@ -3459,23 +3476,23 @@ _ZN7Widgets16BlockingTutorial18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	6
 _ZN7Widgets16BlockingTutorial4ShowEv	src/game/ui/MenuWidget.cpp	44	shared	0x000cfa68	solve	-
 _ZN7Widgets16BlockingTutorial7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	136	shared	0x000d4054	solve	-
 _ZN7Widgets16BlockingTutorialC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ced80	solve	-
-_ZN7Widgets16BlockingTutorialC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ced44	solve	data verified in place; +0x38: __const:0x7cfc -> retail __const:0x4b9aec
+_ZN7Widgets16BlockingTutorialC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ced44	solve	data verified in place; +0x38: __const:0x7d00 -> retail __const:0x4b9aec
 _ZN7Widgets17BackgroundDemoBuyC1Ev	src/game/ui/MenuWidget.cpp	4	refs	0x000ce928	pair	+0x0: calls unlocated _ZN7Widgets17BackgroundDemoBuyC2Ev -> 0xce8f4
-_ZN7Widgets17BackgroundDemoBuyC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ce8f4	compile	data verified in place; +0x30: __const_coal:0x7eb4 -> retail __const:0x4b9c18
+_ZN7Widgets17BackgroundDemoBuyC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ce8f4	compile	data verified in place; +0x30: __const_coal:0x7eb8 -> retail __const:0x4b9c18
 _ZN7Widgets18BackgroundMainMenuC1Ev	src/game/ui/MenuWidget.cpp	4	differs	0x000cee00	pair	size 4 against 52
-_ZN7Widgets18BackgroundMainMenuC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ce8f4	compile	data verified in place; +0x30: __const_coal:0x7e90 -> retail __const:0x4b9c18
+_ZN7Widgets18BackgroundMainMenuC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ce8f4	compile	data verified in place; +0x30: __const_coal:0x7e94 -> retail __const:0x4b9c18
 _ZN7Widgets4Help18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	76	shared	0x000cfeec	pair	-
 _ZN7Widgets4Help7SetIconEPKc	src/game/ui/MenuWidget.cpp	40	shared	0x000cf070	pair	-
 _ZN7Widgets4Help9SetTextIdEi	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets4HelpC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce7a8	pair	-
-_ZN7Widgets4HelpC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce76c	pair	data verified in place; +0x38: __const:0x7d8c -> retail __const:0x4b985c
+_ZN7Widgets4HelpC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce76c	pair	data verified in place; +0x38: __const:0x7d90 -> retail __const:0x4b985c
 _ZN7Widgets4Shop18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	452	refs	0x000d0298	solve	+0x1bc: __const_coal:0x5dcc -> retail ; +0x1b0: __const_coal:0x5dcc -> retail 
 _ZN7Widgets4Shop19SetAvailabilityTextEi	src/game/ui/MenuWidget.cpp	8	shared	0x000ce0c8	solve	-
 _ZN7Widgets4Shop5ResetEv	src/game/ui/MenuWidget.cpp	60	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets4Shop7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	112	shared	0x000d04b8	solve	-
 _ZN7Widgets4Shop7SetItemEiiiPKcbi	src/game/ui/MenuWidget.cpp	124	shared	0x000cf098	solve	-
 _ZN7Widgets4ShopC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000d2e4c	solve	-
-_ZN7Widgets4ShopC2Ev	src/game/ui/MenuWidget.cpp	104	refs	0x000d2de4	solve	+0x64: __const:0x7c00 -> retail __const:0x4b9934
+_ZN7Widgets4ShopC2Ev	src/game/ui/MenuWidget.cpp	104	refs	0x000d2de4	solve	+0x64: __const:0x7c04 -> retail __const:0x4b9934
 _ZN7Widgets5About18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	268	differs	0x000cfdd8	pair	size 268 against 276
 _ZN7Widgets5About4ShowEv	src/game/ui/MenuWidget.cpp	84	shared	0x000cf730	solve	-
 _ZN7Widgets5About6EnableEv	src/game/ui/MenuWidget.cpp	44	shared	0x000cfcf8	solve	-
@@ -3483,28 +3500,28 @@ _ZN7Widgets5About6UpdateEb	src/game/ui/MenuWidget.cpp	184	unplaced	-	-	no catalo
 _ZN7Widgets5About7DisableEv	src/game/ui/MenuWidget.cpp	60	shared	0x000cfc0c	pair	-
 _ZN7Widgets5About7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	624	differs	0x000d28a0	pair	size 624 against 608
 _ZN7Widgets5AboutC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce768	solve	-
-_ZN7Widgets5AboutC2Ev	src/game/ui/MenuWidget.cpp	192	shared	0x000ce6a8	solve	data verified in place; +0xb4: __const:0x7bdc -> retail __const:0x4b9838
+_ZN7Widgets5AboutC2Ev	src/game/ui/MenuWidget.cpp	192	shared	0x000ce6a8	solve	data verified in place; +0xb4: __const:0x7be0 -> retail __const:0x4b9838
 _ZN7Widgets5Money18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	124	shared	0x000d0c28	solve	-
 _ZN7Widgets5Money4ShowEv	src/game/ui/MenuWidget.cpp	4	shared	0x000cf83c	pair	-
 _ZN7Widgets5MoneyC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce9d8	pair	-
-_ZN7Widgets5MoneyC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ce9a4	pair	data verified in place; +0x30: __const:0x7cb4 -> retail __const:0x4b99a0
+_ZN7Widgets5MoneyC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ce9a4	pair	data verified in place; +0x30: __const:0x7cb8 -> retail __const:0x4b99a0
 _ZN7Widgets5Title18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	76	shared	0x000d1008	pair	-
 _ZN7Widgets5Title4ShowEv	src/game/ui/MenuWidget.cpp	4	shared	0x000cfa98	pair	-
 _ZN7Widgets5Title7SetIconEPKc	src/game/ui/MenuWidget.cpp	72	shared	0x000cf338	solve	-
 _ZN7Widgets5Title9SetTextIdEi	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets5TitleC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000cedfc	pair	-
-_ZN7Widgets5TitleC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000cedc0	pair	data verified in place; +0x38: __const:0x7c48 -> retail __const:0x4b9b58
+_ZN7Widgets5TitleC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000cedc0	pair	data verified in place; +0x38: __const:0x7c4c -> retail __const:0x4b9b58
 _ZN7Widgets6Arrows12SetPageCountEiib	src/game/ui/MenuWidget.cpp	176	shared	0x000ce008	solve	-
 _ZN7Widgets6Arrows18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	72	shared	0x000d0ca4	solve	-
 _ZN7Widgets6Arrows4ShowEv	src/game/ui/MenuWidget.cpp	4	shared	0x000cf840	pair	-
 _ZN7Widgets6Arrows7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	320	shared	0x000d10c4	solve	-
 _ZN7Widgets6ArrowsC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000cea1c	solve	-
-_ZN7Widgets6ArrowsC2Ev	src/game/ui/MenuWidget.cpp	64	shared	0x000ce9dc	solve	data verified in place; +0x3c: __const:0x7c90 -> retail __const:0x4b99c4
+_ZN7Widgets6ArrowsC2Ev	src/game/ui/MenuWidget.cpp	64	shared	0x000ce9dc	solve	data verified in place; +0x3c: __const:0x7c94 -> retail __const:0x4b99c4
 _ZN7Widgets6Dialog10SetMessageEi	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets6Dialog4ShowEv	src/game/ui/MenuWidget.cpp	28	shared	0x000cf9e4	solve	-
 _ZN7Widgets6Dialog7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	752	refs	0x000d3860	solve	+0x68: calls unlocated _ZN8RenderFX5Event16GetCharacterPathEv -> 0xcd420; +0x54: calls unlocated _ZN8RenderFX5Event16GetCharacterPathEv -> 0xcd420
 _ZN7Widgets6DialogC1EPKc	src/game/ui/MenuWidget.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN7Widgets6DialogC2EPKc	src/game/ui/MenuWidget.cpp	40	shared	0x000cebbc	solve	data verified in place; +0x24: __const:0x7e48 -> retail __const:0x4b9a80
+_ZN7Widgets6DialogC2EPKc	src/game/ui/MenuWidget.cpp	40	shared	0x000cebbc	solve	data verified in place; +0x24: __const:0x7e4c -> retail __const:0x4b9a80
 _ZN7Widgets6IGMenu11HideButtonsEv	src/game/ui/MenuWidget.cpp	216	shared	0x000ce55c	solve	-
 _ZN7Widgets6IGMenu11ShowButtonsEv	src/game/ui/MenuWidget.cpp	216	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets6IGMenu12SetTitleTextEi	src/game/ui/MenuWidget.cpp	8	shared	0x000cdfe8	solve	-
@@ -3517,43 +3534,43 @@ _ZN7Widgets6IGMenu7DisableEv	src/game/ui/MenuWidget.cpp	92	shared	0x000d045c	sol
 _ZN7Widgets6IGMenu7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	388	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets6IGMenu9GoToFrameEPKc	src/game/ui/MenuWidget.cpp	40	shared	0x000cf114	solve	-
 _ZN7Widgets6IGMenuC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ceb78	solve	-
-_ZN7Widgets6IGMenuC2Ev	src/game/ui/MenuWidget.cpp	128	refs	0x000ceaf8	solve	+0x7c: __const:0x7e1c -> retail __const:0x4b9a30
+_ZN7Widgets6IGMenuC2Ev	src/game/ui/MenuWidget.cpp	128	refs	0x000ceaf8	solve	+0x7c: __const:0x7e20 -> retail __const:0x4b9a30
 _ZN7Widgets6IGMenuD0Ev	src/game/ui/MenuWidget.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets6IGMenuD1Ev	src/game/ui/MenuWidget.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets6IGMenuD2Ev	src/game/ui/MenuWidget.cpp	24	differs	0x000ce2ec	pair	size 24 against 36
 _ZN7Widgets7Confirm18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	284	shared	0x000d3b50	solve	-
 _ZN7Widgets7ConfirmC1EPKc	src/game/ui/MenuWidget.cpp	4	shared	0x000cec0c	solve	-
-_ZN7Widgets7ConfirmC2EPKc	src/game/ui/MenuWidget.cpp	40	shared	0x000cebe4	solve	data verified in place; +0x24: __const:0x7abc -> retail __const:0x4b9a5c
+_ZN7Widgets7ConfirmC2EPKc	src/game/ui/MenuWidget.cpp	40	shared	0x000cebe4	solve	data verified in place; +0x24: __const:0x7ac0 -> retail __const:0x4b9a5c
 _ZN7Widgets7DemoBuy18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	200	shared	0x000d085c	solve	-
 _ZN7Widgets7DemoBuy7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	108	differs	0x000d0528	pair	size 108 against 116
 _ZN7Widgets7DemoBuyC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce960	pair	-
-_ZN7Widgets7DemoBuyC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ce92c	pair	data verified in place; +0x30: __const:0x7b70 -> retail __const:0x4b9958
+_ZN7Widgets7DemoBuyC2Ev	src/game/ui/MenuWidget.cpp	52	shared	0x000ce92c	pair	data verified in place; +0x30: __const:0x7b74 -> retail __const:0x4b9958
 _ZN7Widgets7Mission18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	800	differs	0x000d0924	pair	size 800 against 772
 _ZN7Widgets7Mission4ShowEv	src/game/ui/MenuWidget.cpp	4	shared	0x000cf838	pair	-
 _ZN7Widgets7Mission7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	180	refs	0x000d059c	solve	+0x74: calls unlocated _ZN12GSInGameMenu10skipFadeInEv -> 0xd456c
 _ZN7Widgets7Mission9SetScriptEPK6Script	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets7MissionC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce9a0	pair	-
-_ZN7Widgets7MissionC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce964	pair	data verified in place; +0x38: __const:0x7cd8 -> retail __const:0x4b997c
-_ZN7Widgets7Volumes11SetPlaylistEi	src/game/ui/MenuWidget.cpp	16	shared	0x000ce0d8	solve	data verified in place; +0xc: __data:0x7a90 -> retail __data:0x4eef40
+_ZN7Widgets7MissionC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce964	pair	data verified in place; +0x38: __const:0x7cdc -> retail __const:0x4b997c
+_ZN7Widgets7Volumes11SetPlaylistEi	src/game/ui/MenuWidget.cpp	16	shared	0x000ce0d8	solve	data verified in place; +0xc: __data:0x7484 -> retail __data:0x4eef40
 _ZN7Widgets7Volumes18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	864	differs	0x000d350c	pair	size 864 against 852
-_ZN7Widgets7Volumes4HideEb	src/game/ui/MenuWidget.cpp	136	refs	0x000cf5ac	solve	+0x84: __data:0x7a90 -> retail __data:0x4eef40; +0x4c: calls unlocated _ZN12SoundManager11setPlaylistEi -> 0x73100; +0x40: calls unlocated _ZN12SoundManager12us
-_ZN7Widgets7Volumes4ShowEv	src/game/ui/MenuWidget.cpp	144	refs	0x000cf7a8	solve	+0x88: __data:0x7a90 -> retail __data:0x4eef40; +0x44: calls unlocated _ZN12SoundManager8initIPodEv -> 0x7319c; +0x28: calls unlocated _ZNK12SoundManager10canUs
+_ZN7Widgets7Volumes4HideEb	src/game/ui/MenuWidget.cpp	136	refs	0x000cf5ac	solve	+0x84: __data:0x7484 -> retail __data:0x4eef40; +0x4c: calls unlocated _ZN12SoundManager11setPlaylistEi -> 0x73100; +0x40: calls unlocated _ZN12SoundManager12us
+_ZN7Widgets7Volumes4ShowEv	src/game/ui/MenuWidget.cpp	144	refs	0x000cf7a8	solve	+0x88: __data:0x7484 -> retail __data:0x4eef40; +0x44: calls unlocated _ZN12SoundManager8initIPodEv -> 0x7319c; +0x28: calls unlocated _ZNK12SoundManager10canUs
 _ZN7Widgets7Volumes7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	804	differs	0x000d31dc	pair	size 804 against 816
 _ZN7Widgets7VolumesC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce8f0	solve	-
-_ZN7Widgets7VolumesC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce8b4	solve	data verified in place; +0x38: __const:0x7ae0 -> retail __const:0x4b9910
+_ZN7Widgets7VolumesC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce8b4	solve	data verified in place; +0x38: __const:0x7ae4 -> retail __const:0x4b9910
 _ZN7Widgets8BlackBox8SetStateENS0_6eStateE	src/game/ui/MenuWidget.cpp	120	shared	0x000d2d6c	solve	-
 _ZN7Widgets8BlackBoxC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000cebb8	pair	-
-_ZN7Widgets8BlackBoxC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ceb7c	pair	data verified in place; +0x38: __const_coal:0x7ed8 -> retail __const:0x4b9c3c
+_ZN7Widgets8BlackBoxC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ceb7c	pair	data verified in place; +0x38: __const_coal:0x7edc -> retail __const:0x4b9c3c
 _ZN7Widgets8Controls18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	404	differs	0x000d1c28	pair	size 404 against 492
 _ZN7Widgets8Controls4ShowEv	src/game/ui/MenuWidget.cpp	36	shared	0x000cf784	solve	-
 _ZN7Widgets8Controls7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	444	differs	0x000d2e50	pair	size 444 against 908
 _ZN7Widgets8ControlsC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce8b0	pair	-
-_ZN7Widgets8ControlsC2Ev	src/game/ui/MenuWidget.cpp	64	shared	0x000ce870	pair	data verified in place; +0x3c: __const:0x7d44 -> retail __const:0x4b98ec
-_ZN7Widgets8Language18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	172	shared	0x000d0014	solve	data verified in place; +0xa0: __const:0x7480 -> retail __const:0x48ffa0
+_ZN7Widgets8ControlsC2Ev	src/game/ui/MenuWidget.cpp	64	shared	0x000ce870	pair	data verified in place; +0x3c: __const:0x7d48 -> retail __const:0x4b98ec
+_ZN7Widgets8Language18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	172	shared	0x000d0014	solve	data verified in place; +0xa0: __const:0x7488 -> retail __const:0x48ffa0
 _ZN7Widgets8Language4ShowEv	src/game/ui/MenuWidget.cpp	52	shared	0x000d00c0	solve	-
 _ZN7Widgets8Language7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	428	differs	0x000d0650	solve	+0xdc calls _ZN11PreferencesD1Ev, retail calls 0xa8278
 _ZN7Widgets8LanguageC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ce82c	pair	-
-_ZN7Widgets8LanguageC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce7f0	pair	data verified in place; +0x38: __const:0x7d68 -> retail __const:0x4b98a4
+_ZN7Widgets8LanguageC2Ev	src/game/ui/MenuWidget.cpp	60	shared	0x000ce7f0	pair	data verified in place; +0x38: __const:0x7d6c -> retail __const:0x4b98a4
 _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb	src/game/ui/MenuWidget.cpp	108	shared	0x000ce3ec	solve	-
 _ZN7Widgets8MainMenu18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	224	differs	0x000cfd24	pair	size 224 against 180
 _ZN7Widgets8MainMenu7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	348	shared	0x000d1904	solve	-
@@ -3563,26 +3580,26 @@ _ZN7Widgets8Tutorial18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	612	differ
 _ZN7Widgets8Tutorial4ShowEv	src/game/ui/MenuWidget.cpp	104	shared	0x000cfa00	solve	-
 _ZN7Widgets8Tutorial7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	748	differs	0x000d3d04	pair	size 748 against 848
 _ZN7Widgets8TutorialC1EPKc	src/game/ui/MenuWidget.cpp	4	shared	0x000ced84	solve	-
-_ZN7Widgets8TutorialC2EPKc	src/game/ui/MenuWidget.cpp	180	shared	0x000cec90	solve	data verified in place; +0xa8: __const:0x7d20 -> retail __const:0x4b9b10
+_ZN7Widgets8TutorialC2EPKc	src/game/ui/MenuWidget.cpp	180	shared	0x000cec90	solve	data verified in place; +0xa8: __const:0x7d24 -> retail __const:0x4b9b10
 _ZN7Widgets9MapLegend18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	184	shared	0x000d0cec	solve	-
 _ZN7Widgets9MapLegend4ShowEv	src/game/ui/MenuWidget.cpp	144	shared	0x000cf844	solve	-
 _ZN7Widgets9MapLegend7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	308	shared	0x000d1204	solve	-
 _ZN7Widgets9MapLegendC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ceaa8	solve	-
-_ZN7Widgets9MapLegendC2Ev	src/game/ui/MenuWidget.cpp	136	shared	0x000cea20	solve	data verified in place; +0x84: __const:0x7bb8 -> retail __const:0x4b99e8
+_ZN7Widgets9MapLegendC2Ev	src/game/ui/MenuWidget.cpp	136	shared	0x000cea20	solve	data verified in place; +0x84: __const:0x7bbc -> retail __const:0x4b99e8
 _ZN7Widgets9Objective16SetObjectiveTextEi	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Widgets9Objective18UpdateLocalizationEv	src/game/ui/MenuWidget.cpp	124	shared	0x000d0da4	solve	-
 _ZN7Widgets9Objective4ShowEv	src/game/ui/MenuWidget.cpp	208	shared	0x000cf8d4	solve	-
 _ZN7Widgets9Objective7OnEventERN8RenderFX5EventE	src/game/ui/MenuWidget.cpp	324	shared	0x000d1338	solve	-
 _ZN7Widgets9ObjectiveC1Ev	src/game/ui/MenuWidget.cpp	4	shared	0x000ceaf4	solve	-
-_ZN7Widgets9ObjectiveC2Ev	src/game/ui/MenuWidget.cpp	72	shared	0x000ceaac	solve	data verified in place; +0x44: __const:0x7dd4 -> retail __const:0x4b9a0c
+_ZN7Widgets9ObjectiveC2Ev	src/game/ui/MenuWidget.cpp	72	shared	0x000ceaac	solve	data verified in place; +0x44: __const:0x7dd8 -> retail __const:0x4b9a0c
 _ZNK10MenuWidget8AutoHideEv	src/game/ui/MenuWidget.cpp	8	shared	0x000cdf5c	pair	-
 _ZNK10MenuWidget9IsEnabledEv	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZNK10MenuWidget9IsVisibleEv	src/game/ui/MenuWidget.cpp	8	shared	0x000cdf54	solve	-
 _ZNK7Widgets11Achievement8AutoHideEv	src/game/ui/MenuWidget.cpp	8	shared	0x000cdfc8	pair	-
 _ZNK7Widgets4Shop15GetSelectedItemEv	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZNK7Widgets6Arrows14GetCurrentPageEv	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
+_ZNK7Widgets6Arrows14GetCurrentPageEv	src/game/ui/MenuWidget.cpp	8	shared	0x000ce0b8	solve	-
 _ZNK7Widgets6Dialog16GetPressedButtonEv	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZNK7Widgets6IGMenu20GetLastPressedButtonEv	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
+_ZNK7Widgets6IGMenu20GetLastPressedButtonEv	src/game/ui/MenuWidget.cpp	8	shared	0x000cdff8	solve	-
 _ZNK7Widgets8MainMenu16GetPressedButtonEv	src/game/ui/MenuWidget.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZNK7Widgets8Tutorial15IsCursorPressedEv	src/game/ui/MenuWidget.cpp	8	shared	0x000cdfb8	solve	-
 _GLOBAL__I__ZN7MessageC2EP7ASpriteN11MenuManager5eTextEii	src/game/ui/Message.cpp	12	unplaced	-	-	no catalogued function of this name
@@ -3620,7 +3637,7 @@ _ZN4Shop4lockEv	src/game/ui/Shop.cpp	60	shared	0x00093468	solve	-
 _ZN4Shop5getIdEv	src/game/ui/Shop.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN4Shop6UpdateEi	src/game/ui/Shop.cpp	356	shared	0x000930ac	solve	-
 _ZN4Shop6unlockEv	src/game/ui/Shop.cpp	212	refs	0x00093348	solve	+0xd0: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
-_ZN4Shop7triggerEb	src/game/ui/Shop.cpp	404	refs	0x00092f18	solve	+0x190: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20; +0x18c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail
+_ZN4Shop7triggerEb	src/game/ui/Shop.cpp	404	shared	0x00092f18	solve	data verified in place; +0x190: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20; +0x18c: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail
 _ZN4ShopC1Ei	src/game/ui/Shop.cpp	4	shared	0x00093240	solve	-
 _ZN4ShopC2Ei	src/game/ui/Shop.cpp	48	shared	0x00093210	solve	data verified in place; +0x2c: __const:0xc80 -> retail __const:0x4b5540
 _ZN4ShopD0Ev	src/game/ui/Shop.cpp	80	shared	0x00093244	solve	data verified in place; +0x4c: __const:0xc80 -> retail __const:0x4b5540
@@ -3758,8 +3775,8 @@ _ZN11CCarFactory10createNodeERKN3irr7collada16CColladaDatabaseEPNS1_5SNodeE	src/
 _ZN11CCarFactory11createMorphERKN3irr7collada16CColladaDatabaseEPNS1_11SControllerE	src/game/vehicles/Vehicle.cpp	88	differs	0x0004bc24	pair	size 88 against 100
 _ZN11CCarFactory11getInstanceEv	src/game/vehicles/Vehicle.cpp	132	differs	0x0004b908	pair	+0x78 refers to __tcf_0
 _ZN11CCarFactory14createSkinNodeERKN3irr7collada16CColladaDatabaseEPNS0_5scene12IColladaMeshEPNS1_14IRootSceneNodeEPv	src/game/vehicles/Vehicle.cpp	140	differs	0x0004bcb4	solve	+0x7c calls _ZN26CustomSkinnedMeshSceneNodeC1EPN3irr5scene12IColladaMeshEPNS0_7collada14IRootSceneNodeEPNS4_5SNodeEiRKNS0_4core8vector3dIfEERKNS9_10quaternionES
-_ZN11CCarFactoryD0Ev	src/game/vehicles/Vehicle.cpp	36	refs	0x0004be1c	pair	+0x20: __const_coal:0x10524 -> retail __const:0x4b2104
-_ZN11CCarFactoryD1Ev	src/game/vehicles/Vehicle.cpp	24	refs	0x0004b7f0	pair	+0x14: __const_coal:0x10524 -> retail __const:0x4b2104
+_ZN11CCarFactoryD0Ev	src/game/vehicles/Vehicle.cpp	36	refs	0x0004be1c	pair	+0x20: __const_coal:0x10494 -> retail __const:0x4b2104
+_ZN11CCarFactoryD1Ev	src/game/vehicles/Vehicle.cpp	24	refs	0x0004b7f0	pair	+0x14: __const_coal:0x10494 -> retail __const:0x4b2104
 _ZN16CCarMorphingMesh27onPrepareBufferForRenderingEN3irr5scene12IColladaMesh21E_PREPARE_BUFFER_STEPEPNS0_5video12IVideoDriverEj	src/game/vehicles/Vehicle.cpp	44	refs	0x0004bc88	solve	+0x1c: calls unlocated _ZN3irr7collada20CColladaMorphingMesh27onPrepareBufferForRenderingENS_5scene12IColladaMesh21E_PREPARE_BUFFER_STEPEPNS_5video12IVideoDrive
 _ZN16CCarMorphingMeshD0Ev	src/game/vehicles/Vehicle.cpp	104	unplaced	-	-	no catalogued function of this name
 _ZN16CCarMorphingMeshD1Ev	src/game/vehicles/Vehicle.cpp	96	unplaced	-	-	no catalogued function of this name
@@ -3769,7 +3786,7 @@ _ZN18b2RevoluteJointDefC2Ev	src/game/vehicles/Vehicle.cpp	80	shared	0x0004bea4	s
 _ZN19b2PrismaticJointDefC2Ev	src/game/vehicles/Vehicle.cpp	92	shared	0x0004b2f8	solve	-
 _ZN24VehicleRepairVisualState10setValue12Ef	src/game/vehicles/Vehicle.cpp	52	differs	0x0004b368	solve	bytes differ at +0x1c
 _ZN24VehicleRepairVisualState10setValue20Ef	src/game/vehicles/Vehicle.cpp	52	differs	0x0004b39c	solve	bytes differ at +0x1c
-_ZN26CustomSkinnedMeshSceneNodeC1EPN3irr5scene12IColladaMeshEPNS0_7collada14IRootSceneNodeEPNS4_5SNodeEiRKNS0_4core8vector3dIfEERKNS9_10quaternionESD_	src/game/vehicles/Vehicle.cpp	216	refs	0x00338440	pair	+0xd4: __const:0xfe10 -> retail __const:0x4e4f80; +0xd0: __const:0xfe10 -> retail __const:0x4e4f80; +0xcc: __const:0xff64 -> retail __const:0x4e50d4
+_ZN26CustomSkinnedMeshSceneNodeC1EPN3irr5scene12IColladaMeshEPNS0_7collada14IRootSceneNodeEPNS4_5SNodeEiRKNS0_4core8vector3dIfEERKNS9_10quaternionESD_	src/game/vehicles/Vehicle.cpp	216	refs	0x00338440	pair	+0xd4: __const:0xfd80 -> retail __const:0x4e4f80; +0xd0: __const:0xfd80 -> retail __const:0x4e4f80; +0xcc: __const:0xfed4 -> retail __const:0x4e50d4
 _ZN26CustomSkinnedMeshSceneNodeD0Ev	src/game/vehicles/Vehicle.cpp	128	unplaced	-	-	no catalogued function of this name
 _ZN26CustomSkinnedMeshSceneNodeD1Ev	src/game/vehicles/Vehicle.cpp	120	unplaced	-	-	no catalogued function of this name
 _ZN3irr7collada21CSkinnedMeshSceneNodeD2Ev	src/game/vehicles/Vehicle.cpp	56	refs	0x0004c1dc	solve	+0x30: calls unlocated _ZN3irr5scene21CColladaMeshSceneNodeD2Ev -> 0x2f9b28
@@ -3782,7 +3799,7 @@ _ZN7Vehicle10stepPhysicEv	src/game/vehicles/Vehicle.cpp	1208	unplaced	-	-	no cat
 _ZN7Vehicle10tagForKillEb	src/game/vehicles/Vehicle.cpp	128	shared	0x0003f3ac	solve	-
 _ZN7Vehicle11SetPositionERKN3irr4core8vector3dIfEE	src/game/vehicles/Vehicle.cpp	144	shared	0x00049a34	solve	data verified in place; +0x8c: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
 _ZN7Vehicle11SetRotationERKN3irr4core10quaternionE	src/game/vehicles/Vehicle.cpp	84	refs	0x000425e8	solve	+0x30: calls unlocated _ZNK3irr4core10quaternion13toEulerDegreeERNS0_8vector3dIfEE -> 0x4be40
-_ZN7Vehicle11_shiftGearsEj	src/game/vehicles/Vehicle.cpp	188	shared	0x00042cb4	solve	data verified in place; +0xb8: __bss:0x10f48 -> retail __bss:0x4f36cc; +0xb4: __bss:0x10f48 -> retail __bss:0x4f36cc
+_ZN7Vehicle11_shiftGearsEj	src/game/vehicles/Vehicle.cpp	188	shared	0x00042cb4	solve	data verified in place; +0xb8: __bss:0x10eb0 -> retail __bss:0x4f36cc; +0xb4: __bss:0x10eb0 -> retail __bss:0x4f36cc
 _ZN7Vehicle11applyDamageEiP11LevelObjectb	src/game/vehicles/Vehicle.cpp	68	shared	0x00041f1c	solve	-
 _ZN7Vehicle11getSkinMeshEv	src/game/vehicles/Vehicle.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle11getTimelineEPN3irr5scene10ISceneNodeE	src/game/vehicles/Vehicle.cpp	76	unplaced	-	-	no catalogued function of this name
@@ -3792,7 +3809,7 @@ _ZN7Vehicle11resetDriverEv	src/game/vehicles/Vehicle.cpp	60	refs	0x00040514	solv
 _ZN7Vehicle11setDoorAnimEPKcb	src/game/vehicles/Vehicle.cpp	128	shared	0x0003ee90	solve	-
 _ZN7Vehicle11stopDrivingEv	src/game/vehicles/Vehicle.cpp	136	shared	0x00041144	solve	-
 _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo	src/game/vehicles/Vehicle.cpp	1048	unplaced	-	-	no catalogued function of this name
-_ZN7Vehicle12UpdatePhysicEf	src/game/vehicles/Vehicle.cpp	8196	unplaced	-	-	no catalogued function of this name
+_ZN7Vehicle12UpdatePhysicEf	src/game/vehicles/Vehicle.cpp	8148	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle12_resetLightsEv	src/game/vehicles/Vehicle.cpp	308	shared	0x0003f104	solve	-
 _ZN7Vehicle12_shiftWeightERN3irr4core8vector3dIfEEf	src/game/vehicles/Vehicle.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle12cleanTargetsEv	src/game/vehicles/Vehicle.cpp	200	refs	0x00042160	solve	+0xc4: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0xc0: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
@@ -3801,10 +3818,10 @@ _ZN7Vehicle12getSpawnTypeEv	src/game/vehicles/Vehicle.cpp	8	shared	0x0004b454	so
 _ZN7Vehicle12isLowVehicleEv	src/game/vehicles/Vehicle.cpp	40	shared	0x00040550	solve	-
 _ZN7Vehicle12onDoorClosedEv	src/game/vehicles/Vehicle.cpp	128	shared	0x00040a30	solve	-
 _ZN7Vehicle12photographedEv	src/game/vehicles/Vehicle.cpp	16	shared	0x0004b424	solve	-
-_ZN7Vehicle12playDriveSfxEj	src/game/vehicles/Vehicle.cpp	668	shared	0x00040ea8	solve	data verified in place; +0x298: __const:0xf674 -> retail __const:0x459590
+_ZN7Vehicle12playDriveSfxEj	src/game/vehicles/Vehicle.cpp	668	shared	0x00040ea8	solve	data verified in place; +0x298: __const:0xf5e4 -> retail __const:0x459590
 _ZN7Vehicle12resetVehicleEv	src/game/vehicles/Vehicle.cpp	172	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle12setSpawnTypeEi	src/game/vehicles/Vehicle.cpp	8	shared	0x0004b45c	solve	-
-_ZN7Vehicle12startDrivingEv	src/game/vehicles/Vehicle.cpp	204	refs	0x000423b4	solve	+0xc8: __const_coal:0x10a60 -> retail __const:0x4b20dc
+_ZN7Vehicle12startDrivingEv	src/game/vehicles/Vehicle.cpp	204	refs	0x000423b4	solve	+0xc8: __const_coal:0x109d0 -> retail __const:0x4b20dc
 _ZN7Vehicle13DestroyWheelsEv	src/game/vehicles/Vehicle.cpp	96	shared	0x0003f42c	solve	data verified in place; +0x5c: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c; +0x58: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
 _ZN7Vehicle13dropSceneNodeEv	src/game/vehicles/Vehicle.cpp	276	shared	0x00041f60	solve	-
 _ZN7Vehicle13getMarkerTypeEv	src/game/vehicles/Vehicle.cpp	8	shared	0x0004b490	pair	-
@@ -3838,13 +3855,13 @@ _ZN7Vehicle16setHasBeenStolenEv	src/game/vehicles/Vehicle.cpp	12	shared	0x0003f0
 _ZN7Vehicle17InitV6TurboSoundsEv	src/game/vehicles/Vehicle.cpp	900	shared	0x0003fb08	solve	-
 _ZN7Vehicle17ResetBodyPositionEv	src/game/vehicles/Vehicle.cpp	640	differs	0x000490a0	solve	size 640 against 668
 _ZN7Vehicle17clearPhotographedEv	src/game/vehicles/Vehicle.cpp	16	shared	0x0004b434	solve	-
-_ZN7Vehicle18_adjustEnginePitchEj	src/game/vehicles/Vehicle.cpp	348	differs	0x0003ebec	solve	size 348 against 316
+_ZN7Vehicle18_adjustEnginePitchEj	src/game/vehicles/Vehicle.cpp	328	differs	0x0003ebec	solve	size 328 against 316
 _ZN7Vehicle18getSeatedAnimationEv	src/game/vehicles/Vehicle.cpp	28	shared	0x00040578	solve	-
 _ZN7Vehicle18openDoorFromInsideEb	src/game/vehicles/Vehicle.cpp	128	shared	0x00040b70	solve	-
 _ZN7Vehicle18setCurrentWaypointEi	src/game/vehicles/Vehicle.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle19Init4CylTurboSoundsEv	src/game/vehicles/Vehicle.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle19InitSuperbikeSoundsEv	src/game/vehicles/Vehicle.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN7Vehicle19UpdateCarTireTrailsEii	src/game/vehicles/Vehicle.cpp	568	shared	0x00040c70	solve	data verified in place; +0x234: __const:0xfd40 -> retail __const:0x459c5c
+_ZN7Vehicle19UpdateCarTireTrailsEii	src/game/vehicles/Vehicle.cpp	568	shared	0x00040c70	solve	data verified in place; +0x234: __const:0xfcb0 -> retail __const:0x459c5c
 _ZN7Vehicle19getNearestDoorDummyEN3irr4core8vector3dIfEE	src/game/vehicles/Vehicle.cpp	144	shared	0x00042b5c	solve	-
 _ZN7Vehicle20getLeftExitAnimationEv	src/game/vehicles/Vehicle.cpp	28	shared	0x000405f0	solve	-
 _ZN7Vehicle20playCurAnimFromStartEv	src/game/vehicles/Vehicle.cpp	64	unplaced	-	-	no catalogued function of this name
@@ -3857,7 +3874,7 @@ _ZN7Vehicle21getRightExitAnimationEv	src/game/vehicles/Vehicle.cpp	28	shared	0x0
 _ZN7Vehicle21notifyHitNPCofDespawnEv	src/game/vehicles/Vehicle.cpp	116	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle21removeWheelCollisionsEv	src/game/vehicles/Vehicle.cpp	184	shared	0x0003ed9c	solve	-
 _ZN7Vehicle21setTransitionCallbackEPN3irr5scene10ISceneNodeE	src/game/vehicles/Vehicle.cpp	84	unplaced	-	-	no catalogued function of this name
-_ZN7Vehicle22cleanupTargetDetectionEv	src/game/vehicles/Vehicle.cpp	96	refs	0x0003f48c	solve	+0x5c: __const_coal:0x10a4c -> retail __const:0x4b1e24
+_ZN7Vehicle22cleanupTargetDetectionEv	src/game/vehicles/Vehicle.cpp	96	refs	0x0003f48c	solve	+0x5c: __const_coal:0x109bc -> retail __const:0x4b1e24
 _ZN7Vehicle22getLeftThrownAnimationEv	src/game/vehicles/Vehicle.cpp	28	shared	0x00040594	solve	-
 _ZN7Vehicle22getRightEjectAnimationEv	src/game/vehicles/Vehicle.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle22getRightEnterAnimationEv	src/game/vehicles/Vehicle.cpp	28	shared	0x00040644	solve	-
@@ -3879,9 +3896,9 @@ _ZN7Vehicle4turnEbf	src/game/vehicles/Vehicle.cpp	24	shared	0x0003ed58	solve	-
 _ZN7Vehicle4waitEi	src/game/vehicles/Vehicle.cpp	52	shared	0x0003ef8c	solve	-
 _ZN7Vehicle5_rollEf	src/game/vehicles/Vehicle.cpp	116	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle5brakeEf	src/game/vehicles/Vehicle.cpp	24	shared	0x0003ed40	solve	-
-_ZN7Vehicle5cleanEv	src/game/vehicles/Vehicle.cpp	224	refs	0x00042508	solve	+0xdc: __const_coal:0x10a60 -> retail __const:0x4b20dc; +0xd8: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
+_ZN7Vehicle5cleanEv	src/game/vehicles/Vehicle.cpp	224	refs	0x00042508	solve	+0xdc: __const_coal:0x109d0 -> retail __const:0x4b20dc; +0xd8: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
 _ZN7Vehicle5debugEPN3irr5video12IVideoDriverE	src/game/vehicles/Vehicle.cpp	408	unplaced	-	-	no catalogued function of this name
-_ZN7Vehicle5shootEv	src/game/vehicles/Vehicle.cpp	1568	unplaced	-	-	no catalogued function of this name
+_ZN7Vehicle5shootEv	src/game/vehicles/Vehicle.cpp	1568	refs	0x00043cd8	solve	+0x534: calls unlocated _ZN6Weapon15shootProjectileERKN3irr4core8vector3dIfEE -> 0x7fdec; +0x470: __const_coal:0x10978 -> retail __const:0x4b1df4; +0x46c: point
 _ZN7Vehicle6UpdateEi	src/game/vehicles/Vehicle.cpp	4088	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle6WarmUpEv	src/game/vehicles/Vehicle.cpp	72	shared	0x00042118	solve	data verified in place; +0x44: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364
 _ZN7Vehicle6_pitchEf	src/game/vehicles/Vehicle.cpp	116	unplaced	-	-	no catalogued function of this name
@@ -3891,7 +3908,7 @@ _ZN7Vehicle6isDeadEv	src/game/vehicles/Vehicle.cpp	20	shared	0x0004b474	solve	-
 _ZN7Vehicle6repairEv	src/game/vehicles/Vehicle.cpp	544	refs	0x0004933c	solve	+0xf4: calls unlocated _ZN9GS3DStuff20SetMaterialFilteringEPN3irr5scene10ISceneNodeEbb -> 0x2bfbc
 _ZN7Vehicle7OnSpawnEv	src/game/vehicles/Vehicle.cpp	208	shared	0x00049964	solve	data verified in place; +0xcc: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364
 _ZN7Vehicle7_setYawEf	src/game/vehicles/Vehicle.cpp	148	refs	0x000408f4	solve	+0x78: calls unlocated _ZN3irr4core8vector3dIfE10rotateXYByEdRKS2_ -> 0x4b9ec; +0x5c: calls unlocated _ZN3irr4core8vector3dIfE10rotateXYByEdRKS2_ -> 0x4b9ec
-_ZN7Vehicle7disableEv	src/game/vehicles/Vehicle.cpp	516	refs	0x000496e8	solve	+0x200: __const_coal:0x10a60 -> retail __const:0x4b20dc
+_ZN7Vehicle7disableEv	src/game/vehicles/Vehicle.cpp	516	refs	0x000496e8	solve	+0x200: __const_coal:0x109d0 -> retail __const:0x4b20dc
 _ZN7Vehicle7explodeEv	src/game/vehicles/Vehicle.cpp	888	differs	0x00043718	solve	+0x360 refers to _Z28VehicleExplosionAnimCallbackPN3irr5scene19ITimelineControllerEPv
 _ZN7Vehicle7getMeshEv	src/game/vehicles/Vehicle.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle7setAnimEPKcbf	src/game/vehicles/Vehicle.cpp	168	unplaced	-	-	no catalogued function of this name
@@ -3901,21 +3918,22 @@ _ZN7Vehicle8mobilizeEv	src/game/vehicles/Vehicle.cpp	224	shared	0x0004228c	solve
 _ZN7Vehicle8openDoorEb	src/game/vehicles/Vehicle.cpp	128	shared	0x00040bf0	solve	-
 _ZN7Vehicle8playHornEv	src/game/vehicles/Vehicle.cpp	296	shared	0x0003f238	solve	-
 _ZN7Vehicle8setSpeedEv	src/game/vehicles/Vehicle.cpp	1148	differs	0x00049ac4	pair	size 1148 against 1036
-_ZN7Vehicle9OnDespawnEv	src/game/vehicles/Vehicle.cpp	396	refs	0x0004955c	solve	+0x188: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364; +0x184: __const_coal:0x10a60 -> retail __const:0x4b20dc
+_ZN7Vehicle9OnDespawnEv	src/game/vehicles/Vehicle.cpp	396	refs	0x0004955c	solve	+0x188: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364; +0x184: __const_coal:0x109d0 -> retail __const:0x4b20dc
 _ZN7Vehicle9_setPitchEf	src/game/vehicles/Vehicle.cpp	144	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle9closeDoorEb	src/game/vehicles/Vehicle.cpp	40	shared	0x0003ef10	solve	-
-_ZN7Vehicle9collisionEN3irr4core8vector3dIfEEi	src/game/vehicles/Vehicle.cpp	1404	unplaced	-	-	no catalogued function of this name
+_ZN7Vehicle9collisionEN3irr4core8vector3dIfEEi	src/game/vehicles/Vehicle.cpp	1308	shared	0x00042d70	solve	data verified in place; +0x484: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20; +0x47c: __const:0xf5e4 -> retail __const:0x459590; +0x478: __const:0xf5f0 -
 _ZN7Vehicle9playSirenEv	src/game/vehicles/Vehicle.cpp	68	shared	0x0004b808	solve	-
 _ZN7Vehicle9setDriverEP9Character	src/game/vehicles/Vehicle.cpp	64	shared	0x000404d4	solve	-
 _ZN7Vehicle9startAnimEPN3irr5scene18ISceneNodeAnimatorEb	src/game/vehicles/Vehicle.cpp	76	unplaced	-	-	no catalogued function of this name
 _ZN7Vehicle9stopSirenEv	src/game/vehicles/Vehicle.cpp	60	shared	0x0004b8cc	solve	-
 _ZN7VehicleC1Ei	src/game/vehicles/Vehicle.cpp	4	shared	0x000418c4	solve	-
-_ZN7VehicleC2Ei	src/game/vehicles/Vehicle.cpp	1016	refs	0x000414cc	solve	+0x3e8: __const:0xfd54 -> retail __const:0x4b2020; +0x3e4: __const:0xfd54 -> retail __const:0x4b2020; +0x3e0: __const_coal:0x10a88 -> retail __const:0x4b1e08
+_ZN7VehicleC2Ei	src/game/vehicles/Vehicle.cpp	1016	refs	0x000414cc	solve	+0x3e8: __const:0xfcc4 -> retail __const:0x4b2020; +0x3e4: __const:0xfcc4 -> retail __const:0x4b2020; +0x3e0: __const_coal:0x109f8 -> retail __const:0x4b1e08
 _ZN7VehicleD0Ev	src/game/vehicles/Vehicle.cpp	772	differs	0x00042838	compile	size 772 against 804
 _ZN7VehicleD1Ev	src/game/vehicles/Vehicle.cpp	4	shared	0x000414c8	solve	-
-_ZN7VehicleD2Ev	src/game/vehicles/Vehicle.cpp	764	refs	0x000411cc	solve	+0x2f8: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364; +0x2f4: __const_coal:0x10a74 -> retail __const:0x4b20f0; +0x2f0: pointer to _ZN16PhysicAtt
+_ZN7VehicleD2Ev	src/game/vehicles/Vehicle.cpp	764	refs	0x000411cc	solve	+0x2f8: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364; +0x2f4: __const_coal:0x109e4 -> retail __const:0x4b20f0; +0x2f0: pointer to _ZN16PhysicAtt
 _ZNK26CustomSkinnedMeshSceneNode14getBoundingBoxEv	src/game/vehicles/Vehicle.cpp	20	shared	0x0004b354	solve	-
 _ZNK26CustomSkinnedMeshSceneNode25getTransformedBoundingBoxEv	src/game/vehicles/Vehicle.cpp	96	refs	0x0004b610	solve	+0x54: calls unlocated _ZNK3irr4core8CMatrix4IfE14transformBoxExERNS0_8aabbox3dIfEE -> 0x4b4bc
+_ZNK3irr4core8vector3dIfEdvEf	src/game/vehicles/Vehicle.cpp	52	shared	0x0002f928	solve	-
 _ZNK7Vehicle10isDoorAnimEPKcb	src/game/vehicles/Vehicle.cpp	84	shared	0x0003ef38	solve	-
 _ZNK7Vehicle10isLeftDoorEPKN3irr5scene10ISceneNodeE	src/game/vehicles/Vehicle.cpp	20	shared	0x0003ee54	solve	-
 _ZNK7Vehicle11getExitAnimEv	src/game/vehicles/Vehicle.cpp	8	unplaced	-	-	no catalogued function of this name
@@ -3999,7 +4017,7 @@ _ZNK14GameObjectList7ForEachER15ForEachFunctionb	src/game/world/GameObjectList.c
 _ZNK14GameObjectList7GetNextERK18IterationConditionPK11LevelObjectbPi	src/game/world/GameObjectList.cpp	84	shared	0x00039cb4	solve	-
 _ZNK14GameObjectList8FillListERK18IterationConditioniPP11LevelObjectRib	src/game/world/GameObjectList.cpp	152	unplaced	-	-	no catalogued function of this name
 _ZNK14GameObjectList8GetFirstERK18IterationConditionbPi	src/game/world/GameObjectList.cpp	124	differs	0x00039d08	compile	size 124 against 148
-_ZNK14GameObjectList8GetFirstEv	src/game/world/GameObjectList.cpp	8	shared	0x00039cac	pair	-
+_ZNK14GameObjectList8GetFirstEv	src/game/world/GameObjectList.cpp	8	shared	0x00039cac	solve	-
 _ZNK14GameObjectList9ForEachIfER15ForEachFunctionRK18IterationConditionb	src/game/world/GameObjectList.cpp	136	unplaced	-	-	no catalogued function of this name
 _ZNK22IterationConditionName11IsRespectedER11LevelObjecti	src/game/world/GameObjectList.cpp	44	shared	0x00039dd0	solve	-
 _GLOBAL__I__ZN17GameObjectManagerC2Ev	src/game/world/GameObjectManager.cpp	12	unplaced	-	-	no catalogued function of this name
@@ -4050,18 +4068,18 @@ _ZN11LevelObject11SetRotationERKN3irr4core10quaternionE	src/game/world/LevelObje
 _ZN11LevelObject11SetRotationERKN3irr4core8vector3dIfEE	src/game/world/LevelObject.cpp	104	shared	0x0003cd50	solve	-
 _ZN11LevelObject11applyDamageEiPS_b	src/game/world/LevelObject.cpp	4	shared	0x0003e7c8	pair	-
 _ZN11LevelObject11getSkinMeshEv	src/game/world/LevelObject.cpp	8	shared	0x0003e7c0	pair	-
-_ZN11LevelObject12canGoToPointERKN3irr4core8vector3dIfEE	src/game/world/LevelObject.cpp	1096	refs	0x0003c908	solve	+0x41c: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c; +0x190: calls unlocated _ZN7b2World5QueryERK6b2AABBPP7b2Shapei -> 0x341664
+_ZN11LevelObject12canGoToPointERKN3irr4core8vector3dIfEE	src/game/world/LevelObject.cpp	1096	shared	0x0003c908	solve	data verified in place; +0x41c: pointer to _ZN16PhysicAttributes7s_worldE -> retail @4ee65c
 _ZN11LevelObject12canGoToPointERKN3irr4core8vector3dIfEERS3_S6_	src/game/world/LevelObject.cpp	3032	differs	0x0003dbd0	solve	size 3032 against 3028
 _ZN11LevelObject12photographedEv	src/game/world/LevelObject.cpp	4	shared	0x000384e8	pair	-
 _ZN11LevelObject12setAnimationEPKcibbb	src/game/world/LevelObject.cpp	8	shared	0x0003e7d0	pair	-
 _ZN11LevelObject12setAnimationEiibbb	src/game/world/LevelObject.cpp	8	shared	0x000384f8	pair	-
 _ZN11LevelObject12setSpawnTypeEi	src/game/world/LevelObject.cpp	4	shared	0x0003e7a4	pair	-
-_ZN11LevelObject13dropSceneNodeEv	src/game/world/LevelObject.cpp	156	shared	0x0003bcc8	solve	data verified in place; +0x98: __data:0x36d4 -> retail __data:0x4ee364; +0x94: __data:0x36d4 -> retail __data:0x4ee364
-_ZN11LevelObject13grabSceneNodeEiPPPv	src/game/world/LevelObject.cpp	236	shared	0x0003bea0	solve	data verified in place; +0xe8: __data:0x36d4 -> retail __data:0x4ee364
+_ZN11LevelObject13dropSceneNodeEv	src/game/world/LevelObject.cpp	156	shared	0x0003bcc8	solve	data verified in place; +0x98: __data:0x3884 -> retail __data:0x4ee364; +0x94: __data:0x3884 -> retail __data:0x4ee364
+_ZN11LevelObject13grabSceneNodeEiPPPv	src/game/world/LevelObject.cpp	236	shared	0x0003bea0	solve	data verified in place; +0xe8: __data:0x3884 -> retail __data:0x4ee364
 _ZN11LevelObject13isWithinRangeEf	src/game/world/LevelObject.cpp	116	unplaced	-	-	no catalogued function of this name
-_ZN11LevelObject13showHighlightEi	src/game/world/LevelObject.cpp	400	differs	0x0003bb14	solve	size 400 against 436
-_ZN11LevelObject14freeHighlightsEv	src/game/world/LevelObject.cpp	80	shared	0x0003c048	solve	data verified in place; +0x4c: __data:0x35d0 -> retail __data:0x4ee260; +0x48: __data:0x35cc -> retail __data:0x4ee25c
-_ZN11LevelObject14loadHighlightsEPKc	src/game/world/LevelObject.cpp	288	shared	0x0003c098	solve	data verified in place; +0x11c: __data:0x35d0 -> retail __data:0x4ee260; +0x118: __data:0x35d0 -> retail __data:0x4ee260; +0x114: __data:0x35cc -> retail __data:0x4ee25c
+_ZN11LevelObject13showHighlightEi	src/game/world/LevelObject.cpp	436	shared	0x0003bb14	solve	data verified in place; +0x1b0: __data:0x377c -> retail __data:0x4ee25c; +0x1ac: __data:0x3780 -> retail __data:0x4ee260
+_ZN11LevelObject14freeHighlightsEv	src/game/world/LevelObject.cpp	80	shared	0x0003c048	solve	data verified in place; +0x4c: __data:0x3780 -> retail __data:0x4ee260; +0x48: __data:0x377c -> retail __data:0x4ee25c
+_ZN11LevelObject14loadHighlightsEPKc	src/game/world/LevelObject.cpp	288	shared	0x0003c098	solve	data verified in place; +0x11c: __data:0x3780 -> retail __data:0x4ee260; +0x118: __data:0x3780 -> retail __data:0x4ee260; +0x114: __data:0x377c -> retail __data:0x4ee25c
 _ZN11LevelObject14setupSceneNodeEiPN3irr5scene10ISceneNodeEiPPv	src/game/world/LevelObject.cpp	4	shared	0x0003b9ec	solve	-
 _ZN11LevelObject16setNextAnimationEPKcibbb	src/game/world/LevelObject.cpp	4	shared	0x0003e7d8	pair	-
 _ZN11LevelObject16setNextAnimationEiibbb	src/game/world/LevelObject.cpp	4	shared	0x0003e7dc	pair	-
@@ -4069,27 +4087,30 @@ _ZN11LevelObject17canSeeLevelObjectEPS_RN3irr4core8vector3dIfEE	src/game/world/L
 _ZN11LevelObject17clearPhotographedEv	src/game/world/LevelObject.cpp	4	shared	0x000384ec	pair	-
 _ZN11LevelObject17isVisibleOnScreenEv	src/game/world/LevelObject.cpp	88	refs	0x0003ba80	solve	+0x50: calls unlocated _ZNK3irr5scene12SViewFrustum10intersectsERKNS_4core8aabbox3dIfEE -> 0x3e8ac
 _ZN11LevelObject27setAnimationSpeedMultiplierEi	src/game/world/LevelObject.cpp	4	shared	0x0003e7cc	pair	-
-_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN3irr7collada15CColladaFactoryE	src/game/world/LevelObject.cpp	880	differs	0x0003c4dc	pair	size 880 against 896
+_ZN11LevelObject4LoadERKN7Structs15GameObjectBasicEPN3irr7collada15CColladaFactoryE	src/game/world/LevelObject.cpp	896	refs	0x0003c4dc	solve	+0x37c: __data:0x3784 -> retail __data:0x4ee264; +0x378: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x374: __data:0x3884 -> retail __data:0x4e
 _ZN11LevelObject4StopEv	src/game/world/LevelObject.cpp	4	shared	0x0003b9dc	solve	-
 _ZN11LevelObject4initEv	src/game/world/LevelObject.cpp	4	shared	0x0003ba78	pair	-
 _ZN11LevelObject5cleanEv	src/game/world/LevelObject.cpp	4	shared	0x0003ba7c	pair	-
 _ZN11LevelObject5debugEPN3irr5video12IVideoDriverE	src/game/world/LevelObject.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN11LevelObject5setupEv	src/game/world/LevelObject.cpp	132	refs	0x0003b948	solve	+0x80: __data:0x37d4 -> retail __data:0x4ee464; +0x7c: __data:0x36d4 -> retail __data:0x4ee364; +0x78: __data:0x35d4 -> retail __data:0x4ee264
-_ZN11LevelObject6UpdateEi	src/game/world/LevelObject.cpp	92	shared	0x0003bf8c	solve	data verified in place; +0x58: __data:0x36d4 -> retail __data:0x4ee364
+_ZN11LevelObject5setupEv	src/game/world/LevelObject.cpp	132	refs	0x0003b948	solve	+0x80: __data:0x3984 -> retail __data:0x4ee464; +0x7c: __data:0x3884 -> retail __data:0x4ee364; +0x78: __data:0x3784 -> retail __data:0x4ee264
+_ZN11LevelObject6UpdateEi	src/game/world/LevelObject.cpp	92	shared	0x0003bf8c	solve	data verified in place; +0x58: __data:0x3884 -> retail __data:0x4ee364
 _ZN11LevelObject6WarmUpEv	src/game/world/LevelObject.cpp	4	shared	0x0003b944	solve	-
-_ZN11LevelObject6enableEv	src/game/world/LevelObject.cpp	224	refs	0x0003c3fc	solve	+0xdc: __data:0x35d4 -> retail __data:0x4ee264; +0xd8: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0xd4: __data:0x36d4 -> retail __data:0x4ee36
+_ZN11LevelObject6enableEv	src/game/world/LevelObject.cpp	224	refs	0x0003c3fc	solve	+0xdc: __data:0x3784 -> retail __data:0x4ee264; +0xd8: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0xd4: __data:0x3884 -> retail __data:0x4ee36
 _ZN11LevelObject6isDeadEv	src/game/world/LevelObject.cpp	8	shared	0x0003e7b8	pair	-
-_ZN11LevelObject7CastRayERKN3irr4core8vector3dIfEES5_RS3_S6_RPS_b	src/game/world/LevelObject.cpp	1772	unplaced	-	-	no catalogued function of this name
+_ZN11LevelObject7CastRayERKN3irr4core8vector3dIfEES5_RS3_S6_RPS_b	src/game/world/LevelObject.cpp	1772	differs	0x0003cdb8	solve	size 1772 against 2088
 _ZN11LevelObject7OnSpawnEv	src/game/world/LevelObject.cpp	16	shared	0x0003bff8	solve	-
 _ZN11LevelObject7SetNameEPKc	src/game/world/LevelObject.cpp	64	shared	0x0003c008	solve	-
-_ZN11LevelObject7disableEv	src/game/world/LevelObject.cpp	316	refs	0x0003c2c0	solve	+0x138: __data:0x35d4 -> retail __data:0x4ee264; +0x134: __data:0x36d4 -> retail __data:0x4ee364; +0x12c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4e
+_ZN11LevelObject7disableEv	src/game/world/LevelObject.cpp	316	refs	0x0003c2c0	solve	+0x138: __data:0x3784 -> retail __data:0x4ee264; +0x134: __data:0x3884 -> retail __data:0x4ee364; +0x12c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4e
 _ZN11LevelObject7shootedEiPS_	src/game/world/LevelObject.cpp	4	shared	0x0003e7e0	pair	-
 _ZN11LevelObject9OnDespawnEv	src/game/world/LevelObject.cpp	16	shared	0x0003c2b0	solve	-
 _ZN11LevelObjectC1Ei	src/game/world/LevelObject.cpp	4	shared	0x0003c8bc	solve	-
-_ZN11LevelObjectC2Ei	src/game/world/LevelObject.cpp	80	differs	0x0003c85c	solve	size 80 against 96
-_ZN11LevelObjectD0Ev	src/game/world/LevelObject.cpp	240	differs	0x0003c1b8	pair	size 240 against 248
+_ZN11LevelObjectC2Ei	src/game/world/LevelObject.cpp	96	shared	0x0003c85c	solve	data verified in place; +0x5c: __const:0x3a8c -> retail __const:0x4b1f68
+_ZN11LevelObjectD0Ev	src/game/world/LevelObject.cpp	248	shared	0x0003c1b8	solve	data verified in place; +0xf4: __data:0x3884 -> retail __data:0x4ee364; +0xf0: __const:0x3a8c -> retail __const:0x4b1f68
 _ZN11LevelObjectD1Ev	src/game/world/LevelObject.cpp	4	shared	0x0003be54	solve	-
-_ZN11LevelObjectD2Ev	src/game/world/LevelObject.cpp	232	differs	0x0003bd64	solve	size 232 against 240
+_ZN11LevelObjectD2Ev	src/game/world/LevelObject.cpp	240	shared	0x0003bd64	solve	data verified in place; +0xec: __data:0x3884 -> retail __data:0x4ee364; +0xe8: __const:0x3a8c -> retail __const:0x4b1f68
+_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEC2Ev	src/game/world/LevelObject.cpp	36	shared	0x0003e92c	solve	-
+_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEED2Ev	src/game/world/LevelObject.cpp	56	shared	0x0003e8dc	solve	-
+_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_	src/game/world/LevelObject.cpp	208	differs	0x00002b00	solve	+0x80 calls _ZnwmN3irr7MemHintE, retail calls 0x1cd1c
 _ZNK11LevelObject11GetPositionEv	src/game/world/LevelObject.cpp	36	shared	0x0003b9f0	solve	-
 _ZNK11LevelObject11GetRotationEv	src/game/world/LevelObject.cpp	16	shared	0x0003ba68	solve	-
 _ZNK11LevelObject12getMaxHealthEv	src/game/world/LevelObject.cpp	8	shared	0x0003e7a8	pair	-
@@ -4159,9 +4180,8 @@ _ZN16SceneNodeManagerC1Ev	src/game/world/SceneNodeManager.cpp	4	unplaced	-	-	no 
 _ZN16SceneNodeManagerC2Ev	src/game/world/SceneNodeManager.cpp	156	unplaced	-	-	no catalogued function of this name
 _ZN16SceneNodeManagerD1Ev	src/game/world/SceneNodeManager.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN16SceneNodeManagerD2Ev	src/game/world/SceneNodeManager.cpp	36	unplaced	-	-	no catalogued function of this name
-_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEED2Ev	src/game/world/SceneNodeManager.cpp	56	shared	0x0003e8dc	solve	-
 _ZNK16SceneNodeManager3crcEPKc	src/game/world/SceneNodeManager.cpp	92	unplaced	-	-	no catalogued function of this name
-_ZNK16SceneNodeManager6reportEv	src/game/world/SceneNodeManager.cpp	532	unplaced	-	-	no catalogued function of this name
+_ZNK16SceneNodeManager6reportEv	src/game/world/SceneNodeManager.cpp	536	unplaced	-	-	no catalogued function of this name
 _ZNK16SceneNodeManager9getPoolIDEPKc	src/game/world/SceneNodeManager.cpp	160	unplaced	-	-	no catalogued function of this name
 _ZNK16SceneNodeManager9getPoolIDEi	src/game/world/SceneNodeManager.cpp	48	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN10SpawnPoint16s_innerCenterCivE	src/game/world/SpawnPoint.cpp	12	unplaced	-	-	no catalogued function of this name

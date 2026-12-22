@@ -1510,9 +1510,15 @@ void Character::updatePosition(irr::core::quaternion rotation)
     PhysicAttributes* physics = getPhysicAttributes();
     const PhysicInfo* info = physics->info;
     if (info->unknown60) {
+#if defined(__APPLE__)
+        const vector3d<float>& normal = info->vector48;
+        const float dot = normal.dotProduct(vector3d<float>(0.0f, 0.0f, 1.0f));
+        quaternion shadowRotation;
+#else
         const vector3d<float> normal = info->vector48;
         quaternion shadowRotation;
         const float dot = normal.dotProduct(vector3d<float>(0.0f, 0.0f, 1.0f));
+#endif
         if (dot <= -1.0f)
             shadowRotation.fromAngleAxis(3.14159265358979323846f, vector3d<float>(0.0f, 0.0f, 1.0f));
         else
@@ -2375,7 +2381,13 @@ void Character::exitVehicle(bool left)
     irr::core::quaternion rotation;
     irr::core::vector3d<float> forward(0.0f, 0.0f, 1.0f);
     const irr::core::matrix4& transform = sceneNode->getAbsoluteTransformation();
+#if defined(__APPLE__)
+    // Reading Y first gives the iPad's register choice for the up vector.
+    const float y = transform[9];
+    rotation.rotationFromTo(forward, irr::core::vector3d<float>(transform[8], y, transform[10]));
+#else
     rotation.rotationFromTo(forward, irr::core::vector3d<float>(transform[8], transform[9], transform[10]));
+#endif
     SetRotation(rotation * GetRotation());
     positionAtDoor(left);
     resetCollisions();

@@ -76,6 +76,38 @@ extern "C" int _ZNK18AchievementManager4Stat8getValueEv(const AchievementManager
 
 bool AchievementManager::evaluateRule(AchievementRule& rule) const
 {
+#if defined(__APPLE__)
+    if (rule.flags & 2)
+        return true;
+    // The iPad inlines getStatFromID and getValue; case order sets block order.
+    Stat* stat = getStatFromID(rule.statID);
+    bool result;
+    switch (rule.operation) {
+    case 3:
+        result = stat->getValue() >= rule.threshold;
+        break;
+    case 5:
+        result = stat->getValue() <= rule.threshold;
+        break;
+    case 1:
+        result = stat->getValue() == rule.threshold;
+        break;
+    case 2:
+        result = stat->getValue() > rule.threshold;
+        break;
+    case 4:
+        result = stat->getValue() < rule.threshold;
+        break;
+    case 8:
+        result = (rule.threshold & stat->getValue()) == rule.threshold;
+        break;
+    default:
+        return false;
+    }
+    if (result)
+        rule.flags |= 2;
+    return result;
+#else
     if (rule.flags & 2)
         return true;
     Stat* stat = getStatFromID(rule.statID);
@@ -107,6 +139,7 @@ bool AchievementManager::evaluateRule(AchievementRule& rule) const
     }
     rule.flags |= 2;
     return true;
+#endif
 }
 
 bool AchievementManager::evaluate(Achievement& achievement) const
@@ -544,6 +577,26 @@ void AchievementManager::recordDeath(Character& character)
         return;
     }
     NPC& npc = static_cast<NPC&>(character);
+#if defined(__APPLE__)
+    // Case order: retail places the cop test first, then the shared stat blocks.
+    switch (npc.category428) {
+    case 5: case 6:
+        if (npc.isCop())
+            incrementStat(4, 1);
+        else
+            incrementStat(3, 1);
+        break;
+    case 3:
+        incrementStat(4, 1);
+        break;
+    case 2:
+        incrementStat(3, 1);
+        break;
+    case 0: case 1:
+        incrementStat(2, 1);
+        break;
+    }
+#else
     switch (npc.category428) {
     case 0: case 1:
         incrementStat(2, 1);
@@ -561,6 +614,7 @@ void AchievementManager::recordDeath(Character& character)
             incrementStat(3, 1);
         break;
     }
+#endif
     incrementStat(1, 1);
 }
 

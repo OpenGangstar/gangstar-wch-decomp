@@ -382,12 +382,16 @@ void NPC::clearGoToVehicle()
 void NPC::_arrest()
 {
     PlayerTest* player = PlayerTest::GetPlayer();
+#if defined(__APPLE__)
+    player->setArrested(true);
+#else
     if (player->unknown417)
         player->unknown424 = false;
     else {
         player->_SetTarget(0, true);
         player->unknown424 = true;
     }
+#endif
 }
 
 #include "../vehicles/Vehicle.h"

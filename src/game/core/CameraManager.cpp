@@ -186,22 +186,78 @@ void CameraManager::updateUpVector(float angle)
 
 void CameraManager::goToSide(bool left)
 {
+#if defined(__APPLE__)
+    // Component copies keep both vectors in registers, as on the iPad.
+    const irr::core::vector3d<float>& cameraPosition = vehicleCamera->getPosition();
+    const irr::core::vector3d<float> position(cameraPosition.X, cameraPosition.Y, cameraPosition.Z);
+    const irr::core::vector3d<float>& cameraLookAt = vehicleCamera->getLookAt();
+    const irr::core::vector3d<float> lookAt(cameraLookAt.X, cameraLookAt.Y, cameraLookAt.Z);
+    vehicleCamera->goToSide(left);
+    positionTransition.begin(irr::core::vector3d<float>(position.X, position.Y, position.Z),
+        irr::core::vector3d<float>(vehicleCamera->getPosition()), 1, 0.6f);
+    targetTransition.begin(irr::core::vector3d<float>(lookAt.X, lookAt.Y, lookAt.Z),
+        irr::core::vector3d<float>(vehicleCamera->getLookAt()), 1, 0.6f);
+#else
     const irr::core::vector3d<float> position = vehicleCamera->getPosition();
     const irr::core::vector3d<float> lookAt = vehicleCamera->getLookAt();
     vehicleCamera->goToSide(left);
     positionTransition.begin(position, vehicleCamera->getPosition(), 0.3f);
     targetTransition.begin(lookAt, vehicleCamera->getLookAt(), 0.3f);
+#endif
 }
 
 void CameraManager::goBehind(LevelObject* object)
 {
+#if defined(__APPLE__)
+    // Component copies keep both vectors in registers, as on the iPad.
+    const irr::core::vector3d<float>& cameraPosition = followCamera->getPosition();
+    const irr::core::vector3d<float> position(cameraPosition.X, cameraPosition.Y, cameraPosition.Z);
+    const irr::core::vector3d<float>& cameraLookAt = followCamera->getLookAt();
+    const irr::core::vector3d<float> lookAt(cameraLookAt.X, cameraLookAt.Y, cameraLookAt.Z);
+    followCamera->goBehind(object);
+    positionTransition.begin(irr::core::vector3d<float>(position.X, position.Y, position.Z),
+        irr::core::vector3d<float>(followCamera->getPosition()), 1, 0.6f);
+    targetTransition.begin(irr::core::vector3d<float>(lookAt.X, lookAt.Y, lookAt.Z),
+        irr::core::vector3d<float>(followCamera->getLookAt()), 1, 0.6f);
+#else
     const irr::core::vector3d<float> position = followCamera->getPosition();
     const irr::core::vector3d<float> lookAt = followCamera->getLookAt();
     followCamera->goBehind(object);
     positionTransition.begin(position, followCamera->getPosition(), 0.3f);
     targetTransition.begin(lookAt, followCamera->getLookAt(), 0.3f);
+#endif
 }
 
+#if defined(__APPLE__)
+void CameraManager::enterMode(int newMode, LevelObject* newTarget, float transition, int flags)
+{
+    mode = newMode;
+    touch = 0;
+    flag154 = false;
+    flag155 = false;
+    target = newTarget;
+
+    // Component copies keep both vectors in registers, as on the iPad.
+    const irr::core::vector3d<float>& cameraPosition = currentCamera->getPosition();
+    const irr::core::vector3d<float> position(cameraPosition.X, cameraPosition.Y, cameraPosition.Z);
+    const irr::core::vector3d<float>& cameraLookAt = currentCamera->getLookAt();
+    const irr::core::vector3d<float> lookAt(cameraLookAt.X, cameraLookAt.Y, cameraLookAt.Z);
+    currentCamera->exit();
+    switch (mode) {
+    case 0: currentCamera = followCamera; break;
+    case 1: currentCamera = lockCamera; break;
+    case 2: currentCamera = vehicleCamera; break;
+    case 3: currentCamera = sceneCamera; break;
+    case 4: currentCamera = fpsCamera; break;
+    }
+    currentCamera->init(target, flags);
+    // The iPad passes both ends as fresh copies.
+    positionTransition.begin(irr::core::vector3d<float>(position.X, position.Y, position.Z),
+        irr::core::vector3d<float>(currentCamera->getPosition()), 1, transition);
+    targetTransition.begin(irr::core::vector3d<float>(lookAt.X, lookAt.Y, lookAt.Z),
+        irr::core::vector3d<float>(currentCamera->getLookAt()), 1, transition);
+}
+#else
 void CameraManager::enterMode(int newMode, LevelObject* newTarget, float transition, int flags)
 {
     flag154 = false;
@@ -224,6 +280,7 @@ void CameraManager::enterMode(int newMode, LevelObject* newTarget, float transit
     positionTransition.begin(position, currentCamera->getPosition(), transition);
     targetTransition.begin(lookAt, currentCamera->getLookAt(), transition);
 }
+#endif
 
 CameraManager::CameraManager(float nearDistance, float farDistance, float fov, LevelObject* target)
     : touch(0), mode(0), lastTapTime(0)
@@ -471,6 +528,19 @@ template<>
 AnimatableType<irr::core::vector3d<float> >::AnimatableType()
     : interpolationMode(0), interpolate(true)
 {
+}
+
+template<>
+void AnimatableType<irr::core::vector3d<float> >::begin(
+    const irr::core::vector3d<float>& from, const irr::core::vector3d<float>& to, int mode, float time)
+{
+    start = from;
+    current = from;
+    end = to;
+    progress = 0.0f;
+    interpolationMode = mode;
+    duration = time;
+    interpolate = true;
 }
 #endif
 
