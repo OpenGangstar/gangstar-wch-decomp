@@ -637,7 +637,7 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     found = {r["symbol"]: int(r["address"], 16) for r in reuse if r["address"] != "-"}
     recorded = {r["symbol"] for r in reuse if r["reuse"] in ("shared", "refs")}
     init_rows = {matcher.image.word(a): a for a in range(*_range(matcher.sections[INIT_SECTION]), 4)}
-    for source in sorted({r["source"] for r in reuse}):
+    for source in sorted({r["source"] for r in reuse if r["source"] != "-"}):
         path = work / (Path(source).stem + ".o")
         if not path.exists():
             raise SystemExit(f"missing {path}: run python tools/ipad_reuse.py")

@@ -495,8 +495,9 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
     compiled_symbol: dict[int, str] = {}
     claims = Counter(address for address, _ in shared.values())
     for symbol, (address, _) in shared.items():
-        if address in ours and symbol in by_name and claims[address] == 1:
-            other = by_name[symbol]
+        android = symbol if symbol in by_name else structor_alias(symbol, by_name)
+        if address in ours and android is not None and claims[address] == 1:
+            other = by_name[android]
             pairing.forward[address], pairing.how[address] = other, "compile"
             pairing.backward.setdefault(other, address)
             compiled_symbol[address] = symbol
@@ -581,17 +582,35 @@ def reverify(version: versions.Version, table: list[list[object]]) -> int:
     return demoted
 
 
+def structor_alias(symbol: str, by_name: dict[str, int]) -> str | None:
+    """The Android name of a constructor or destructor variant it lists under another.
+
+    Android aliases C1/C2 (D1/D2) to one body and lists one of the names;
+    the iPad has both. ``_ZN1AC1Ev`` finds ``_ZN1AC2Ev`` and the reverse.
+    """
+    import re
+
+    match = re.search(r"([CD])([12])E", symbol)
+    if match is None:
+        return None
+    other = symbol[:match.start(2)] + ("2" if match.group(2) == "1" else "1") + symbol[match.end(2):]
+    return other if other in by_name else None
+
+
 def compiled_pairs(version: versions.Version) -> dict[str, tuple[int, str]]:
     """Android symbol -> (iPad address, reuse) for functions the iPad compiler placed.
 
     ``reuse.tsv`` (tools/ipad_reuse.py) records which Android functions build
     which iPad bytes. An EXACT build at a unique address is the strongest
     pairing evidence there is, and the only one that marks a function matched.
+    A solved placement (bytes equal apart from calls and data, every call
+    consistent) pairs the function without marking it matched.
     """
     path = version.config / "reuse.tsv"
     result = {}
     for row in read_tsv(path):
-        if row["reuse"] in ("shared", "refs") and row["address"] != "-":
+        if row["address"] != "-" and (row["reuse"] in ("shared", "refs")
+                                       or row["found_by"] == "solve"):
             result[row["symbol"]] = (int(row["address"], 16), row["reuse"])
     return result
 

@@ -13,10 +13,16 @@ otherwise against every iPad function of the same size. Writes
 ``differs``    paired, but the bytes differ (the iPad needs its own definition)
 ``unplaced``   not paired, and found nowhere: no unique same-size iPad function
                matches it (inlined, absent or different on the iPad)
+``callee``     no compiled body (source ``-``), but two or more solved callers
+               call it at one address: a name for the catalogue, never credit
 
-A function found by compilation at a unique address that the catalogue had
-not paired is reported with ``found_by = compile``; the catalogue takes those
-pairs on its next run (tools/version_catalogue.py).
+Before checking, the iPad's functions are named by solving: each compiled
+function's loose matches (same bytes apart from call targets and data) are
+narrowed to those whose calls agree with every name already known, until
+one is left (``found_by = solve``; tools/ipad_check.py ``solve``). A function
+found by compilation at a unique address that the catalogue had not paired
+is reported with ``found_by = compile``. The catalogue takes both kinds of
+pair on its next run (tools/version_catalogue.py).
 
 Needs toolchain/ipad (tools/ipad_toolchain.sh) and both retail binaries.
 """
@@ -39,7 +45,7 @@ from pathlib import Path
 
 from . import versions
 from .ipad_asm import assemble
-from .ipad_check import ObjectFile, check_function, find, retail
+from .ipad_check import ObjectFile, check_function, find, callee_names, loose_matches, plain, retail, solve
 from .project import ROOT, read_tsv, repo_path, write_tsv
 
 CC1PLUS = Path(os.environ.get("WCH_IPAD_CC1PLUS", ROOT / "toolchain" / "ipad" / "cc1plus.exe"))
@@ -85,25 +91,44 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     target = retail()
     game_names = {r["symbol"] for r in read_tsv(repo_path("config", "functions.tsv"))
                   if r["origin"] == "game"}
-    seen: set[str] = set()
+    units: list[tuple[str, ObjectFile]] = []
     for source in sources():
         if only and source.relative_to(ROOT).as_posix() != only and source.name != only:
             continue
         obj_path = compile_unit(source, work)
-        relative = source.relative_to(ROOT).as_posix()
         if obj_path is None:
             stats["unit does not build"] += 1
             continue
-        obj = ObjectFile(obj_path, obj_path.with_suffix(".ual.s"))
+        units.append((source.relative_to(ROOT).as_posix(),
+                      ObjectFile(obj_path, obj_path.with_suffix(".ual.s"))))
+    # Name the iPad's functions first: loose matches that agree on every call.
+    candidates: dict[str, list] = {}
+    # Only the image's own symbols are trusted: names from an earlier run are
+    # derived from this same solve, and trusting them would feed back.
+    trusted = {plain(s.name): s.value & ~1 for s in target.image.defined_symbols()}
+    for _, obj in units:
         for index, (_, name) in enumerate(obj.functions):
-            if name in seen or name not in game_names:
+            if name not in trusted and name not in candidates:
+                candidates[name] = loose_matches(obj, index, target)
+    placed, callees = solve(candidates, trusted, target.stubs, target.sizes)
+    located = callee_names(placed, callees, candidates)
+    solved = {**placed, **located}
+    target.place(solved)
+    seen: set[str] = set()
+    for relative, obj in units:
+        for index, (_, name) in enumerate(obj.functions):
+            # Solved callees outside the game's functions get rows too, so the
+            # catalogue names them and callers check against the same names.
+            if name in seen or (name not in game_names and name not in solved):
                 continue
             seen.add(name)
             result = check_function(obj, index, target)
-            found_by = "pair"
+            found_by = "solve" if name in solved else "pair"
             address = target.by_name.get(name)
-            if result.verdict in ("UNPLACED", "DIFFERS"):
-                matches = find(obj, index, target)
+            if result.verdict in ("UNPLACED", "DIFFERS") and name not in solved:
+                # A solved name's address is taken: it cannot be found again.
+                matches = [m for m in find(obj, index, target)
+                           if target.names.get(m) in (None, name) or target.names.get(m) not in solved]
                 if len(matches) == 1 and matches[0] != address:
                     address, found_by = matches[0], "compile"
                     result = check_function(obj, index, target, address)
@@ -114,7 +139,15 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
                          f"0x{address:08x}" if address is not None and reuse != "unplaced" else "-",
                          found_by if reuse != "unplaced" else "-",
                          result.detail.replace("\t", " ")[:160] or "-"])
+    # Callees placed only through their callers' calls (no compiled body:
+    # inline library methods) get rows too, so the catalogue names them.
+    for name, address in sorted(located.items()):
+        if name not in seen:
+            stats["located as callee"] += 1
+            rows.append([name, "-", 0, "callee", f"0x{address:08x}", "solve",
+                         "placed by the calls of solved callers; no compiled body"])
     rows.sort(key=lambda r: (r[1], r[0]))
+    stats["placed by solving"] = len(solved)
     return rows, stats
 
 

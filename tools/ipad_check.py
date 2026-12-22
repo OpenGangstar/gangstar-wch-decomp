@@ -81,6 +81,15 @@ class Retail:
             self.starts_by_word.setdefault(self.image.word(address), []).append(address)
         self.pointers = self._pointers(self.image)
 
+    def place(self, placed: dict[str, int]) -> None:
+        """Adopt solved names (solve()), replacing other names at those addresses."""
+        for name, address in placed.items():
+            old = self.names.get(address)
+            if old is not None and old != name and self.by_name.get(old) == address:
+                del self.by_name[old]
+            self.by_name[name] = address
+        self.names = {address: name for name, address in self.by_name.items()}
+
     @staticmethod
     def _pointers(image: MachOFile) -> dict[int, str]:
         """Pointer slot address -> the imported name, or '@<hex>' for a local pointer."""
@@ -308,6 +317,127 @@ def find(obj: ObjectFile, index: int, retail: Retail) -> list[int]:
         if result.verdict in ("EXACT", "REFS"):
             found.append(address)
     return found
+
+
+def loose_matches(obj: ObjectFile, index: int, retail: Retail) -> list[tuple[int, list[tuple[str, int]]]]:
+    """Same-size iPad functions equal to this one apart from call targets and data.
+
+    Returns (address, [(callee, retail call target)]) per candidate. Only
+    placement evidence: nothing is credited from it (check_function decides).
+    """
+    start, end = obj.extent(index)
+    size = end - start
+    ours = obj.image.read(start, size)
+    relocations = [r for r in obj.text.relocations
+                   if start <= r.address < end and r.type != ARM_RELOC_PAIR]
+    relocated = any(r.address == start for r in relocations)
+    first = struct.unpack_from("<I", ours)[0]
+    candidates = retail.sizes if relocated else retail.starts_by_word.get(first, ())
+    found = []
+    for address in candidates:
+        if retail.sizes.get(address) != size:
+            continue
+        theirs = retail.image.read(address, size)
+        masked: set[int] = set()
+        calls: list[tuple[str, int]] = []
+        good = True
+        for reloc in relocations:
+            offset = reloc.address - start
+            if reloc.type != ARM_RELOC_BR24:
+                masked.update(range(offset, offset + 4))
+                continue
+            if ours[offset + 3] != theirs[offset + 3]:
+                good = False
+                break
+            ours_word = struct.unpack_from("<I", ours, offset)[0]
+            target = branch_target(address + offset, struct.unpack_from("<I", theirs, offset)[0])
+            if reloc.extern:
+                callee = plain(obj.image.symbols[reloc.symbolnum].name)
+            else:
+                local = branch_target(reloc.address, ours_word)
+                if start <= local < end:
+                    if local - start != target - address:
+                        good = False
+                        break
+                    masked.update(range(offset, offset + 3))
+                    continue
+                callee = obj.name_at(local) or obj.stubs.get(local) or f"{local:#x}"
+            calls.append((callee, target))
+            masked.update(range(offset, offset + 3))
+        if good and all(ours[k] == theirs[k] for k in range(size) if k not in masked):
+            found.append((address, calls))
+    return found
+
+
+def solve(candidates: dict[str, list[tuple[int, list[tuple[str, int]]]]],
+          trusted: dict[str, int], stubs: dict[str, int],
+          starts: set[int] | dict[int, int]) -> tuple[dict[str, int], dict[str, int]]:
+    """Names for iPad functions, from loose matches that agree on every call.
+
+    ``trusted`` holds names already proven (the image's symbols). A function
+    is placed when exactly one of its loose matches is consistent: no other
+    function holds that address, and every call it makes reaches the
+    callee's known address, or an address no other name holds. Its unknown
+    callees are then placed at the targets it calls, when those are function
+    starts (``starts``). Repeats until nothing changes.
+
+    Returns (placed by their own bytes, placed only as callees). A name of
+    the second kind rests on its callers alone; it counts as located only
+    when two or more placed callers call it there (``callee_names``), so no
+    caller is verified by a name derived from its own call. Placement is
+    evidence for naming; crediting still needs an EXACT check.
+    """
+    known = dict(trusted)
+    owner = {address: name for name, address in known.items()}
+    placed: dict[str, int] = {}
+    callees: dict[str, int] = {}
+
+    def where(name: str) -> int | None:
+        return known.get(name, stubs.get(name))
+
+    changed = True
+    while changed:
+        changed = False
+        for name in sorted(candidates):
+            if name in known and name not in callees:
+                continue
+            consistent = []
+            for address, calls in candidates[name]:
+                if owner.get(address, name) != name:
+                    continue
+                if all((where(callee) == target) if where(callee) is not None
+                       else owner.get(target, callee) == callee for callee, target in calls):
+                    consistent.append((address, calls))
+            if len(consistent) != 1:
+                continue
+            address, calls = consistent[0]
+            if name in callees:
+                # Placed as a callee first: its own bytes must agree.
+                if callees[name] != address:
+                    continue
+                del callees[name]
+            known[name] = placed[name] = address
+            owner[address] = name
+            for callee, target in calls:
+                if where(callee) is None and target not in owner and target in starts:
+                    known[callee] = callees[callee] = target
+                    owner[target] = callee
+            changed = True
+    return placed, callees
+
+
+def callee_names(placed: dict[str, int], callees: dict[str, int],
+                 candidates: dict[str, list[tuple[int, list[tuple[str, int]]]]]) -> dict[str, int]:
+    """Callee-only names that two or more placed callers call at their address."""
+    support: dict[str, set[str]] = {}
+    for name, address in placed.items():
+        for found, calls in candidates.get(name, ()):
+            if found != address:
+                continue
+            for callee, target in calls:
+                if callees.get(callee) == target:
+                    support.setdefault(callee, set()).add(name)
+    return {n: a for n, a in callees.items() if len(support.get(n, ())) >= 2}
 
 
 @lru_cache(maxsize=1)
