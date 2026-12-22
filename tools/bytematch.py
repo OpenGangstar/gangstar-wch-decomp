@@ -212,26 +212,53 @@ def validate(result: dict) -> None:
             raise ValueError(f"units do not sum to the report total for {key}")
 
 
+def add_unattributed(result: dict, rows: list[dict]) -> None:
+    """Another version's functions of unknown origin, as a category of their own.
+
+    They are in no unit and no total: counting them as game code would
+    inflate the game's size with engine code, and leaving them out silently
+    would hide how much of the binary is still unidentified.
+    """
+    unknown = [r for r in rows if r["origin"] == "-"]
+    if unknown:
+        result["categories"].append({
+            "id": "unattributed",
+            "name": "Unattributed functions (origin not yet identified; in no total)",
+            "measures": measures(unknown, 0)})
+
+
 def main() -> int:
+    from . import versions
+
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--functions", type=Path, default=repo_path("config/functions.tsv"))
+    parser.add_argument("--version", help="a version key or report id (default: the primary)")
+    parser.add_argument("--functions", type=Path)
     parser.add_argument("--data", type=Path, default=repo_path("config/data.tsv"))
-    parser.add_argument("-o", "--output", type=Path, default=repo_path("build/android-arm/report.json"))
+    parser.add_argument("-o", "--output", type=Path)
     args = parser.parse_args()
-    data = read_tsv(args.data)
-    if not data:
-        raise SystemExit(f"{args.data} is missing or empty")
-    result = report(read_tsv(args.functions), data)
+    version = versions.get(args.version)
+    functions = read_tsv(args.functions or version.functions)
+    if version.primary:
+        data = read_tsv(args.data)
+        if not data:
+            raise SystemExit(f"{args.data} is missing or empty")
+    else:
+        # No data catalogue exists for other versions yet (docs/VERSIONS.md).
+        data = []
+    result = report(functions, data)
+    if not version.primary:
+        add_unattributed(result, functions)
     validate(result)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    output = args.output or version.report
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     m = result["measures"]
-    print(f"ByteMatch: {m['matched_functions']}/{m['total_functions']} functions; "
+    print(f"ByteMatch {version.id}: {m['matched_functions']}/{m['total_functions']} functions; "
           f"{m['matched_code']}/{m['total_code']} bytes ({m['matched_code_percent']:.2f}%); "
           f"Fully Linked {m['complete_code']}/{m['total_code']} bytes "
           f"({m['complete_code_percent']:.2f}%, {m['complete_units']}/{m['total_units']} units); "
           f"Fuzzy Matched {m['fuzzy_match_percent']:.2f}%")
-    print(f"ByteMatch data: matched {m['matched_data']}/{m['total_data']} bytes "
+    print(f"ByteMatch {version.id} data: matched {m['matched_data']}/{m['total_data']} bytes "
           f"({m['matched_data_percent']:.2f}%); linked {m['complete_data']}/{m['total_data']} bytes "
           f"({m['complete_data_percent']:.2f}%)")
     return 0

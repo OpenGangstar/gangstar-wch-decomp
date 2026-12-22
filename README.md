@@ -45,6 +45,21 @@ Game data, from `config/data.tsv` (see [docs/DATA.md](docs/DATA.md)):
 | `.bss` (placement only) | 1358 | 31946 | 100.00% | 100.00% |
 <!-- data-progress:end -->
 
+### Versions
+
+The Android library is the primary version. Other releases share its C++
+source and are catalogued, paired and reported on their own (see
+[docs/VERSIONS.md](docs/VERSIONS.md)). On ByteMatch each version has its own
+report id: [iPad HD 1.0.0](https://bytematch.dev/Virjoinga/gangstar-wch-decomp/ipad-hd-1.0.0)
+[![Code](https://bytematch.dev/Virjoinga/gangstar-wch-decomp.svg?mode=shield&label=iPad%20code&measure=matched_code_percent&version=ipad-hd-1.0.0)](https://bytematch.dev/Virjoinga/gangstar-wch-decomp/ipad-hd-1.0.0).
+
+<!-- versions:start -->
+| Version | Report id | Functions | Game functions | Game code | Matched |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Android | `android-arm` | 17703 | 4550 | 561716 | 100.00% |
+| iPad HD 1.0.0 | `ipad-hd-1.0.0` | 14394 | 1398 | 305324 | 0.00% |
+<!-- versions:end -->
+
 ---
 
 ## Why this project is unusually tractable

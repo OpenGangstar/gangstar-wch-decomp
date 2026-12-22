@@ -33,9 +33,15 @@ jobs:
         # here stops the report from being exported or uploaded.
         run: python tools/data_check.py
 
+      - name: Validate the other versions' catalogues
+        run: python tools/versions.py tables
+
       - name: Export verified byte progress for ByteMatch
         # Validates every measure (linked <= matched <= total) before writing.
-        run: python tools/bytematch.py
+        # One report per version (docs/VERSIONS.md); the primary keeps its path.
+        run: |
+          python tools/bytematch.py
+          python tools/bytematch.py --version ipad
 
       - name: Validate the ByteMatch report with objdiff
         # Same pinned report-schema validation used by OpenRAC/rac1-decomp.
@@ -44,9 +50,10 @@ jobs:
             https://github.com/encounter/objdiff/releases/download/v3.8.1/objdiff-cli-linux-x86_64
           echo "c8290281e82114bcc1a06ff73061110d3902a177822e750337de2537188e358f  $RUNNER_TEMP/objdiff-cli" | sha256sum --check
           chmod +x "$RUNNER_TEMP/objdiff-cli"
-          "$RUNNER_TEMP/objdiff-cli" report changes \
-            build/android-arm/report.json build/android-arm/report.json \
-            -o "$RUNNER_TEMP/bytematch-report-validation.json"
+          for report in build/android-arm/report.json build/ipad-hd-1.0.0/report.json; do
+            "$RUNNER_TEMP/objdiff-cli" report changes "$report" "$report" \
+              -o "$RUNNER_TEMP/bytematch-report-validation.json"
+          done
 
       - name: Upload ByteMatch report
         uses: actions/upload-artifact@v4
@@ -55,11 +62,18 @@ jobs:
           path: build/android-arm/report.json
           if-no-files-found: error
 
+      - name: Upload the iPad HD 1.0.0 ByteMatch report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipad-hd-1.0.0_report
+          path: build/ipad-hd-1.0.0/report.json
+          if-no-files-found: error
+
       - name: Make sure no game data is committed
         run: |
-          if git ls-files | grep -Ei '\.(so|apk|dex|obb)$'; then
+          if git ls-files | grep -Ei '\.(so|apk|ipa|dex|obb)$'; then
             echo "game data is committed:" >&2
-            git ls-files | grep -Ei '\.(so|apk|dex|obb)$' >&2
+            git ls-files | grep -Ei '\.(so|apk|ipa|dex|obb)$' >&2
             exit 1
           fi
 
