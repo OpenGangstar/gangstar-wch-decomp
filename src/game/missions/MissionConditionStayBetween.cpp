@@ -85,7 +85,12 @@ class LevelObject;
 
 class MissionConditionStayBetween : public IMissionCondition, public IEventReceiver {
 public:
+#if defined(__APPLE__)
+    // iPad: a second object (stored, unused here) precedes the two distances.
+    MissionConditionStayBetween(LevelObject* target, LevelObject* other, float maxDistance, float minDistance);
+#else
     MissionConditionStayBetween(LevelObject* target, float maxDistance, float minDistance);
+#endif
     virtual ~MissionConditionStayBetween();
     virtual bool evaluate(int elapsed);
     virtual void draw();
@@ -93,6 +98,9 @@ public:
 
 private:
     LevelObject* target;
+#if defined(__APPLE__)
+    LevelObject* other;
+#endif
     float maxDistance;
     float minDistance;
     bool targetEventReceived;
@@ -111,9 +119,15 @@ void MissionConditionStayBetween::onEvent(const IEvent* event, const EventManage
     }
 }
 
+#if defined(__APPLE__)
+MissionConditionStayBetween::MissionConditionStayBetween(
+    LevelObject* target, LevelObject* other, float maxDistance, float minDistance)
+    : target(target), other(other), maxDistance(maxDistance), minDistance(minDistance), targetEventReceived(false)
+#else
 MissionConditionStayBetween::MissionConditionStayBetween(
     LevelObject* target, float maxDistance, float minDistance)
     : target(target), maxDistance(maxDistance), minDistance(minDistance), targetEventReceived(false)
+#endif
 {
     Application::GetInstance()->GetHudManager()->useSpyBGInSpyGauge();
     Application::GetInstance()->GetHudManager()->showSpyGauge(true);

@@ -261,6 +261,20 @@ void CControlManager::exitCar(bool restoreCamera)
     activeHandler->activate();
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x4ccfc): retail clears the keys in the order 0, 2, 1, 3.
+void CControlManager::unknown4ccfc(bool enabled)
+{
+    static_cast<COnFootControlHandler*>(onFootHandler)->unknown12 = enabled;
+    if (enabled) return;
+    PlayerTest* player = PlayerTest::GetPlayer();
+    player->movementKeys[0] = false;
+    player->movementKeys[2] = false;
+    player->movementKeys[1] = false;
+    player->movementKeys[3] = false;
+}
+#endif
+
 void CControlManager::enterCar(bool changeCamera)
 {
     Application* application = Application::GetInstance();

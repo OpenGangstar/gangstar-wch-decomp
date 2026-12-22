@@ -654,8 +654,14 @@ void GS3DStuff::CleanNode(irr::scene::ISceneNode* node)
 
     if (strstr(node->getName(), pivotNodeMarker)) {
         const irr::scene::SceneNodeList::Node* first = node->getChildren().begin();
+#if defined(__APPLE__)
+        // iPad: the empty-node removal is gone; only the two child-list reads remain.
+        if (first == node->getChildren().end()) {
+        }
+#else
         if (first == node->getChildren().end())
             node->remove();
+#endif
     }
 }
 
@@ -2406,7 +2412,16 @@ inline __attribute__((always_inline)) bool sameColor(const irr::video::SColor& a
     return reinterpret_cast<const ColorWord&>(a) == reinterpret_cast<const ColorWord&>(b);
 }
 
+#if defined(__APPLE__)
+}
+// iPad: the material blend update (0x2f35c) and the alpha setter (0x2f3b8) are weak
+// out-of-line helpers (SMaterial members in the iPad engine; names unknown).
+inline void updateColorBlend(irr::video::SMaterial& m) __attribute__((noinline));
+inline irr::video::SMaterial& setMaterialAlpha(irr::video::SMaterial& m, unsigned int alpha) __attribute__((noinline));
+inline void updateColorBlend(irr::video::SMaterial& m)
+#else
 inline __attribute__((always_inline)) void updateColorBlend(irr::video::SMaterial& m)
+#endif
 {
     if (!(m.flags40 & 2) || (m.unknown0 & 1) || sameColor(m.color84, m.color48)) {
         if (!(m.flags40 & 4))
@@ -2418,7 +2433,19 @@ inline __attribute__((always_inline)) void updateColorBlend(irr::video::SMateria
         m.flags40 &= ~4u;
     }
 }
+#if defined(__APPLE__)
+inline irr::video::SMaterial& setMaterialAlpha(irr::video::SMaterial& m, unsigned int alpha)
+{
+    if (colorAlpha(m.color84) != alpha) {
+        m.color84.a = alpha;
+        m.dirtyFlags |= 8;
+        updateColorBlend(m);
+    }
+    return m;
 }
+#else
+}
+#endif
 
 void GS3DStuff::SetAlpha(irr::scene::ISceneNode* node, unsigned char alpha, eColorType type)
 {
@@ -2427,6 +2454,9 @@ void GS3DStuff::SetAlpha(irr::scene::ISceneNode* node, unsigned char alpha, eCol
         if (type != Color0)
             return;
 
+#if defined(__APPLE__)
+        setMaterialAlpha(node->getMaterial(0), alpha);
+#else
         irr::video::SMaterial& material = node->getMaterial(0);
         if ((unsigned int)alpha == colorAlpha(material.color84))
             return;
@@ -2434,6 +2464,7 @@ void GS3DStuff::SetAlpha(irr::scene::ISceneNode* node, unsigned char alpha, eCol
         material.dirtyFlags |= 8;
         material.color84.a = alpha;
         updateColorBlend(material);
+#endif
     } else {
         applyToChildren(node, SetAlpha, alpha, type);
     }

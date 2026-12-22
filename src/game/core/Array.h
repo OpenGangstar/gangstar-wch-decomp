@@ -18,6 +18,9 @@
 
 // Observed fork storage/call view only; not a general container implementation.
 // Item's TU initializes and cleans up its static instance explicitly.
+#if defined(__APPLE__)
+void operator delete(void*) throw();
+#endif
 namespace irr { namespace core {
 template<class T> class irrAllocator;
 template<class T, class Alloc = irrAllocator<T> > class array {
@@ -34,6 +37,17 @@ public:
     void reallocate(unsigned int size) __attribute__((weak));
     void insert(const T& value, unsigned int index) __attribute__((weak));
     void push_back(const T& value) __attribute__((weak));
+#if defined(__APPLE__)
+    // iPad keeps Irrlicht's array clear() weak and out of line (array<LevelObject*> at 0x38808).
+    __attribute__((noinline)) void clear()
+    {
+        ::operator delete(data);
+        data = 0;
+        used = 0;
+        allocated = 0;
+        is_sorted = true;
+    }
+#endif
 };
 } }
 

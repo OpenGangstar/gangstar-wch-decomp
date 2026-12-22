@@ -58,6 +58,9 @@ public:
     explicit inline State(const char* name);
     const char* getName() const { return name; }
     gameswf::character* getCharacter() const { return firstCharacter.get(); }
+#if defined(__APPLE__)
+    MenuFX* getMenu() const { return menu; }
+#endif
     virtual ~State() {}
     virtual void Create();
     virtual void Show();

@@ -250,11 +250,10 @@ void PlayerTest::addPhotoTarget(LevelObject* target)
 
 #if defined(__APPLE__)
 // The iPad keeps irr::core::array<LevelObject*>::clear() out of line (weak, 0x38808).
-extern "C" void _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE5clearEv(irr::core::array<LevelObject*>*);
 extern "C" void _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev(irr::core::array<LevelObject*>*);
 void PlayerTest::clearPhotoTargets()
 {
-    _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE5clearEv(&photoTargets);
+    photoTargets.clear();
 }
 #else
 void PlayerTest::clearPhotoTargets()

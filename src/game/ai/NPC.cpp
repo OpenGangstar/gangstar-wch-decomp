@@ -246,12 +246,22 @@ void NPC::equipWeapon(bool forceUnarmed, bool swapHands)
 void NPC::attackTarget(LevelObject* object)
 {
     equipWeapon(false, false);
+#if defined(__APPLE__)
+    // iPad 1.0.0: the null test first gives retail's block order.
+    if (!object) {
+        acquireTarget();
+        SetTarget(target);
+    } else {
+        SetTarget(object);
+    }
+#else
     if (object) {
         SetTarget(object);
     } else {
         acquireTarget();
         SetTarget(target);
     }
+#endif
 
     if (!(flags356 & 0x40u)) {
         MovementFlags flags;

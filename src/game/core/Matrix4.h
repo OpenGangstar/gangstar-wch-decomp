@@ -38,6 +38,15 @@ public:
         vect.Z = tmp.X*M[2] + tmp.Y*M[6] + tmp.Z*M[10];
         vect.X = tmp.X*M[0] + tmp.Y*M[4] + tmp.Z*M[8];
     }
+#if defined(__APPLE__)
+#define WCH_MATRIX4_ROTATE_VECT_OUT 1
+    // iPad keeps Irrlicht's two-vector rotateVect weak and out of line (0x2f734).
+    void rotateVect(vector3d<float>& out, const vector3d<float>& in) const __attribute__((noinline)) {
+        out.X = in.X*M[0] + in.Y*M[4] + in.Z*M[8];
+        out.Y = in.X*M[1] + in.Y*M[5] + in.Z*M[9];
+        out.Z = in.X*M[2] + in.Y*M[6] + in.Z*M[10];
+    }
+#endif
     void setTranslation(const vector3d<T>&);
     bool getInverse(CMatrix4<T>& out) const __attribute__((weak));
     void transformVect(vector3d<float>& vect) const {

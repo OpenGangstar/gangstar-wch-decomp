@@ -53,6 +53,21 @@ public:
     void shootProjectileFromCar(const irr::core::vector3d<float>& direction);
     void shoot(bool flag, const irr::core::vector3d<float>& direction,
                irr::core::vector3d<float>& result);
+#if defined(__APPLE__)
+    // iPad 1.0.0 skin selection: setSilverSkin 0x803a8, setGoldSkin 0x803c8,
+    // clearSkin 0x803e8; each reloads the scene (reloadSkin, 0x80244) when
+    // the selection changes.
+    void reloadSkin();
+    // 0x7f328: rebuilds a weapon scene from a file name, keeping the old
+    // node's transform and visibility and moving the muzzle flash across.
+    static void replaceScene(const irr::core::string<char, irr::core::irrAllocator<char> >& name,
+                             irr::scene::ISceneNode*& node, irr::scene::ISceneNode* muzzle);
+    void setSilverSkin();
+    void setGoldSkin();
+    void clearSkin();
+    bool isSilverSkin() const { return silverSkin; }
+    bool isGoldSkin() const { return goldSkin; }
+#endif
 
 private:
     friend class WeaponManager;
@@ -68,9 +83,12 @@ private:
     unsigned int flags;
     unsigned int lastShot;
 #if defined(__APPLE__)
-    // iPad 1.0.0: one more word before projectile (0x78 in the iPad's
-    // shootProjectile, 0x74 = Android 96 + 20 without it).
-    int unknown96;
+    // iPad 1.0.0: two skin flags before projectile (0x78 in the iPad's
+    // shootProjectile, 0x74 = Android 96 + 20 without them); read by the
+    // skin reload at 0x80244.
+    bool silverSkin;
+    bool goldSkin;
+    unsigned char unknown118[2];
 #endif
     LevelObject* projectile;
     irr::scene::ISceneNode* muzzle;
@@ -80,6 +98,12 @@ private:
     irr::scene::ITimelineController* secondTimeline;
     unsigned char unknown120;
     bool locked;
+#if defined(__APPLE__)
+    // iPad 1.0.0: two strings at 0x94 and 0xb4 (constructed after locked in
+    // the constructor at 0x800d4); 0x94 holds the scene file name.
+    irr::core::string<char, irr::core::irrAllocator<char> > sceneFileName;
+    irr::core::string<char, irr::core::irrAllocator<char> > unknownName180;
+#endif
 };
 
 #endif
