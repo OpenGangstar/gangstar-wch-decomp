@@ -40,6 +40,7 @@ from .macho import (ARM_RELOC_BR24, ARM_RELOC_LOCAL_SECTDIFF, ARM_RELOC_PAIR,
 from .project import read_tsv
 
 INDIRECT_SYMBOL_LOCAL = 0x80000000
+ARM_PC_BIAS = 8
 POINTER_SECTIONS = ("__nl_symbol_ptr", "__la_symbol_ptr", "__pointers")
 
 
@@ -72,6 +73,9 @@ class Retail:
         for symbol in self.image.defined_symbols():
             self.by_name.setdefault(plain(symbol.name), symbol.value & ~1)
         self.stubs = {plain(n): a for a, n in self.image.stubs().items()}
+        self.names = {address: name for name, address in self.by_name.items()}
+        #: Callee name -> retail addresses that verified callers reach it at.
+        self.proposals: dict[str, set[int]] = {}
         self.starts_by_word: dict[int, list[int]] = {}
         for address in self.sizes:
             self.starts_by_word.setdefault(self.image.word(address), []).append(address)
@@ -103,7 +107,12 @@ class Retail:
         if section.name == "__cstring":
             return "string", image.cstring(address).decode("latin-1")
         if section.name in POINTER_SECTIONS:
-            return "pointer", self.pointers.get(address, f"{address:#x}")
+            slot = self.pointers.get(address, f"{address:#x}")
+            if slot.startswith("@") and slot != "@?":
+                # A local pointer: the image defines what it points to.
+                held = int(slot[1:], 16)
+                slot = self.names.get(held & ~1, slot)
+            return "pointer", slot
         if section.name == "__text":
             return "code", f"{address:#x}"
         return "data", f"{section.name}:{address:#x}"
@@ -116,14 +125,52 @@ def branch_target(address: int, word: int) -> int:
     return address + 8 + imm * 4
 
 
+def indirect_from_assembly(assembly: Path, image: MachOFile) -> tuple[dict[int, str], dict[int, str]]:
+    """Stub and pointer slot names, read from the assembly's ``.indirect_symbol`` lines.
+
+    Apple GCC writes each PIC stub followed by its lazy pointer, so the
+    entries of the stub and pointer sections interleave in the indirect
+    symbol table, which llvm-mc then indexes per section as if they were
+    contiguous. The assembly names each slot in order, without ambiguity.
+    """
+    order: dict[str, list[str]] = {}
+    section = None
+    kinds = {".lazy_symbol_pointer": "__la_symbol_ptr", ".non_lazy_symbol_pointer": "__nl_symbol_ptr"}
+    for line in assembly.read_text(encoding="utf-8").splitlines():
+        text = line.strip()
+        if text.startswith(".section"):
+            parts = [x.strip() for x in text[len(".section"):].split(",")]
+            section = parts[1] if len(parts) > 1 else None
+        elif text in kinds:
+            section = kinds[text]
+        elif text.startswith((".text", ".data", ".const", ".cstring")) and " " not in text:
+            section = None
+        elif text.startswith(".indirect_symbol") and section:
+            order.setdefault(section, []).append(plain(text.split()[1]))
+    stubs, pointers = {}, {}
+    for sect in image.sections:
+        names = order.get(sect.name, [])
+        size = sect.reserved2 or 4
+        target = stubs if "stub" in sect.name else pointers
+        for index, name in enumerate(names):
+            target[sect.addr + index * size] = name
+    return stubs, pointers
+
+
 class ObjectFile:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, assembly: Path | None = None) -> None:
         self.image = MachOFile.load(str(path))
         self.text = self.image.section("__TEXT", "__text")
         symbols = [s for s in self.image.symbols
                    if s.defined and s.sect == self.text.index and not s.name.startswith("L")]
         self.functions = sorted({(s.value, plain(s.name)) for s in symbols})
         self.pointers = Retail._pointers(self.image)
+        # PIC calls to other units go through the object's own symbol stubs.
+        self.stubs = {a: plain(n) for a, n in self.image.stubs().items()}
+        if assembly is not None and assembly.exists():
+            stubs, pointers = indirect_from_assembly(assembly, self.image)
+            self.stubs.update(stubs)
+            self.pointers.update(pointers)
 
     def extent(self, index: int) -> tuple[int, int]:
         start = self.functions[index][0]
@@ -190,9 +237,15 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
                         return Result(name, "DIFFERS", f"branch at +{offset:#x}", size)
                     masked.update(range(offset, offset + 3))
                     continue
-                callee = obj.name_at(local) or f"{local:#x}"
+                callee = obj.name_at(local) or obj.stubs.get(local) or f"{local:#x}"
             expected = retail.by_name.get(callee, retail.stubs.get(callee))
-            if expected != target:
+            if expected is None and target in retail.sizes and target not in retail.names:
+                # The callee is not located yet: the call cannot be verified,
+                # so the function is never credited (REFS), and the call is
+                # placement evidence for the callee.
+                unchecked.append(f"+{offset:#x}: calls unlocated {callee} -> {target:#x}")
+                retail.proposals.setdefault(callee, set()).add(target)
+            elif expected != target:
                 return Result(name, "DIFFERS",
                               f"+{offset:#x} calls {callee}, retail calls {target:#x}", size)
             masked.update(range(offset, offset + 3))
@@ -206,8 +259,10 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
                 unchecked.append(f"+{offset:#x}: base outside the function")
                 masked.update(range(offset, offset + 4))
                 continue
-            target_ours = (ours_word + base_ours) & 0xFFFFFFFF
-            target_theirs = (theirs_word + where + base_ours - start) & 0xFFFFFFFF
+            # ARM reads pc as the instruction's address + 8: the literal holds
+            # target - (anchor + 8), where the PAIR names the anchor.
+            target_ours = (ours_word + base_ours + ARM_PC_BIAS) & 0xFFFFFFFF
+            target_theirs = (theirs_word + where + base_ours - start + ARM_PC_BIAS) & 0xFFFFFFFF
             kind_ours, what_ours = obj.describe(target_ours)
             kind_theirs, what_theirs = retail.describe(target_theirs)
             if kind_ours == "code":

@@ -16,7 +16,7 @@ extern "C" {
     int atoi(const char* text);
     void* memcpy(void* destination, const void* source, unsigned int size);
     char* strcpy(char* destination, const char* source);
-    unsigned int strlen(const char* text);
+    __SIZE_TYPE__ strlen(const char* text);
     int fseek(NativeFile* file, long offset, int origin);
     long ftell(NativeFile* file);
     unsigned int fread(void* destination, unsigned int size, unsigned int count, NativeFile* file);

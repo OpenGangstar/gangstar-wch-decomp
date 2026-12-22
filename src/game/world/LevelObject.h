@@ -41,7 +41,12 @@ public:
     static void setup();
     static void freeHighlights();
     static void loadHighlights(const char* filename);
+#if defined(__APPLE__)
+    // iPad: a byte table (Load stores it with strb and reads it with ldrsb).
+    static signed char s_type[256];
+#else
     static int s_type[256];
+#endif
     static unsigned char s_nodePoolID[256];
     static unsigned char s_nodePoolMinimumSize[256];
     static int* s_highlights;
@@ -113,6 +118,18 @@ protected:
     irr::scene::ISceneNode* sceneNode;
     irr::scene::ISceneNode* unknown20;
     union { PhysicAttributes* unknown24; PhysicAttributes* physicAttributes; };
+#if defined(__APPLE__)
+    // iPad 1.0.0 layout (constructor 0x3c85c, Load 0x3c4dc, showHighlight
+    // 0x3bb14): a 32-byte string object at 0x1c, constructed out of line and
+    // given the scene name by Load, then the name and four byte fields.
+    unsigned int unknown28String[8];
+    char* unknown28;
+    GameObjectList* objectList;
+    unsigned char objectType;
+    signed char unknown40;
+    signed char unknown44;
+    unsigned char unknown48;
+#else
     char* unknown28;
     GameObjectList* objectList;
     unsigned char objectType;
@@ -122,6 +139,7 @@ protected:
     int unknown44;
     unsigned char unknown48;
     unsigned char unknown49;
+#endif
 };
 
 #endif

@@ -63,10 +63,16 @@ private:
         int swipeDirection;
         bool active;
         long externalId;
+#if !defined(__APPLE__)
         unsigned char unknown52[4];
+#endif
     };
 
+    // Darwin aligns double to 4 bytes: the iPad has neither padding field
+    // (slots of 52 bytes from offset 4; enabled at 0x1ac, see clear 0x27c38).
+#if !defined(__APPLE__)
     unsigned char unknown4[4];
+#endif
     _TouchPointInfo points[8];
     double currentTime;
     bool enabled;

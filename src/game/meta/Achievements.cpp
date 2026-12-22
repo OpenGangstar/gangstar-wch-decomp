@@ -293,6 +293,29 @@ void AchievementManager::load(const char* name)
     _ZN10DataStreamD1Ev(&stream);
 }
 
+#if defined(__APPLE__)
+char* AchievementManager::Stat::formatString(char* buffer) const
+{
+    switch (format) {
+    case 0: case 1: {
+        StringManager* strings = Application::GetInstance()->GetStringManager();
+        strcpy(buffer, strings->formatAmount(getValue(), true, format == 1));
+        break;
+    }
+    case 2:
+        sprintf(buffer, "%i%", getValue() <= 0);
+        break;
+    case 3: {
+        int total = getValue();
+        int minutes = total / 60;
+        int hours = minutes / 60;
+        sprintf(buffer, "%02i:%02i:%02i", hours, minutes % 60, total % 60);
+        break;
+    }
+    }
+    return buffer;
+}
+#else
 char* AchievementManager::Stat::formatString(char* buffer) const
 {
     static const char percentFormat[] = "%i%";
@@ -316,6 +339,7 @@ char* AchievementManager::Stat::formatString(char* buffer) const
     }
     return buffer;
 }
+#endif
 
 void AchievementManager::reset()
 {

@@ -31,6 +31,7 @@ if __package__ in (None, ""):
     __package__ = "tools"
 
 import argparse
+import os
 import json
 import subprocess
 from collections import Counter
@@ -41,11 +42,11 @@ from .ipad_asm import assemble
 from .ipad_check import ObjectFile, check_function, find, retail
 from .project import ROOT, read_tsv, repo_path, write_tsv
 
-CC1PLUS = ROOT / "toolchain" / "ipad" / "cc1plus.exe"
+CC1PLUS = Path(os.environ.get("WCH_IPAD_CC1PLUS", ROOT / "toolchain" / "ipad" / "cc1plus.exe"))
 NDK_INCLUDE = ROOT / "toolchain" / "android-ndk-1.6_r1" / "build" / "platforms" / "android-4" / \
     "arch-arm" / "usr" / "include"
 #: The iPad's flags (docs/IPAD.md, Phase 1).
-FLAGS = ["-Os", "-marm", "-mcpu=cortex-a8", "-mfloat-abi=softfp", "-mfpu=vfp",
+FLAGS = ["-Os", "-marm", "-mcpu=cortex-a8", "-mfloat-abi=softfp", "-mfpu=neon", "-fPIC",
          "-fno-rtti", "-fno-exceptions"]
 #: Flags for an experiment (--flags); the committed table always uses FLAGS.
 FLAGS_OVERRIDE: list[str] = []
@@ -93,7 +94,7 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
         if obj_path is None:
             stats["unit does not build"] += 1
             continue
-        obj = ObjectFile(obj_path)
+        obj = ObjectFile(obj_path, obj_path.with_suffix(".ual.s"))
         for index, (_, name) in enumerate(obj.functions):
             if name in seen or name not in game_names:
                 continue

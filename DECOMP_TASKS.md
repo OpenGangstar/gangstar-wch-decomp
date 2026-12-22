@@ -4385,3 +4385,12 @@ Root independently accepted ONLY the nextCommand trial size annotation change in
 | libsanangeles.so | LevelObject statics, Preferences/SaveGame buffers | LevelObject, Preferences, SaveGame | coordinator | COMPLETED | matched (PR 935) | data/tail-1 |
 | libsanangeles.so | NPC, ScriptManager, StringManager, DataReloaderManager data; last tail objects | all remaining game data | coordinator | COMPLETED | 100% data matched+linked (161011/161011 bytes) | docs/matches/data-final.md |
 | ipad-hd-1.0.0 (GangstariPadUS) | all | iPad HD 1.0.0 version: catalogue, pairing, report | coordinator | COMPLETED | 14394 functions found; 5821 attributed; 0 matched (no Apple GCC 4.2) | docs/VERSIONS.md |
+
+## iPad HD 1.0.0 (2026-12-22)
+
+| Binary | Scope | Sources | Agent | Status | Progress | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| GangstariPadUS | reuse.tsv `differs` rows | MenuWidget.cpp PlayerTest.cpp Application.cpp LODSceneNode.cpp FileStream.cpp SceneNodeManager.cpp Race.cpp FileManager.cpp CivAgressiveController.cpp StateMachine.cpp SoundManager.cpp Rocket.cpp ASprite.cpp Shop.cpp Map.cpp | ipad-A | COMPLETED | 20 iPad bodies; 2 credited before PIC, rest exact under PIC | worktree _scratch/claude/ip-A |
+| GangstariPadUS | reuse.tsv `differs` rows | MenuState.cpp WeaponManager.cpp CHudManager.cpp Script.cpp Vehicle.cpp Achievements.cpp AnimObject.cpp StringManager.cpp AIManager.cpp MissionConditionDriveWell.cpp EventManager.cpp NPC.cpp CSoundDecoderADPCM.cpp Character.cpp AnalogStick.cpp RetroEffect.cpp SlideControl.cpp Path.cpp | ipad-B | COMPLETED | 6 sources; SetAnim, Script, StringManager bodies | worktree _scratch/claude/ip-B |
+| GangstariPadUS | reuse.tsv `differs` rows | MenuManager.cpp menufx.cpp ScriptManager.cpp SaveGame.cpp Transformation.cpp GS3DStuff.cpp Item.cpp LevelObject.cpp Preferences.cpp TouchScreenBase.cpp GSLoading.cpp Lock.cpp GameObjectManager.cpp RadioStationController.cpp WantedLevelManager.cpp Trail.cpp CSoundDecoderMSWAV.cpp PhysicAttributes.cpp SideMission.cpp Message.cpp Wheel.cpp TrailMgr.cpp | ipad-C | COMPLETED | LevelObject/TouchScreenBase layouts; 21 new exact | worktree _scratch/claude/ip-C |
+| GangstariPadUS | Phase 7 data tooling | tools/version_data.py, config/versions/ipad/data.tsv | ipad-D | COMPLETED | tools/version_data.py; data catalogue and matching | worktree _scratch/claude/ip-D |

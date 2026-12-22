@@ -30,9 +30,14 @@ struct ScriptActionTree {
           count(0), allocator(storage) {}
     ~ScriptActionTree();
     void clear();
+#if defined(__APPLE__)
+    int& operator[](LevelObject* const& object)
+        __asm__("__ZNSt3mapIP11LevelObjectiSt4lessIS1_ESaISt4pairIKS1_iEEEixIS1_EERiRKT_");
+#else
     int& operator[](LevelObject* const& object)
         __asm__("_ZNSt3mapIP11LevelObjectiSt4lessIS1_ESaISt4pairIKS1_iEEEixIS1_EERiRKT_")
         __attribute__((weak));
+#endif
     unsigned char headerColor;
     stlp_priv::_Rb_tree_node_base* root;
     stlp_priv::_Rb_tree_node_base* left;
@@ -76,6 +81,10 @@ private:
     int commandCapacity;
     int commandCount;
     int commandIndex;
+#if defined(__APPLE__)
+    // The iPad's Script has one more word here: commands is at +0x28, not +0x24.
+    int ipadUnknown36;
+#endif
     Structs::ScriptCommand** commands;
     int unknown40;
     bool unknown44;

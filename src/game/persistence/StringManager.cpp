@@ -280,6 +280,15 @@ int StringManager::loadPackSheet(unsigned int pack, unsigned int sheet)
     return 1;
 }
 
+#if defined(__APPLE__)
+const char* StringManager::getString(int id) const
+{
+    const int sheet = (id >> 12) & 15;
+    if (!isPackSheetLoaded(currentPack, sheet))
+        const_cast<StringManager*>(this)->loadPackSheet(currentPack, sheet);
+    return static_cast<const char* const*>(packSheets[currentPack][sheet])[id & 0xfff];
+}
+#else
 const char* StringManager::getString(int id) const
 {
     const unsigned int sheet = (static_cast<unsigned int>(id) >> 12) & 15u;
@@ -287,6 +296,7 @@ const char* StringManager::getString(int id) const
         const_cast<StringManager*>(this)->loadPackSheet(currentPack, sheet);
     return static_cast<const char* const*>(packSheets[currentPack][sheet])[id & 0xfff];
 }
+#endif
 
 #include "DataStream.h"
 #include "TextStyle.h"

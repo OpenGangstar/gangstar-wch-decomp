@@ -3,9 +3,9 @@
 
 extern "C" {
     int strcmp(const char* first, const char* second);
-    int strncmp(const char* first, const char* second, unsigned int count);
+    int strncmp(const char* first, const char* second, __SIZE_TYPE__ count);
     int strcasecmp(const char* first, const char* second);
-    int strncasecmp(const char* first, const char* second, unsigned int count);
+    int strncasecmp(const char* first, const char* second, __SIZE_TYPE__ count);
     char* strchr(const char* text, int character);
 }
 

@@ -42,8 +42,13 @@ def is_counted(row: dict) -> bool:
     return row["origin"] == "game" and row["status"] != "excluded"
 
 
+#: Zero-fill sections: Android's ``.bss``; the iPad's ``__bss`` and ``__common``
+#: (docs/IPAD.md, Phase 7). They have no stored bytes.
+BSS_SECTIONS = (".bss", "__DATA,__bss", "__DATA,__common")
+
+
 def stored(rows) -> list[dict]:
-    return [r for r in rows if is_counted(r) and r["section"] != ".bss"]
+    return [r for r in rows if is_counted(r) and r["section"] not in BSS_SECTIONS]
 
 
 def measures(rows: list[dict], units: int, *, complete_code: int = 0,
@@ -165,7 +170,7 @@ def report(rows: list[dict], data_rows: list[dict] | None = None,
         subset_data = [r for key, members_ in data_groups.items() if key[0] == area for r in members_]
         categories.append({"id": area, "name": area,
                            "measures": aggregate(subset, members, subset_data)})
-    bss = [r for r in game_data if r["section"] == ".bss"]
+    bss = [r for r in game_data if r["section"] in BSS_SECTIONS]
     if bss:
         # Uninitialized storage has no bytes to compare. Its rows are verified
         # by placement and size only, so they get a category of their own and
@@ -246,11 +251,14 @@ def main() -> int:
         data = read_tsv(args.data)
         if not data:
             raise SystemExit(f"{args.data} is missing or empty")
+        data_verified = True
     else:
-        # No data catalogue exists for other versions yet (docs/VERSIONS.md):
-        # no unit can be complete until one does.
-        data = []
-    result = report(functions, data, data_verified=version.primary)
+        # Another version's data table (tools/version_data.py). Without one,
+        # no data is verified and no unit can be complete.
+        path = version.config / "data.tsv"
+        data = read_tsv(path) if path.exists() else []
+        data_verified = bool(data)
+    result = report(functions, data, data_verified=data_verified)
     if not version.primary:
         add_unattributed(result, functions)
     validate(result)
