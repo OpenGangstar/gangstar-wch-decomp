@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#include "../core/Sections.h"
 #include "CControlManager.h"
 #include "COnFootControlHandler.h"
 #include "CDrivingControlHandler.h"
@@ -74,7 +75,7 @@ extern "C" {
 static void _GLOBAL__I__ZN15CControlManager16s_sniperTutorialE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN15CControlManager16s_sniperTutorialE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN15CControlManager16s_sniperTutorialE;
 static void _GLOBAL__I__ZN15CControlManager16s_sniperTutorialE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -289,7 +290,7 @@ void CControlManager::enterCar(bool changeCamera)
 }
 
 namespace {
-const char tutorialMenu[] __attribute__((section(".rodata.control_manager_tutorial"))) = "Tutorial";
+const char tutorialMenu[] WCH_SECTION(".rodata.control_manager_tutorial") = "Tutorial";
 }
 
 void CControlManager::enterSniping(bool changeCamera)

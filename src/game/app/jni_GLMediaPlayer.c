@@ -3,6 +3,7 @@
  * The JNI interface below is an observed prefix, not a complete JNI table.
  */
 
+#include "../core/Sections.h"
 #include "NativeJNI.h"
 
 #ifdef __cplusplus
@@ -99,45 +100,45 @@ static jmethodID initSoundPoolArrayID;
 static jmethodID loadMovie;
 static jmethodID isMediaPlaying;
 static jmethodID IsVideoPlayDone;
-static const char jniText_4132b8[] __attribute__((section(".rodata.jni_text_4132b8"))) = "isSoundLoaded";
-static const char jniText_4132c8[] __attribute__((section(".rodata.jni_text_4132c8"))) = "(II)I";
-static const char jniText_4132d0[] __attribute__((section(".rodata.jni_text_4132d0"))) = "isSoundLoadedBig";
-static const char jniText_4132e4[] __attribute__((section(".rodata.jni_text_4132e4"))) = "(I)I";
-static const char jniText_4132ec[] __attribute__((section(".rodata.jni_text_4132ec"))) = "unloadSound";
-static const char jniText_4132f8[] __attribute__((section(".rodata.jni_text_4132f8"))) = "(II)V";
-static const char jniText_413300[] __attribute__((section(".rodata.jni_text_413300"))) = "unloadSoundBig";
-static const char jniText_413310[] __attribute__((section(".rodata.jni_text_413310"))) = "(I)V";
-static const char jniText_413318[] __attribute__((section(".rodata.jni_text_413318"))) = "loadSound";
-static const char jniText_413324[] __attribute__((section(".rodata.jni_text_413324"))) = "loadSoundBig";
-static const char jniText_413334[] __attribute__((section(".rodata.jni_text_413334"))) = "playSound";
-static const char jniText_413340[] __attribute__((section(".rodata.jni_text_413340"))) = "(IIF)V";
-static const char jniText_413348[] __attribute__((section(".rodata.jni_text_413348"))) = "playSoundBig";
-static const char jniText_413358[] __attribute__((section(".rodata.jni_text_413358"))) = "(IFZ)V";
-static const char jniText_413360[] __attribute__((section(".rodata.jni_text_413360"))) = "pauseSound";
-static const char jniText_41336c[] __attribute__((section(".rodata.jni_text_41336c"))) = "pauseSoundBig";
-static const char jniText_41337c[] __attribute__((section(".rodata.jni_text_41337c"))) = "pauseAllSounds";
-static const char jniText_413248[] __attribute__((section(".rodata.jni_text_413248"))) = "()V";
-static const char jniText_41338c[] __attribute__((section(".rodata.jni_text_41338c"))) = "resumeSound";
-static const char jniText_413398[] __attribute__((section(".rodata.jni_text_413398"))) = "resumeSoundBig";
-static const char jniText_4133a8[] __attribute__((section(".rodata.jni_text_4133a8"))) = "stopSound";
-static const char jniText_4133b4[] __attribute__((section(".rodata.jni_text_4133b4"))) = "stopSoundBig";
-static const char jniText_4133c4[] __attribute__((section(".rodata.jni_text_4133c4"))) = "setVolume";
-static const char jniText_4133d0[] __attribute__((section(".rodata.jni_text_4133d0"))) = "setVolumeBig";
-static const char jniText_4133e0[] __attribute__((section(".rodata.jni_text_4133e0"))) = "(IF)V";
-static const char jniText_4133e8[] __attribute__((section(".rodata.jni_text_4133e8"))) = "resetSound";
-static const char jniText_4133f4[] __attribute__((section(".rodata.jni_text_4133f4"))) = "setPitch";
-static const char jniText_413400[] __attribute__((section(".rodata.jni_text_413400"))) = "stopAllSounds";
-static const char jniText_413410[] __attribute__((section(".rodata.jni_text_413410"))) = "unloadAllSounds";
-static const char jniText_413420[] __attribute__((section(".rodata.jni_text_413420"))) = "stopAllPool";
-static const char jniText_41342c[] __attribute__((section(".rodata.jni_text_41342c"))) = "stopAllBig";
-static const char jniText_413438[] __attribute__((section(".rodata.jni_text_413438"))) = "destroySoundPool";
-static const char jniText_41344c[] __attribute__((section(".rodata.jni_text_41344c"))) = "initSoundPoolArray";
-static const char jniText_413460[] __attribute__((section(".rodata.jni_text_413460"))) = "loadMovie";
-static const char jniText_413258[] __attribute__((section(".rodata.jni_text_413258"))) = "(Ljava/lang/String;)V";
-static const char jniText_41346c[] __attribute__((section(".rodata.jni_text_41346c"))) = "isMediaPlaying";
-static const char jniText_41347c[] __attribute__((section(".rodata.jni_text_41347c"))) = "(I)Z";
-static const char jniText_413484[] __attribute__((section(".rodata.jni_text_413484"))) = "IsVideoPlayDone";
-static const char jniText_413494[] __attribute__((section(".rodata.jni_text_413494"))) = "()Z";
+static const char jniText_4132b8[] WCH_SECTION(".rodata.jni_text_4132b8") = "isSoundLoaded";
+static const char jniText_4132c8[] WCH_SECTION(".rodata.jni_text_4132c8") = "(II)I";
+static const char jniText_4132d0[] WCH_SECTION(".rodata.jni_text_4132d0") = "isSoundLoadedBig";
+static const char jniText_4132e4[] WCH_SECTION(".rodata.jni_text_4132e4") = "(I)I";
+static const char jniText_4132ec[] WCH_SECTION(".rodata.jni_text_4132ec") = "unloadSound";
+static const char jniText_4132f8[] WCH_SECTION(".rodata.jni_text_4132f8") = "(II)V";
+static const char jniText_413300[] WCH_SECTION(".rodata.jni_text_413300") = "unloadSoundBig";
+static const char jniText_413310[] WCH_SECTION(".rodata.jni_text_413310") = "(I)V";
+static const char jniText_413318[] WCH_SECTION(".rodata.jni_text_413318") = "loadSound";
+static const char jniText_413324[] WCH_SECTION(".rodata.jni_text_413324") = "loadSoundBig";
+static const char jniText_413334[] WCH_SECTION(".rodata.jni_text_413334") = "playSound";
+static const char jniText_413340[] WCH_SECTION(".rodata.jni_text_413340") = "(IIF)V";
+static const char jniText_413348[] WCH_SECTION(".rodata.jni_text_413348") = "playSoundBig";
+static const char jniText_413358[] WCH_SECTION(".rodata.jni_text_413358") = "(IFZ)V";
+static const char jniText_413360[] WCH_SECTION(".rodata.jni_text_413360") = "pauseSound";
+static const char jniText_41336c[] WCH_SECTION(".rodata.jni_text_41336c") = "pauseSoundBig";
+static const char jniText_41337c[] WCH_SECTION(".rodata.jni_text_41337c") = "pauseAllSounds";
+static const char jniText_413248[] WCH_SECTION(".rodata.jni_text_413248") = "()V";
+static const char jniText_41338c[] WCH_SECTION(".rodata.jni_text_41338c") = "resumeSound";
+static const char jniText_413398[] WCH_SECTION(".rodata.jni_text_413398") = "resumeSoundBig";
+static const char jniText_4133a8[] WCH_SECTION(".rodata.jni_text_4133a8") = "stopSound";
+static const char jniText_4133b4[] WCH_SECTION(".rodata.jni_text_4133b4") = "stopSoundBig";
+static const char jniText_4133c4[] WCH_SECTION(".rodata.jni_text_4133c4") = "setVolume";
+static const char jniText_4133d0[] WCH_SECTION(".rodata.jni_text_4133d0") = "setVolumeBig";
+static const char jniText_4133e0[] WCH_SECTION(".rodata.jni_text_4133e0") = "(IF)V";
+static const char jniText_4133e8[] WCH_SECTION(".rodata.jni_text_4133e8") = "resetSound";
+static const char jniText_4133f4[] WCH_SECTION(".rodata.jni_text_4133f4") = "setPitch";
+static const char jniText_413400[] WCH_SECTION(".rodata.jni_text_413400") = "stopAllSounds";
+static const char jniText_413410[] WCH_SECTION(".rodata.jni_text_413410") = "unloadAllSounds";
+static const char jniText_413420[] WCH_SECTION(".rodata.jni_text_413420") = "stopAllPool";
+static const char jniText_41342c[] WCH_SECTION(".rodata.jni_text_41342c") = "stopAllBig";
+static const char jniText_413438[] WCH_SECTION(".rodata.jni_text_413438") = "destroySoundPool";
+static const char jniText_41344c[] WCH_SECTION(".rodata.jni_text_41344c") = "initSoundPoolArray";
+static const char jniText_413460[] WCH_SECTION(".rodata.jni_text_413460") = "loadMovie";
+static const char jniText_413258[] WCH_SECTION(".rodata.jni_text_413258") = "(Ljava/lang/String;)V";
+static const char jniText_41346c[] WCH_SECTION(".rodata.jni_text_41346c") = "isMediaPlaying";
+static const char jniText_41347c[] WCH_SECTION(".rodata.jni_text_41347c") = "(I)Z";
+static const char jniText_413484[] WCH_SECTION(".rodata.jni_text_413484") = "IsVideoPlayDone";
+static const char jniText_413494[] WCH_SECTION(".rodata.jni_text_413494") = "()Z";
 void Java_com_gameloft_android_GAND_GloftGANG_GLMediaPlayer_nativeInit(JNIEnv* unusedEnv, jclass clazz)
 {
     mClassGLMediaPlayer = (*mEnv)->NewGlobalRef(mEnv, clazz);

@@ -1,3 +1,4 @@
+#include "../core/Sections.h"
 #include "Material.h"
 #include "VideoDriver.h"
 #include "CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.h"
@@ -54,7 +55,7 @@ extern "C" {
 static void _GLOBAL__I__ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13onSetMaterialERKN3irr5video9SMaterialES4_bPNS1_25IMaterialRendererServicesE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13onSetMaterialERKN3irr5video9SMaterialES4_bPNS1_25IMaterialRendererServicesE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13onSetMaterialERKN3irr5video9SMaterialES4_bPNS1_25IMaterialRendererServicesE;
 static void _GLOBAL__I__ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13onSetMaterialERKN3irr5video9SMaterialES4_bPNS1_25IMaterialRendererServicesE()
 {
     __static_initialization_and_destruction_0(1, 65535);

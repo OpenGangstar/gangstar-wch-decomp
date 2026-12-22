@@ -1,4 +1,5 @@
 /* Native browser bridge from the original jni_Gangstar.c translation unit. */
+#include "../core/Sections.h"
 #include "NativeJNI.h"
 #ifdef __cplusplus
 extern "C" {
@@ -96,16 +97,16 @@ jint nativeGetNumLaunch(void)
 #ifdef __cplusplus
 extern "C" {
 #endif
-static const char jniText_413238[] __attribute__((section(".rodata.jni_text_413238"))) = "notifyPaused";
-static const char jniText_413248[] __attribute__((section(".rodata.jni_text_413248"))) = "()V";
-static const char jniText_41324c[] __attribute__((section(".rodata.jni_text_41324c"))) = "openBrowser";
-static const char jniText_413258[] __attribute__((section(".rodata.jni_text_413258"))) = "(Ljava/lang/String;)V";
-static const char jniText_413270[] __attribute__((section(".rodata.jni_text_413270"))) = "Exit";
-static const char jniText_413278[] __attribute__((section(".rodata.jni_text_413278"))) = "detectPhoneLang";
-static const char jniText_413288[] __attribute__((section(".rodata.jni_text_413288"))) = "()I";
-static const char jniText_41328c[] __attribute__((section(".rodata.jni_text_41328c"))) = "unlockDemo";
-static const char jniText_413298[] __attribute__((section(".rodata.jni_text_413298"))) = "getVersionMode";
-static const char jniText_4132a8[] __attribute__((section(".rodata.jni_text_4132a8"))) = "getNumLaunch";
+static const char jniText_413238[] WCH_SECTION(".rodata.jni_text_413238") = "notifyPaused";
+static const char jniText_413248[] WCH_SECTION(".rodata.jni_text_413248") = "()V";
+static const char jniText_41324c[] WCH_SECTION(".rodata.jni_text_41324c") = "openBrowser";
+static const char jniText_413258[] WCH_SECTION(".rodata.jni_text_413258") = "(Ljava/lang/String;)V";
+static const char jniText_413270[] WCH_SECTION(".rodata.jni_text_413270") = "Exit";
+static const char jniText_413278[] WCH_SECTION(".rodata.jni_text_413278") = "detectPhoneLang";
+static const char jniText_413288[] WCH_SECTION(".rodata.jni_text_413288") = "()I";
+static const char jniText_41328c[] WCH_SECTION(".rodata.jni_text_41328c") = "unlockDemo";
+static const char jniText_413298[] WCH_SECTION(".rodata.jni_text_413298") = "getVersionMode";
+static const char jniText_4132a8[] WCH_SECTION(".rodata.jni_text_4132a8") = "getNumLaunch";
 void Java_com_gameloft_android_GAND_GloftGANG_Gangstar_nativeInit(JNIEnv* unusedEnv, jclass clazz)
 {
     mClassGLGangstar = (*mEnv)->NewGlobalRef(mEnv, clazz);

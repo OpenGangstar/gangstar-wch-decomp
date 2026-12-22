@@ -8,6 +8,7 @@
  * functions of WeaponManager.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../core/LocalStartupText.h"
 #include "WeaponManager.h"
 #include "../core/LocalStartupStorage.h"
@@ -159,8 +160,8 @@ void WeaponManager::lockAllWeapons()
     Application::GetInstance()->GetHudManager()->toggleWeaponSelector(false);
 }
 
-static const char leftWeaponUid[] __attribute__((section(".rodata.weapon_hand_uids"))) = "l_h_weapon-node";
-static const char rightWeaponUid[] __attribute__((section(".rodata.weapon_hand_uids"))) = "r_h_weapon-node";
+static const char leftWeaponUid[] WCH_SECTION(".rodata.weapon_hand_uids") = "l_h_weapon-node";
+static const char rightWeaponUid[] WCH_SECTION(".rodata.weapon_hand_uids") = "r_h_weapon-node";
 
 irr::scene::ISceneNode* WeaponManager::setWeapon(Weapon* value, bool left)
 {
@@ -401,7 +402,7 @@ extern "C" {
 static void _GLOBAL__I__ZN13WeaponManagerC2Ev() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN13WeaponManagerC2Ev;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN13WeaponManagerC2Ev;
 static void _GLOBAL__I__ZN13WeaponManagerC2Ev()
 {
     __static_initialization_and_destruction_0(1, 65535);

@@ -8,6 +8,7 @@
  * functions of Weapon.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../core/LocalStartupText.h"
 #include "Weapon.h"
 #include "WeaponManager.h"
@@ -37,7 +38,7 @@ static void __tcf_3()
 }
 }
 
-static const char flashNodeUid[] __attribute__((section(".rodata.weapon_flash_uid"))) = "flash_dummy_gun-node";
+static const char flashNodeUid[] WCH_SECTION(".rodata.weapon_flash_uid") = "flash_dummy_gun-node";
 
 void WepaonAnimCallback(irr::scene::ITimelineController*, void* data)
 {
@@ -505,7 +506,7 @@ extern "C" {
 static void _GLOBAL__I__ZN6WeaponC2Ei() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN6WeaponC2Ei;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN6WeaponC2Ei;
 static void _GLOBAL__I__ZN6WeaponC2Ei()
 {
     __static_initialization_and_destruction_0(1, 65535);

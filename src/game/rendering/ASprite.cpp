@@ -8,6 +8,7 @@
  * functions of ASprite.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../core/ASprite.h"
 #include "../core/ASpriteData.h"
 #include "../core/Matrix4.h"
@@ -108,7 +109,7 @@ ASprite::ASprite(IFileStream* stream)
 }
 
 extern "C" unsigned int strcspn(const char* text, const char* delimiters);
-static const char textureExtensionDelimiter[] __attribute__((section(".rodata.sprite_extension"))) = ".";
+static const char textureExtensionDelimiter[] WCH_SECTION(".rodata.sprite_extension") = ".";
 
 ASprite::ASprite(const char* name)
     : data(0), ownsData(true), texture(0), unknown32(false), unknown33(true),
@@ -310,7 +311,7 @@ extern "C" {
 static void _GLOBAL__I__ZN7ASprite18s_global_transformE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN7ASprite18s_global_transformE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN7ASprite18s_global_transformE;
 static void _GLOBAL__I__ZN7ASprite18s_global_transformE()
 {
     __static_initialization_and_destruction_0(1, 65535);

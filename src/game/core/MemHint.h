@@ -5,6 +5,6 @@ namespace irr {
 enum MemHint { DefaultMemHint = 0 };
 }
 
-void* operator new(unsigned int size, irr::MemHint hint);
+void* operator new(__SIZE_TYPE__ size, irr::MemHint hint);
 
 #endif

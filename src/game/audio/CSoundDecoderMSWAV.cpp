@@ -8,13 +8,14 @@
  * functions of CSoundDecoderMSWAV.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "CSoundDecoderMSWAV.h"
 #include "CSoundDecoderMSADPCM.h"
 #include "CSoundDecoderPCM.h"
 #include "../core/NativeStdio.h"
 
-static const char wavReadMode[] __attribute__((section(".rodata.wav_read_mode"))) = "rb";
-static const char unknownWavFormat[] __attribute__((section(".rodata.wav_unknown_format"))) =
+static const char wavReadMode[] WCH_SECTION(".rodata.wav_read_mode") = "rb";
+static const char unknownWavFormat[] WCH_SECTION(".rodata.wav_unknown_format") =
     "CSoundDecoderMSWAV::CSoundDecoderMSWAV: asked to decompess unknown format: %i\n";
 
 int CSoundDecoderMSWAV::GetSamplingRate() const { return decoder->GetSamplingRate(); }

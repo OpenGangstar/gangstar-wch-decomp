@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#include "../core/Sections.h"
 #include "../core/LocalSdkStartupStorage.h"
 #include "../core/LocalStartupText.h"
 #include "Lock.h"
@@ -49,7 +50,7 @@ void Lock::clean()
     }
 }
 
-static const char lockResource[] __attribute__((section(".rodata.lock_resource"))) = "./sfx_lock.bdae";
+static const char lockResource[] WCH_SECTION(".rodata.lock_resource") = "./sfx_lock.bdae";
 
 Lock::Lock(const char* resource, irr::scene::ISceneNode*, bool)
     : target(0)
@@ -157,7 +158,7 @@ extern "C" {
 static void _GLOBAL__I__ZN4Lock6s_lockE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN4Lock6s_lockE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN4Lock6s_lockE;
 static void _GLOBAL__I__ZN4Lock6s_lockE()
 {
     __static_initialization_and_destruction_0(1, 65535);

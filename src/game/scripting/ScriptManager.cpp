@@ -8,6 +8,7 @@
  * functions of ScriptManager.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../characters/PhysicAttributes.h"
 #include "../ui/Shop.h"
 #include "../persistence/SaveGameInterfaces.h"
@@ -1372,7 +1373,7 @@ extern "C" {
 static void _GLOBAL__I__ZN13ScriptManager12s_playerTestE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN13ScriptManager12s_playerTestE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN13ScriptManager12s_playerTestE;
 static void _GLOBAL__I__ZN13ScriptManager12s_playerTestE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -1682,10 +1683,10 @@ template void SafeDelete<Script>(Script*&);
 
 extern "C" int sWindowWidth;
 
-static const char introSpriteFile[] __attribute__((section(".rodata.script_setup_intro"))) = "./intro.bsprite";
-static const char cinematicHudFile[] __attribute__((section(".rodata.script_setup_hud"))) = "./cinematics_hud.bsprite";
-static const char cinematicHudFile2[] __attribute__((section(".rodata.script_setup_hud2"))) = "./cinematics_hud_2.bsprite";
-static const char cinematicCharacterFile[] __attribute__((section(".rodata.script_setup_character"))) = "./cinematics_char.bsprite";
+static const char introSpriteFile[] WCH_SECTION(".rodata.script_setup_intro") = "./intro.bsprite";
+static const char cinematicHudFile[] WCH_SECTION(".rodata.script_setup_hud") = "./cinematics_hud.bsprite";
+static const char cinematicHudFile2[] WCH_SECTION(".rodata.script_setup_hud2") = "./cinematics_hud_2.bsprite";
+static const char cinematicCharacterFile[] WCH_SECTION(".rodata.script_setup_character") = "./cinematics_char.bsprite";
 
 void ScriptManager::setup()
 {
@@ -1764,9 +1765,9 @@ void ScriptManager::rewindRunningScripts()
     mission->idle();
 }
 
-static const char scriptFindPlayer[] __attribute__((section(".rodata.script_find_player"))) = "Player";
-static const char scriptFindMe[] __attribute__((section(".rodata.script_find_me"))) = "Me";
-static const char scriptFindWarning[] __attribute__((section(".rodata.script_find_warning"))) =
+static const char scriptFindPlayer[] WCH_SECTION(".rodata.script_find_player") = "Player";
+static const char scriptFindMe[] WCH_SECTION(".rodata.script_find_me") = "Me";
+static const char scriptFindWarning[] WCH_SECTION(".rodata.script_find_warning") =
     "!!! WARNING: Object does not exist: %s !!!\n";
 
 LevelObject* ScriptManager::findObject(const char* name, bool respawnDead)

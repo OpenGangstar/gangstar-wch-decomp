@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#include "../core/Sections.h"
 #include "../characters/PhysicAttributes.h"
 #include "SideMissionTimerText.h"
 #include "Checkpoint.h"
@@ -56,7 +57,7 @@ extern "C" {
 static void _GLOBAL__I__ZN19DeliverySideMissionC2Ev() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN19DeliverySideMissionC2Ev;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN19DeliverySideMissionC2Ev;
 static void _GLOBAL__I__ZN19DeliverySideMissionC2Ev()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -116,7 +117,7 @@ DeliverySideMission::DeliverySideMission()
     dropOffCheckpoint = 0;
 }
 
-static const char deliveryMissionTimerFormat[] __attribute__((section(".rodata.delivery_mission_timer_format"))) = "%02d:%02d:%01d";
+static const char deliveryMissionTimerFormat[] WCH_SECTION(".rodata.delivery_mission_timer_format") = "%02d:%02d:%01d";
 
 void DeliverySideMission::begin(irr::core::vector3d<float> position, int level,
                                int& time, float& money)

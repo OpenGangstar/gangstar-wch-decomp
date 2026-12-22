@@ -1,13 +1,14 @@
 /* Original file: FileSystemWin32.cpp; area: persistence. */
 
+#include "../core/Sections.h"
 #include "FileSystemWin32.h"
 #include "../core/PathName.h"
 #include "../core/Debug_Log.h"
 
-static const char writeMode[] __attribute__((section(".rodata.write_mode"))) = "w+b";
-static const char readMode[] __attribute__((section(".rodata.read_mode"))) = "rb";
-static const char writeError[] __attribute__((section(".rodata.write_error"))) = "ERROR-fopen=0: FileSystemWin32::_FileHandle::_FileHandle-fullPath='%s' w+b \n";
-static const char readError[] __attribute__((section(".rodata.read_error"))) = "ERROR-fopen=0: FileSystemWin32::_FileHandle::_FileHandle-fullPath='%s' rb \n";
+static const char writeMode[] WCH_SECTION(".rodata.write_mode") = "w+b";
+static const char readMode[] WCH_SECTION(".rodata.read_mode") = "rb";
+static const char writeError[] WCH_SECTION(".rodata.write_error") = "ERROR-fopen=0: FileSystemWin32::_FileHandle::_FileHandle-fullPath='%s' w+b \n";
+static const char readError[] WCH_SECTION(".rodata.read_error") = "ERROR-fopen=0: FileSystemWin32::_FileHandle::_FileHandle-fullPath='%s' rb \n";
 
 bool FileSystemWin32::_FileHandle::canRead() const { return readable; }
 bool FileSystemWin32::_FileHandle::canWrite() const { return writable; }

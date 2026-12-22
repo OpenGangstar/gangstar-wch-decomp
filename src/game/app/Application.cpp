@@ -8,6 +8,7 @@
  * functions of Application.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../core/VideoDriver.h"
 #include "../input/TouchScreenMouseEvent.h"
 #include "Application.h"
@@ -95,7 +96,7 @@ extern "C" {
 static void _GLOBAL__I_iAdditionMenuDepth() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I_iAdditionMenuDepth;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I_iAdditionMenuDepth;
 static void _GLOBAL__I_iAdditionMenuDepth()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -260,9 +261,9 @@ void Application::Pause()
 }
 
 namespace {
-const char resumeSpritePath[] __attribute__((section(".rodata.application_resume_sprite"))) =
+const char resumeSpritePath[] WCH_SECTION(".rodata.application_resume_sprite") =
     "./interrupt.bsprite";
-const char logoSpritePath[] __attribute__((section(".rodata.application_logo_sprite"))) =
+const char logoSpritePath[] WCH_SECTION(".rodata.application_logo_sprite") =
     "./gameloft_logo_01.bsprite";
 }
 
@@ -459,13 +460,13 @@ bool Application::IsGlobalResumingOver()
 #include "../ui/MainMenu.h"
 #include "../hud/MenuManager.h"
 extern "C" int __android_log_print(int, const char*, const char*, ...);
-static const char key_tag[] __attribute__((section(".rodata.application_key_tag"))) = "@d.d";
-static const char key_back[] __attribute__((section(".rodata.application_key_back"))) = "------------------------appKeyReleased: TYPE_KEY_BACK:%d";
-static const char key_igm[] __attribute__((section(".rodata.application_key_igm"))) = "------------------------appKeyReleased:TYPE_KEY_TO_IGM%d";
-static const char key_mm[] __attribute__((section(".rodata.application_key_mm"))) = "------------------------appKeyReleased:TYPE_KEY_TO_MM%d";
-static const char key_device[] __attribute__((section(".rodata.application_key_device"))) = "------------------------appKeyReleased:TYPE_KEY_TO_DEVICE%d";
-static const char key_post[] __attribute__((section(".rodata.application_key_post"))) = "------------------------appKeyReleased:TYPE_KEY_TO_DEVICE:postEventFromUser";
-static const char key_main[] __attribute__((section(".rodata.application_key_main"))) = "MainMenu";
+static const char key_tag[] WCH_SECTION(".rodata.application_key_tag") = "@d.d";
+static const char key_back[] WCH_SECTION(".rodata.application_key_back") = "------------------------appKeyReleased: TYPE_KEY_BACK:%d";
+static const char key_igm[] WCH_SECTION(".rodata.application_key_igm") = "------------------------appKeyReleased:TYPE_KEY_TO_IGM%d";
+static const char key_mm[] WCH_SECTION(".rodata.application_key_mm") = "------------------------appKeyReleased:TYPE_KEY_TO_MM%d";
+static const char key_device[] WCH_SECTION(".rodata.application_key_device") = "------------------------appKeyReleased:TYPE_KEY_TO_DEVICE%d";
+static const char key_post[] WCH_SECTION(".rodata.application_key_post") = "------------------------appKeyReleased:TYPE_KEY_TO_DEVICE:postEventFromUser";
+static const char key_main[] WCH_SECTION(".rodata.application_key_main") = "MainMenu";
 void Application::ProcessKeyEvent(bool pressed, int type)
 {
     irr::SEvent event;
@@ -607,7 +608,7 @@ void Application::GlobalResumingUpdate()
 
 
 extern "C" int __android_log_print(int priority, const char* tag, const char* format, ...);
-static const char applicationUpdateLoop[] __attribute__((section(".rodata.application_update_loop"))) = "Loop @@@@@@@@@@@@@@@@@@@@";
+static const char applicationUpdateLoop[] WCH_SECTION(".rodata.application_update_loop") = "Loop @@@@@@@@@@@@@@@@@@@@";
 static unsigned int s_frameUpdateStart;
 static float s_frameTotalUpdateTime;
 static unsigned int s_frameUpdateCount;
@@ -641,7 +642,7 @@ void Application::Update()
 
 #include "../hud/CHudManager.h"
 #include "../core/NativeStdio.h"
-static const char numberFormat[] __attribute__((section(".rodata.application_number_format"))) = "%i";
+static const char numberFormat[] WCH_SECTION(".rodata.application_number_format") = "%i";
 void Application::displayNumberWithHUDSprite(int number, int horizontalAlign, int verticalAlign, const char* format)
 {
     static const int frames[10] = {96,87,88,89,90,91,92,93,94,95};
@@ -694,9 +695,9 @@ void Application::displayNumberWithHUDSprite(int number, int horizontalAlign, in
 template<> GSInGameMenu* StateMachine::pushState<GSInGameMenu>() __attribute__((weak));
 extern int needInterruptReload;
 static bool isFirstTime = true;
-static const char applicationResumeTag[] __attribute__((section(".rodata.application_resume_tag"))) = "m_stateMachine->wakeup();";
-static const char applicationResumeMessage[] __attribute__((section(".rodata.application_resume_message"))) = "m_stateMachine->wakeup() 111111111111111";
-static const char applicationResumeMap[] __attribute__((section(".rodata.application_resume_map"))) = "Map";
+static const char applicationResumeTag[] WCH_SECTION(".rodata.application_resume_tag") = "m_stateMachine->wakeup();";
+static const char applicationResumeMessage[] WCH_SECTION(".rodata.application_resume_message") = "m_stateMachine->wakeup() 111111111111111";
+static const char applicationResumeMap[] WCH_SECTION(".rodata.application_resume_map") = "Map";
 
 void Application::Resume()
 {
@@ -771,8 +772,8 @@ void Application::InitWin32(irr::IrrlichtDevice* newDevice)
 extern const char* _IRR_REAL_RES_PATH_;
 extern "C" void srand48(long seed);
 template<> GSMoviePlayer* StateMachine::switchState<GSMoviePlayer>() __attribute__((weak));
-static const char applicationTextStyles[] __attribute__((section(".rodata.application_text_styles"))) = "./TextStyles.gmap";
-static const char applicationAchievements[] __attribute__((section(".rodata.application_achievements"))) = "./Achievements.gmap";
+static const char applicationTextStyles[] WCH_SECTION(".rodata.application_text_styles") = "./TextStyles.gmap";
+static const char applicationAchievements[] WCH_SECTION(".rodata.application_achievements") = "./Achievements.gmap";
 
 void Application::Init(irr::IrrlichtDevice* newDevice)
 {

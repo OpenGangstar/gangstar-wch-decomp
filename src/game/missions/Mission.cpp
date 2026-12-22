@@ -8,6 +8,7 @@
  * functions of Mission.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "Mission.h"
 #include "WantedLevelManagerSingleton.h"
 #include "IMissionCondition.h"
@@ -198,7 +199,7 @@ extern "C" {
 static void _GLOBAL__I__Z18getFrameModuleRectP7ASpriteiii() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__Z18getFrameModuleRectP7ASpriteiii;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__Z18getFrameModuleRectP7ASpriteiii;
 static void _GLOBAL__I__Z18getFrameModuleRectP7ASpriteiii()
 {
     __static_initialization_and_destruction_0(1, 65535);

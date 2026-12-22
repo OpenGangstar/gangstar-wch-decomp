@@ -1,3 +1,4 @@
+#include "../core/Sections.h"
 #include "../ui/AnimatedButton.h"
 #include "CCameraHud.h"
 #include "SniperHud.h"
@@ -156,7 +157,7 @@ extern "C" {
 static void _GLOBAL__I__ZN11CWalkingHudC2EP11CHudManager() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN11CWalkingHudC2EP11CHudManager;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN11CWalkingHudC2EP11CHudManager;
 static void _GLOBAL__I__ZN11CWalkingHudC2EP11CHudManager()
 {
     __static_initialization_and_destruction_0(1, 65535);

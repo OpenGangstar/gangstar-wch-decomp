@@ -8,6 +8,7 @@
  * functions of menufx.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "RenderFX.h"
 #include "CharacterVisibility.h"
 #include "FlashMatrix.h"
@@ -32,7 +33,7 @@ extern "C" int vsprintf(char* buffer, const char* format, __builtin_va_list argu
 namespace swf {
 enum MemHint { DefaultMemHint = 0 };
 }
-void* operator new(unsigned int size, swf::MemHint hint);
+void* operator new(__SIZE_TYPE__ size, swf::MemHint hint);
 
 void SwfFree(void* buffer);
 
@@ -1628,14 +1629,14 @@ gameswf::character* RenderFX::SearchIndex::Find(const char* name)
     return 0;
 }
 
-static const char sendEventFocusIn[] __attribute__((section(".rodata.renderfx_send_0"))) = "on_focus_in";
-static const char sendEventFocusOut[] __attribute__((section(".rodata.renderfx_send_1"))) = "on_focus_out";
-static const char sendEventClicked[] __attribute__((section(".rodata.renderfx_send_2"))) = "on_clicked";
-static const char sendEventPress[] __attribute__((section(".rodata.renderfx_send_4"))) = "onPress";
-static const char sendEventRelease[] __attribute__((section(".rodata.renderfx_send_6"))) = "onRelease";
-static const char sendEventReleaseOutside[] __attribute__((section(".rodata.renderfx_send_7"))) = "onReleaseOutside";
-static const char sendEventRollOver[] __attribute__((section(".rodata.renderfx_send_8"))) = "onRollOver";
-static const char sendEventRollOut[] __attribute__((section(".rodata.renderfx_send_9"))) = "onRollOut";
+static const char sendEventFocusIn[] WCH_SECTION(".rodata.renderfx_send_0") = "on_focus_in";
+static const char sendEventFocusOut[] WCH_SECTION(".rodata.renderfx_send_1") = "on_focus_out";
+static const char sendEventClicked[] WCH_SECTION(".rodata.renderfx_send_2") = "on_clicked";
+static const char sendEventPress[] WCH_SECTION(".rodata.renderfx_send_4") = "onPress";
+static const char sendEventRelease[] WCH_SECTION(".rodata.renderfx_send_6") = "onRelease";
+static const char sendEventReleaseOutside[] WCH_SECTION(".rodata.renderfx_send_7") = "onReleaseOutside";
+static const char sendEventRollOver[] WCH_SECTION(".rodata.renderfx_send_8") = "onRollOver";
+static const char sendEventRollOut[] WCH_SECTION(".rodata.renderfx_send_9") = "onRollOut";
 
 void RenderFX::SendEvent(Event& event)
 {
@@ -1745,9 +1746,9 @@ void RenderFX::CollectCharacters(gameswf::character* character, const char* name
 
 namespace {
 
-static const char foundChildFormat[] __attribute__((section(".rodata.renderfx_found_child"))) =
+static const char foundChildFormat[] WCH_SECTION(".rodata.renderfx_found_child") =
     "Found child named %s\n";
-static const char childSpriteMessage[] __attribute__((section(".rodata.renderfx_child_sprite"))) =
+static const char childSpriteMessage[] WCH_SECTION(".rodata.renderfx_child_sprite") =
     "child is a sprite ...";
 
 } // namespace
@@ -1768,13 +1769,13 @@ extern "C" const gameswf::cxform& _ZN7gameswf9character16get_world_cxformEv(game
 
 namespace {
 
-static const char hierarchyStart[] __attribute__((section(".rodata.renderfx_hierarchy_start"))) = "Hierarchy:\n";
-static const char hierarchyIndent[] __attribute__((section(".rodata.renderfx_hierarchy_indent"))) = "   ";
-static const char hierarchyEdit[] __attribute__((section(".rodata.renderfx_hierarchy_edit"))) = "%s edit: '%s' text='%s' @ 0x%x\n";
-static const char hierarchyPlay[] __attribute__((section(".rodata.renderfx_hierarchy_play"))) = "PLAY";
-static const char hierarchyStop[] __attribute__((section(".rodata.renderfx_hierarchy_stop"))) = "STOP";
-static const char hierarchySprite[] __attribute__((section(".rodata.renderfx_hierarchy_sprite"))) = "%s sprite: '%s' f=%d %s @ 0x%x\n";
-static const char hierarchyCharacter[] __attribute__((section(".rodata.renderfx_hierarchy_character"))) = "%s ch: '%s' @ 0x%x\n";
+static const char hierarchyStart[] WCH_SECTION(".rodata.renderfx_hierarchy_start") = "Hierarchy:\n";
+static const char hierarchyIndent[] WCH_SECTION(".rodata.renderfx_hierarchy_indent") = "   ";
+static const char hierarchyEdit[] WCH_SECTION(".rodata.renderfx_hierarchy_edit") = "%s edit: '%s' text='%s' @ 0x%x\n";
+static const char hierarchyPlay[] WCH_SECTION(".rodata.renderfx_hierarchy_play") = "PLAY";
+static const char hierarchyStop[] WCH_SECTION(".rodata.renderfx_hierarchy_stop") = "STOP";
+static const char hierarchySprite[] WCH_SECTION(".rodata.renderfx_hierarchy_sprite") = "%s sprite: '%s' f=%d %s @ 0x%x\n";
+static const char hierarchyCharacter[] WCH_SECTION(".rodata.renderfx_hierarchy_character") = "%s ch: '%s' @ 0x%x\n";
 
 } // namespace
 

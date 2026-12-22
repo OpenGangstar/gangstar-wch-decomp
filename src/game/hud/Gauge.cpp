@@ -8,6 +8,7 @@
  * functions of Gauge.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "Gauge.h"
 #include "../core/ASprite.h"
 
@@ -90,7 +91,7 @@ extern "C" {
 static void _GLOBAL__I__ZN5GaugeC2EP7ASpriteiii() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN5GaugeC2EP7ASpriteiii;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN5GaugeC2EP7ASpriteiii;
 static void _GLOBAL__I__ZN5GaugeC2EP7ASpriteiii()
 {
     __static_initialization_and_destruction_0(1, 65535);

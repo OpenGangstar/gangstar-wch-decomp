@@ -112,11 +112,12 @@ def binary(version: Version) -> Path:
 
 CATALOGUE_HEADER = ["address", "size", "origin", "area", "source_file", "status",
                     "counterpart", "paired_by", "attributed_by", "symbol", "demangled"]
-PAIRINGS = {"symbol", "string", "order", "call", "vtable", "-"}
+PAIRINGS = {"compile", "symbol", "string", "order", "call", "vtable", "-"}
 ATTRIBUTIONS = {"pair", "neighbours", "symbol", "-"}
 
 
-def check_catalogue(rows: list[dict], header: list[str]) -> list[str]:
+def check_catalogue(rows: list[dict], header: list[str],
+                    verified: dict[str, tuple[int, str]] | None = None) -> list[str]:
     """Every inconsistency in a version's function catalogue."""
     errors: list[str] = []
     if header != CATALOGUE_HEADER:
@@ -156,9 +157,16 @@ def check_catalogue(rows: list[dict], header: list[str]) -> list[str]:
             errors.append(f"{where}: an unattributed row has an origin, or the reverse")
         if row["origin"] == "game" and row["area"] in ("", "-"):
             errors.append(f"{where}: game function without an area")
-        if row["status"] == "matched":
-            errors.append(f"{where}: matched, but no verification exists for this version")
+        if row["status"] == "matched" and (verified is None or verified.get(row["symbol"])
+                                            != (address, "shared")):
+            errors.append(f"{where}: matched without an EXACT build recorded in reuse.tsv")
     return errors
+
+
+def verified_builds(version: Version) -> dict[str, tuple[int, str]]:
+    """Android symbol -> (address, reuse) from the version's reuse.tsv."""
+    return {r["symbol"]: (int(r["address"], 16), r["reuse"])
+            for r in read_tsv(version.config / "reuse.tsv") if r["address"] != "-"}
 
 
 def read_header(path: Path) -> list[str]:
@@ -177,7 +185,7 @@ def check_tables() -> int:
             print(f"{version.key}: {path.relative_to(ROOT)} is missing", file=sys.stderr)
             failed = True
             continue
-        errors = check_catalogue(read_tsv(path), read_header(path))
+        errors = check_catalogue(read_tsv(path), read_header(path), verified_builds(version))
         for error in errors[:30]:
             print(f"{version.key}: {error}", file=sys.stderr)
         failed = failed or bool(errors)

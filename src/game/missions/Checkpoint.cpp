@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"
 
@@ -54,7 +55,7 @@ extern "C" {
 static void _GLOBAL__I__ZN10Checkpoint18s_bTutoCallContactE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN10Checkpoint18s_bTutoCallContactE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN10Checkpoint18s_bTutoCallContactE;
 static void _GLOBAL__I__ZN10Checkpoint18s_bTutoCallContactE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -129,7 +130,7 @@ void Checkpoint::SetPosition(const irr::core::vector3d<float>& position)
 bool Checkpoint::s_bTutoCallContact;
 
 namespace {
-const char tutorialMenu[] __attribute__((section(".rodata.checkpoint_tutorial"))) = "Tutorial";
+const char tutorialMenu[] WCH_SECTION(".rodata.checkpoint_tutorial") = "Tutorial";
 }
 
 void Checkpoint::enable()

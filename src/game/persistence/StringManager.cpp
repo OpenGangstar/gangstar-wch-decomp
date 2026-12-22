@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#include "../core/Sections.h"
 #include "../core/LocalSdkStartupStorage.h"
 #include "../core/LocalStartupText.h"
 
@@ -42,7 +43,7 @@ extern "C" {
 static void _GLOBAL__I__ZN13StringManager9LANGUAGESE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN13StringManager9LANGUAGESE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN13StringManager9LANGUAGESE;
 static void _GLOBAL__I__ZN13StringManager9LANGUAGESE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -328,7 +329,7 @@ StringManager::~StringManager()
 }
 
 #include "../world/ResStream.h"
-void* operator new(unsigned int);
+void* operator new(__SIZE_TYPE__);
 
 extern "C" void _ZN10DataStreamD1Ev(void*) __attribute__((weak));
 

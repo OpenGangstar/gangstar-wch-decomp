@@ -8,6 +8,7 @@
  * functions of Irrlicht.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../core/Matrix4.h"
 #include "../core/MemHint.h"
 #include "../core/PlacementNew.h"
@@ -25,17 +26,17 @@ void operator delete(void* pointer, irr::MemHint, int, const char*, int) throw()
 extern "C" int irr_free(void* pointer) { IrrFree(pointer); return 0; }
 void operator delete[](void* pointer, irr::MemHint) throw() { IrrFree(pointer); }
 void operator delete(void* pointer, irr::MemHint) throw() { IrrFree(pointer); }
-void* operator new[](unsigned int size, irr::MemHint hint, int type, const char* file, int line)
+void* operator new[](__SIZE_TYPE__ size, irr::MemHint hint, int type, const char* file, int line)
 {
     return IrrAlloc(size, hint, type, file, line);
 }
-void* operator new(unsigned int size, irr::MemHint hint, int type, const char* file, int line)
+void* operator new(__SIZE_TYPE__ size, irr::MemHint hint, int type, const char* file, int line)
 {
     return IrrAlloc(size, hint, type, file, line);
 }
 extern "C" void* irr_malloc(unsigned int size) { return IrrAlloc(size, irr::DefaultMemHint); }
-void* operator new[](unsigned int size, irr::MemHint hint) { return IrrAlloc(size, hint); }
-void* operator new(unsigned int size, irr::MemHint hint) { return IrrAlloc(size, hint); }
+void* operator new[](__SIZE_TYPE__ size, irr::MemHint hint) { return IrrAlloc(size, hint); }
+void* operator new(__SIZE_TYPE__ size, irr::MemHint hint) { return IrrAlloc(size, hint); }
 
 // Recovered translation-unit SDK string startup callbacks.
 #include "../core/LocalStringStartupStorage.h"
@@ -80,7 +81,7 @@ extern "C" {
 static void _GLOBAL__I__ZnwjN3irr7MemHintE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZnwjN3irr7MemHintE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZnwjN3irr7MemHintE;
 static void _GLOBAL__I__ZnwjN3irr7MemHintE()
 {
     __static_initialization_and_destruction_0(1, 65535);

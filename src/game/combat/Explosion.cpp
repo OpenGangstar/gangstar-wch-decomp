@@ -8,6 +8,7 @@
  * functions of Explosion.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "Explosion.h"
 #include "../core/SceneNode.h"
 #include "../core/IrrlichtDevice.h"
@@ -45,7 +46,7 @@ static void __tcf_2(void*)
 }
 }
 
-static const char explosionScene[] __attribute__((section(".rodata.explosion_scene"))) = "./p_explosion_00.bdae";
+static const char explosionScene[] WCH_SECTION(".rodata.explosion_scene") = "./p_explosion_00.bdae";
 void Explosion::loadExplosion()
 {
     if (!s_explosion) {
@@ -165,7 +166,7 @@ extern "C" {
 static void _GLOBAL__I__Z21ExplosionAnimCallbackPN3irr5scene19ITimelineControllerEPv() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__Z21ExplosionAnimCallbackPN3irr5scene19ITimelineControllerEPv;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__Z21ExplosionAnimCallbackPN3irr5scene19ITimelineControllerEPv;
 static void _GLOBAL__I__Z21ExplosionAnimCallbackPN3irr5scene19ITimelineControllerEPv()
 {
     __static_initialization_and_destruction_0(1, 65535);

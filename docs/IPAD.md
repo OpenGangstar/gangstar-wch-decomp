@@ -53,50 +53,89 @@ in the compiler's output is changed, and a unit test holds it to that.
 | `AnimObject::SetAnim(int, int)` | `0x00026914` | identical except the `BL` displacement, a relocation to `SetAnim(int)`; needs the Phase 4 checker |
 | `AnimObject::SetAnim(int)` | `0x000268e8` | differs: the iPad's condition is written differently from Android's (two branches, no if-conversion); open |
 
-## Phase 3: what can be reused from Android (in progress)
+## Phase 3: what can be reused from Android (done; rerun as source changes)
 
-**Pairing.** `config/versions/ipad/functions.tsv` pairs 2,708 iPad functions
-with Android ones by evidence: symbols, string literals and imported calls,
-source order, call order and vtables. 495 of the pairs are game code, and
-another 717 game functions are placed in their source file by paired
-neighbours: 1,212 game functions in all, in the iPad report.
+`python tools/ipad_reuse.py` compiles **every** Android translation unit with
+the iPad compiler and flags, assembles it, and checks each game function
+against the iPad binary (Phase 4's checker):
+- at its paired address when the catalogue has one;
+- otherwise at every catalogued start with the same first word.
 
-**Error found and fixed.** Order alone can mistake a function for its
-neighbour when one side inlined a function the other kept. The iPad inlines
-`ChangeAnim`/`Restart`, and `SetPosition` was paired with `Restart`. Runs now
-need both the ARM/Thumb size band and a similar count of memory stores, and
-that pair is gone.
+The result is `config/versions/ipad/reuse.tsv`, one row per compiled Android
+game function.
 
-**What reuse means here.** A pair says the iPad function corresponds to the
-Android one; whether the Android source can be reused is answered only by
-compiling it. The evidence so far:
+**Making the source portable.** Two changes, both verified by the full
+Android gate (5,700 function checks, data still 161,011 / 161,011 bytes):
+- **`operator new`** declarations use `__SIZE_TYPE__`, GCC's spelling of
+  `size_t`: `unsigned int` on Android, `unsigned long` on Darwin. It is the
+  same type on Android and adds no declaration.
+- **Named ELF sections** (`.rodata.*`, `.init_array`, link-once strings) go
+  through the macros in `core/Sections.h`. On Android they expand to the same
+  attributes. On Darwin they use the default section, and `__mod_init_func`
+  for constructor entries.
 
-- **Reusable as-is.** `setCash` compiles from the Android body to the iPad bytes.
-- **Same source, different TU structure.** The iPad defines
-  `AnimObject::ChangeAnim` and `Restart` where they inline (most likely in the
-  class body), so they have no functions of their own.
-- **Different source.** `SetAnim(int)` has a different condition on the iPad,
-  so that body needs its own definition.
-- **Not reusable as files.** The Android translation units carry
-  retail-Android scaffolding: startup storage, GOT ordering, declaration
-  pads, `size_t` as `unsigned int`. They do not compile for Darwin
-  (`size_t` is `unsigned long`).
+All 184 translation units compile and assemble for the iPad.
 
-The investigation sorts every paired game function into one of three
-classes, by compiling its Android body inside an iPad translation unit:
-1. **shared**: the Android body builds the iPad bytes;
-2. **same structure, different details**: sizes, constants or inlining differ;
-3. **different code**.
+**Choosing the flags.** `-Os` gives the most exact functions (203), against
+192 for `-O2` and 162 for `-O3`. It is the iPad's level.
 
-Its result is a per-function `reuse` column and a summary in this document.
+| Result for the 3,713 Android game functions compiled | Count |
+| --- | ---: |
+| `shared`: the Android body builds the iPad bytes, EXACT | 203 (50 at their paired address, 153 found only by compiling) |
+| `differs`: paired, bytes differ | 405 (295 by size, of which 124 within 10%; 38 same size; the rest call other targets) |
+| `unplaced`: no iPad function of this name, and no unique exact match | 3,105 |
+
+**What the numbers mean.**
+- **Reusable.** Hundreds of Android bodies build the iPad's bytes
+  unchanged.
+- **Differs.** The iPad source differs in those functions (it is two years
+  older), or the iPad inlined differently. These need their own
+  definitions, under `src/versions/ipad/`.
+- **Unplaced.** These are functions whose iPad counterpart has not been
+  located: inlined, absent, or different enough that neither the pairing
+  passes nor an exact compile found it. Each one located later moves to
+  `shared` or `differs`.
+- **Ambiguous matches.** Several tiny functions (`bx lr` and the like) match
+  many places; with no unique address they stay unplaced and are never
+  credited.
+
+**Feeding the catalogue.** Exact builds at a unique address become pairs
+(`paired_by = compile`). They are the only rows the catalogue marks
+`matched`, and `tools/versions.py tables` fails a `matched` row without such
+a build. The iPad report shows **175 matched game functions**: verified
+EXACT builds of committed source, reproducible with `tools/ipad_reuse.py`.
+
+**No completed units.** There is no iPad data catalogue yet, so no iPad unit
+is reported complete (`complete_units` 0). Code-only completion stays
+reported, as for Android.
+
+## Phase 4: the Mach-O checker (done)
+
+`tools/ipad_check.py` compares a compiled function with the iPad binary,
+relocation-aware:
+- every byte outside a relocated field must be equal;
+- a call (`BR24`) must reach the function or symbol stub of the name the
+  object calls;
+- a PC-relative literal (`SECTDIFF` with its `PAIR`) must reach the same
+  string, imported pointer or function;
+- sizes must agree.
+
+References into data are reported `REFS` and never credited until Phase 7
+gives the iPad a data catalogue.
+
+**Assembler adapter, extended.** `tools/ipad_asm.py` now covers every
+pre-UAL spelling GCC 4.2 prints:
+- conditional sized loads and stores;
+- conditional block transfers;
+- VFP arithmetic, compares, conversions and block transfers.
+
+The proof is 1,816 distinct rewritten instructions, assembled in both
+spellings (GNU `as` on the original, `llvm-mc` on the respelling), with
+identical bytes (`tests/data/ipad_pre_ual.s`, run by the unit tests wherever
+both assemblers exist).
 
 ## Phases still to do
 
-4. **Verification build.** A Mach-O checker that compiles an iPad translation
-   unit, places each function at its catalogued address, and compares bytes
-   and relocations. `BR24` calls must name the counterpart function or stub;
-   literal and string references are checked by target, as the Android
-   checker does. Then function-level matching starts, unit by unit.
 5. **Source layout.** Darwin-correct shared headers, plus iPad translation
    units under `src/versions/ipad/` that reuse the Android function bodies.
    Only where the bytes require it does a body get its own iPad definition.

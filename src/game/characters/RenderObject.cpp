@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#include "../core/Sections.h"
 #include "../app/Application.h"
 #include "../core/SceneNode.h"
 #include "../core/IrrlichtDevice.h"
@@ -54,7 +55,7 @@ extern "C" {
 static void _GLOBAL__I__ZN12RenderObjectC2EP10GameObject() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN12RenderObjectC2EP10GameObject;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN12RenderObjectC2EP10GameObject;
 static void _GLOBAL__I__ZN12RenderObjectC2EP10GameObject()
 {
     __static_initialization_and_destruction_0(1, 65535);

@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#include "../core/Sections.h"
 #include "SoundManager.h"
 #include "CSound.h"
 #include "../core/Vector3.h"
@@ -630,7 +631,7 @@ extern "C" {
 static void _GLOBAL__I__ZN12SoundManager15s_soundsPlayingE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN12SoundManager15s_soundsPlayingE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN12SoundManager15s_soundsPlayingE;
 static void _GLOBAL__I__ZN12SoundManager15s_soundsPlayingE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -656,10 +657,10 @@ extern "C" void* memset(void*, int, unsigned int);
 extern "C" int strncmp(const char*,const char*,unsigned int);
 extern "C" int strcmp(const char*,const char*);
 extern "C" const char* strrchr(const char*,int);
-static const char memorySoundPrefix[] __attribute__((section(".rodata.memorySoundPrefix")))="mem_";
-static const char musicSoundPrefix[] __attribute__((section(".rodata.musicSoundPrefix")))="m_";
-static const char swavSuffix[] __attribute__((section(".rodata.swavSuffix")))="_swav";
-static const char wavSuffix[] __attribute__((section(".rodata.wavSuffix")))="_wav";
+static const char memorySoundPrefix[] WCH_SECTION(".rodata.memorySoundPrefix")="mem_";
+static const char musicSoundPrefix[] WCH_SECTION(".rodata.musicSoundPrefix")="m_";
+static const char swavSuffix[] WCH_SECTION(".rodata.swavSuffix")="_swav";
+static const char wavSuffix[] WCH_SECTION(".rodata.wavSuffix")="_wav";
 
 SoundManager::SoundManager()
     : lowFpsSound(0),lowFpsData(0),radioTrack(-1),radioStation(0),flags(0),unknown60(0.0f),
