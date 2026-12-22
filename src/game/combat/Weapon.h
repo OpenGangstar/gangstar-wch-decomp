@@ -67,6 +67,11 @@ private:
     int ammoType;
     unsigned int flags;
     unsigned int lastShot;
+#if defined(__APPLE__)
+    // iPad 1.0.0: one more word before projectile (0x78 in the iPad's
+    // shootProjectile, 0x74 = Android 96 + 20 without it).
+    int unknown96;
+#endif
     LevelObject* projectile;
     irr::scene::ISceneNode* muzzle;
     irr::scene::ITimelineController* timeline;

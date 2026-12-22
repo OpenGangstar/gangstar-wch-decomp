@@ -52,8 +52,13 @@ CC1PLUS = Path(os.environ.get("WCH_IPAD_CC1PLUS", ROOT / "toolchain" / "ipad" / 
 NDK_INCLUDE = ROOT / "toolchain" / "android-ndk-1.6_r1" / "build" / "platforms" / "android-4" / \
     "arch-arm" / "usr" / "include"
 #: The iPad's flags (docs/IPAD.md, Phase 1).
-FLAGS = ["-Os", "-marm", "-mcpu=cortex-a8", "-mfloat-abi=softfp", "-mfpu=neon", "-fPIC",
+FLAGS = ["-Os", "-marm", "-mcpu=cortex-a8", "-mfloat-abi=softfp", "-mfpu=neon", "-fPIC", "-fvisibility=hidden",
          "-fno-rtti", "-fno-exceptions"]
+#: Units built with default visibility. Under -fvisibility=hidden, GCC 5659
+#: takes the address of a hidden weak destructor (static-object cleanup)
+#: through a non-lazy pointer to its own local stub, which no assembler
+#: accepts (``.indirect_symbol L..$stub``).
+DEFAULT_VISIBILITY = {"menufx.cpp", "AnimatedButton.cpp", "VirtualButton.cpp"}
 #: Flags for an experiment (--flags); the committed table always uses FLAGS.
 FLAGS_OVERRIDE: list[str] = []
 #: Translation units that did not build, and why.
@@ -65,7 +70,10 @@ def compile_unit(source: Path, work: Path) -> Path | None:
     work.mkdir(parents=True, exist_ok=True)
     assembly = work / (source.stem + ".s")
     obj = work / (source.stem + ".o")
-    run = subprocess.run([str(CC1PLUS), "-quiet", *(FLAGS_OVERRIDE or FLAGS), "-isystem", str(NDK_INCLUDE),
+    flags = FLAGS_OVERRIDE or FLAGS
+    if source.name in DEFAULT_VISIBILITY:
+        flags = [f for f in flags if f != "-fvisibility=hidden"]
+    run = subprocess.run([str(CC1PLUS), "-quiet", *flags, "-isystem", str(NDK_INCLUDE),
                           str(source), "-o", str(assembly)], capture_output=True, text=True)
     if run.returncode != 0:
         FAILURES[source.name] = "compile: " + next(
@@ -110,7 +118,12 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
         for index, (_, name) in enumerate(obj.functions):
             if name not in trusted and name not in candidates:
                 candidates[name] = loose_matches(obj, index, target)
-    placed, callees = solve(candidates, trusted, target.stubs, target.sizes)
+    # A name our sources define binds to its own definition (hidden
+    # visibility), even where the image also imports it for its libraries:
+    # the game's operator delete, for one.
+    defined = {name for _, obj in units for _, name in obj.functions}
+    imports = {n: a for n, a in target.stubs.items() if n not in defined}
+    placed, callees = solve(candidates, trusted, imports, target.sizes)
     located = callee_names(placed, callees, candidates)
     solved = {**placed, **located}
     target.place(solved)

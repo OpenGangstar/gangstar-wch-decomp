@@ -76,6 +76,10 @@ public:
     static int s_WeaponShopDataCount;
     static WeaponShopData s_WeaponShopData[];
 private:
+#if defined(__APPLE__)
+    // The iPad keeps the menu FX pointer first (+0x4; constructor and getDepth).
+    MenuFXPrefix* menuFX;
+#endif
     int unknown4;
     int unknown8;
     int unknown12;
@@ -89,6 +93,12 @@ private:
     int unknown52;
     int unknown56;
     int mapMode;
+#if defined(__APPLE__)
+    // iPad-only words +0x44..+0x4c (the constructor zeroes +0x48 and +0x4c).
+    int ipadUnknown44;
+    int ipadUnknown48;
+    int ipadUnknown4c;
+#endif
     float unknown64;
     int inGameMenu;
     int tutorialId;
@@ -115,7 +125,11 @@ private:
     Entry entries[4];
     int unknown168[4];
     int unknown184;
+#if defined(__APPLE__)
+    // menuFX is the first member on the iPad.
+#else
     MenuFXPrefix* menuFX;
+#endif
     int unknown192;
     bool widgetVisibility;
     bool clearingFocus;
@@ -130,6 +144,10 @@ private:
     bool cheatsUnlockAllowed;
     unsigned int consumedCursorCount;
     int unknown416;
+#if defined(__APPLE__)
+    // iPad-only bytes +0x1b0..+0x1d8; the constructor leaves them alone.
+    unsigned char ipadUnknown1b0[40];
+#endif
     struct WidgetStorage {
         MenuWidget** elements;
         int size;
@@ -139,6 +157,10 @@ private:
     };
     WidgetStorage widgets;
     bool unknown432;
+#if defined(__APPLE__)
+    // iPad-only word +0x1e8, zeroed after the constructor's memsets.
+    int ipadUnknown1e8;
+#endif
 };
 
 #endif

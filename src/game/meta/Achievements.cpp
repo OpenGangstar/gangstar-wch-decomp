@@ -634,8 +634,11 @@ typedef char AchievementStatExtent[sizeof(AchievementManager::Stat) == 36 ? 1 : 
 typedef char AchievementRuleExtent[sizeof(AchievementManager::AchievementRule) == 36 ? 1 : -1];
 typedef char AchievementExtent[sizeof(AchievementManager::Achievement) == 24 ? 1 : -1];
 
+#if !defined(__APPLE__)
+// Android layouts; the iPad's differ (docs/IPAD.md) and its bytes check them.
 typedef char AchievementCharacterExtent[sizeof(Character) == 296 ? 1 : -1];
 typedef char AchievementNPCExtent[sizeof(NPC) == 456 ? 1 : -1];
+#endif
 
 typedef char AchievementLinkExtent[sizeof(AchievementManager::IDLinks) == 20 ? 1 : -1];
 

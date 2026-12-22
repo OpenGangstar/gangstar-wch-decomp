@@ -837,7 +837,12 @@ void MenuState::LostFocus()
 
 namespace {
 struct MenuWidgetTable {
+#if defined(__APPLE__)
+    // The iPad's MenuManager keeps its widget array at +0x1d8 (MenuManager.h).
+    unsigned char prefix[0x1d8];
+#else
     unsigned char prefix[0x1a4];
+#endif
     void** widgets;
     int count;
 };

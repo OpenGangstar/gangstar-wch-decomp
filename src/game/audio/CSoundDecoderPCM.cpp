@@ -8,6 +8,13 @@
  * functions of CSoundDecoderPCM.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// Darwin calls a weak function through a non-lazy pointer, and emits a weak
+// definition as a coalesced symbol called the same way. The iPad calls these
+// functions directly, so its build has none of the Android build's weak
+// attributes: the empty macro leaves __attribute__(()) (no attribute).
+#define weak
+#endif
 #include "CSoundDecoderPCM.h"
 #include "../core/NativeStdio.h"
 
@@ -60,7 +67,11 @@ void CPcmPool::ReleasePCMDecoder(CSoundDecoderPCM* data)
         return;
     data->UnInit();
     int index = -1;
+#if defined(__APPLE__)
+    for (int i = 0; i <= lastUsed && index <= -1; ++i)
+#else
     for (int i = 0; i <= lastUsed && index < 0; ++i)
+#endif
         if (slots[i] == data)
             index = i;
     if (index < 0)

@@ -114,6 +114,9 @@ static const char textureExtensionDelimiter[] WCH_SECTION(".rodata.sprite_extens
 ASprite::ASprite(const char* name)
     : data(0), ownsData(true), texture(0), unknown32(false), unknown33(true),
       unknown36(0), unknown40(0), unknown44(-1), unknown48(-1)
+#if defined(__APPLE__)
+      , ipadUnknown52(1.0f), ipadUnknown56(1.0f)
+#endif
 {
     Application* app = Application::GetInstance();
     IFileStream* stream = app->GetFileSystem()->openResource(name);

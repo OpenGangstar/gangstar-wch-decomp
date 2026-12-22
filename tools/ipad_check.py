@@ -69,7 +69,9 @@ class Retail:
         for row in read_tsv(version.functions):
             address = int(row["address"], 16)
             self.sizes[address] = int(row["size"], 16)
-            self.by_name.setdefault(row["symbol"], address)
+            # func_<tag>_<address> is the catalogue's placeholder, not a name.
+            if not row["symbol"].startswith("func_"):
+                self.by_name.setdefault(row["symbol"], address)
         for symbol in self.image.defined_symbols():
             self.by_name.setdefault(plain(symbol.name), symbol.value & ~1)
         self.stubs = {plain(n): a for a, n in self.image.stubs().items()}
@@ -120,6 +122,9 @@ class Retail:
             if slot.startswith("@") and slot != "@?":
                 # A local pointer: the image defines what it points to.
                 held = int(slot[1:], 16)
+                if held == self.image.base_address():
+                    # The image's own Mach header: what __dso_handle names.
+                    return "pointer", "__dso_handle"
                 slot = self.names.get(held & ~1, slot)
             return "pointer", slot
         if section.name == "__text":
@@ -278,6 +283,10 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
                 expected = retail.by_name.get(what_ours)
                 if expected != target_theirs:
                     return Result(name, "DIFFERS", f"+{offset:#x} refers to {what_ours}", size)
+            elif kind_ours == "pointer" and kind_theirs == "pointer" and what_theirs.startswith("@"):
+                # Retail's local pointer holds data no table names yet: the
+                # reference cannot be verified, so it is never credited.
+                unchecked.append(f"+{offset:#x}: pointer to {what_ours} -> retail {what_theirs}")
             elif kind_ours in ("string", "pointer"):
                 if (kind_ours, what_ours) != (kind_theirs, what_theirs):
                     return Result(name, "DIFFERS", f"+{offset:#x} refers to {kind_ours} "

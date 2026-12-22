@@ -11,13 +11,22 @@
 #include "DataStream.h"
 #include "../core/NativeStdio.h"
 
+#if defined(__APPLE__)
+#define Reverse32(value) Swap32(value)
+#else
 #define Reverse32(value) (((value >> 24) & 255) | ((value & 0x00ff0000) >> 8) \
                          | ((value & 0x0000ff00) << 8) | ((value & 255) << 24))
+#endif
 
 bool __attribute__((pure)) IsBigEndian()
 {
     int value = 1;
+#if defined(__APPLE__)
+    // Darwin ARM's char is signed; the iPad reads the byte unsigned.
+    return *reinterpret_cast<unsigned char*>(&value) == 0;
+#else
     return *reinterpret_cast<char*>(&value) == 0;
+#endif
 }
 
 int DataStream::Read(void* destination, int size)
@@ -134,7 +143,11 @@ int DataStream::Peek4()
 {
     int value;
     stream->Peek(&value, 4);
+#if defined(__APPLE__)
+    return swapBytes ? Swap32(value) : value;
+#else
     return swapBytes ? ((value & 0x0000ff00) << 8) | ((value & 0x00ff0000) >> 8) | ((value >> 24) & 255) | ((value & 255) << 24) : value;
+#endif
 }
 
 void DataStream::WriteFloat(float value)
@@ -177,3 +190,11 @@ DataStream::DataStream(Stream& source, endian order) : stream(&source)
     bool big = order == BigEndian;
     swapBytes = IsBigEndian() != big;
 }
+
+#if defined(__APPLE__)
+int DataStream::Swap32(int value)
+{
+    return ((value >> 24) & 255) | ((value & 0x00ff0000) >> 8)
+         | ((value & 0x0000ff00) << 8) | ((value & 255) << 24);
+}
+#endif

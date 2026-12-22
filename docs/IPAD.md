@@ -21,7 +21,7 @@ catalogue and report are in [VERSIONS.md](VERSIONS.md).
 | ARM-mode code | all 1,123 code symbols are ARM; data pointers into code are word-aligned |
 | Built against iOS SDK 3.2 | `Info.plist`: `DTSDKName iphoneos3.2`, `MinimumOSVersion 3.2`, no `DTCompiler` key |
 | Compiler: Apple GCC 4.2, build **5659** (January 2010) | Retail calls through memory as `mov lr, pc; ldr pc, [..]`; build 5664 lost that form with Apple Radar 7649286 (2010-02-16). 5659 gives the most exact functions of the published builds (below) |
-| Flags: `-Os -marm -mcpu=cortex-a8 -mfloat-abi=softfp -mfpu=neon -fPIC -fno-rtti -fno-exceptions` (Xcode's Release defaults: `-Os`, PIC) | Only `-Os` inlines `AnimObject::ChangeAnim`/`Restart` into `SetAnim(int)` without inlining `SetAnim` into `SetAnim(int,int)`, the iPad's pattern; `-O2`/`-O3` differ elsewhere |
+| Flags: `-Os -marm -mcpu=cortex-a8 -mfloat-abi=softfp -mfpu=neon -fPIC -fvisibility=hidden -fno-rtti -fno-exceptions` (Xcode's Release defaults: `-Os`, PIC, symbols hidden) | Only `-Os` inlines `AnimObject::ChangeAnim`/`Restart` into `SetAnim(int)` without inlining `SetAnim` into `SetAnim(int,int)`, the iPad's pattern; `-O2`/`-O3` differ elsewhere |
 
 `-Os` and the CPU flags are the best evidence so far, not final. They will be
 confirmed across many functions, as the Android flags were.
@@ -358,6 +358,111 @@ The workers' main findings, for the next waves:
 - **Unlocated callees.** Many functions are byte-identical except for calls
   to iPad functions the catalogue has not located. Their names come from
   exact compilation of the callee.
+
+## Naming the stripped binary by solving
+
+The iPad binary keeps 1,816 symbols, so most of its functions have no name.
+The catalogue's heuristics (strings, order, calls, vtables) pair only part
+of them, and a correct body still fails when the catalogue misnames a callee.
+`tools/ipad_reuse.py` now names functions by solving before it checks them
+(`tools/ipad_check.py`):
+
+1. **Loose matches** (`loose_matches`). For each compiled function, these
+   are the iPad functions of the same size whose bytes are equal apart from
+   call targets and relocated data words.
+2. **Solving** (`solve`). Each function's loose matches are narrowed to
+   those that agree with every name known so far. A match agrees when no
+   other name holds its address and each call reaches the callee's known
+   address, or an address no other name holds. A function with one match
+   left is placed, and its unknown callees are placed at the function
+   starts it calls. This repeats until nothing changes.
+   - Only the image's own symbols are trusted, so every run solves the same
+     way; names from an earlier run would feed back.
+   - A callee is never placed at a stub or mid-function target: there, the
+     call differs.
+3. **Callee-only names** (`callee_names`). These are callees with no
+   compiled body, such as inline library methods. Such a name counts only
+   when two or more placed callers call it at one address. A caller is
+   never verified by a name derived from its own call.
+4. **Checking.** Every function is then checked by `check_function` against
+   the solved names; only EXACT is credited.
+   - The catalogue takes solved pairs (`found_by = solve`) without marking
+     them matched.
+   - It re-verifies every matched row against the table it writes.
+
+Solving reproduces the corrections made by hand in the first wave
+(`PlayerTest::GetPlayer` at 0x32af0, `Application::GetInstance` at 0x1fce8,
+`GameSetting::SetValue`/`SetTitle` swapped).
+
+| | Before solving | After |
+| --- | ---: | ---: |
+| Functions placed by solving | - | 765 |
+| Functions matched | 350 (15,140 bytes) | 577 (29,040 bytes) |
+| Data matched | 460 bytes | 984 bytes |
+
+## Second matching wave (2026-12-23)
+
+**Flags.** `-fvisibility=hidden` is adopted. Retail exports no weak game
+symbols and calls inline and weak functions with a direct `bl`. With default
+visibility, Darwin GCC calls a weak function through a non-lazy pointer
+(`ldr`, `ldr [pc, r]`, `blx`). Over all units the flag gives 655 exact
+functions against 624, and 150 REFS against 134.
+
+Three units keep default visibility (`DEFAULT_VISIBILITY` in
+`tools/ipad_reuse.py`): `menufx.cpp`, `AnimatedButton.cpp` and
+`VirtualButton.cpp`. In them, GCC 5659 takes a hidden weak destructor's
+address through a pointer to its own local stub, which no assembler accepts.
+
+Explicit `__attribute__((weak))` declarations in the Android source refer to
+retail imports. Six iPad sources drop them with an Apple-only `#define weak`
+(`Vehicle.cpp`, `CameraManager.cpp`, `SoundManager.cpp` and the three sound
+decoders). The flag alone does not do this: Vehicle has 31 exact functions
+without the define and 41 with it.
+
+**The game's own allocator.** On the iPad, `Memory.cpp` defines
+`operator delete` (0xe238, `if (p) free(p)`) and `operator delete[]`
+(0xe250, a branch to it). Game code frees through them, while the image
+also imports `_ZdlPv` for its libraries. The solver therefore ignores import
+stubs for names our sources define. `CustomAlloc` calls `malloc` directly.
+
+**Checker fixes.**
+- A retail local pointer to data that no table names yet is an unverified
+  reference (REFS), not a difference.
+- A pointer to the image's Mach header is `__dso_handle`.
+- Catalogue placeholders (`func_I_<address>`) are not names, so a call to an
+  unnamed function is an unlocated callee.
+
+**Sources.** Four workers added iPad layouts and bodies under
+`#if defined(__APPLE__)` in 44 files:
+- UI: `MenuManager` layout, `IGMenu` as the iPad map menu, the 8-item
+  `Shop`;
+- characters and weapons: `PlayerTest` +4, the new `Character` virtual
+  slot 40, 11 weapons and the new projectile weapon type 9;
+- vehicles and audio: the `Vehicle` and `SoundManager` layouts, and the
+  sound decoders;
+- world: the `CHudManager` and `ScriptManager` layouts, `DataStream::Swap32`
+  and the iPad NPC metatypes.
+
+Four Android-only layout assertions (`sizeof` checks in `Rocket.cpp`,
+`Race.cpp`, `Achievements.cpp` and `GS3DStuff.cpp`) are guarded off on the
+iPad. Every unit now builds for the iPad. `NativeStdio.h` declares
+`memcpy`/`memset`/`fread`/`fwrite` with `__SIZE_TYPE__`, so Darwin GCC
+expands them as builtins.
+
+| | After solving | After wave 2 |
+| --- | ---: | ---: |
+| Functions matched | 577 (29,040 bytes) | 927 (55,668 bytes) |
+| Data matched | 984 bytes | 1,944 bytes |
+
+Android is unchanged: the full gate gives 5,700 OK.
+
+**Leads for the next wave:**
+- `IrrlichtDevice`'s iPad vtable is one slot lower (`getVideoDriver` 0x14,
+  `getSceneManager` 0x20, `getTimer` 0x34).
+- A shared SoundManager helper at 0x316fc (about 95 callers) is inlined
+  on Android.
+- `EventManager` uses STLport maps and lists on the iPad.
+- `VirtualButton` is 140 bytes on the iPad.
 
 ## Phases still to do
 

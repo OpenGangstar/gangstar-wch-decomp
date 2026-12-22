@@ -10,6 +10,9 @@
 
 #include "AdpcmDecoder.h"
 
+#if !defined(__APPLE__)
+// The iPad reaches both tables through non-lazy pointers: they are not
+// defined in its copy of this translation unit.
 const unsigned char AdpcmDecoder::cAdpcmIndexTable[16] = {
     255, 255, 255, 255, 2, 4, 6, 8,
     255, 255, 255, 255, 2, 4, 6, 8
@@ -25,6 +28,7 @@ const short AdpcmDecoder::cAdpcmStepSizeTable[89] = {
     10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385,
     24623, 27086, 29794, 32767
 };
+#endif
 
 short AdpcmDecoder::DecodeAdpcm(int code, AdpcmState* state)
 {
@@ -48,6 +52,10 @@ short AdpcmDecoder::DecodeAdpcm(int code, AdpcmState* state)
     short result = sample;
     state->sample = result;
     if (index > 88) index = 88;
+#if defined(__APPLE__)
+    // The iPad's index table is signed and the index is clamped below too.
+    index = index < 0 ? 0 : index;
+#endif
     state->index = index;
     return result;
 }

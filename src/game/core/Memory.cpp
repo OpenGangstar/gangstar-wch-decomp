@@ -58,6 +58,23 @@ static void _GLOBAL__I__Z11CustomAllocj()
 }
 }
 
+#if defined(__APPLE__)
+// The iPad's game code frees through its own operator delete (0xe238), which
+// calls free() directly; operator delete[] (0xe250) branches to it. Neither
+// CustomFree nor its Swf/Irr wrappers follow it in the iPad binary.
+extern "C" void free(void*);
+
+void operator delete(void* memory) throw()
+{
+    if (memory)
+        free(memory);
+}
+
+void operator delete[](void* memory) throw()
+{
+    ::operator delete(memory);
+}
+#else
 extern "C" void nativeFree(void*);
 
 void CustomFree(void* memory) __attribute__((noinline));
@@ -82,9 +99,16 @@ void IrrFree(void* buffer)
     CustomFree(buffer);
 }
 
+#endif
+
 void* CustomAlloc(unsigned int size) __attribute__((noinline));
 
+#if defined(__APPLE__)
+extern "C" void* malloc(__SIZE_TYPE__ size);
+#define nativeMalloc malloc
+#else
 extern "C" void* nativeMalloc(unsigned int size);
+#endif
 
 void* CustomAlloc(unsigned int size)
 {

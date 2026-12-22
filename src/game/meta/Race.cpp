@@ -211,5 +211,8 @@ static void _GLOBAL__I__ZN4RaceC2Ev()
 }
 
 typedef char RaceExtent[sizeof(Race) == 40 ? 1 : -1];
+#if !defined(__APPLE__)
+// Android layouts; the iPad's differ (docs/IPAD.md) and its bytes check them.
 typedef char RaceVehicleExtent[sizeof(Vehicle) == 1012 ? 1 : -1];
 typedef char RaceCheckpointExtent[sizeof(Checkpoint) == 100 ? 1 : -1];
+#endif

@@ -95,10 +95,18 @@ void CHudManager::switchWeapon(int id)
 
 void CHudManager::toggleRadioCB(bool enabled)
 {
+#if defined(__APPLE__)
+    // The iPad's HUD sprite numbers these two animations 41 and 40.
+    if (enabled)
+        radioButton->setAnim(41);
+    else
+        radioButton->setAnim(40);
+#else
     if (enabled)
         radioButton->setAnim(43);
     else
         radioButton->setAnim(42);
+#endif
 }
 
 void CHudManager::showCash(bool show)
@@ -157,7 +165,12 @@ void CHudManager::sniping()
     const bool wasVisible = activeHud->isVisible();
     activeHud->hide();
     SavePrimaryInterface* player = PlayerTest::GetPlayer();
+#if defined(__APPLE__)
+    // The iPad's camera weapon has type 10.
+    if (player->getWeapon()->getWeaponType() == 10)
+#else
     if (player->getWeapon()->getWeaponType() == 9)
+#endif
         activeHud = cameraHud;
     else
         activeHud = sniperHud;
@@ -187,8 +200,13 @@ void CHudManager::driving()
 
 void CHudManager::hide()
 {
+#if defined(__APPLE__)
+    for (unsigned int index = 0; index < resetElements.size(); ++index)
+        resetElements[index]->reset();
+#else
     for (unsigned int index = 0; index < static_cast<unsigned int>(resetElements.end() - resetElements.begin()); ++index)
         resetElements.begin()[index]->reset();
+#endif
     activeHud->hide();
 }
 

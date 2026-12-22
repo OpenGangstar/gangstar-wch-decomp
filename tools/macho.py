@@ -232,5 +232,12 @@ class MachOFile:
                     result[section.addr + index * section.reserved2] = self.symbols[symbol].name
         return result
 
+    def base_address(self) -> int:
+        """Where the Mach header is mapped: the segment that maps file offset 0."""
+        for segment in self.segments:
+            if segment.fileoff == 0 and segment.filesize:
+                return segment.vmaddr
+        return 0
+
     def defined_symbols(self) -> list[Symbol]:
         return [s for s in self.symbols if s.defined]

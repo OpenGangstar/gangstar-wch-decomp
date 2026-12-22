@@ -48,6 +48,27 @@ void operator delete(void*) throw();
 
 ScriptManager::ScriptManager()
 {
+#if defined(__APPLE__)
+    unknown78 = true;
+    scripts = 0;
+    scriptCapacity = 0;
+    scriptCount = 0;
+    unknown12 = 0;
+    cinematicState = 0;
+    commandCursor = 0;
+    mission = 0;
+    revive = 0;
+    race = 0;
+    paused = false;
+    cutsceneSkipped = false;
+    unknown84 = 1;
+    unknown88 = 0;
+    unknown92 = 0;
+    unknown100 = -1;
+    unknown104 = 0;
+    ipadUnknown109 = false;
+    ipadUnknown108 = false;
+#else
     paused = false;
     cutsceneSkipped = false;
     unknown78 = true;
@@ -65,6 +86,7 @@ ScriptManager::ScriptManager()
     unknown92 = 0;
     unknown100 = -1;
     unknown104 = 0;
+#endif
 }
 
 ScriptManager* ScriptManager::getInstance()
@@ -230,7 +252,12 @@ void ScriptManager::showSkipButton()
 {
     if (skipButton) {
         skipButton->show();
+#if defined(__APPLE__)
+        // The iPad's string table numbers the skip text 4134.
+        MenuManager::getInstance()->setText(MenuManager::SkipButtonText, 4134, 0);
+#else
         MenuManager::getInstance()->setText(MenuManager::SkipButtonText, 4136, 0);
+#endif
     }
 }
 
@@ -1705,10 +1732,14 @@ void ScriptManager::setup()
     vehicleName->sprite = Application::GetInstance()->GetHudManager()->reviveSprite;
     vehicleNameAnimation->SetPosition(0.0f, 0.0f, 0.0f);
 
+#if defined(__APPLE__)
+    cinematicsHudSprite = new ASprite(cinematicHudFile);
+#else
     if (sWindowWidth > 800)
         cinematicsHudSprite = new ASprite(cinematicHudFile);
     else
         cinematicsHudSprite = new ASprite(cinematicHudFile2);
+#endif
     cinematicsHudSprite->MakeImage(0, 0);
     cinematicsHudSprite->unknown33 = false;
 
@@ -1735,6 +1766,9 @@ void ScriptManager::setup()
     VirtualButton* button = new VirtualButton(cinematicsHudSprite, 1, static_cast<EvVButton::ButtonType::Type>(18), false);
     skipButton = button;
     button->hide();
+#if defined(__APPLE__)
+    ipadUnknown108 = true;
+#endif
 }
 
 void ScriptManager::rewindRunningScripts()
@@ -1762,7 +1796,12 @@ void ScriptManager::rewindRunningScripts()
             break;
         }
     }
+#if defined(__APPLE__)
+    if (mission)
+        mission->idle();
+#else
     mission->idle();
+#endif
 }
 
 static const char scriptFindPlayer[] WCH_SECTION(".rodata.script_find_player") = "Player";

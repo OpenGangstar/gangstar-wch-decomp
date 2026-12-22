@@ -216,6 +216,30 @@ void CarSounds::StopAllSounds()
     }
 }
 
+#if defined(__APPLE__)
+void CarSounds::UpdateRumbleSound()
+{
+    if ((!rumbleOffThrottleOnly || load <= 0) && rpm > rumbleMinimumRpm && rpm < rumbleMaximumRpm) {
+        const float fullVolume = masterVolume * rumbleVolume;
+        const float volume = rpm <= rumbleRampEndRpm
+            ? InterpolateLinear(rumbleMinimumRpm, rumbleRampEndRpm, rpm, 0.0f, fullVolume)
+            : fullVolume;
+
+        float pitch = 1.0f;
+        if (rumbleVariablePitch)
+            pitch = static_cast<float>(rpm) / static_cast<float>(rumbleReferenceRpm);
+        if (!s_SoundCallbacks.isSoundPlaying(rumbleSoundId, rumbleChannel)) {
+            rumbleChannel = s_SoundCallbacks.play(rumbleSoundId, true, volume, pitch);
+        } else {
+            s_SoundCallbacks.setVolume(rumbleSoundId, rumbleChannel, volume);
+            s_SoundCallbacks.setPitch(rumbleSoundId, rumbleChannel, pitch);
+        }
+    } else {
+        s_SoundCallbacks.stop(rumbleSoundId, rumbleChannel);
+        rumbleChannel = -1;
+    }
+}
+#else
 void CarSounds::UpdateRumbleSound()
 {
     if ((rumbleOffThrottleOnly && load > 0) || rpm <= rumbleMinimumRpm || rpm >= rumbleMaximumRpm) {
@@ -239,6 +263,7 @@ void CarSounds::UpdateRumbleSound()
         s_SoundCallbacks.setPitch(rumbleSoundId, rumbleChannel, pitch);
     }
 }
+#endif
 
 void SoundFade::StartFade(int state)
 {
@@ -859,7 +884,14 @@ void CarSounds::UpdateTurboSounds()
     }
 }
 
+#if defined(__APPLE__)
+// The iPad keeps these in __data (0x4eedb0..0x4eedb8): explicitly zeroed.
+float* SoundFade::s_fadeGains = 0;
+int SoundFade::s_nbFadeFrames = 0;
+bool CarSounds::s_onOffFadingInitialized = false;
+#else
 float* SoundFade::s_fadeGains;
 int SoundFade::s_nbFadeFrames;
 bool CarSounds::s_onOffFadingInitialized;
+#endif
 int CarSounds::s_onOffCrossFadeDuration = 4;

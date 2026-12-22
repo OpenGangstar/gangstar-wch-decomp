@@ -79,7 +79,12 @@ bool Weapon::isGun() const
         weaponType == 6 || weaponType == 4 || weaponType == 3 || weaponType == 8;
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0 has a second projectile weapon type, 9.
+bool Weapon::isProjectile() const { return weaponType == 7 || weaponType == 9; }
+#else
 bool Weapon::isProjectile() const { return weaponType == 7; }
+#endif
 
 void Weapon::show()
 {
@@ -121,6 +126,22 @@ Weapon::Weapon(int id) : LevelObject(id)
     locked = true;
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: rocket metatype 128; weapon type 9 shrinks its projectile.
+void Weapon::reloadRocket()
+{
+    if (projectile) return;
+    if (getClip() <= 0) return;
+    projectile = GameObjectManager::s_gom->CreateGameObjectFromMetatype(128);
+    GameObjectManager::s_gom->AddGameObjectOfType(LevelObject::s_type[projectile->getObjectType()]);
+    if (weaponType == 9) {
+        // The projectile's node is LevelObject's protected member; Weapon may
+        // name it through its own class and apply it to any LevelObject.
+        irr::scene::ISceneNode* LevelObject::* const node = &Weapon::sceneNode;
+        (projectile->*node)->setScale(irr::core::vector3d<float>(0.0001f, 0.0001f, 0.0001f));
+    }
+}
+#else
 void Weapon::reloadRocket()
 {
     if (projectile) return;
@@ -128,6 +149,7 @@ void Weapon::reloadRocket()
     projectile = GameObjectManager::s_gom->CreateGameObjectFromMetatype(126);
     GameObjectManager::s_gom->AddGameObjectOfType(LevelObject::s_type[projectile->getObjectType()]);
 }
+#endif
 
 void Weapon::loadWeaponFlash(const char* name, irr::scene::ISceneNode* parent,
                              irr::scene::ISceneNode*& node, irr::scene::ITimelineController*& controller)

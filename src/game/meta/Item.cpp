@@ -37,7 +37,13 @@ irr::core::array<Item*, irr::core::irrAllocator<Item*> > Item::s_placedItems;
 // The startup helper constructs the factory in one aligned word. Item.ld gives
 // the original object name a typed view of this same storage, without extra data.
 static unsigned int s_billboardFactoryStorage[1];
+#if defined(__APPLE__)
+// Mach-O has no linker-script alias: name the storage itself, which the
+// iPad's code addresses PC-relative as a local object.
+#define s_billboardFactory (*reinterpret_cast<CGameBillboardFactory*>(s_billboardFactoryStorage))
+#else
 extern CGameBillboardFactory s_billboardFactory __attribute__((visibility("hidden")));
+#endif
 
 // Retail storage for the header-defined WantedLevelManager singleton.
 extern WantedLevelManager _ZZN18WantedLevelManager11getInstanceEvE3wlm;
@@ -123,6 +129,18 @@ void Item::setupSceneNode(int id, irr::scene::ISceneNode* node, int count, void*
     LevelObject::setupSceneNode(id, node, count, parameters);
     ItemSceneParameters& values = *reinterpret_cast<ItemSceneParameters*>(parameters);
     values.node = node->getSceneNodeFromUID(ItemNodeNames::collectibleGlow);
+#if defined(__APPLE__)
+    if (!values.node) {
+        values.node = node->getSceneNodeFromUID(ItemNodeNames::badgeGlow);
+        values.pool = SceneNodeManager::getInstance()->findOrCreatePool(
+            ItemNodeNames::badgeScene, s_nodePoolMinimumSize[getObjectType()],
+            &s_billboardFactory);
+    } else {
+        values.pool = SceneNodeManager::getInstance()->findOrCreatePool(
+            ItemNodeNames::collectibleScene, s_nodePoolMinimumSize[getObjectType()] * 2,
+            &s_billboardFactory);
+    }
+#else
     if (values.node) {
         values.pool = SceneNodeManager::getInstance()->findOrCreatePool(
             ItemNodeNames::collectibleScene, s_nodePoolMinimumSize[getObjectType()] * 2,
@@ -133,6 +151,7 @@ void Item::setupSceneNode(int id, irr::scene::ISceneNode* node, int count, void*
             ItemNodeNames::badgeScene, s_nodePoolMinimumSize[getObjectType()],
             &s_billboardFactory);
     }
+#endif
 }
 
 void Item::dropSceneNode()
@@ -272,10 +291,17 @@ void Item::Load(const Structs::Item& data)
     }
     delete[] unknown28;
     unknown28 = 0;
+#if defined(__APPLE__)
+    switch (itemType) {
+    case 2: id = s_numHealthCrate++; break;
+    case 1: id = s_numArmorVest++; break;
+    }
+#else
     switch (itemType) {
     case 1: id = s_numArmorVest++; break;
     case 2: id = s_numHealthCrate++; break;
     }
+#endif
 }
 
 void Item::Update(int elapsed)

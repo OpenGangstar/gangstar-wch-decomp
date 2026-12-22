@@ -15,7 +15,11 @@ void CSoundBuffers::ReleaseSoundBuffer(char* buffer)
     if (!buffer)
         return;
     int index = -1;
+#if defined(__APPLE__)
+    for (int i = 0; i <= lastUsed && index <= -1; ++i)
+#else
     for (int i = 0; i <= lastUsed && index < 0; ++i)
+#endif
         if (slots[i] == buffer)
             index = i;
     if (index < 0)
@@ -49,9 +53,15 @@ char* CSoundBuffers::GetSoundBuffer()
 
 CSoundBuffers::CSoundBuffers(int maxCount, int preallocate, int size)
 {
+#if defined(__APPLE__)
+    capacity = maxCount;
+    initialCount = preallocate;
+    bufferSize = size;
+#else
     capacity = maxCount;
     bufferSize = size;
     initialCount = preallocate;
+#endif
     slots = new char*[maxCount];
     state = new int[maxCount];
     int i = 0;

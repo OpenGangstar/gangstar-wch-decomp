@@ -897,12 +897,24 @@ const gameswf::array<gameswf::character*>& RenderFX::FindCharacters(
     return matches;
 }
 
+#if defined(__APPLE__)
+// The iPad build expands GotoFrame(character*, int, bool) here.
+void RenderFX::GotoFrame(const char* characterName, int frame, bool play)
+{
+    gameswf::character* character = Find(characterName);
+    if (character && animationMethods(character).is(character, 2)) {
+        animationMethods(character).gotoFrame(character, frame);
+        animationMethods(character).setPlayState(character, !play);
+    }
+}
+#else
 void RenderFX::GotoFrame(const char* characterName, int frame, bool play)
 {
     gameswf::character* character = Find(characterName);
     if (character)
         GotoFrame(character, frame, play);
 }
+#endif
 
 bool RenderFX::GotoFrame(const char* characterName, const char* label, bool play)
 {

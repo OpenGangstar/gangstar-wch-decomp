@@ -2367,12 +2367,15 @@ int GS3DStuff::load(int step, int& percent)
 typedef char load_pointer_4[(sizeof(void*) == 4) ? 1 : -1];
 typedef char load_quaternion_16[(sizeof(irr::core::quaternion) == 16) ? 1 : -1];
 typedef char load_vector_12[(sizeof(irr::core::vector3d<float>) == 12) ? 1 : -1];
+#if !defined(__APPLE__)
+// Android layouts; the iPad's differ (docs/IPAD.md) and its bytes check them.
 typedef char load_player_516[(sizeof(PlayerTest) == 516) ? 1 : -1];
 typedef char load_octtree_16[(sizeof(OctTreeAABB) == 16) ? 1 : -1];
 typedef char load_skybox_2304[(sizeof(CustomSkyBoxSceneNode) == 2304) ? 1 : -1];
 typedef char load_bullet_1768[(sizeof(BulletTraceManager) == 1768) ? 1 : -1];
 typedef char load_trail_24[(sizeof(TrailMgr) == 24) ? 1 : -1];
 typedef char load_lights_20[(sizeof(GS3DLightNodes) == 20) ? 1 : -1];
+#endif
 typedef char load_array_20[(sizeof(irr::core::array<irr::scene::ISceneNode*>) == 20) ? 1 : -1];
 
 namespace {

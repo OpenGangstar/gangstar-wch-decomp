@@ -212,11 +212,21 @@ private:
     template <bool show>
     void SetButtonsVisible();
 
+#if defined(__APPLE__)
+    // The iPad's map menu has ten buttons and one more word (+0x74).
+    MenuButtonInfo buttons[10];
+    int titleTextId;
+    int backButtonTextId;
+    int activeButton;
+    int pressedButton;
+    int ipadUnknown74;
+#else
     MenuButtonInfo buttons[5];
     int titleTextId;
     int backButtonTextId;
     int activeButton;
     int pressedButton;
+#endif
 };
 
 class BlackBox : public MenuWidget {
@@ -501,13 +511,40 @@ void Widgets::IGMenu::SetBackButtonText(int id)
     backButtonTextId = id;
 }
 
+#if defined(__APPLE__)
+// Each iPad map-menu button has a map clip and a menu clip.
+static const char igMenuMapButtonFormat[] = "widgetMapMenu.groupBoutons.btnMapMenu%d";
+static const char igMenuButtonFormat[] = "widgetMapMenu.groupBoutons.btnMenu%d";
+static const char igMenuBackText[] = "widgetMapMenu.btnBack.text";
+static const char igMenuTitleText[] = "widgetMapMenu.txtTitle.text";
+static const char igMenuButtonTextFormat[] = "widgetMapMenu.groupBoutons.btnMenu%d.text";
+#else
 static const char igMenuButtonFormat[] = "widgetIGMenu.groupBoutons.btnMenu%d";
 static const char igMenuBackText[] = "widgetIGMenu.btnBack.text";
 static const char igMenuTitleText[] = "widgetIGMenu.txtTitle.text";
 static const char igMenuButtonTextFormat[] = "widgetIGMenu.groupBoutons.btnMenu%d.text";
+#endif
+#if defined(__APPLE__)
+static const char activateAnimation[] = "activated";
+static const char disabledAnimation[] = "disabled";
+#else
 extern const char activateAnimation[] __attribute__((visibility("hidden")));
 extern const char disabledAnimation[] __attribute__((visibility("hidden")));
+#endif
 static const char igMenuSelected[] = "selected";
+#if defined(__APPLE__)
+static const char widgetIGMenuName[] = "widgetMapMenu";
+
+Widgets::IGMenu::IGMenu()
+    : MenuWidget(widgetIGMenuName), titleTextId(-1), backButtonTextId(-1), activeButton(10),
+      ipadUnknown74(0)
+{
+    for (int i = 0; i < 10; ++i) {
+        buttons[i].textId = -1;
+        buttons[i].enabled = true;
+    }
+}
+#else
 static const char widgetIGMenuName[] = "widgetIGMenu";
 
 Widgets::IGMenu::IGMenu()
@@ -518,6 +555,7 @@ Widgets::IGMenu::IGMenu()
         buttons[i].enabled = true;
     }
 }
+#endif
 
 Widgets::IGMenu::~IGMenu()
 {
@@ -538,6 +576,30 @@ void Widgets::IGMenu::Disable()
     _ZN11MenuManager13setMenuFXTextEPKcS1_bb(manager, igMenuBackText, text, true, false);
 }
 
+#if defined(__APPLE__)
+static const char igMenuMapButtonTextFormat[] = "widgetMapMenu.groupBoutons.btnMapMenu%d.text";
+
+void Widgets::IGMenu::UpdateLocalization()
+{
+    MenuWidget::UpdateLocalization();
+    MenuManager* manager = MenuManager::getInstance();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    const char* title = titleTextId == -1
+        ? localStartupEmptyText : _ZNK13StringManager9getStringEi(strings, titleTextId);
+    _ZN11MenuManager13setMenuFXTextEPKcS1_bb(manager, igMenuTitleText, title, true, false);
+
+    char name[128];
+    for (int i = 0; i < 10; ++i) {
+        if (buttons[i].textId != -1) {
+            sprintf(name, igMenuMapButtonTextFormat, i);
+            const char* text = _ZNK13StringManager9getStringEi(strings, buttons[i].textId);
+            _ZN11MenuManager13setMenuFXTextEPKcS1_bb(manager, name, text, true, false);
+            sprintf(name, igMenuButtonTextFormat, i);
+            text = _ZNK13StringManager9getStringEi(strings, buttons[i].textId);
+            _ZN11MenuManager13setMenuFXTextEPKcS1_bb(manager, name, text, true, false);
+        }
+    }
+#else
 void Widgets::IGMenu::UpdateLocalization()
 {
     MenuWidget::UpdateLocalization();
@@ -555,6 +617,7 @@ void Widgets::IGMenu::UpdateLocalization()
             _ZN11MenuManager13setMenuFXTextEPKcS1_bb(manager, name, text, true, false);
         }
     }
+#endif
     const char* backText = _ZNK13StringManager9getStringEi(strings, backButtonTextId);
     _ZN11MenuManager13setMenuFXTextEPKcS1_bb(manager, igMenuBackText, backText, true, false);
     _ZN11MenuManager10clearFocusEv(manager);
@@ -591,6 +654,36 @@ void Widgets::BlackBox::SetState(eState next)
     }
 }
 
+#if defined(__APPLE__)
+extern "C" void _ZN8RenderFX9GotoFrameEPKcS1_b(RenderFX* self, const char* characterName,
+                                              const char* label, bool play);
+
+void Widgets::IGMenu::SetActiveButton(eButton button, bool refresh)
+{
+    char name[128];
+    if (!refresh && activeButton == button)
+        return;
+    activeButton = button;
+    for (int i = 0; i < 10; ++i) {
+        if (i != activeButton) {
+            sprintf(name, igMenuButtonFormat, i);
+            _ZN8RenderFX9GotoFrameEPKcS1_b(renderFX, name, activateAnimation, false);
+            sprintf(name, igMenuMapButtonFormat, i);
+            renderFX->GotoFrame(name, activateAnimation, false);
+        }
+    }
+    if (static_cast<unsigned int>(activeButton) < 10) {
+        sprintf(name, igMenuMapButtonFormat, activeButton);
+        renderFX->GotoFrame(name, buttons[activeButton].enabled ? activateAnimation : disabledAnimation, false);
+        sprintf(name, igMenuButtonFormat, activeButton);
+        renderFX->GotoFrame(name, buttons[activeButton].enabled ? activateAnimation : disabledAnimation, false);
+        sprintf(name, igMenuMapButtonFormat, activeButton);
+        _ZN8RenderFX9GotoFrameEPKcS1_b(renderFX, name, igMenuSelected, false);
+        sprintf(name, igMenuButtonFormat, activeButton);
+        renderFX->GotoFrame(name, igMenuSelected, false);
+    }
+}
+#else
 void Widgets::IGMenu::SetActiveButton(eButton button, bool refresh)
 {
     char name[128];
@@ -607,7 +700,21 @@ void Widgets::IGMenu::SetActiveButton(eButton button, bool refresh)
         renderFX->GotoFrame(name, igMenuSelected, false);
     }
 }
+#endif
 
+#if defined(__APPLE__)
+template <bool show>
+inline __attribute__((always_inline)) void Widgets::IGMenu::SetButtonsVisible()
+{
+    char name[64];
+    for (int button = 0; button < 10; ++button) {
+        sprintf(name, igMenuMapButtonFormat, button);
+        renderFX->SetVisible(name, show);
+        sprintf(name, igMenuButtonFormat, button);
+        renderFX->SetVisible(name, show);
+    }
+}
+#else
 template <bool show>
 inline __attribute__((always_inline)) void Widgets::IGMenu::SetButtonsVisible()
 {
@@ -617,6 +724,7 @@ inline __attribute__((always_inline)) void Widgets::IGMenu::SetButtonsVisible()
         renderFX->SetVisible(name, show);
     }
 }
+#endif
 
 void Widgets::IGMenu::HideButtons()
 {
@@ -628,6 +736,18 @@ void Widgets::IGMenu::ShowButtons()
     SetButtonsVisible<true>();
 }
 
+#if defined(__APPLE__)
+void Widgets::IGMenu::SetButtonInfo(eButton button, int id, bool enabled)
+{
+    buttons[button].textId = id;
+    buttons[button].enabled = enabled;
+    char name[64];
+    sprintf(name, igMenuMapButtonFormat, button);
+    renderFX->SetEnabled(name, enabled);
+    sprintf(name, igMenuButtonFormat, button);
+    renderFX->SetEnabled(name, enabled);
+}
+#else
 void Widgets::IGMenu::SetButtonInfo(eButton button, int id, bool enabled)
 {
     buttons[button].textId = id;
@@ -636,6 +756,7 @@ void Widgets::IGMenu::SetButtonInfo(eButton button, int id, bool enabled)
     sprintf(name, igMenuButtonFormat, button);
     renderFX->SetEnabled(name, enabled);
 }
+#endif
 
 static const char mainMenuButtonFormat[] = "widgetMainMenu.btnMain%d";
 static const char widgetMainMenuName[] = "widgetMainMenu";
@@ -1402,6 +1523,25 @@ public:
     void SetAvailabilityText(int id);
     int GetSelectedItem() const;
     void Reset();
+#if defined(__APPLE__)
+    void SetItem(int index, int textId, int value, const char* frame, bool owned, int flags);
+    virtual void OnEvent(RenderFX::Event& event);
+    virtual void UpdateLocalization();
+
+private:
+    // The iPad shop has eight items, each with an "owned" mark.
+    struct Item {
+        Item() : textId(-1), value(0), flags(0), owned(false) {}
+        int textId;
+        int value;
+        int flags;
+        bool owned;
+    };
+    Item items[8];
+    int selectedItem;
+    int availabilityTextId;
+};
+#else
     void SetItem(int index, int textId, int value, const char* frame, int flags);
     virtual void OnEvent(RenderFX::Event& event);
     virtual void UpdateLocalization();
@@ -1417,16 +1557,24 @@ private:
     int selectedItem;
     int availabilityTextId;
 };
+#endif
 }
 
 namespace {
 const char shopWidgetName[] WCH_SECTION(".rodata.widget_shop_name") = "widgetShop";
 }
 
+#if defined(__APPLE__)
+Widgets::Shop::Shop()
+    : MenuWidget(shopWidgetName), selectedItem(-1), availabilityTextId(0x1039)
+{
+}
+#else
 Widgets::Shop::Shop()
     : MenuWidget(shopWidgetName), selectedItem(-1), availabilityTextId(0x103b)
 {
 }
+#endif
 
 void Widgets::Shop::SetAvailabilityText(int id)
 {
@@ -1468,6 +1616,22 @@ namespace {
 const char shopItemIconFormat[] WCH_SECTION(".rodata.shop_item_icon_format") = "widgetShop.btnItem%d.icon";
 }
 
+#if defined(__APPLE__)
+void Widgets::Shop::SetItem(int index, int textId, int value, const char* frame, bool owned, int flags)
+{
+    if (static_cast<unsigned int>(index) < 8) {
+        items[index].textId = textId;
+        items[index].value = value;
+        items[index].flags = flags;
+        items[index].owned = owned;
+        if (frame) {
+            char name[64];
+            sprintf(name, shopItemIconFormat, index);
+            renderFX->GotoFrame(name, frame, false);
+        }
+    }
+}
+#else
 void Widgets::Shop::SetItem(int index, int textId, int value, const char* frame, int flags)
 {
     if (static_cast<unsigned int>(index) < 4) {
@@ -1481,6 +1645,7 @@ void Widgets::Shop::SetItem(int index, int textId, int value, const char* frame,
         }
     }
 }
+#endif
 
 namespace {
 const char shopButtonPath[] WCH_SECTION(".rodata.shop_button_path") = "widgetShop.btnItem%d";
@@ -1489,6 +1654,33 @@ const char shopPricePath[] WCH_SECTION(".rodata.shop_price_path") = "widgetShop.
 const char shopAvailabilityPath[] WCH_SECTION(".rodata.shop_availability_path") = "widgetShop.btnItem%d.txtAvailability";
 }
 
+#if defined(__APPLE__)
+static const char shopOwnedPath[] = "widgetShop.btnItem%d.owned";
+
+void Widgets::Shop::UpdateLocalization()
+{
+    char name[256];
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    for (int i = 0; i < 8; ++i) {
+        Item& item = items[i];
+        sprintf(name, shopButtonPath, i);
+        renderFX->SetVisible(name, item.flags & 4);
+        if (item.flags & 4) {
+            sprintf(name, shopButtonPath, i);
+            renderFX->SetEnabled(name, item.flags & 1);
+            sprintf(name, shopNamePath, i);
+            renderFX->SetText(name, item.textId == -1 ? localStartupEmptyText : _ZNK13StringManager9getStringEi(strings, item.textId), true);
+            sprintf(name, shopPricePath, i);
+            renderFX->SetText(name, strings->formatAmount(item.value, true, true), true);
+            sprintf(name, shopAvailabilityPath, i);
+            renderFX->SetText(name, availabilityTextId == -1 || (item.flags & 2)
+                ? localStartupEmptyText : _ZNK13StringManager9getStringEi(strings, availabilityTextId), true);
+            sprintf(name, shopOwnedPath, i);
+            renderFX->SetVisible(name, item.owned);
+        }
+    }
+}
+#else
 void Widgets::Shop::UpdateLocalization()
 {
     char name[128];
@@ -1510,6 +1702,7 @@ void Widgets::Shop::UpdateLocalization()
         }
     }
 }
+#endif
 
 namespace Widgets {
 class About : public MenuWidget {
@@ -2985,7 +3178,11 @@ void Widgets::Help::SetIcon(const char* icon)
     _ZN8RenderFX9GotoFrameEPKcS1_b(renderFX, widgetHelpIcon, icon, false);
 }
 
+#if defined(__APPLE__)
+static const char widgetIGMenuGroupButtons[] = "widgetMapMenu.groupBoutons";
+#else
 static const char widgetIGMenuGroupButtons[] = "widgetIGMenu.groupBoutons";
+#endif
 
 void Widgets::IGMenu::GoToFrame(const char* frame)
 {

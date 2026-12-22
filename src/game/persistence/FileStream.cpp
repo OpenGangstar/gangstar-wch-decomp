@@ -13,6 +13,9 @@
 #include "../core/Debug_Log.h"
 
 void operator delete(void*) throw();
+#if defined(__APPLE__)
+extern "C" void* malloc(__SIZE_TYPE__);
+#endif
 
 static const char deleteFormat[] = "./%s";
 static const char readMode[] = "rb";
@@ -157,7 +160,11 @@ void* FileStream::Load(const char* name, int* size)
 {
     FileStream file(name, 1);
     int length = file.Size();
+#if defined(__APPLE__)
+    char* memory = static_cast<char*>(malloc(length));
+#else
     char* memory = new char[length];
+#endif
     file.Read(memory, length);
     file.Close();
     if (size) *size = length;

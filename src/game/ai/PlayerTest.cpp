@@ -94,6 +94,22 @@ void PlayerTest::applyDamage(int amount, LevelObject* source, bool bypassArmor)
     if (damageDisabled)
         return;
 
+#if defined(__APPLE__)
+    if ((flags240 & 0x400u) && vehicle) {
+        vehicle->applyDamage(amount, source, bypassArmor);
+        AchievementManager::s_achievementManager->recordDamage(amount);
+    } else {
+        int& armor = contextValues[contextWord];
+        const int previousArmor = armor;
+        if (previousArmor > 0 && !bypassArmor) {
+            armor = previousArmor - amount;
+            amount -= previousArmor;
+            if (amount < 0)
+                amount = 0;
+        }
+        health -= amount;
+    }
+#else
     if (!(flags240 & 0x400u) || !vehicle) {
         int& armor = contextValues[contextWord];
         const int previousArmor = armor;
@@ -108,6 +124,7 @@ void PlayerTest::applyDamage(int amount, LevelObject* source, bool bypassArmor)
         vehicle->applyDamage(amount, source, bypassArmor);
         AchievementManager::s_achievementManager->recordDamage(amount);
     }
+#endif
 }
 
 void PlayerTest::Stop()
@@ -1148,7 +1165,11 @@ void PlayerTest::debug(irr::video::IVideoDriver* driver)
 void PlayerTest::teleportTo(const LevelObject* destination)
 {
     SavePositionInterface* position=static_cast<SavePositionInterface*>(this);
+#if defined(__APPLE__)
+    if (position->isInVehicle()) {
+#else
     if ((flags240&0x400u) && position->getVehicle()) {
+#endif
         stopDriving(playertest::PlayerCarState::MovingOut,true);
         if (static_cast<SavePrimaryInterface*>(this)->getVehicle())
             static_cast<SavePrimaryInterface*>(this)->getVehicle()->Stop();
@@ -1328,11 +1349,17 @@ bool PlayerTest::attack(bool pressed)
 {
     float speed = pressed ? 2.0f : 1.0f;
     Weapon* weapon = Application::GetInstance()->GetWeaponManager()->getCurrentWeapon();
-    if (weapon->getWeaponType() == 8 || weapon->getWeaponType() == 9) {
+#if defined(__APPLE__)
+    // iPad 1.0.0 numbers the camera weapon 10.
+    const int photoWeaponType = 10;
+#else
+    const int photoWeaponType = 9;
+#endif
+    if (weapon->getWeaponType() == 8 || weapon->getWeaponType() == photoWeaponType) {
         if (weapon->isReady(false) && CameraManager::getInstance()->getMode() == 4) {
             if (weapon->getWeaponType() == 8)
                 return snipe(weapon);
-            if (weapon->getWeaponType() == 9)
+            if (weapon->getWeaponType() == photoWeaponType)
                 return photo(weapon);
         }
         return false;
@@ -1347,7 +1374,11 @@ bool PlayerTest::attack(bool pressed)
         return false;
     }
     if (target && (LevelObject::s_type[target->getObjectType()] == 5 || LevelObject::s_type[target->getObjectType()] == 8)
+#if defined(__APPLE__)
+        && static_cast<Character*>(target)->isDown()
+#else
         && _ZN9Character6isDownEv(static_cast<Character*>(target))
+#endif
         && isTargetInRange(weapon->getRange() * 2, weapon->getCone()))
         return kick();
     if (pressed)
@@ -1966,7 +1997,11 @@ void PlayerTest::setAnim(int animation, bool loop, bool force, bool mirror, floa
 {
     Character* character = this;
     if (character->setAnimation(animation, speed, loop, force, mirror) && unknown168Pointer) {
+#if defined(__APPLE__)
+        const irr::core::vector3d<float>& rootPosition = static_cast<irr::scene::ISceneNode*>(unknown168Pointer)->getPosition();
+#else
         const irr::core::vector3d<float> rootPosition = static_cast<irr::scene::ISceneNode*>(unknown168Pointer)->getPosition();
+#endif
         const float x = rootPosition.X;
         const float y = rootPosition.Y;
         unknown68 = x;
