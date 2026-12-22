@@ -20,7 +20,13 @@ public:
     static SoundManager* s_soundManager;
     void clear();
     void toggleSound();
+#if defined(__APPLE__)
+    // Darwin calls a weak declaration through a pointer; the iPad calls
+    // getInstance directly.
+    static SoundManager* getInstance();
+#else
     static SoundManager* getInstance() __attribute__((weak));
+#endif
     int playEx(int id, const irr::core::vector3d<float>* position, bool flag,
                 float value1, int value2, bool flag2, float value3, void (*callback)());
     void init();
@@ -100,6 +106,11 @@ public:
         CSoundData* data;
     };
 
+#if defined(__APPLE__)
+    // iPad layout (SoundManager::SoundManager at 0x73474): one more word at
+    // 0x4, at 0x34 and at 0x48, and one at the end (0xa0).
+    int ipadUnknown4;
+#endif
     unsigned char unknown4[8];
     CMSWavPool* wavPool;
     unsigned char unknown16[8];
@@ -108,10 +119,16 @@ public:
     CSound*** soundSlots;
     CSound* lowFpsSound;
     CSoundData* lowFpsData;
+#if defined(__APPLE__)
+    int ipadUnknown52;
+#endif
     int radioTrack;
     int radioStation;
     unsigned int flags;
     float unknown60;
+#if defined(__APPLE__)
+    int ipadUnknown72;
+#endif
     int frequencyCount;
     int frequenciesRemaining;
     int* trackFrequencies;
@@ -127,6 +144,9 @@ public:
     bool unknown140;
     unsigned char unknown141[3];
     unsigned int unknown144;
+#if defined(__APPLE__)
+    float ipadUnknown160;
+#endif
 };
 
 #endif

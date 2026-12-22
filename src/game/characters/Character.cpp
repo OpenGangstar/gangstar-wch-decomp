@@ -249,12 +249,15 @@ bool Character::isCurrentAnimation(int id)
     return currentAnimation == id;
 }
 
+#if !defined(__APPLE__)
+// The iPad defines isDown inline in Character.h.
 bool __attribute__((weak)) Character::isDown()
 {
     if (isCurrentAnimation(-1))
         return true;
     return isCurrentAnimation(162);
 }
+#endif
 
 bool __attribute__((weak)) Character::isDying()
 {
@@ -605,6 +608,40 @@ void Character::setNextAnimation(const char* name, int speed, bool a, bool b, bo
     }
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: weapon type 9 reloads like type 7.
+void Character::setReloadWeaponAnimation(int type)
+{
+    switch (type) {
+    case 1:
+        if (s_type[getObjectType()] == 5 && static_cast<NPC*>(this)->category428 == 3)
+            setAnimation(56, 1.0f, true, false, false);
+        else
+            setAnimation(51, 1.0f, true, false, false);
+        break;
+    case 2:
+    case 6:
+        setAnimation(60, 1.0f, true, false, false);
+        break;
+    case 4:
+        setAnimation(75, 1.0f, true, false, false);
+        break;
+    case 3:
+        setAnimation(76, 1.0f, true, false, false);
+        break;
+    case 5:
+        setAnimation(51, 1.0f, true, false, false);
+        break;
+    case 7:
+    case 9:
+        setAnimation(67, 1.0f, true, false, false);
+        break;
+    case 8:
+        setAnimation(68, 1.0f, true, false, false);
+        break;
+    }
+}
+#else
 void Character::setReloadWeaponAnimation(int type)
 {
     switch (type) {
@@ -638,6 +675,7 @@ void Character::setReloadWeaponAnimation(int type)
         break;
     }
 }
+#endif
 
 void Character::checkForWeaponReload()
 {
@@ -922,15 +960,22 @@ void Character::goFromCombatToIdle()
     case 59:
         setAnimation(63, 1.0f, false, false, false);
         return;
+#if defined(__APPLE__)
+    case 73:
+        setAnimation(80, 1.0f, false, false, false);
+        return;
+#endif
     case 64:
         if (getWeapon()->getWeaponType() == 7)
             setAnimation(66, 1.0f, false, false, false);
         else
             setAnimation(71, 1.0f, false, false, false);
         return;
+#if !defined(__APPLE__)
     case 73:
         setAnimation(80, 1.0f, false, false, false);
         return;
+#endif
     default:
         setAnimation(getSpecificAnimation(165), 1.0f, false, false, false);
         break;
@@ -1578,7 +1623,11 @@ bool Character::attack()
             && isTargetInRange(getWeapon()->getRange() * 2, getWeapon()->getCone()))
             return kick();
         return punch();
+#if defined(__APPLE__)
+    case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
+#else
     case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8:
+#endif
         return shoot(1.0f, false);
     default: return false;
     }
@@ -1705,10 +1754,19 @@ void Character::die(bool animate)
     if (animate && !isCurrentAnimation(86) && !isCurrentAnimation(162) && !isCurrentAnimation(175)
         && !isCurrentAnimation(24) && !isCurrentAnimation(25) && !isCurrentAnimation(17)
         && !isCurrentAnimation(18) && !isCurrentAnimation(19) && !isCurrentAnimation(20) && !isCurrentAnimation(21)) {
+#if defined(__APPLE__)
+        // The sign-bit form keeps a tst; a masked test becomes ands, whose
+        // zero result the compiler then reuses for the false arguments.
+        if ((int)(movementFlags << 4) < 0)
+            setAnimation(86, 1.0f, false, false, false);
+        else
+            setAnimation(175, 1.0f, false, false, false);
+#else
         if (__builtin_expect(!(movementFlags & 0x08000000u), 0))
             setAnimation(175, 1.0f, false, false, false);
         else
             setAnimation(86, 1.0f, false, false, false);
+#endif
         movementFlags |= 0x2000u;
     } else {
         movementFlags |= 0x4000u;
@@ -2360,6 +2418,47 @@ void Character::punched(int animation, int damage, LevelObject* attacker)
     if (Lock::getInstance()->target == this)
         Lock::getInstance()->billboard->activateAnimation();
 }
+#if defined(__APPLE__)
+// iPad 1.0.0: weapon type 9 idles like types 3 and 4.
+void Character::goToCombatIdle()
+{
+    const unsigned int combatIdleFlag = 0x04000000u;
+    switch (getWeapon()->getWeaponType()) {
+    case 0:
+        movementFlags |= combatIdleFlag;
+        setAnimation(89, 1.0f, true, false, false);
+        break;
+    case 1:
+        movementFlags |= combatIdleFlag;
+        if (s_type[getObjectType()] == 5 &&
+            static_cast<NPC*>(this)->category428 == 3)
+            setAnimation(55, 1.0f, true, false, false);
+        else
+            setAnimation(50, 1.0f, true, false, false);
+        break;
+    case 5:
+        movementFlags |= combatIdleFlag;
+        setAnimation(50, 1.0f, true, false, false);
+        break;
+    case 2:
+    case 6:
+        movementFlags |= combatIdleFlag;
+        setAnimation(59, 1.0f, true, false, false);
+        break;
+    case 7:
+    case 8:
+        movementFlags |= combatIdleFlag;
+        setAnimation(64, 1.0f, true, false, false);
+        break;
+    case 3:
+    case 4:
+    case 9:
+        movementFlags |= combatIdleFlag;
+        setAnimation(73, 1.0f, true, false, false);
+        break;
+    }
+}
+#else
 void Character::goToCombatIdle()
 {
     const unsigned int combatIdleFlag = 0x04000000u;
@@ -2406,7 +2505,47 @@ void Character::goToCombatIdle()
         break;
     }
 }
+#endif
 
+#if defined(__APPLE__)
+// iPad 1.0.0: weapon type 9 readies like types 3 and 4.
+void Character::ready(float speed)
+{
+    if (!isCurrentAnimation(getSpecificAnimation(165))) return;
+    switch (getWeapon()->getWeaponType()) {
+    case 0:
+        setAnimation(143, speed, false, false, false);
+        punchIndex = 0;
+        unknown228 = 0;
+        kickIndex = 5;
+        break;
+    case 1:
+        if (s_type[objectType] == 5 && static_cast<NPC*>(this)->category428 == 3)
+            setAnimation(141, speed, false, false, false);
+        else
+            setAnimation(140, speed, false, false, false);
+        break;
+    case 2:
+    case 6:
+        setAnimation(142, speed, false, false, false);
+        break;
+    case 3:
+    case 4:
+    case 9:
+        setAnimation(146, speed, false, false, false);
+        break;
+    case 7:
+        setAnimation(138, speed, false, false, false);
+        break;
+    case 8:
+        setAnimation(145, speed, false, false, false);
+        break;
+    case 5:
+        setAnimation(140, speed, false, false, false);
+        break;
+    }
+}
+#else
 void Character::ready(float speed)
 {
     if (!isCurrentAnimation(getSpecificAnimation(165))) return;
@@ -2446,6 +2585,7 @@ void Character::ready(float speed)
         break;
     }
 }
+#endif
 
 void Character::initPhysic()
 {

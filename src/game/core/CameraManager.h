@@ -18,8 +18,15 @@ class FPSCamera;
 template<class T>
 class AnimatableType {
 public:
+#if defined(__APPLE__)
+    // The iPad defines both out of line in CameraManager.cpp and calls them
+    // directly (Darwin calls weak or coalesced functions through a pointer).
+    AnimatableType();
+    void Update(float elapsed);
+#else
     AnimatableType() : interpolationMode(0), interpolate(true) {}
     void Update(float elapsed) __attribute__((weak));
+#endif
     void begin(const T& from, T to, float time)
     {
         start = from;
@@ -39,6 +46,10 @@ public:
     bool interpolate;
     float duration;
 };
+
+#if defined(__APPLE__)
+template<> AnimatableType<irr::core::vector3d<float> >::AnimatableType();
+#endif
 
 class CameraManager : public ITouchable {
 public:

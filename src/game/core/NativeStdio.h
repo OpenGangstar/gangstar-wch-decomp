@@ -14,14 +14,14 @@ extern "C" {
     char* strstr(const char* text, const char* needle);
     char* strchr(const char* text, int character);
     int atoi(const char* text);
-    void* memcpy(void* destination, const void* source, unsigned int size);
+    void* memcpy(void* destination, const void* source, __SIZE_TYPE__ size);
     char* strcpy(char* destination, const char* source);
     __SIZE_TYPE__ strlen(const char* text);
     int fseek(NativeFile* file, long offset, int origin);
     long ftell(NativeFile* file);
-    unsigned int fread(void* destination, unsigned int size, unsigned int count, NativeFile* file);
-    unsigned int fwrite(const void* source, unsigned int size, unsigned int count, NativeFile* file);
-    void* memset(void* destination, int value, unsigned int size);
+    __SIZE_TYPE__ fread(void* destination, __SIZE_TYPE__ size, __SIZE_TYPE__ count, NativeFile* file);
+    __SIZE_TYPE__ fwrite(const void* source, __SIZE_TYPE__ size, __SIZE_TYPE__ count, NativeFile* file);
+    void* memset(void* destination, int value, __SIZE_TYPE__ size);
     int remove(const char* name);
 }
 

@@ -38,6 +38,10 @@ public:
     using Stream::Write;
 
 private:
+#if defined(__APPLE__)
+    // iPad only: the byte swap is an out-of-line member (iPad 0x394b8).
+    int Swap32(int value);
+#endif
     Stream* stream;
     bool swapBytes;
 };

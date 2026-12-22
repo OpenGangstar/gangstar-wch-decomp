@@ -92,6 +92,17 @@ void Trail::ModifyLife(float scale)
 
 bool Trail::Init(int pointCount, int mode, int lifetime, float width, float scale)
 {
+#if defined(__APPLE__)
+    trailMode = mode;
+    trailLifetime = lifetime;
+    trailScaleSquared = scale * scale;
+    segmentWidth = width;
+    trailPointCount = pointCount;
+    vertexCount = pointCount * 2;
+    segmentCount = pointCount - 1;
+    triangleCount = segmentCount * 2;
+    indexCount = triangleCount * 3;
+#else
     trailMode = mode;
     trailScaleSquared = scale * scale;
     segmentWidth = width;
@@ -101,6 +112,7 @@ bool Trail::Init(int pointCount, int mode, int lifetime, float width, float scal
     trailPointCount = pointCount;
     triangleCount = segmentCount * 2;
     indexCount = triangleCount * 3;
+#endif
     points = new TrailPoint[pointCount];
     meshSceneNode = 0;
     unknown76 = false;

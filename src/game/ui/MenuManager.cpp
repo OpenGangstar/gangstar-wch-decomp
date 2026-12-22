@@ -36,6 +36,18 @@ public:
     void ClearFocus();
 };
 
+#if defined(__APPLE__)
+// Darwin's <ctype.h> tolower() calls __tolower() for every character.
+extern "C" int __tolower(int character);
+
+char* StrToLower(char* text)
+{
+    const int length = strlen(text);
+    for (int index = 0; index < length; ++index)
+        text[index] = __tolower(text[index]);
+    return text;
+}
+#else
 extern "C" const short* _tolower_tab_;
 
 char* StrToLower(char* text)
@@ -47,6 +59,7 @@ char* StrToLower(char* text)
     }
     return text;
 }
+#endif
 
 extern "C" int feof(NativeFile* file);
 
@@ -62,12 +75,19 @@ int fs_close_func(void* file)
     return fclose(static_cast<NativeFile*>(file)) == -1 ? -1 : 0;
 }
 
+#if defined(__APPLE__)
+int fs_get_eof_func(void* file)
+{
+    return feof(static_cast<NativeFile*>(file)) != 0;
+}
+#else
 int fs_get_eof_func(void* file)
 {
     unsigned int eof = feof(static_cast<NativeFile*>(file));
     // Normalize any nonzero EOF result to one.
     return ((0u - eof) | eof) >> 31;
 }
+#endif
 
 int fs_tell_func(const void* file)
 {
@@ -79,12 +99,23 @@ int fs_seek_to_end_func(void* file)
     return fseek(static_cast<NativeFile*>(file), 0, 2) == -1 ? -1 : 0;
 }
 
+#if defined(__APPLE__)
+// Darwin's clearerr() is a function, not the inline flag clear.
+extern "C" void clearerr(NativeFile* file);
+
+int fs_seek_func(int offset, void* file)
+{
+    clearerr(static_cast<NativeFile*>(file));
+    return fseek(static_cast<NativeFile*>(file), offset, 0) == -1 ? -1 : 0;
+}
+#else
 int fs_seek_func(int offset, void* file)
 {
     NativeFileFlags& state = *static_cast<NativeFileFlags*>(file);
     state.flags &= ~0x60;
     return fseek(static_cast<NativeFile*>(file), offset, 0) == -1 ? -1 : 0;
 }
+#endif
 
 int fs_write_func(const void* source, int length, void* file)
 {
@@ -162,6 +193,33 @@ void MyMenuFX::ClearFocus()
 }
 
 namespace {
+#if defined(__APPLE__)
+// The iPad layout of MenuManager (see MenuManager.h): menuFX first, three more
+// words before unknown64 and 40 more bytes before the widget array.
+struct MenuManagerFocusFields {
+    unsigned char beforeMenuFX[4];
+    MyMenuFX* menuFX;
+    unsigned char beforeInGameMenu[76];
+    int inGameMenu;
+    int tutorialId;
+    int tutorialTextId;
+    unsigned char beforeUnknown192[108];
+    int unknown192;
+    bool widgetVisibility;
+    bool clearingFocus;
+    unsigned char beforeTextSlots[2];
+    int textIds[17];
+    const char* texts[17];
+    unsigned char beforeAsianFont[72];
+    bool asianFont;
+    unsigned char beforeCheatsUnlockAllowed[2];
+    bool cheatsUnlockAllowed;
+    unsigned int consumedCursorCount;
+    unsigned char beforeWidgets[44];
+    MenuWidget** widgets;
+    int widgetCount;
+};
+#else
 struct MenuManagerFocusFields {
     unsigned char beforeInGameMenu[68];
     int inGameMenu;
@@ -184,6 +242,7 @@ struct MenuManagerFocusFields {
     MenuWidget** widgets;
     int widgetCount;
 };
+#endif
 }
 
 extern "C" {
@@ -485,6 +544,18 @@ extern "C" void _ZN11MenuManager3popEb(MenuManager* manager, bool silent)
     }
 }
 
+#if defined(__APPLE__)
+extern "C" void _ZN11MenuManager5popToEPKcbb(
+    MenuManager* manager, const char* name, bool popTarget, bool silent)
+{
+    MenuManagerFocusFields& fields = *reinterpret_cast<MenuManagerFocusFields*>(manager);
+    while (manager->getDepth() > 0
+           && strcmp(fields.menuFX->GetCurrentState()->getName(), name) != 0)
+        _ZN11MenuManager3popEb(manager, silent);
+    if (popTarget)
+        _ZN11MenuManager3popEb(manager, silent);
+}
+#else
 extern "C" void _ZN11MenuManager5popToEPKcbb(
     MenuManager* manager, const char* name, bool popTarget, bool silent)
 {
@@ -499,6 +570,7 @@ extern "C" void _ZN11MenuManager5popToEPKcbb(
         return;
     _ZN11MenuManager3popEb(manager, silent);
 }
+#endif
 
 void MenuManager::popAll(bool silent)
 {
@@ -559,6 +631,24 @@ inline MenuManager::Entry::Entry()
     unknown12 = 0;
 }
 
+#if defined(__APPLE__)
+MenuManager::MenuManager()
+    : menuFX(0), unknown4(0), unknown8(0), unknown12(0), unknown16(0), unknown20(0), unknown24(0),
+      unknown40(0.5f), unknown44(0), unknown48(0), unknown52(0), unknown56(0),
+      mapMode(0), ipadUnknown48(0), ipadUnknown4c(0), unknown64(0.01f), inGameMenu(0),
+      tutorialId(-1), tutorialTextId(-1),
+      repairCost(0), unknown100(1), unknown184(0), unknown192(0),
+      widgetVisibility(false), clearingFocus(false), charAutoLineFeed(17), asianFont(false),
+      animsEnabled(true), cheatsUnlocked(false), cheatsUnlockAllowed(false),
+      consumedCursorCount(0), unknown416(-1), unknown432(false)
+{
+    memset(unknown336, 0, sizeof(unknown336));
+    memset(textIds, -2, sizeof(textIds));
+    memset(texts, 0, sizeof(texts));
+    memset(unknown168, -1, sizeof(unknown168));
+    ipadUnknown1e8 = 0;
+}
+#else
 MenuManager::MenuManager()
     : unknown4(0), unknown8(0), unknown12(0), unknown16(0), unknown20(0), unknown24(0),
       unknown40(0.5f), unknown44(0), unknown48(0), unknown52(0), unknown56(0),
@@ -573,6 +663,7 @@ MenuManager::MenuManager()
     memset(texts, 0, sizeof(texts));
     memset(unknown168, -1, sizeof(unknown168));
 }
+#endif
 
 MenuManager::~MenuManager()
 {

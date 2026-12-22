@@ -9,6 +9,13 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#if defined(__APPLE__)
+// Darwin calls a weak function through a non-lazy pointer, and emits a weak
+// definition as a coalesced symbol called the same way. The iPad calls these
+// functions directly, so its build has none of the Android build's weak
+// attributes: the empty macro leaves __attribute__(()) (no attribute).
+#define weak
+#endif
 #include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"
@@ -453,6 +460,14 @@ void CameraManager::processTouchRelease()
     }
     used = false;
 }
+
+#if defined(__APPLE__)
+template<>
+AnimatableType<irr::core::vector3d<float> >::AnimatableType()
+    : interpolationMode(0), interpolate(true)
+{
+}
+#endif
 
 CameraManager* CameraManager::getInstance()
 {

@@ -20,8 +20,14 @@
 extern "C" const char* _ZN11FileManager10GetDvdNameEPKc(const char* name) __attribute__((weak));
 
 #include "StreamingSound.h"
+#if defined(__APPLE__)
+// The iPad keeps these in __data: explicitly zero-initialized.
+CSoundBuffers* StreamingSound::s_pBuffersPool = 0;
+CMSWavPool* StreamingSound::s_pMsWavPool = 0;
+#else
 CSoundBuffers* StreamingSound::s_pBuffersPool;
 CMSWavPool* StreamingSound::s_pMsWavPool;
+#endif
 
 void StreamingSound::InitStaticParameters(CSoundBuffers* buffers, CMSWavPool* wavPool)
 {
@@ -90,7 +96,11 @@ void CStreamingPool::ReleaseStreamingSound(StreamingSound* data)
         return;
     data->UnInit();
     int index = -1;
+#if defined(__APPLE__)
+    for (int i = 0; i <= lastUsed && index <= -1; ++i)
+#else
     for (int i = 0; i <= lastUsed && index < 0; ++i)
+#endif
         if (slots[i] == data)
             index = i;
     if (index < 0)
@@ -190,7 +200,12 @@ StreamingSound::StreamingSound(CSoundData* soundData, int decodeRate)
     : CSound(soundData), decoder(0), bufferSize(0), bufferIndex(0), flags(0),
       streamState(0), localBufferCount(decodeRate)
 {
+#if defined(__APPLE__)
+    const char* fileName = FileManager::s_mgr->_GetName(data->sampleRate);
+    const char* name = FileManager::s_mgr->_GetDvdName(FileManager::s_mgr->_GetId(fileName));
+#else
     const char* name = _ZN11FileManager10GetDvdNameEPKc(FileManager::s_mgr->_GetName(data->sampleRate));
+#endif
     if (soundData->format & 0x20000)
         decoder = new CSoundDecoderADPCM(name);
     else if (soundData->format & 0x40000)
@@ -212,7 +227,12 @@ void StreamingSound::Init(CSoundData* soundData)
     decoder = 0;
     flags = 0;
     streamState = 0;
+#if defined(__APPLE__)
+    const char* fileName = FileManager::s_mgr->_GetName(data->sampleRate);
+    const char* name = FileManager::s_mgr->_GetDvdName(FileManager::s_mgr->_GetId(fileName));
+#else
     const char* name = _ZN11FileManager10GetDvdNameEPKc(FileManager::s_mgr->_GetName(data->sampleRate));
+#endif
     if (soundData->format & 0x20000)
         decoder = new CSoundDecoderADPCM(name);
     else if (soundData->format & 0x40000)

@@ -35,8 +35,11 @@ extern "C" void _ZN9Character16onRocketLaunchedEv(SavePositionInterface* owner);
 // getter without emitting an unrelated copy of its factory implementation.
 extern "C" irr::collada::CColladaFactory* _ZN12CGameFactory11getInstanceEv() __attribute__((weak));
 
+#if !defined(__APPLE__)
+// Android layouts; the iPad's differ (docs/IPAD.md) and its bytes check them.
 typedef char RocketExtent[sizeof(Rocket) == 120 ? 1 : -1];
 typedef char RocketPhysicExtent[sizeof(PhysicAttributes) == 120 ? 1 : -1];
+#endif
 
 static const char rocketAttachmentUid[] WCH_SECTION(".rodata.rocket_attach_uid") = "rocket_dummy_gun-node";
 

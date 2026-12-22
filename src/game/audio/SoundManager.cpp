@@ -9,6 +9,13 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#if defined(__APPLE__)
+// Darwin calls a weak function through a non-lazy pointer, and emits a weak
+// definition as a coalesced symbol called the same way. The iPad calls these
+// functions directly, so its build has none of the Android build's weak
+// attributes: the empty macro leaves __attribute__(()) (no attribute).
+#define weak
+#endif
 #include "../core/Sections.h"
 #include "SoundManager.h"
 #include "CSound.h"
@@ -21,7 +28,11 @@
 #include "../core/LocalSdkStartupStorage.h"
 #include "../core/LocalStartupText.h"
 
+#if defined(__APPLE__)
+SoundManager* SoundManager::s_soundManager = 0;
+#else
 SoundManager* SoundManager::s_soundManager;
+#endif
 
 SoundManager* SoundManager::getInstance()
 {
@@ -122,11 +133,26 @@ bool SoundManager::isLowFpsMusicPlaying() const
     return false;
 }
 
+#if defined(__APPLE__)
+// The iPad drives its own CSound objects instead of the Android native layer.
+void SoundManager::setVolume(int id, int channel, float volume)
+{
+    if (flags & 2) {
+        int soundId = _getSoundId(id);
+        if (channel <= -1)
+            return;
+        CSound* sound = soundSlots[soundId][channel];
+        if (sound)
+            sound->SetVolume(volume);
+    }
+}
+#else
 void SoundManager::setVolume(int id, int, float volume)
 {
     if (flags & 2)
         nativeSetVolumeBig(id, volume);
 }
+#endif
 
 void SoundManager::stopAllMusic()
 {
@@ -647,7 +673,12 @@ static void __tcf_2()
 }
 }
 
+#if defined(__APPLE__)
+// Darwin's size_t is unsigned long: only this prototype is the builtin.
+extern "C" void* memset(void*, int, __SIZE_TYPE__);
+#else
 extern "C" void* memset(void*, int, unsigned int);
+#endif
 #include "SoundBuffersPool.h"
 #include "CSoundDecoderPCM.h"
 #include "CSoundDecoderMSADPCM.h"
@@ -662,6 +693,49 @@ static const char musicSoundPrefix[] WCH_SECTION(".rodata.musicSoundPrefix")="m_
 static const char swavSuffix[] WCH_SECTION(".rodata.swavSuffix")="_swav";
 static const char wavSuffix[] WCH_SECTION(".rodata.wavSuffix")="_wav";
 
+#if defined(__APPLE__)
+SoundManager::SoundManager()
+    : lowFpsSound(0),lowFpsData(0),radioTrack(-1),radioStation(0),flags(0),unknown60(0.0f),ipadUnknown72(0),
+      frequencyCount(s_playFreqs[0]+s_playFreqs[1]+s_playFreqs[2]),frequenciesRemaining(frequencyCount),
+      trackFrequencies(new int[frequencyCount]),previousJingle(false),sfxVolume(1.0f),
+      playbackVolume(0.8f),effectsPlaybackVolume(0.8f),soundCount(0),resourceIdBase(-1),
+      unknown140(false),ipadUnknown160(0)
+{
+    unknown141[0]=false;
+    unknown144=0;
+    _resetFrequencies();
+    soundCount=FileManager::s_mgr->_GetResIdsFromDvdFolder(localStartupEmptyText,0,0);
+    int ids[512];
+    FileManager::s_mgr->_GetResIdsFromDvdFolder(localStartupEmptyText,ids,512);
+    resourceIdBase=ids[0];
+    soundSlots=new CSound**[soundCount];
+    for(int i=0;i<soundCount;++i) {
+        soundSlots[i]=new CSound*[4];
+        CSound** channels=soundSlots[i];
+        memset(channels,0,4*sizeof(CSound*));
+    }
+    soundEntries=new SoundEntry[soundCount];
+    for(int i=0;i<soundCount;++i) {
+        const char* name=FileManager::s_mgr->_GetName(ids[i]);
+        if(!strncmp(name,memorySoundPrefix,4))soundEntries[i].type=0x300001;
+        else if(!strncmp(name,musicSoundPrefix,2))soundEntries[i].type=0x400002;
+        else soundEntries[i].type=2;
+        const char* suffix=strrchr(name,'_');
+        if(!strcmp(suffix,swavSuffix))soundEntries[i].type|=0x20000;
+        else if(!strcmp(suffix,wavSuffix))soundEntries[i].type|=0x40000;
+    }
+    *reinterpret_cast<CSoundBuffers**>(&unknown28[0])=new CSoundBuffers(150,1,32656);
+    soundDataPool=new CSoundDataPool(30,1);
+    *reinterpret_cast<CStaticSoundsPool**>(&unknown4[4])=new CStaticSoundsPool(30,1);
+    wavPool=new CMSWavPool(30,1);
+    StreamingSound::InitStaticParameters(*reinterpret_cast<CSoundBuffers**>(&unknown28[0]),wavPool);
+    *reinterpret_cast<CStreamingPool**>(&unknown4[0])=new CStreamingPool(30,1);
+    *reinterpret_cast<CPcmPool**>(&unknown16[0])=new CPcmPool(30,1);
+    *reinterpret_cast<CMSAdpcmPool**>(&unknown16[4])=new CMSAdpcmPool(30,1);
+    CSoundDecoderMSWAV::InitStaticParameters(*reinterpret_cast<CPcmPool**>(&unknown16[0]),*reinterpret_cast<CMSAdpcmPool**>(&unknown16[4]));
+    *reinterpret_cast<unsigned int*>(&unknown28[4])=0;
+}
+#else
 SoundManager::SoundManager()
     : lowFpsSound(0),lowFpsData(0),radioTrack(-1),radioStation(0),flags(0),unknown60(0.0f),
       frequencyCount(s_playFreqs[0]+s_playFreqs[1]+s_playFreqs[2]),frequenciesRemaining(frequencyCount),
@@ -703,6 +777,7 @@ SoundManager::SoundManager()
     CSoundDecoderMSWAV::InitStaticParameters(*reinterpret_cast<CPcmPool**>(&unknown16[0]),*reinterpret_cast<CMSAdpcmPool**>(&unknown16[4]));
     *reinterpret_cast<unsigned int*>(&unknown28[4])=0;
 }
+#endif
 
 #include "StaticSound.h"
 extern "C" bool nativeIsMediaPlaying(int);

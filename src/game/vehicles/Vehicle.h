@@ -249,6 +249,11 @@ private:
     int defaultRadioStation;
     const Path* pathToFollow;
     int currentWaypoint;
+#if defined(__APPLE__)
+    // The iPad has one more word here: entryAnimationScale is at 0x14c
+    // (Vehicle::Load), doorAnimationScale at 0x150 and leftDoor at 0x154.
+    int ipadUnknown148;
+#endif
     float entryAnimationScale;
     float doorAnimationScale;
     irr::scene::ISceneNode* leftDoor;

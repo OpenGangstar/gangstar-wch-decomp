@@ -88,6 +88,11 @@ public:
     VirtualButton* component100;
     ToggleButton* radioToggle;
     Radio* radio;
+#if defined(__APPLE__)
+    // iPad only: a 0x90-byte HUD element the constructor creates after the
+    // radio (constructor at iPad 0x87ccc); its class is not identified yet.
+    HudElement* ipadComponent112;
+#endif
     HudElement* component112;
     Background* component116;
     VirtualButton* component120;

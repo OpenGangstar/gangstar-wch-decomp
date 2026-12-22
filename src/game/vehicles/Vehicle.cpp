@@ -8,6 +8,13 @@
  * functions of Vehicle.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// Darwin calls a weak function through a non-lazy pointer, and emits a weak
+// definition as a coalesced symbol called the same way. The iPad calls these
+// functions directly, so its build has none of the Android build's weak
+// attributes: the empty macro leaves __attribute__(()) (no attribute).
+#define weak
+#endif
 #include "../core/Sections.h"
 #include "../characters/PhysicInfo.h"
 #include "../core/Randomizer.h"
@@ -1643,6 +1650,18 @@ void __attribute__((weak)) Vehicle::playSiren()
         flags344 |= 1u << 27;
 }
 
+#if defined(__APPLE__)
+// The iPad's stopSiren is an ordinary definition (called directly), and its
+// siren sound id is 242.
+void Vehicle::stopSiren()
+{
+    const unsigned int sirenPlaying = 1u << 27;
+    if (flags344 & sirenPlaying) {
+        SoundManager::getInstance()->stop(242, sirenChannel, 1000);
+        flags344 &= ~sirenPlaying;
+    }
+}
+#else
 void __attribute__((weak)) Vehicle::stopSiren()
 {
     const unsigned int sirenPlaying = 1u << 27;
@@ -1651,6 +1670,7 @@ void __attribute__((weak)) Vehicle::stopSiren()
         flags344 &= ~sirenPlaying;
     }
 }
+#endif
 
 
 
@@ -2315,6 +2335,106 @@ irr::scene::ISceneNode* Vehicle::grabSceneNode(int, void***)
     return result;
 }
 
+#if defined(__APPLE__)
+// The iPad's engine sound ids differ, and it sizes the id arrays from the
+// stored counts (retail 0x3f728).
+void Vehicle::InitV8Z06Sounds()
+{
+    CarSoundSettings* settings = new CarSoundSettings;
+    settings->initialLoad = 0;
+    previousSoundLoad = 0;
+    soundMinimumRpm = 1000;
+    soundMaximumRpm = 5000;
+    soundRpmRange = soundMaximumRpm - soundMinimumRpm;
+    settings->maximumRpm = soundMaximumRpm;
+    previousSoundRpm = (settings->initialRpm = soundMinimumRpm);
+    settings->unknownGear16 = static_cast<unsigned int>(-1);
+    settings->unknownGear20 = 1;
+    settings->initialGear = gear;
+    previousSoundGear = static_cast<float>(gear);
+    settings->filterRpm = true;
+    settings->filterFrequency = 0.1f;
+
+    settings->onEngineCount = 7;
+    settings->onEngineGain = 100.0f;
+    settings->onEngineIds = new int[settings->onEngineCount];
+    settings->onEngineIds[0] = 194;
+    settings->onEngineIds[1] = 206;
+    settings->onEngineIds[2] = 199;
+    settings->onEngineIds[3] = 204;
+    settings->onEngineIds[4] = 195;
+    settings->onEngineIds[5] = 205;
+    settings->onEngineIds[6] = 196;
+    settings->onEngineReferenceRpm = new int[settings->onEngineCount];
+    settings->onEngineReferenceRpm[0] = 1500;
+    settings->onEngineReferenceRpm[1] = 2314;
+    settings->onEngineReferenceRpm[2] = 3360;
+    settings->onEngineReferenceRpm[3] = 5168;
+    settings->onEngineReferenceRpm[4] = 5868;
+    settings->onEngineReferenceRpm[5] = 6208;
+    settings->onEngineReferenceRpm[6] = 6210;
+    settings->onEngineLowerRpm = new int[settings->onEngineCount];
+    settings->onEngineLowerRpm[0] = 0;
+    settings->onEngineLowerRpm[1] = 1686;
+    settings->onEngineLowerRpm[2] = 2684;
+    settings->onEngineLowerRpm[3] = 3701;
+    settings->onEngineLowerRpm[4] = 4845;
+    settings->onEngineLowerRpm[5] = 5770;
+    settings->onEngineLowerRpm[6] = 7000;
+    settings->onEngineUpperRpm = new int[settings->onEngineCount];
+    settings->onEngineUpperRpm[0] = 2264;
+    settings->onEngineUpperRpm[1] = 3263;
+    settings->onEngineUpperRpm[2] = 4321;
+    settings->onEngineUpperRpm[3] = 5248;
+    settings->onEngineUpperRpm[4] = 6233;
+    settings->onEngineUpperRpm[5] = 7200;
+    settings->onEngineUpperRpm[6] = soundMaximumRpm;
+
+    settings->offEngineCount = 7;
+    settings->offEngineGain = 100.0f;
+    settings->offEngineIds = new int[settings->offEngineCount];
+    settings->offEngineIds[0] = 198;
+    settings->offEngineIds[1] = 197;
+    settings->offEngineIds[2] = 200;
+    settings->offEngineIds[3] = 203;
+    settings->offEngineIds[4] = 209;
+    settings->offEngineIds[5] = 207;
+    settings->offEngineIds[6] = 196;
+    settings->offEngineReferenceRpm = new int[settings->offEngineCount];
+    settings->offEngineReferenceRpm[0] = 780;
+    settings->offEngineReferenceRpm[1] = 3000;
+    settings->offEngineReferenceRpm[2] = 3876;
+    settings->offEngineReferenceRpm[3] = 4644;
+    settings->offEngineReferenceRpm[4] = 5376;
+    settings->offEngineReferenceRpm[5] = 6024;
+    settings->offEngineReferenceRpm[6] = 6210;
+    settings->offEngineLowerRpm = new int[settings->offEngineCount];
+    settings->offEngineLowerRpm[0] = 0;
+    settings->offEngineLowerRpm[1] = 1266;
+    settings->offEngineLowerRpm[2] = 2471;
+    settings->offEngineLowerRpm[3] = 3627;
+    settings->offEngineLowerRpm[4] = 4575;
+    settings->offEngineLowerRpm[5] = 5541;
+    settings->offEngineLowerRpm[6] = 6795;
+    settings->offEngineUpperRpm = new int[settings->offEngineCount];
+    settings->offEngineUpperRpm[0] = 1759;
+    settings->offEngineUpperRpm[1] = 3119;
+    settings->offEngineUpperRpm[2] = 4031;
+    settings->offEngineUpperRpm[3] = 4991;
+    settings->offEngineUpperRpm[4] = 6073;
+    settings->offEngineUpperRpm[5] = 7095;
+    settings->offEngineUpperRpm[6] = soundMaximumRpm;
+
+    settings->rumbleEnabled = false;
+    settings->startupEnabled = true;
+    settings->startupSound = 202;
+    settings->startupGain = 100.0f;
+    settings->clutchEnabled = false;
+    settings->turboEnabled = false;
+    carSounds->Init(settings);
+    delete settings;
+}
+#else
 void Vehicle::InitV8Z06Sounds()
 {
     CarSoundSettings* settings = new CarSoundSettings;
@@ -2411,7 +2531,99 @@ void Vehicle::InitV8Z06Sounds()
     carSounds->Init(settings);
     delete settings;
 }
+#endif
 
+#if defined(__APPLE__)
+// The iPad sizes the id arrays from the stored counts (retail 0x3fb08).
+void Vehicle::InitV6TurboSounds()
+{
+    CarSoundSettings* settings = new CarSoundSettings;
+    settings->initialLoad = 0;
+    previousSoundLoad = 0;
+    soundMinimumRpm = 1000;
+    soundMaximumRpm = 5000;
+    soundRpmRange = soundMaximumRpm - soundMinimumRpm;
+    settings->maximumRpm = soundMaximumRpm;
+    previousSoundRpm = (settings->initialRpm = soundMinimumRpm);
+    settings->unknownGear16 = static_cast<unsigned int>(-1);
+    settings->unknownGear20 = 1;
+    settings->initialGear = gear;
+    previousSoundGear = static_cast<float>(gear);
+    settings->filterRpm = true;
+    settings->filterFrequency = 0.1f;
+
+    settings->onEngineCount = 6;
+    settings->onEngineGain = 100.0f;
+    settings->onEngineIds = new int[settings->onEngineCount];
+    settings->onEngineIds[0] = 192;
+    settings->onEngineIds[1] = 185;
+    settings->onEngineIds[2] = 193;
+    settings->onEngineIds[3] = 184;
+    settings->onEngineIds[4] = 189;
+    settings->onEngineIds[5] = 182;
+    settings->onEngineReferenceRpm = new int[settings->onEngineCount];
+    settings->onEngineReferenceRpm[0] = 2000;
+    settings->onEngineReferenceRpm[1] = 3000;
+    settings->onEngineReferenceRpm[2] = 3944;
+    settings->onEngineReferenceRpm[3] = 5000;
+    settings->onEngineReferenceRpm[4] = 6500;
+    settings->onEngineReferenceRpm[5] = 6580;
+    settings->onEngineLowerRpm = new int[settings->onEngineCount];
+    settings->onEngineLowerRpm[0] = 0;
+    settings->onEngineLowerRpm[1] = 2060;
+    settings->onEngineLowerRpm[2] = 3132;
+    settings->onEngineLowerRpm[3] = 4311;
+    settings->onEngineLowerRpm[4] = 5775;
+    settings->onEngineLowerRpm[5] = 7153;
+    settings->onEngineUpperRpm = new int[settings->onEngineCount];
+    settings->onEngineUpperRpm[0] = 2662;
+    settings->onEngineUpperRpm[1] = 3787;
+    settings->onEngineUpperRpm[2] = 4981;
+    settings->onEngineUpperRpm[3] = 6703;
+    settings->onEngineUpperRpm[4] = 7343;
+    settings->onEngineUpperRpm[5] = soundMaximumRpm;
+
+    settings->offEngineCount = 6;
+    settings->offEngineGain = 100.0f;
+    settings->offEngineIds = new int[settings->offEngineCount];
+    settings->offEngineIds[0] = 190;
+    settings->offEngineIds[1] = 187;
+    settings->offEngineIds[2] = 183;
+    settings->offEngineIds[3] = 191;
+    settings->offEngineIds[4] = 186;
+    settings->offEngineIds[5] = 182;
+    settings->offEngineReferenceRpm = new int[settings->offEngineCount];
+    settings->offEngineReferenceRpm[0] = 800;
+    settings->offEngineReferenceRpm[1] = 1455;
+    settings->offEngineReferenceRpm[2] = 3000;
+    settings->offEngineReferenceRpm[3] = 5000;
+    settings->offEngineReferenceRpm[4] = 6500;
+    settings->offEngineReferenceRpm[5] = 6580;
+    settings->offEngineLowerRpm = new int[settings->offEngineCount];
+    settings->offEngineLowerRpm[0] = 0;
+    settings->offEngineLowerRpm[1] = 852;
+    settings->offEngineLowerRpm[2] = 2000;
+    settings->offEngineLowerRpm[3] = 3400;
+    settings->offEngineLowerRpm[4] = 5363;
+    settings->offEngineLowerRpm[5] = 7026;
+    settings->offEngineUpperRpm = new int[settings->offEngineCount];
+    settings->offEngineUpperRpm[0] = 1600;
+    settings->offEngineUpperRpm[1] = 2600;
+    settings->offEngineUpperRpm[2] = 4400;
+    settings->offEngineUpperRpm[3] = 6172;
+    settings->offEngineUpperRpm[4] = 7276;
+    settings->offEngineUpperRpm[5] = soundMaximumRpm;
+
+    settings->rumbleEnabled = false;
+    settings->startupEnabled = true;
+    settings->startupSound = 188;
+    settings->clutchEnabled = false;
+    settings->turboEnabled = false;
+    settings->startupGain = 100.0f;
+    carSounds->Init(settings);
+    delete settings;
+}
+#else
 void Vehicle::InitV6TurboSounds()
 {
     CarSoundSettings* settings = new CarSoundSettings;
@@ -2500,7 +2712,83 @@ void Vehicle::InitV6TurboSounds()
     carSounds->Init(settings);
     delete settings;
 }
+#endif
 
+#if defined(__APPLE__)
+// The iPad sizes the id arrays from the stored counts.
+void Vehicle::InitV6naSounds()
+{
+    CarSoundSettings* settings = new CarSoundSettings;
+    settings->initialLoad = 0;
+    previousSoundLoad = 0;
+    soundMinimumRpm = 1000;
+    soundMaximumRpm = 5000;
+    soundRpmRange = soundMaximumRpm - soundMinimumRpm;
+    settings->maximumRpm = soundMaximumRpm;
+    previousSoundRpm = (settings->initialRpm = soundMinimumRpm);
+    settings->unknownGear16 = static_cast<unsigned int>(-1);
+    settings->unknownGear20 = 1;
+    settings->initialGear = gear;
+    previousSoundGear = static_cast<float>(gear);
+    settings->filterRpm = true;
+    settings->filterFrequency = 0.1f;
+
+    settings->onEngineCount = 4;
+    settings->onEngineGain = 100.0f;
+    settings->onEngineIds = new int[settings->onEngineCount];
+    settings->onEngineIds[0] = 179;
+    settings->onEngineIds[1] = 178;
+    settings->onEngineIds[2] = 172;
+    settings->onEngineIds[3] = 171;
+    settings->onEngineReferenceRpm = new int[settings->onEngineCount];
+    settings->onEngineReferenceRpm[0] = 1070;
+    settings->onEngineReferenceRpm[1] = 2000;
+    settings->onEngineReferenceRpm[2] = 3000;
+    settings->onEngineReferenceRpm[3] = 4500;
+    settings->onEngineLowerRpm = new int[settings->onEngineCount];
+    settings->onEngineLowerRpm[0] = 0;
+    settings->onEngineLowerRpm[1] = 1566;
+    settings->onEngineLowerRpm[2] = 2777;
+    settings->onEngineLowerRpm[3] = 4080;
+    settings->onEngineUpperRpm = new int[settings->onEngineCount];
+    settings->onEngineUpperRpm[0] = 2226;
+    settings->onEngineUpperRpm[1] = 3352;
+    settings->onEngineUpperRpm[2] = 4813;
+    settings->onEngineUpperRpm[3] = soundMaximumRpm;
+
+    settings->offEngineCount = 4;
+    settings->offEngineGain = 100.0f;
+    settings->offEngineIds = new int[settings->offEngineCount];
+    settings->offEngineIds[0] = 180;
+    settings->offEngineIds[1] = 170;
+    settings->offEngineIds[2] = 181;
+    settings->offEngineIds[3] = 169;
+    settings->offEngineReferenceRpm = new int[settings->offEngineCount];
+    settings->offEngineReferenceRpm[0] = 900;
+    settings->offEngineReferenceRpm[1] = 2400;
+    settings->offEngineReferenceRpm[2] = 3000;
+    settings->offEngineReferenceRpm[3] = 4500;
+    settings->offEngineLowerRpm = new int[settings->offEngineCount];
+    settings->offEngineLowerRpm[0] = 0;
+    settings->offEngineLowerRpm[1] = 1144;
+    settings->offEngineLowerRpm[2] = 2385;
+    settings->offEngineLowerRpm[3] = 3407;
+    settings->offEngineUpperRpm = new int[settings->offEngineCount];
+    settings->offEngineUpperRpm[0] = 1633;
+    settings->offEngineUpperRpm[1] = 2954;
+    settings->offEngineUpperRpm[2] = 4116;
+    settings->offEngineUpperRpm[3] = soundMaximumRpm;
+
+    settings->rumbleEnabled = false;
+    settings->startupEnabled = true;
+    settings->startupSound = 176;
+    settings->clutchEnabled = false;
+    settings->turboEnabled = false;
+    settings->startupGain = 100.0f;
+    carSounds->Init(settings);
+    delete settings;
+}
+#else
 void Vehicle::InitV6naSounds()
 {
     CarSoundSettings* settings = new CarSoundSettings;
@@ -2573,7 +2861,99 @@ void Vehicle::InitV6naSounds()
     carSounds->Init(settings);
     delete settings;
 }
+#endif
 
+#if defined(__APPLE__)
+// The iPad sizes the id arrays from the stored counts.
+void Vehicle::Init4CylNaSounds()
+{
+    CarSoundSettings* settings = new CarSoundSettings;
+    settings->initialLoad = 0;
+    previousSoundLoad = 0;
+    const int minimumRpm = soundMinimumRpm = 1000;
+    soundMaximumRpm = 4000;
+    const int rpmRange = soundRpmRange = soundMaximumRpm - soundMinimumRpm;
+    settings->maximumRpm = soundMaximumRpm;
+    previousSoundRpm = (settings->initialRpm = soundMinimumRpm);
+    settings->unknownGear16 = static_cast<unsigned int>(-1);
+    settings->unknownGear20 = 1;
+    settings->initialGear = gear;
+    previousSoundGear = static_cast<float>(gear);
+    settings->filterRpm = true;
+    settings->filterFrequency = 0.1f;
+
+    settings->onEngineCount = 6;
+    settings->onEngineGain = 100.0f;
+    settings->onEngineIds = new int[settings->onEngineCount];
+    settings->onEngineIds[0] = 158;
+    settings->onEngineIds[1] = 161;
+    settings->onEngineIds[2] = 164;
+    settings->onEngineIds[3] = 162;
+    settings->onEngineIds[4] = 160;
+    settings->onEngineIds[5] = 159;
+    settings->onEngineReferenceRpm = new int[settings->onEngineCount];
+    settings->onEngineReferenceRpm[0] = 2000;
+    settings->onEngineReferenceRpm[1] = rpmRange;
+    settings->onEngineReferenceRpm[2] = 0x1194;
+    settings->onEngineReferenceRpm[3] = 0x1964;
+    settings->onEngineReferenceRpm[4] = 0x1f52;
+    settings->onEngineReferenceRpm[5] = 0x2215;
+    settings->onEngineLowerRpm = new int[settings->onEngineCount];
+    settings->onEngineLowerRpm[0] = 0;
+    settings->onEngineLowerRpm[1] = 0x887;
+    settings->onEngineLowerRpm[2] = 0xd9e;
+    settings->onEngineLowerRpm[3] = 0x1360;
+    settings->onEngineLowerRpm[4] = 0x191c;
+    settings->onEngineLowerRpm[5] = 0x1de9;
+    settings->onEngineUpperRpm = new int[settings->onEngineCount];
+    settings->onEngineUpperRpm[0] = 0xaf3;
+    settings->onEngineUpperRpm[1] = 0x1027;
+    settings->onEngineUpperRpm[2] = 0x1644;
+    settings->onEngineUpperRpm[3] = 0x1b49;
+    settings->onEngineUpperRpm[4] = 0x1e89;
+    settings->onEngineUpperRpm[5] = soundMaximumRpm;
+
+    settings->offEngineCount = 6;
+    settings->offEngineGain = 100.0f;
+    settings->offEngineIds = new int[settings->offEngineCount];
+    settings->offEngineIds[0] = 167;
+    settings->offEngineIds[1] = 165;
+    settings->offEngineIds[2] = 168;
+    settings->offEngineIds[3] = 163;
+    settings->offEngineIds[4] = 157;
+    settings->offEngineIds[5] = 159;
+    settings->offEngineReferenceRpm = new int[settings->offEngineCount];
+    settings->offEngineReferenceRpm[0] = minimumRpm;
+    settings->offEngineReferenceRpm[1] = rpmRange;
+    settings->offEngineReferenceRpm[2] = 0x1194;
+    settings->offEngineReferenceRpm[3] = 0x1964;
+    settings->offEngineReferenceRpm[4] = 8000;
+    settings->offEngineReferenceRpm[5] = 0x2215;
+    settings->offEngineLowerRpm = new int[settings->offEngineCount];
+    settings->offEngineLowerRpm[0] = 0;
+    settings->offEngineLowerRpm[1] = 0x51d;
+    settings->offEngineLowerRpm[2] = 0xb96;
+    settings->offEngineLowerRpm[3] = 0xf07;
+    settings->offEngineLowerRpm[4] = 0x13ff;
+    settings->offEngineLowerRpm[5] = 0x1c99;
+    settings->offEngineUpperRpm = new int[settings->offEngineCount];
+    settings->offEngineUpperRpm[0] = 0x774;
+    settings->offEngineUpperRpm[1] = 0xd80;
+    settings->offEngineUpperRpm[2] = 0x10ad;
+    settings->offEngineUpperRpm[3] = 0x16e3;
+    settings->offEngineUpperRpm[4] = 0x1e4b;
+    settings->offEngineUpperRpm[5] = soundMaximumRpm;
+
+    settings->rumbleEnabled = false;
+    settings->startupEnabled = true;
+    settings->startupSound = 166;
+    settings->clutchEnabled = false;
+    settings->turboEnabled = false;
+    settings->startupGain = 100.0f;
+    carSounds->Init(settings);
+    delete settings;
+}
+#else
 void Vehicle::Init4CylNaSounds()
 {
     CarSoundSettings* settings = new CarSoundSettings;
@@ -2662,6 +3042,7 @@ void Vehicle::Init4CylNaSounds()
     carSounds->Init(settings);
     delete settings;
 }
+#endif
 
 int __attribute__((weak)) Vehicle::getMarkerType()
 {

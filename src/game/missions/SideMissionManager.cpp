@@ -108,6 +108,11 @@ SideMission* SideMissionManager::s_currentMission;
 int SideMissionManager::s_nextMissionTimer;
 
 extern "C" long lrand48();
+#if defined(__APPLE__)
+// The iPad calls the C library's rand(); Android's rand() is lrand48().
+extern "C" int rand();
+#define lrand48 rand
+#endif
 
 void SideMissionManager::setNextMissionTimer()
 {
@@ -182,6 +187,20 @@ void SideMissionManager::initMission()
     Vehicle* vehicle = PlayerTest::GetPlayer()->getVehicle();
     if (!vehicle)
         return;
+#if defined(__APPLE__)
+    // The iPad's taxi metatype is 155.
+    switch (vehicle->GetMetatype()) {
+    case 5:
+        s_currentMission = s_ambulanceSideMission;
+        break;
+    case 39:
+        s_currentMission = s_deliverySideMission;
+        break;
+    case 155:
+        s_currentMission = s_taxiSideMission;
+        break;
+    }
+#else
     switch (vehicle->GetMetatype()) {
     case 153:
         s_currentMission = s_taxiSideMission;
@@ -193,6 +212,7 @@ void SideMissionManager::initMission()
         s_currentMission = s_deliverySideMission;
         break;
     }
+#endif
 }
 
 void SideMissionManager::stop(bool showMessage)

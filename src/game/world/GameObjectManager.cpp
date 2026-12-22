@@ -36,8 +36,20 @@
 
 extern "C" int strncasecmp(const char*, const char*, unsigned int);
 extern "C" long lrand48();
+#if defined(__APPLE__)
+// The iPad calls the C library's rand(); Android's rand() is lrand48().
+extern "C" int rand();
+#define lrand48 rand
+#endif
 
 GameObjectManager* GameObjectManager::s_gom = 0;
+
+// The iPad's metatype table numbers these NPC templates differently.
+#if defined(__APPLE__)
+#define NPC_METATYPE(android, ipad) (ipad)
+#else
+#define NPC_METATYPE(android, ipad) (android)
+#endif
 
 NPC* GameObjectManager::spawnNPC(int metatype, int variant, int chance)
 {
@@ -50,26 +62,26 @@ NPC* GameObjectManager::spawnNPC(int metatype, int variant, int chance)
 
         if (variant == 0) {
             if (chance <= 70) {
-                if (roll < 70) metatype = 107;
-                else if (roll - 70 <= 29) metatype = 166;
+                if (roll < 70) metatype = NPC_METATYPE(107, 109);
+                else if (roll - 70 <= 29) metatype = NPC_METATYPE(166, 168);
             } else {
-                if (roll < 25) metatype = 56;
-                else if (roll - 25 <= 24) metatype = 60;
-                else if (roll - 50 <= 9) metatype = 63;
-                else if (roll - 60 <= 9) metatype = 64;
-                else if (roll - 70 <= 9) metatype = 57;
-                else if (roll - 80 <= 9) metatype = 58;
-                else if (roll - 90 <= 9) metatype = 59;
+                if (roll < 25) metatype = NPC_METATYPE(56, 57);
+                else if (roll - 25 <= 24) metatype = NPC_METATYPE(60, 61);
+                else if (roll - 50 <= 9) metatype = NPC_METATYPE(63, 64);
+                else if (roll - 60 <= 9) metatype = NPC_METATYPE(64, 65);
+                else if (roll - 70 <= 9) metatype = NPC_METATYPE(57, 58);
+                else if (roll - 80 <= 9) metatype = NPC_METATYPE(58, 59);
+                else if (roll - 90 <= 9) metatype = NPC_METATYPE(59, 60);
             }
         } else if (chance <= 70) {
-            if (roll < 50) metatype = 108;
-            else if (roll - 50 <= 24) metatype = 167;
-            else if (roll - 75 <= 24) metatype = 168;
+            if (roll < 50) metatype = NPC_METATYPE(108, 110);
+            else if (roll - 50 <= 24) metatype = NPC_METATYPE(167, 169);
+            else if (roll - 75 <= 24) metatype = NPC_METATYPE(168, 170);
         } else {
-            if (roll < 35) metatype = 54;
-            else if (roll - 35 <= 34) metatype = 55;
-            else if (roll - 70 <= 14) metatype = 95;
-            else if (roll - 85 <= 14) metatype = 96;
+            if (roll < 35) metatype = NPC_METATYPE(54, 55);
+            else if (roll - 35 <= 34) metatype = NPC_METATYPE(55, 56);
+            else if (roll - 70 <= 14) metatype = NPC_METATYPE(95, 97);
+            else if (roll - 85 <= 14) metatype = NPC_METATYPE(96, 98);
         }
     }
     return static_cast<NPC*>(SpawnGameObject(metatype));
@@ -495,8 +507,14 @@ GameObjectManager::GameObjectManager()
     : unknown1032(0), metatypeCount(0), metatypeData(0)
 {
     LoadMetatypes();
+#if defined(__APPLE__)
+    // The iPad counts 18 object types.
+    typeCounts = new int[18];
+    for (int i = 0; i < 18; ++i) typeCounts[i] = 0;
+#else
     typeCounts = new int[17];
     for (int i = 0; i < 17; ++i) typeCounts[i] = 0;
+#endif
 }
 
 void GameObjectManager::Setup() { s_gom = new GameObjectManager; }

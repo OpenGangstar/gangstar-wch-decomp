@@ -115,6 +115,29 @@ static void __tcf_5()
 void CopVehicleController::switchState(gameloft::ai::StateID next)
 {
     VehicleController::switchState(next);
+#if defined(__APPLE__)
+    switch (next) {
+    case 8: {
+        vehicle->flags344 &= ~0x100u;
+        vehicle->flags344 &= ~0x80u;
+        Vehicle* value = vehicle;
+        if (value->aiTarget) {
+            value->unknown776 = value->unknown188;
+            value->flags344 |= 0x1000u;
+        }
+        break;
+    }
+    case 10:
+        vehicle->driveToLocation(static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).GetPosition(), true);
+        break;
+    case 2:
+        vehicle->wait(5);
+        break;
+    case 4:
+        vehicle->freeze();
+        break;
+    }
+#else
     switch (next) {
     case 2:
         vehicle->wait(5);
@@ -136,6 +159,7 @@ void CopVehicleController::switchState(gameloft::ai::StateID next)
         vehicle->driveToLocation(static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).GetPosition(), true);
         break;
     }
+#endif
 }
 
 #include "../characters/Character.h"

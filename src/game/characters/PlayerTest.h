@@ -36,6 +36,10 @@ public:
     virtual Weapon* getWeapon() const;
     virtual void walkToLocation(const irr::core::vector3d<float>& point);
     virtual void runToLocation(const irr::core::vector3d<float>& point);
+#if defined(__APPLE__)
+    // iPad 1.0.0 primary-vtable slot 11 (0x3856c) and its thunk (0x38564).
+    virtual bool isPlayerSlot() { return true; }
+#endif
 
     void stopMoving(bool fast);
     void move(float direction, float magnitude);
@@ -118,7 +122,13 @@ public:
     using Character::unknown260;
     using Character::target;
     using LevelObject::physicAttributes;
+#if defined(__APPLE__)
+    // iPad 1.0.0: four more bytes before unknown308 (constructor 0x34c14
+    // stores unknown308 at 0x150 and cash at 0x1c0).
+    unsigned char unknown300[12];
+#else
     unsigned char unknown300[8];
+#endif
     float unknown308;
     LevelObject* unknown312;
     LevelObject* unknown316;

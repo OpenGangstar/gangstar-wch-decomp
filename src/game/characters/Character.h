@@ -62,7 +62,13 @@ public:
     void closeVehicleDoorFromInside(bool left);
     void setTurnDirection(irr::core::vector3d<float> direction);
     void CheckDestination();
+#if defined(__APPLE__)
+    // iPad 1.0.0: inline (weak copy in PlayerTest's object at 0x38914;
+    // inlined into Character::attack).
+    bool isDown() { return isCurrentAnimation(-1) || isCurrentAnimation(162); }
+#else
     bool isDown();
+#endif
     bool isDying() __attribute__((weak));
     virtual bool isDead();
     virtual int getSpawnType();
@@ -87,6 +93,15 @@ public:
     virtual void setAnimationSpeedMultiplier(int speed);
     virtual void setNextAnimation(const char* name, int speed, bool a, bool b, bool c);
     virtual void setNextAnimation(int id, int speed, bool a, bool b, bool c);
+#if defined(__APPLE__)
+    // iPad 1.0.0: an inline predicate that -Os keeps out of line (weak copy
+    // at 0x2f5f8). The Android build writes the same test at each use.
+    bool isInVehicle() const { return (movementFlags & 0x400u) && getVehicle(); }
+    // iPad 1.0.0: one more virtual precedes setAnimation(int, float, ...).
+    // Character's entry returns 0 (0x54ec4), PlayerTest's returns 1
+    // (0x3856c). The retail name is unknown; this name claims no symbol.
+    virtual bool isPlayerSlot() { return false; }
+#endif
     // Retail slots 40 through 55. The remaining slots are pending.
     virtual bool setAnimation(int id, float speed, bool loop, bool b, bool c);
     virtual bool shoot(float time, bool pressed);

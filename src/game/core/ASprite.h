@@ -93,6 +93,12 @@ private:
     int unknown40;
     int unknown44;
     int unknown48;
+#if defined(__APPLE__)
+    // iPad only: two floats the constructor sets to 1.0 (0x34, 0x38); the
+    // iPad's ASprite is 60 bytes.
+    float ipadUnknown52;
+    float ipadUnknown56;
+#endif
     friend class CHudManager;
 public:
     int GetAFrameTime(int animation, int frame) const;

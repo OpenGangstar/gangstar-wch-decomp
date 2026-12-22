@@ -81,10 +81,17 @@ Checkpoint::~Checkpoint()
 
 Checkpoint::Checkpoint(int type) : Transformation(type)
 {
+#if defined(__APPLE__)
+    radius = 0;
+    unknown88 = -1;
+    unknown96 = false;
+    unknown92 = -1;
+#else
     unknown88 = -1;
     unknown92 = -1;
     radius = 0;
     unknown96 = false;
+#endif
 }
 
 

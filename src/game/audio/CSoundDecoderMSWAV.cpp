@@ -8,6 +8,13 @@
  * functions of CSoundDecoderMSWAV.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// Darwin calls a weak function through a non-lazy pointer, and emits a weak
+// definition as a coalesced symbol called the same way. The iPad calls these
+// functions directly, so its build has none of the Android build's weak
+// attributes: the empty macro leaves __attribute__(()) (no attribute).
+#define weak
+#endif
 #include "../core/Sections.h"
 #include "CSoundDecoderMSWAV.h"
 #include "CSoundDecoderMSADPCM.h"
@@ -30,8 +37,13 @@ CSoundDecoderMSWAV::CSoundDecoderMSWAV()
 {
 }
 
+#if defined(__APPLE__)
+CMSAdpcmPool* CSoundDecoderMSWAV::s_msAdpcmPool = 0;
+CPcmPool* CSoundDecoderMSWAV::s_msPcmPool = 0;
+#else
 CPcmPool* CSoundDecoderMSWAV::s_msPcmPool;
 CMSAdpcmPool* CSoundDecoderMSWAV::s_msAdpcmPool;
+#endif
 
 void CSoundDecoderMSWAV::InitStaticParameters(CPcmPool* pcmPool, CMSAdpcmPool* adpcmPool)
 {
@@ -90,7 +102,11 @@ void CMSWavPool::ReleaseMSWAVDecoder(CSoundDecoderMSWAV* data)
         return;
     data->UnInit();
     int index = -1;
+#if defined(__APPLE__)
+    for (int i = 0; i <= lastUsed && index <= -1; ++i)
+#else
     for (int i = 0; i <= lastUsed && index < 0; ++i)
+#endif
         if (slots[i] == data)
             index = i;
     if (index < 0)
@@ -110,6 +126,18 @@ void CSoundDecoderMSWAV::Init(const char* filename)
     file = fopen(filename, wavReadMode);
     fread(&riff, sizeof(riff), 1, file);
     fread(&format, sizeof(format), 1, file);
+#if defined(__APPLE__)
+    switch (format.tag) {
+    case 17:
+        decoder = s_msAdpcmPool->GetMSADPCMDecoder(reinterpret_cast<__sFILE*>(file), &riff, &format);
+        break;
+    case 1:
+        decoder = s_msPcmPool->GetPCMDecoder(reinterpret_cast<__sFILE*>(file), &riff, &format);
+        break;
+    default:
+        printf(unknownWavFormat, format.tag);
+    }
+#else
     switch (format.tag) {
     case 1:
         decoder = s_msPcmPool->GetPCMDecoder(reinterpret_cast<__sFILE*>(file), &riff, &format);
@@ -120,6 +148,7 @@ void CSoundDecoderMSWAV::Init(const char* filename)
     default:
         printf(unknownWavFormat, format.tag);
     }
+#endif
 }
 
 CSoundDecoderMSWAV* CMSWavPool::GetMSWAVDecoder(const char* filename)
@@ -146,6 +175,18 @@ CSoundDecoderMSWAV::CSoundDecoderMSWAV(const char* filename)
     file = fopen(filename, wavReadMode);
     fread(&riff, sizeof(riff), 1, file);
     fread(&format, sizeof(format), 1, file);
+#if defined(__APPLE__)
+    switch (format.tag) {
+    case 17:
+        decoder = s_msAdpcmPool->GetMSADPCMDecoder(reinterpret_cast<__sFILE*>(file), &riff, &format);
+        break;
+    case 1:
+        decoder = s_msPcmPool->GetPCMDecoder(reinterpret_cast<__sFILE*>(file), &riff, &format);
+        break;
+    default:
+        printf(unknownWavFormat, format.tag);
+    }
+#else
     switch (format.tag) {
     case 1:
         decoder = new CSoundDecoderPCM(reinterpret_cast<__sFILE*>(file), &riff, &format);
@@ -156,6 +197,7 @@ CSoundDecoderMSWAV::CSoundDecoderMSWAV(const char* filename)
     default:
         printf(unknownWavFormat, format.tag);
     }
+#endif
 }
 
 CSoundDecoderMSWAV::~CSoundDecoderMSWAV()

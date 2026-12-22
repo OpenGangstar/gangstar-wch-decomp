@@ -84,6 +84,11 @@ public:
     int taggedCount;
     int unknown100;
     int unknown104;
+#if defined(__APPLE__)
+    // iPad only: two flags the constructor clears (0x6c, 0x6d).
+    bool ipadUnknown108;
+    bool ipadUnknown109;
+#endif
 
     void taggedKilled();
     static void printCommand(const Structs::ScriptCommand& command);

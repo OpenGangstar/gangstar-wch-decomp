@@ -54,7 +54,11 @@ void CStaticSoundsPool::ReleaseStaticSound(StaticSound* data)
         return;
     data->UnInit();
     int index = -1;
+#if defined(__APPLE__)
+    for (int i = 0; i <= lastUsed && index <= -1; ++i)
+#else
     for (int i = 0; i <= lastUsed && index < 0; ++i)
+#endif
         if (slots[i] == data)
             index = i;
     if (index < 0)

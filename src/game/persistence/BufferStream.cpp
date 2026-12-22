@@ -115,6 +115,20 @@ void BufferStream::Open(int flags, int length, void* buffer)
     mode = flags;
     position = 0;
     size = 0;
+#if defined(__APPLE__)
+    if (!buffer) {
+        ownsBuffer = true;
+        data = localBuffer;
+        capacity = 1024;
+        ReserveBuffer(length);
+        size = length;
+    } else {
+        data = static_cast<char*>(buffer);
+        capacity = length;
+        size = length;
+        ownsBuffer = false;
+    }
+#else
     if (buffer) {
         size = length;
         data = static_cast<char*>(buffer);
@@ -127,6 +141,7 @@ void BufferStream::Open(int flags, int length, void* buffer)
         ReserveBuffer(length);
         size = length;
     }
+#endif
     isOpen = true;
 }
 
