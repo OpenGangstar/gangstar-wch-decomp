@@ -128,3 +128,25 @@ void VirtualButton::processTouch(long)
         }
     }
 }
+
+#if defined(__APPLE__)
+void VirtualButton::unknown56820()
+{
+    if (ipadUnknown105) {
+        const float dx = ipadUnknown108, dy = ipadUnknown112;
+        touchRegion.coordinates[0] += dx;
+        touchRegion.coordinates[1] += dy;
+        touchRegion.coordinates[2] += dx;
+        touchRegion.coordinates[3] += dy;
+        ipadUnknown108 = 0.0f;
+        ipadUnknown112 = 0.0f;
+    }
+}
+
+void VirtualButton::unknown564c8()
+{
+    HudElement::unknown564c8();
+    ipadUnknown124 = ipadUnknown132;
+    ipadUnknown128 = ipadUnknown136;
+}
+#endif

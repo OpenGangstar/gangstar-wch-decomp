@@ -252,11 +252,20 @@ irr::scene::ISceneNode* LevelObject::grabSceneNode(int id, void*** parameters)
 void LevelObject::Update(int)
 {
     if (s_nodePoolID[objectType] == 0xff) return;
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x3bf8c): the same tests, the other way round.
+    if (!sceneNode) {
+        if (unknown4 & 2) grabSceneNode(0, 0);
+    } else if (!(unknown4 & 2)) {
+        dropSceneNode();
+    }
+#else
     if (sceneNode) {
         if (!(unknown4 & 2)) dropSceneNode();
     } else if (unknown4 & 2) {
         grabSceneNode(0, 0);
     }
+#endif
 }
 
 void LevelObject::showHighlight(int id)

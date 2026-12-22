@@ -259,12 +259,14 @@ bool __attribute__((weak)) Character::isDown()
 }
 #endif
 
+#if !defined(__APPLE__)
 bool __attribute__((weak)) Character::isDying()
 {
     if (isCurrentAnimation(86))
         return true;
     return isCurrentAnimation(175);
 }
+#endif
 
 bool Character::isAnimationLastFrame(float advance) const
 {
@@ -1207,9 +1209,13 @@ void Character::resetCollisions()
 {
     if (collisionBody) {
         for (b2Shape* shape = collisionBody->shapeList; shape; shape = shape->next) {
+#if defined(__APPLE__)
+            shape->filter = collisionFilter;
+#else
             shape->filter.categoryBits = collisionFilter.categoryBits;
             shape->filter.maskBits = collisionFilter.maskBits;
             shape->filter.groupIndex = collisionFilter.groupIndex;
+#endif
             PhysicAttributes::s_world->Refilter(shape);
         }
     }
@@ -2621,7 +2627,11 @@ void Character::initPhysic()
 
 
 struct CharacterThrowOutView {
+#if defined(__APPLE__)
+    unsigned char unknown0[0xd4];
+#else
     unsigned char unknown0[0xbc];
+#endif
     Vehicle* vehicle;
 };
 

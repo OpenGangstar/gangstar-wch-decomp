@@ -59,6 +59,11 @@ FLAGS = ["-Os", "-marm", "-mcpu=cortex-a8", "-mfloat-abi=softfp", "-mfpu=neon", 
 #: through a non-lazy pointer to its own local stub, which no assembler
 #: accepts (``.indirect_symbol L..$stub``).
 DEFAULT_VISIBILITY = {"menufx.cpp", "AnimatedButton.cpp", "VirtualButton.cpp"}
+#: The iPad's prefix header, included before every unit (an Xcode prefix).
+PREFIX = ROOT / "src" / "game" / "core" / "IPadPrefix.h"
+#: Units that define what the prefix declares inline: they build without its
+#: inline definitions (WCH_MEMORY_UNIT), as their own out-of-line copies.
+PREFIX_DEFINERS = {"Memory.cpp"}
 #: Flags for an experiment (--flags); the committed table always uses FLAGS.
 FLAGS_OVERRIDE: list[str] = []
 #: Translation units that did not build, and why.
@@ -73,6 +78,9 @@ def compile_unit(source: Path, work: Path) -> Path | None:
     flags = FLAGS_OVERRIDE or FLAGS
     if source.name in DEFAULT_VISIBILITY:
         flags = [f for f in flags if f != "-fvisibility=hidden"]
+    flags = [*flags, "-include", str(PREFIX)]
+    if source.name in PREFIX_DEFINERS:
+        flags.append("-DWCH_MEMORY_UNIT")
     run = subprocess.run([str(CC1PLUS), "-quiet", *flags, "-isystem", str(NDK_INCLUDE),
                           str(source), "-o", str(assembly)], capture_output=True, text=True)
     if run.returncode != 0:

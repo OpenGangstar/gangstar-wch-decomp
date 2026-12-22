@@ -139,7 +139,12 @@ void SideMission::stop(bool showMessage)
 
     if (showMessage) {
         static_cast<Message*>(Application::GetInstance()->GetHudManager()->message172)
+#if defined(__APPLE__)
+            // iPad 1.0.0 (0xa504c): the iPad's text table numbers it 0x3055.
+            ->setMessage(0x3055, 3000, static_cast<MenuManager::eText>(9));
+#else
             ->setMessage(0x304e, 3000, static_cast<MenuManager::eText>(9));
+#endif
     }
     ScriptManager::getInstance()->unlockFrozenScripts();
 

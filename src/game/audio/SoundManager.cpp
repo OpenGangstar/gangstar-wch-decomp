@@ -34,12 +34,14 @@ SoundManager* SoundManager::s_soundManager = 0;
 SoundManager* SoundManager::s_soundManager;
 #endif
 
+#if !defined(__APPLE__)
 SoundManager* SoundManager::getInstance()
 {
     if (!s_soundManager)
         s_soundManager = new SoundManager;
     return s_soundManager;
 }
+#endif
 
 void SoundManager::clear()
 {
@@ -180,17 +182,47 @@ void SoundManager::stopLowFpsMusic()
         nativeStopAllSounds();
 }
 
+#if defined(__APPLE__)
+void SoundManager::stop(int id, int channel, int fade)
+{
+    if (flags & 2) {
+        const int index = _getSoundId(id);
+        if (index >= 0 && index < soundCount) {
+            if (channel < 0) {
+                for (int i = 0; i < 4; ++i)
+                    if (soundSlots[index][i])
+                        soundSlots[index][i]->Stop(fade);
+            } else if (soundSlots[index][channel]) {
+                soundSlots[index][channel]->Stop(fade);
+            }
+        }
+    }
+}
+#else
 void SoundManager::stop(int id, int, int)
 {
     if (flags & 2)
         nativeStopSoundBig(id);
 }
+#endif
 
+#if defined(__APPLE__)
+void SoundManager::resume(int id)
+{
+    if (flags & 2) {
+        const int index = _getSoundId(id);
+        for (int i = 0; i < 4; ++i)
+            if (soundSlots[index][i] && soundSlots[index][i]->GetStatus() == 1)
+                soundSlots[index][i]->Resume();
+    }
+}
+#else
 void SoundManager::resume(int id)
 {
     if (flags & 2)
         nativeResumeSoundBig(id);
 }
+#endif
 
 void SoundManager::pause(int id)
 {
@@ -249,6 +281,23 @@ void SoundManager::nextRadioStation()
     }
 }
 
+#if defined(__APPLE__)
+bool SoundManager::isSoundPlaying(int resourceId)
+{
+    if (flags & 2) {
+        int soundId = _getSoundId(resourceId);
+        for (int channel = 0; channel < 4; ++channel) {
+            CSound* sound = soundSlots[soundId][channel];
+            if (sound) {
+                int status = sound->GetStatus();
+                if (status == 0 || status == 1)
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+#else
 bool SoundManager::isSoundPlaying(int resourceId)
 {
     if (flags & 2) {
@@ -261,6 +310,7 @@ bool SoundManager::isSoundPlaying(int resourceId)
     }
     return false;
 }
+#endif
 
 int SoundManager::getNumberOfAllocatedSounds()
 {
@@ -332,6 +382,48 @@ irr::core::vector3d<float> SoundManager::convertVisual3DToSound3D(
     return 0.01f * position;
 }
 
+#if defined(__APPLE__)
+extern "C" int sched_yield();
+extern "C" int _ZN12SoundManager14_getReadySoundEi(SoundManager* self, int id);
+namespace {
+// CSound's flag at 9 and callback at 44 are private; set them through a view.
+struct SoundPlayView {
+    unsigned char unknown0[9];
+    bool unknown9;
+    unsigned char unknown10[34];
+    void (*callback)();
+};
+}
+
+int SoundManager::playEx(int id, const irr::core::vector3d<float>* position, bool loop,
+                          float volume, int fade, bool flag2, float pitch, void (*callback)())
+{
+    while (unknown141[0])
+        sched_yield();
+    if (!(flags & 2))
+        return -1;
+    const int soundId = _getSoundId(id);
+    if ((flags & 256) && (soundEntries[soundId].type & 0x400000))
+        return -1;
+    const int channel = _ZN12SoundManager14_getReadySoundEi(this, soundId);
+    if (channel == -1)
+        return -1;
+    reinterpret_cast<SoundPlayView*>(soundSlots[soundId][channel])->unknown9 = flag2;
+    if (position) {
+        const irr::core::vector3d<float> soundPosition = convertVisual3DToSound3D(*position);
+        soundSlots[soundId][channel]->SetPosition(soundPosition);
+    }
+    soundSlots[soundId][channel]->SetPitch(pitch);
+    reinterpret_cast<SoundPlayView*>(soundSlots[soundId][channel])->callback = callback;
+    float gain;
+    if (soundEntries[soundId].type & 0x400000)
+        gain = volume * playbackVolume;
+    else
+        gain = volume * effectsPlaybackVolume;
+    soundSlots[soundId][channel]->Play(loop, gain, fade);
+    return channel;
+}
+#else
 int SoundManager::playEx(int id, const irr::core::vector3d<float>*, bool loop,
                           float volume, int, bool, float, void (*)())
 {
@@ -345,6 +437,7 @@ int SoundManager::playEx(int id, const irr::core::vector3d<float>*, bool loop,
     }
     return true;
 }
+#endif
 
 void SoundManager::setPitchCallback(int id, int channel, float pitch)
 {
@@ -498,6 +591,25 @@ void SoundManager::allocBuffers()
             soundEntries[id].data = _getSoundData(id);
 }
 
+#if defined(__APPLE__)
+void SoundManager::setSfxVolume(float volume)
+{
+    if (volume < 0.0f)
+        effectsPlaybackVolume = 0.0f;
+    else if (volume > 1.0f)
+        effectsPlaybackVolume = 1.0f;
+    else
+        effectsPlaybackVolume = volume;
+
+    if (flags & 2) {
+        for (int id = 0; id < soundCount; ++id)
+            if (!(soundEntries[id].type & 0x400000))
+                for (int channel = 0; channel < 4; ++channel)
+                    if (soundSlots[id][channel])
+                        soundSlots[id][channel]->SetVolume(effectsPlaybackVolume);
+    }
+}
+#else
 void SoundManager::setSfxVolume(float volume)
 {
     if (volume < 0.0f)
@@ -513,6 +625,7 @@ void SoundManager::setSfxVolume(float volume)
                 nativeSetVolumeBig(id, effectsPlaybackVolume);
     }
 }
+#endif
 
 void SoundManager::setMusicVolume(float volume)
 {
@@ -532,6 +645,26 @@ void SoundManager::setMusicVolume(float volume)
     }
 }
 
+#if defined(__APPLE__)
+// The iPad's restricted sound ids (0x72548).
+bool SoundManager::isRestrictedSfx(int id) const
+{
+    return id == 242 || id == 123 || id == 106 || id == 119 ||
+           id == 111 || id == 103 || id == 167 || id == 159 ||
+           id == 157 || id == 168 || id == 163 || id == 165 ||
+           id == 160 || id == 158 || id == 164 || id == 162 ||
+           id == 161 || id == 166 || id == 181 || id == 173 ||
+           id == 179 || id == 180 || id == 169 || id == 170 ||
+           id == 176 || id == 178 || id == 172 || id == 171 ||
+           id == 177 || id == 175 || id == 190 || id == 182 ||
+           id == 186 || id == 183 || id == 191 || id == 187 ||
+           id == 189 || id == 192 || id == 193 || id == 184 ||
+           id == 185 || id == 188 || id == 198 || id == 208 ||
+           id == 203 || id == 209 || id == 200 || id == 205 ||
+           id == 194 || id == 199 || id == 195 || id == 206 ||
+           id == 202;
+}
+#else
 bool SoundManager::isRestrictedSfx(int id) const
 {
     return id == 241 || id == 123 || id == 106 || id == 119 ||
@@ -549,6 +682,7 @@ bool SoundManager::isRestrictedSfx(int id) const
            id == 194 || id == 198 || id == 195 || id == 206 ||
            id == 202;
 }
+#endif
 
 extern bool bIsInCutscene;
 

@@ -12,7 +12,10 @@
 #include "HitWarning.h"
 #include "../core/ASprite.h"
 #include "../core/Color.h"
+#if !defined(__APPLE__)
+// Android layouts; the iPad's differ (docs/IPAD.md) and its bytes check them.
 typedef char HitWarningExtent[sizeof(HitWarning)==88?1:-1];
+#endif
 void operator delete(void*) throw();
 void HitWarning::update(double elapsed)
 {

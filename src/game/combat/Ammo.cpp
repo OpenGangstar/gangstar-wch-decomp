@@ -65,8 +65,11 @@ void Ammo::draw2d() const
     }
 }
 
+#if !defined(__APPLE__)
+// Android layouts; the iPad's differ (docs/IPAD.md) and its bytes check them.
 typedef char HudElementExtent[sizeof(HudElement)==56?1:-1];
 typedef char AmmoExtent[sizeof(Ammo)==148?1:-1];
+#endif
 Ammo::~Ammo() {}
 Ammo::Ammo(ASprite* sprite, int firstFrame) : HudElement(sprite,firstFrame,false)
 {

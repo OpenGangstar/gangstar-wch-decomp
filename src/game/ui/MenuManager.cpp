@@ -471,7 +471,7 @@ extern "C" bool _ZN11MenuManager22updateWidgetVisibilityEv(MenuManager* manager)
 {
     MenuManagerFocusFields& fields = *reinterpret_cast<MenuManagerFocusFields*>(manager);
     bool allHidden = true;
-    for (int index = 0; index < 32; ++index) {
+    for (int index = 0; index < MENU_WIDGET_SLOTS; ++index) {
         MenuWidget* widget = index < fields.widgetCount ? fields.widgets[index] : 0;
         if (widget->IsVisible()) {
             allHidden = false;
@@ -854,7 +854,7 @@ static void _GLOBAL__I__Z16SwfTextureLoaderPKcii()
 void MenuManager::updateLocalization()
 {
     Application::GetInstance();
-    for (int index = 0; index < 32; ++index) {
+    for (int index = 0; index < MENU_WIDGET_SLOTS; ++index) {
         MenuWidget* widget = getWidgetByIndex(index);
         if (widget->IsVisible())
             widget->UpdateLocalization();

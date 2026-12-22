@@ -191,7 +191,12 @@ public:
     bool PlayAnim(const char* characterName, const char* label, int flags);
     bool GotoFrame(gameswf::character* character, const char* label, bool play);
     void GotoFrame(gameswf::character* character, int frame, bool play);
+#if defined(__APPLE__)
+    // The iPad's named-character overload returns nothing.
+    void GotoFrame(const char* characterName, const char* label, bool play);
+#else
     bool GotoFrame(const char* characterName, const char* label, bool play);
+#endif
     void GotoFrame(const char* characterName, int frame, bool play);
     void SetEnabled(gameswf::character* character, bool enabled);
     void SetEnabled(const char* characterName, bool enabled);

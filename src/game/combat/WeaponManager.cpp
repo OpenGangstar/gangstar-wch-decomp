@@ -127,7 +127,11 @@ void WeaponManager::clean()
 {
     for (int context = 0; context < 2; ++context) {
         if (weapons[context]) {
+#if defined(__APPLE__)
+            for (int id = 0; id < 11; ++id) {
+#else
             for (int id = 0; id < 10; ++id) {
+#endif
                 delete weapons[context][id];
                 weapons[context][id] = 0;
             }
@@ -256,7 +260,7 @@ bool WeaponManager::isWeaponUsable(int type)
 {
     PlayerTest* value = PlayerTest::GetPlayer();
 #if defined(__APPLE__)
-    if (!static_cast<SavePositionInterface*>(value)->isInVehicle())
+    if (!static_cast<SavePositionInterface&>(*value).isInVehicle())
         return true;
     return isWeaponUsableFromVehicle(type);
 #else
@@ -266,12 +270,35 @@ bool WeaponManager::isWeaponUsable(int type)
 #endif
 }
 
+#if defined(__APPLE__)
+#define kNextWeaponCount 11
+#else
+#define kNextWeaponCount 10
+#endif
+
 Weapon* WeaponManager::nextWeapon(int count)
 {
     PlayerTest::eContext context = PlayerTest::GetPlayer()->context;
-    if (static_cast<unsigned int>(limitedTo[context]) < 10) {
+    if (static_cast<unsigned int>(limitedTo[context]) < kNextWeaponCount) {
         unknown28[context] = current[context];
         current[context] = limitedTo[context];
+#if defined(__APPLE__)
+    } else if (unknown28[context] == -1 || !weapons[context][unknown28[context]] ||
+               weapons[context][unknown28[context]]->isLocked() ||
+               !isWeaponUsable(weapons[context][unknown28[context]]->getWeaponType())) {
+        int attempts = 0;
+        while (count > 0 && attempts < kNextWeaponCount) {
+            current[context] = (current[context] + 1) % kNextWeaponCount;
+            if (weapons[context][current[context]] &&
+                !weapons[context][current[context]]->isLocked() &&
+                isWeaponUsable(weapons[context][current[context]]->getWeaponType())) --count;
+            else ++attempts;
+        }
+    } else {
+        current[context] = unknown28[context];
+        unknown28[context] = -1;
+    }
+#else
     } else if (unknown28[context] != -1 && weapons[context][unknown28[context]] &&
                !weapons[context][unknown28[context]]->isLocked() &&
                isWeaponUsable(weapons[context][unknown28[context]]->getWeaponType())) {
@@ -279,14 +306,15 @@ Weapon* WeaponManager::nextWeapon(int count)
         unknown28[context] = -1;
     } else {
         int attempts = 0;
-        while (count > 0 && attempts < 10) {
-            current[context] = (current[context] + 1) % 10;
+        while (count > 0 && attempts < kNextWeaponCount) {
+            current[context] = (current[context] + 1) % kNextWeaponCount;
             if (weapons[context][current[context]] &&
                 !weapons[context][current[context]]->isLocked() &&
                 isWeaponUsable(weapons[context][current[context]]->getWeaponType())) --count;
             else ++attempts;
         }
     }
+#endif
     return weapons[context][current[context]];
 }
 
