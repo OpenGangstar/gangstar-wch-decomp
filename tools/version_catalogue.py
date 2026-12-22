@@ -76,6 +76,7 @@ class Function:
     size: int
     strings: set[bytes] = field(default_factory=set)
     callees: list[int] = field(default_factory=list)
+    stores: int = 0
 
 
 # -- the version's functions (ARM-mode Mach-O) ------------------------------
@@ -144,6 +145,11 @@ def macho_functions(image: MachOFile) -> tuple[dict[int, Function], dict[int, st
         registers: dict[int, int] = {}
         for address in range(start, start + function.size, 4):
             current = word(address)
+            if current >> 28 == 0xE and ((current & 0x0C100000) == 0x04000000      # str/strb
+                                         or (current & 0x0E1000F0) == 0x000000B0  # strh
+                                         or (current & 0x0FD00000) == 0x08800000  # stm ia
+                                         or (current & 0x0FD00000) == 0x09000000):  # stmdb/push
+                function.stores += 1
             target = bl_target(address, current)
             if target in functions:
                 function.callees.append(target)
@@ -200,6 +206,11 @@ def elf_functions(elf: ElfFile, rows: list[dict]) -> dict[int, Function]:
             target = (GOT + struct.unpack_from("<I", data, offset)[0]) & 0xFFFFFFFF
             if lo <= target < hi:
                 add_string(function, elf.read_at(target, 512).split(b"\0")[0])
+        for offset in range(0, len(data) - 1, 2):
+            half = struct.unpack_from("<H", data, offset)[0]
+            if ((half & 0xF800) in (0x6000, 0x7000, 0x8000, 0x9000, 0xC000)
+                    or (half & 0xFE00) in (0x5000, 0x5200, 0x5400) or (half & 0xFE00) == 0xB400):
+                function.stores += 1
         for offset in range(0, len(data) - 3, 2):
             first, second = struct.unpack_from("<2H", data, offset)
             if (first & 0xF800) == 0xF000 and (second & 0xE800) == 0xE800:
@@ -244,9 +255,18 @@ class Pairing:
         return SIZE_RATIO[0] <= ratio <= SIZE_RATIO[1]
 
     def similar(self, mine: int, other: int) -> bool:
-        """Sizes in the ARM/Thumb ratio band the paired functions show."""
-        ratio = self.ours[mine].size / max(1, self.theirs[other].size)
-        return SIMILAR[0] <= ratio <= SIMILAR[1]
+        """Sizes in the ARM/Thumb ratio band, and about as many memory stores.
+
+        Order alone cannot tell a function from its neighbour when one side
+        inlined a function the other kept (the iPad inlines AnimObject's
+        ChangeAnim and Restart), so the shape must agree too.
+        """
+        mine_f, other_f = self.ours[mine], self.theirs[other]
+        ratio = mine_f.size / max(1, other_f.size)
+        if not SIMILAR[0] <= ratio <= SIMILAR[1]:
+            return False
+        slack = max(1, (max(mine_f.stores, other_f.stores) + 3) // 4)
+        return abs(mine_f.stores - other_f.stores) <= slack
 
     def accept(self, proposals: dict[int, set[int]], how: str, check_size: bool = True) -> int:
         """Accept every unambiguous proposal between two unpaired functions."""
@@ -302,7 +322,7 @@ class Pairing:
             if gap == j1 - j0 - 1:
                 for k in range(1, gap + 1):
                     a, b = mine[i0 + k], theirs[j0 + k]
-                    if a not in self.forward and b not in self.backward:
+                    if a not in self.forward and b not in self.backward and self.similar(a, b):
                         proposals[a].add(b)
                 continue
             # Unequal runs: extend from each anchor while the sizes agree.

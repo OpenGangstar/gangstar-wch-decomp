@@ -1,0 +1,22 @@
+--- a/gcc/config/arm/arm.c	2021-10-06 18:16:07.000000000 +1300
++++ b/gcc/config/arm/arm.c	2026-12-22 22:03:47.268820100 +1300
+@@ -24,7 +24,7 @@
+ 
+ /* APPLE LOCAL begin 6902792 Q register clobbers in inline asm */
+ #include <stdlib.h>
+-#include <ctype.h>
++/* <ctype.h> removed: clashes with safe-ctype.h on newlib hosts. */
+ /* APPLE LOCAL end 6902792 Q register clobbers in inline asm */
+ #include "config.h"
+ #include "system.h"
+@@ -23880,8 +23880,8 @@
+     {
+       const char *clobber_name;
+       clobber_name = TREE_STRING_POINTER (TREE_VALUE (tail));
+-      if (tolower (clobber_name[0]) == 'q' && isdigit (clobber_name[1])
+-          && (isdigit (clobber_name[2]) || clobber_name[2] == '\0'))
++      if (TOLOWER (clobber_name[0]) == 'q' && ISDIGIT (clobber_name[1])
++          && (ISDIGIT (clobber_name[2]) || clobber_name[2] == '\0'))
+         {
+           char regname[4] = "dXX";
+           /* found a Q register in the clobber list, so add the D reference
