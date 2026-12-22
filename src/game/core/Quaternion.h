@@ -16,6 +16,10 @@
 #ifndef WCH_CORE_QUATERNION_H
 #define WCH_CORE_QUATERNION_H
 #include "Vector3.h"
+#if defined(__APPLE__)
+#include "Matrix4.h"
+extern "C" float sqrtf(float);
+#endif
 
 namespace irr { namespace core {
 // Observed four-float value and external Euler conversion interface.
@@ -40,7 +44,12 @@ public:
         W = other.W;
         return *this;
     }
+#if defined(__APPLE__)
+    // iPad keeps Irrlicht's matrix assignment weak and out of line (0x30e50).
+    inline quaternion& operator=(const CMatrix4<float>& matrix) __attribute__((noinline));
+#else
     quaternion& operator=(const CMatrix4<float>& matrix) __attribute__((weak));
+#endif
     void toEulerDegree(vector3d<float>& angles) const __attribute__((weak));
     quaternion& normalize() __attribute__((weak));
     quaternion& rotationFromTo(const vector3d<float>& from, const vector3d<float>& to) __attribute__((weak));
@@ -48,7 +57,55 @@ public:
     quaternion& set(float x, float y, float z) __attribute__((weak));
     vector3d<float> operator*(const vector3d<float>& vector) const __attribute__((weak));
     quaternion operator*(const quaternion& other) const __attribute__((weak));
+#if defined(__APPLE__)
+    // iPad keeps Irrlicht's operator*= weak and out of line (0x7bb74).
+    __attribute__((noinline)) quaternion& operator*=(const quaternion& other) { return (*this = other * (*this)); }
+#endif
 };
+#if defined(__APPLE__)
+// Glitch fork's trace-based matrix to quaternion conversion (native expression order).
+inline quaternion& quaternion::operator=(const CMatrix4<float>& m)
+{
+    const float trace = m[0] + m[5] + m[10];
+    if (trace > 0.0f)
+    {
+        const float s = sqrtf(trace + 1.0f);
+        W = s * 0.5f;
+        const float inv = 0.5f / s;
+        X = (m[9] - m[6]) * inv;
+        Y = (m[2] - m[8]) * inv;
+        Z = (m[4] - m[1]) * inv;
+    }
+    else if (m[0] > m[5] && m[0] > m[10])
+    {
+        const float s = sqrtf(m[0] + 1.0f - m[5] - m[10]);
+        X = s * 0.5f;
+        const float inv = 0.5f / s;
+        Y = (m[1] + m[4]) * inv;
+        Z = (m[8] + m[2]) * inv;
+        W = (m[9] - m[6]) * inv;
+    }
+    else if (m[5] > m[10])
+    {
+        const float s = sqrtf(m[5] + 1.0f - m[0] - m[10]);
+        Y = s * 0.5f;
+        const float inv = 0.5f / s;
+        X = (m[1] + m[4]) * inv;
+        Z = (m[6] + m[9]) * inv;
+        W = (m[2] - m[8]) * inv;
+    }
+    else
+    {
+        const float s = sqrtf(m[10] + 1.0f - m[0] - m[5]);
+        Z = s * 0.5f;
+        const float inv = 0.5f / s;
+        X = (m[2] + m[8]) * inv;
+        Y = (m[6] + m[9]) * inv;
+        W = (m[4] - m[1]) * inv;
+    }
+    return normalize();
+}
+#endif
 } }
 
 #endif

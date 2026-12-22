@@ -1027,7 +1027,12 @@ class Vehicle;
 class NPC;
 class MissionConditionStayBetween : public IMissionCondition, public IEventReceiver {
 public:
+#if defined(__APPLE__)
+    // iPad: a second object (stored, unused here) precedes the two distances.
+    MissionConditionStayBetween(LevelObject* target, LevelObject* other, float maxDistance, float minDistance);
+#else
     MissionConditionStayBetween(LevelObject* target, float maxDistance, float minDistance);
+#endif
     virtual ~MissionConditionStayBetween();
     virtual bool evaluate(int elapsed);
     virtual void draw();
@@ -1035,6 +1040,9 @@ public:
 
 private:
     LevelObject* target;
+#if defined(__APPLE__)
+    LevelObject* other;
+#endif
     float maxDistance;
     float minDistance;
     bool targetEventReceived;
@@ -1233,6 +1241,9 @@ struct VehicleFieldView {
     unsigned char pad2[48];
     int unknown240;
     unsigned char pad3[100];
+#if defined(__APPLE__)
+    unsigned char ipadGap344[4]; // iPad: flags344 and later fields sit 4 bytes further on
+#endif
     unsigned int flags344;
     unsigned char pad4[73];
     unsigned char explosionFlag;
@@ -1260,10 +1271,29 @@ struct CheckpointFieldView {
     bool unknown96;
 };
 struct MenuManagerFieldView {
+#if defined(__APPLE__)
+    unsigned char pad0[428]; // iPad: the field is 12 bytes further on
+#else
     unsigned char pad0[416];
+#endif
     int unknown416;
 };
 #define WCH_VIEW(Class, object) reinterpret_cast<Class##FieldView*>(object)
+#if defined(__APPLE__)
+extern "C" int rand();
+// iPad 0x5c82c: the chase-flag setter is a weak out-of-line function (first emitted by this unit);
+// it is a Vehicle member whose name is unknown, so it is spelled here as a free inline with the same ABI.
+inline void scriptSetVehicleChase(Vehicle* car, bool on) __attribute__((noinline));
+inline void scriptSetVehicleChase(Vehicle* car, bool on)
+{
+    if (on) {
+        const unsigned int savedFlags = WCH_VIEW(Vehicle,car)->flags344 | 0x400800;
+        WCH_VIEW(Vehicle,car)->flags344 = savedFlags;
+        WCH_VIEW(Vehicle,car)->flags344 = savedFlags | (!(rand() & 1) ? 0x200000 : 0x100000);
+    } else
+        WCH_VIEW(Vehicle,car)->flags344 &= ~0x400000;
+}
+#endif
 // Script action bits beyond the two the header names (macros: no storage is emitted).
 #define Flag2 static_cast<Script::eScriptAction>(2)
 #define Flag8 static_cast<Script::eScriptAction>(8)
@@ -1299,14 +1329,13 @@ namespace Structs {
 struct IPadObjectCommand { int opcode; char* argument; };
 struct IPadTintIn { int opcode; unsigned int argument1; int argument2; };
 struct IPadIntCommand { int opcode; int argument; };
+struct IPadSpyTarget { int opcode; char* argument1; char* argument2; int argument3; int argument4; };
 }
 // The byte opcode 22 clears in the object it names.
 struct IPadObjectFieldView { unsigned char pad0[328]; bool unknown328; };
 // iPad 1.0.0 (0x5c570): whether the object's highlight node is shown
 // (defined after Script::execute, as in the retail file).
 bool scriptIsHighlightVisible(LevelObject* object);
-// irr::video::SColor's packed-colour constructor (0x20510), absent from Color.h.
-extern "C" void _ZN3irr5video6SColorC1Ej(irr::video::SColor*, unsigned int);
 // iPad 1.0.0 (0x58514): five more opcodes (22, 44-47), the rest renumbered
 // (+1 from 22, +5 from 43), and the cases in the iPad source order.
 bool Script::executeCommand(const Structs::ScriptCommand* command,int elapsed,int argument)
@@ -1336,9 +1365,9 @@ if(source==reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(Pl
  return !(ScriptManager::s_playerTest->flags240&0xfe) || ScriptManager::getInstance()->areBlockingCommandsSkipped();
 }
 switch(LevelObject::s_type[source->getObjectType()]) {
-case 2: case 3: return (source->GetSpeed()==0.0f) || ScriptManager::getInstance()->areBlockingCommandsSkipped();
 case 1: return (!(WCH_VIEW(Character,static_cast<Character*>(source))->movementFlags&0xfe)) || ScriptManager::getInstance()->areBlockingCommandsSkipped();
 case 5: return (WCH_VIEW(NPC,static_cast<NPC*>(source))->flags356&0x4000) || ScriptManager::getInstance()->areBlockingCommandsSkipped();
+case 2: case 3: return (source->GetSpeed()==0.0f) || ScriptManager::getInstance()->areBlockingCommandsSkipped();
 }
 return true;
     }
@@ -1534,7 +1563,13 @@ if(!done) {setScriptObjectAction(source,Flag2);setScriptObjectAction(source,Mini
 } wc_j1:;
 if(_ZN6Script17s_driveBadVehicleE) {
  CHudManager* hud=Application::GetInstance()->GetHudManager();
- if(ScriptManager::s_playerTest->getVehicle()==_ZN6Script17s_driveBadVehicleE) {
+ // iPad: the not-driving branch comes first (retail block order).
+ if(ScriptManager::s_playerTest->getVehicle()!=_ZN6Script17s_driveBadVehicleE) {
+  if(static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=0x3060) {
+  ScriptManager::getInstance()->unknown100=static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText();ScriptManager::getInstance()->missionObjective(0x3060,false);
+  ScriptManager::displayOnMinimap(_ZN6Script17s_driveBadVehicleE,true,true);_ZN6Script17s_driveBadVehicleE->showHighlight(1);ScriptManager::displayOnMinimap(_ZN6Script17s_driveBadVehicleE,true,true);setScriptObjectAction(_ZN6Script17s_driveBadVehicleE,MinimapObject);hud->showSpyGauge(false);
+  }
+ } else {
   if(ScriptManager::s_playerTest->getVehicle()!=_ZN6Script17s_driveBadVehicleE) return false;
   if(static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=ScriptManager::getInstance()->unknown100) {
    ScriptManager::getInstance()->missionObjective(ScriptManager::getInstance()->unknown100,false);_ZN6Script17s_driveBadVehicleE->showHighlight(-1);ScriptManager::displayOnMinimap(_ZN6Script17s_driveBadVehicleE,false,true);unsetScriptObjectAction(_ZN6Script17s_driveBadVehicleE,MinimapObject);hud->showSpyGauge(true);_ZN6Script20s_driveBadLastHealthE=_ZN6Script17s_driveBadVehicleE->getHealth();
@@ -1620,9 +1655,6 @@ if(_ZN6Script17s_driveBadVehicleE) {
 
   if(s_driveBadPoints<0.0f)s_driveBadPoints=0.0f;hud->spyGauge->setPercentage(s_driveBadPoints/1000.0f);
   if((!airborne && s_driveBadPoints<=0.0f) || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {hud->showSpyGauge(false);ScriptManager::getInstance()->unknown100=-1;return true;}
- } else if(static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=0x3059) {
-  ScriptManager::getInstance()->unknown100=static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText();ScriptManager::getInstance()->missionObjective(0x3059,false);
-  ScriptManager::displayOnMinimap(_ZN6Script17s_driveBadVehicleE,true,true);_ZN6Script17s_driveBadVehicleE->showHighlight(1);ScriptManager::displayOnMinimap(_ZN6Script17s_driveBadVehicleE,true,true);setScriptObjectAction(_ZN6Script17s_driveBadVehicleE,MinimapObject);hud->showSpyGauge(false);
  }
 }return false;
     }
@@ -1752,8 +1784,8 @@ LevelObject* object=ScriptManager::findObject(cmd.argument,false); object->disab
     case 24: {
         const Structs::Release& cmd=*reinterpret_cast<const Structs::Release*>(command);
 LevelObject* object=ScriptManager::findObject(cmd.argument,false);
-if (!ScriptManager::getInstance()->areBlockingCommandsSkipped()) WCH_VIEW(LevelObject,object)->unknown4|=0x400;
-else object->disable(); return true;
+if (ScriptManager::getInstance()->areBlockingCommandsSkipped()) object->disable();
+else WCH_VIEW(LevelObject,object)->unknown4|=0x400; return true;
     }
     case 25: {
         const Structs::MoveTo& cmd=*reinterpret_cast<const Structs::MoveTo*>(command);
@@ -1763,13 +1795,13 @@ if(LevelObject::s_type[target->getObjectType()]==5 && LevelObject::s_type[object
  EventManager* events = Application::GetInstance()->GetEventManager();
  unsigned int storage[sizeof(EvNPCDespawn)/sizeof(unsigned int)];
  EvNPCDespawn* event=new(storage) EvNPCDespawn(target);
- events->raise(*event);_ZN12EvNPCDespawnD1Ev(event);
+ events->raise(*event);
  static_cast<Character*>(target)->initInVehicle(static_cast<Vehicle*>(object));
 } else {
- const V& first=target->GetPosition();const V& second=object->GetPosition();
- const float distance=V(first.X-second.X,first.Y-second.Y,0.0f).getLength();
- int type=LevelObject::s_type[target->getObjectType()];
- if((type==5 || type==8) && distance<=10.0f && (!(WCH_VIEW(Character,static_cast<Character*>(target))->movementFlags&0x400) || !static_cast<Character*>(target)->getVehicle())) {
+ V first=target->GetPosition();V second=object->GetPosition();second.Z=0.0f;first.Z=0.0f;
+ const float distance=first.getDistanceFrom(second);
+ // Two loads of the type table: GCC does not fold the test into one conditional compare.
+ if((LevelObject::s_type[target->getObjectType()]==5 || LevelObject::s_type[target->getObjectType()]==8) && distance<=10.0f && !static_cast<Character*>(target)->isInVehicle()) {
   static_cast<Character*>(target)->setTurnDirection(-object->GetFront());static_cast<Character*>(target)->startTurn(8.0f);
  } else ScriptManager::moveObject(t24,o24);
 }return true;
@@ -1815,12 +1847,9 @@ if(!object->isEnabled()) {
 static_cast<Character*>(object)->initInVehicle(car);v37->unknown320=reinterpret_cast<unsigned int>(car);
 AIManager::getInstance()->removeAI(c37);AIManager::getInstance()->addAI(c37b,static_cast<gameloft::ai::StateID>(8));
 PlayerTest* player=PlayerTest::GetPlayer();
-if((player->flags240&0x400) && static_cast<SavePositionInterface*>(player)->getVehicle()) WCH_VIEW(Vehicle,car)->aiTarget=player->getVehicle();
+if(static_cast<SavePositionInterface&>(*player).isInVehicle()) WCH_VIEW(Vehicle,car)->aiTarget=player->getVehicle();
 else WCH_VIEW(Vehicle,car)->aiTarget=reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(player));
-const unsigned int savedFlags=WCH_VIEW(Vehicle,car)->flags344|0x400800;
-WCH_VIEW(Vehicle,car)->flags344=savedFlags;
-unsigned int flag=!(lrand48()&1)?0x200000:0x100000;
-WCH_VIEW(Vehicle,car)->flags344=savedFlags|flag;
+scriptSetVehicleChase(car,true);
 if(WCH_VIEW(Vehicle,car)->aiTarget) {WCH_VIEW(Vehicle,car)->unknown776=WCH_VIEW(Vehicle,car)->unknown188;WCH_VIEW(Vehicle,car)->flags344|=0x1000;}return true;
     }
     case 39: {
@@ -1857,7 +1886,7 @@ AIManager::getInstance()->addAI(actor,static_cast<gameloft::ai::StateID>(1));ret
         const Structs::ActorLoopPath& cmd=*reinterpret_cast<const Structs::ActorLoopPath*>(command);
 LevelObject* object=ScriptManager::findObject(cmd.argument,false);
 int type=LevelObject::s_type[object->getObjectType()];
-switch(type){case 3: static_cast<Vehicle*>(object)->loopPathToFollow(true); break; case 5: static_cast<NPC*>(object)->loopPathToFollow(true); break;} return true;
+switch(type){case 5: static_cast<NPC*>(object)->loopPathToFollow(true); break; case 3: static_cast<Vehicle*>(object)->loopPathToFollow(true); break;} return true;
     }
     case 57: {
         const Structs::CarDriveTo& cmd=*reinterpret_cast<const Structs::CarDriveTo*>(command);
@@ -1914,7 +1943,7 @@ return false;
         const Structs::IPadTintIn& cmd=*reinterpret_cast<const Structs::IPadTintIn*>(command);
 if(ScriptManager::s_tintState) return true;
 ScriptManager::s_tintState=1;ScriptManager::s_tintTime=0;ScriptManager::s_tintDuration=cmd.argument2;
-irr::video::SColor color;_ZN3irr5video6SColorC1Ej(&color,cmd.argument1);ScriptManager::s_tintColor=color;
+irr::video::SColor color(cmd.argument1);ScriptManager::s_tintColor=color;
 ScriptManager::s_tintColor.a=0;return true;
     }
     case 45: {
@@ -1927,8 +1956,8 @@ ScriptManager::getInstance()->introAnimation->SetAnim(cmd.argument); return true
     case 65: {
         const Structs::PlaySfx& cmd=*reinterpret_cast<const Structs::PlaySfx*>(command);
 if(!ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
- SoundManager* sound=SoundManager::getInstance();const int sfx=cmd.argument;sound->unknown140=true;
- sound->playEx(sfx,0,false,1.0f,0,true,1.0f,0);sound->unknown140=false;
+ SoundManager* sound=SoundManager::getInstance();const int sfx=cmd.argument;
+ sound->unknown316fc(sfx,false,0,true);
 }return true;
     }
     case 66: {
@@ -1938,7 +1967,7 @@ SoundManager::getInstance()->stop(cmd.argument,-1,0);return true;
     case 67: {
         const Structs::PlayMusic& cmd=*reinterpret_cast<const Structs::PlayMusic*>(command);
 if(!ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
- SoundManager::getInstance()->stop(25,-1,0);SoundManager::getInstance()->stop(14,-1,0);
+ SoundManager::getInstance()->stop(26,-1,0);SoundManager::getInstance()->stop(15,-1,0); // iPad sound ids +1
  SoundManager::getInstance()->playPriorityAudio(cmd.argument,true);
 }return true;
     }
@@ -1975,7 +2004,8 @@ if(WantedLevelManager::getInstance()->unknown8>cmd.argument) {WantedLevelManager
     }
     case 95: {
         const Structs::WaitWantedLevel& cmd=*reinterpret_cast<const Structs::WaitWantedLevel*>(command);
-return WantedLevelManager::getInstance()->unknown8==cmd.argument || ScriptManager::getInstance()->areBlockingCommandsSkipped();
+const bool reached=WantedLevelManager::getInstance()->unknown8==cmd.argument || ScriptManager::getInstance()->areBlockingCommandsSkipped();
+ScriptManager::getInstance()->ipadUnknown109=!reached && cmd.argument>0;return reached;
     }
     case 70: {
         const Structs::MissionStart& cmd=*reinterpret_cast<const Structs::MissionStart*>(command);
@@ -2029,8 +2059,9 @@ LevelObject* object=ScriptManager::findObject(cmd.argument2,false);
 if(LevelObject::s_type[object->getObjectType()]==3) ScriptManager::getInstance()->missionRegisterCondition(new MissionConditionSetUsUpTheBomb(cmd.argument,static_cast<Vehicle*>(object)));return true;
     }
     case 105: {
-        const Structs::SpyTarget& cmd=*reinterpret_cast<const Structs::SpyTarget*>(command);
-LevelObject* object=ScriptManager::findObject(cmd.argument1,false);ScriptManager::getInstance()->missionRegisterCondition(new MissionConditionStayBetween(object,cmd.argument2,cmd.argument3));return true;
+        const Structs::IPadSpyTarget& cmd=*reinterpret_cast<const Structs::IPadSpyTarget*>(command);
+LevelObject* object=ScriptManager::findObject(cmd.argument1,false);LevelObject* other=ScriptManager::findObject(cmd.argument2,false);
+ScriptManager::getInstance()->missionRegisterCondition(new MissionConditionStayBetween(object,other,cmd.argument3,cmd.argument4));return true;
     }
     case 49: {
         const Structs::AttackAsGood& cmd=*reinterpret_cast<const Structs::AttackAsGood*>(command);
@@ -2093,10 +2124,10 @@ if(!ScriptManager::getInstance()->areBlockingCommandsSkipped() && ScriptManager:
  if(seconds!=ScriptManager::s_raceTimeSeconds) {
   ScriptManager::s_raceTimeSeconds=seconds;static char buffer[12];sprintf(buffer,scriptCountdownFormat,seconds);
   MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),buffer,0);
-  SoundManager* sound=SoundManager::getInstance();sound->unknown140=true;sound->playEx(221,0,false,1.0f,0,true,1.0f,0);sound->unknown140=false;
+  SoundManager* sound=SoundManager::getInstance();sound->unknown316fc(221,false,0,true);
  }return false;
 }
-SoundManager* sound=SoundManager::getInstance();sound->unknown140=true;sound->playEx(216,0,false,1.0f,0,true,1.0f,0);sound->unknown140=false;
+SoundManager* sound=SoundManager::getInstance();sound->unknown316fc(224,false,0,true);
 static_cast<Race*>(ScriptManager::getInstance()->getRace())->setPlayerPath(static_cast<Path*>(source));static_cast<Race*>(ScriptManager::getInstance()->getRace())->go();
 MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),0x30f7,0);Application::GetInstance()->GetHudManager()->show();ScriptManager::s_raceTimer=2000;return true;
     }
@@ -2108,20 +2139,20 @@ const Path* path=static_cast<Path*>(ScriptManager::findObject(cmd.argument3,fals
 if(static_cast<Race*>(ScriptManager::getInstance()->getRace())->evaluate() && !ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
  if(ScriptManager::s_raceTimer<0)MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),-1,0);ScriptManager::s_raceTimer-=elapsed;return false;
 }
-if(!static_cast<Race*>(ScriptManager::getInstance()->getRace())->isPlayerWinner() && !ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
- MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),-1,0);static_cast<Race*>(ScriptManager::getInstance()->getRace())->reset();ScriptManager::getInstance()->missionFail();return false;
+if(static_cast<Race*>(ScriptManager::getInstance()->getRace())->isPlayerWinner() || ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
+ MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),-1,0);static_cast<Race*>(ScriptManager::getInstance()->getRace())->reset();unsetScriptObjectAction(0,Flag64);WantedLevelManager::getInstance()->unlock();WantedLevelManager::getInstance()->restoreWantedLevel();return true;
 }
-MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),-1,0);static_cast<Race*>(ScriptManager::getInstance()->getRace())->reset();unsetScriptObjectAction(0,Flag64);WantedLevelManager::getInstance()->unlock();WantedLevelManager::getInstance()->restoreWantedLevel();return true;
+MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),-1,0);static_cast<Race*>(ScriptManager::getInstance()->getRace())->reset();ScriptManager::getInstance()->missionFail();return false;
     }
     case 114: {
 PlayerTest* player=PlayerTest::GetPlayer();SoundManager::getInstance()->stop(player->getAmbientSound(),-1,1000);
 contextWord=0;PlayerTest::GetPlayer()->switchContext(context,true);
-SoundManager* sound=SoundManager::getInstance();int ambient=player->getAmbientSound();sound->unknown140=true;sound->playEx(ambient,0,true,1.0f,1000,true,1.0f,0);sound->unknown140=false;return true;
+SoundManager* sound=SoundManager::getInstance();int ambient=player->getAmbientSound();sound->unknown316fc(ambient,true,1000,true);return true;
     }
     case 115: {
 PlayerTest* player=PlayerTest::GetPlayer();SoundManager::getInstance()->stop(player->getAmbientSound(),-1,1000);
 contextWord=1;PlayerTest::GetPlayer()->switchContext(context,true);
-SoundManager* sound=SoundManager::getInstance();int ambient=player->getAmbientSound();sound->unknown140=true;sound->playEx(ambient,0,true,1.0f,1000,true,1.0f,0);sound->unknown140=false;return true;
+SoundManager* sound=SoundManager::getInstance();int ambient=player->getAmbientSound();sound->unknown316fc(ambient,true,1000,true);return true;
     }
     case 116: {
         const Structs::HudHighlight& cmd=*reinterpret_cast<const Structs::HudHighlight*>(command);

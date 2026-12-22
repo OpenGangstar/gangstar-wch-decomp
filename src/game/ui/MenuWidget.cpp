@@ -804,13 +804,23 @@ Widgets::MainMenu::MainMenu()
         buttons[i].textId = -1;
         buttons[i].enabled = true;
     }
+#if defined(__APPLE__)
+    // iPad: the Twitter button stays visible and the widget hierarchy is traced.
+    renderFX->SetVisible(widgetMainMenuTwitterName, true);
+    renderFX->TraceHierarchy(renderFX->Find(widgetMainMenuName), 0, 0);
+#else
     renderFX->SetVisible(widgetMainMenuTwitterName, false);
     renderFX->SetVisible(widgetMainMenuDoubleOptionName, false);
+#endif
 }
 
 static const char mainMenuButtonTextFormat[] = "widgetMainMenu.btnMain%d.text";
+#if defined(__APPLE__)
+static const char mainMenuButton3Text[] = "widgetMainMenu.btnMain3.text";
+#else
 static const char mainMenuMoreText[] = "widgetMainMenu.btnMore.text";
 static const char mainMenuTwitterText[] = "widgetMainMenu.btnTwitter.text";
+#endif
 
 void Widgets::MainMenu::UpdateLocalization()
 {
@@ -822,8 +832,13 @@ void Widgets::MainMenu::UpdateLocalization()
             _ZN8RenderFX7SetTextEPKcS1_b(renderFX, name, _ZNK13StringManager9getStringEi(strings, buttons[i].textId), true);
         }
     }
+#if defined(__APPLE__)
+    // iPad: the fourth main button gets its own text; no More/Twitter labels.
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, mainMenuButton3Text, _ZNK13StringManager9getStringEi(strings, 0x1011), true);
+#else
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, mainMenuMoreText, _ZNK13StringManager9getStringEi(strings, 0x1010), true);
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, mainMenuTwitterText, _ZNK13StringManager9getStringEi(strings, 0x1080), false);
+#endif
 }
 
 static const char widgetStatisticsName[] = "widgetStatistics";
@@ -2105,13 +2120,21 @@ extern "C" void _ZN11MenuManager3popEb(MenuManager*, bool);
 static const char demoBuyConfirmButtonName[] = "btnBuy";
 static const char menuBackButtonName[] = "btnBack";
 
+#if defined(__APPLE__)
+// iPad: unnamed Objective-C bridge helper at 0x21060 (the buy action).
+extern "C" void unknown21060();
+#endif
+
 void Widgets::DemoBuy::OnEvent(RenderFX::Event& event)
 {
     const char* name = event.characterName;
     if (event.type == 6) {
-        if (strcmp(name, demoBuyConfirmButtonName) == 0)
+        if (strcmp(name, demoBuyConfirmButtonName) == 0) {
             event.consumed = true;
-        else if (strcmp(name, menuBackButtonName) == 0)
+#if defined(__APPLE__)
+            unknown21060();
+#endif
+        } else if (strcmp(name, menuBackButtonName) == 0)
             _ZN11MenuManager3popEb(MenuManager::getInstance(), true);
     }
 }

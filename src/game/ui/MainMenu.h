@@ -6,7 +6,11 @@ class MainMenu : public MenuState {
 public:
     MainMenu();
     bool GameContinue() const;
+#if defined(__APPLE__)
+    virtual inline ~MainMenu(); // iPad: weak inline destructor
+#else
     virtual ~MainMenu();
+#endif
     virtual void GotFocus();
     virtual void LostFocus();
     virtual void Update();

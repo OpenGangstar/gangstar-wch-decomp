@@ -53,12 +53,6 @@ extern "C" float acosf(float);
 #if defined(__APPLE__)
 extern "C" double acos(double);
 #endif
-#if defined(__APPLE__)
-// iPad 1.0.0: Irrlicht's out-of-line quaternion::operator*= (0x7bb74),
-// *this = other * *this. Quaternion.h does not declare it.
-extern "C" irr::core::quaternion& _ZN3irr4core10quaternionmLERKS1_(irr::core::quaternion* self,
-    const irr::core::quaternion& other) __attribute__((weak));
-#endif
 extern "C" long lrand48();
 #if defined(__APPLE__)
 // The iPad calls the C library's rand(); Android's rand() is lrand48().
@@ -771,7 +765,7 @@ void Character::positionAtDoor(bool left)
     const float y = transform[13];
     irr::core::quaternion rotation(transform);
 #if defined(__APPLE__)
-    _ZN3irr4core10quaternionmLERKS1_(&rotation, irr::core::quaternion(0.0f, 0.0f, 3.14159265358979323846f));
+    rotation *= irr::core::quaternion(0.0f, 0.0f, 3.14159265358979323846f);
 #else
     rotation = irr::core::quaternion(0.0f, 0.0f, 3.14159265358979323846f) * rotation;
 #endif
@@ -1137,7 +1131,7 @@ void Character::show()
             irr::core::matrix4 transform(vehicle->sceneNode->getAbsoluteTransformation(), irr::core::matrix4::EM4CONST_COPY);
             irr::core::quaternion rotation(transform);
 #if defined(__APPLE__)
-            _ZN3irr4core10quaternionmLERKS1_(&rotation, irr::core::quaternion(0.0f, 0.0f, 1.57079637f));
+            rotation *= irr::core::quaternion(0.0f, 0.0f, 1.57079637f);
 #else
             rotation = irr::core::quaternion(0.0f, 0.0f, 1.57079637f) * rotation;
 #endif
@@ -1197,7 +1191,7 @@ void Character::initInVehicle(Vehicle* value)
     irr::core::matrix4 transform(vehicle->sceneNode->getAbsoluteTransformation(), irr::core::matrix4::EM4CONST_COPY);
     irr::core::quaternion rotation(transform);
 #if defined(__APPLE__)
-    _ZN3irr4core10quaternionmLERKS1_(&rotation, irr::core::quaternion(0.0f, 0.0f, 1.57079637f));
+    rotation *= irr::core::quaternion(0.0f, 0.0f, 1.57079637f);
 #else
     rotation = irr::core::quaternion(0.0f, 0.0f, 1.57079637f) * rotation;
 #endif
@@ -1238,7 +1232,7 @@ void Character::positionInVehicle(bool left)
     if (!left) {
         irr::core::quaternion rotation(transform);
 #if defined(__APPLE__)
-        _ZN3irr4core10quaternionmLERKS1_(&rotation, irr::core::quaternion(0.0f, 0.0f, 1.57079637f));
+        rotation *= irr::core::quaternion(0.0f, 0.0f, 1.57079637f);
 #else
         rotation = irr::core::quaternion(0.0f, 0.0f, 1.57079637f) * rotation;
 #endif

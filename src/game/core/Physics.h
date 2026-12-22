@@ -18,14 +18,41 @@ struct b2MassData;
 struct b2AABB { b2Vec2 lowerBound, upperBound; };
 struct b2Segment { b2Vec2 p1, p2; };
 struct b2XForm { b2Vec2 position; float rotation[4]; };
+#if defined(__APPLE__)
+// Box2D 2.0.1 b2Math.h transform helpers. The iPad keeps b2Mul(const b2XForm&,
+// const b2Vec2&) weak and out of line (0x2f3ec).
+struct b2Mat22 { b2Vec2 col1, col2; };
+inline b2Vec2 operator+(const b2Vec2& a, const b2Vec2& b) { return b2Vec2(a.x + b.x, a.y + b.y); }
+inline b2Vec2 b2Mul(const b2Mat22& A, const b2Vec2& v)
+{
+    return b2Vec2(A.col1.x * v.x + A.col2.x * v.y, A.col1.y * v.x + A.col2.y * v.y);
+}
+inline b2Vec2 b2Mul(const b2XForm& T, const b2Vec2& v) __attribute__((noinline));
+inline b2Vec2 b2Mul(const b2XForm& T, const b2Vec2& v)
+{
+    // b2XForm's rotation[4] is Box2D's b2Mat22 R (col1, col2).
+    return T.position + b2Mul(*reinterpret_cast<const b2Mat22*>(T.rotation), v);
+}
+#endif
 #include "PhysicsFilterData.h"
 struct PhysicsBodyData {
+#if defined(__APPLE__)
+    // iPad keeps this constructor weak and out of line (C1 0x2f550 calls C2 0x2f508).
+    PhysicsBodyData(LevelObject* object, irr::scene::ISceneNode* mesh, float lower = 0, float upper = 0,
+                    float value16 = 0, float value20 = 0, bool flag24 = false, bool flag25 = false) __attribute__((noinline))
+        : owner(object), node(mesh), lowerHeight(lower), upperHeight(upper), unknown16(value16), unknown20(value20),
+          unknown24(flag24), unknown25(flag25), unknown26(false) {}
+#else
     PhysicsBodyData(LevelObject* object, irr::scene::ISceneNode* mesh) : owner(object), node(mesh), lowerHeight(0), upperHeight(0), unknown16(0), unknown20(0), unknown24(false), unknown25(false) {}
+#endif
     LevelObject* owner;
     irr::scene::ISceneNode* node;
     float lowerHeight, upperHeight;
     float unknown16, unknown20;
     bool unknown24, unknown25;
+#if defined(__APPLE__)
+    bool unknown26;
+#endif
 };
 class b2ShapeDef;
 class b2Shape;

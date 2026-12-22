@@ -370,6 +370,15 @@ def vote(functions: list[dict], game_wins: bool = True) -> tuple[str, str] | Non
     return origin, Counter(f["source_file"] for f in members).most_common(1)[0][0]
 
 
+def parent_order(parent) -> tuple[int, int]:
+    """A fixed order for a row's parents: Objective-C first, then by row.
+
+    The parent set mixes row indices with the string ``objc``, whose hash
+    changes per run, so iterating it unsorted made vote ties flip.
+    """
+    return (0, 0) if parent == "objc" else (1, parent)
+
+
 def assign_owners(rows: list[Row], functions: Functions, direct: dict[int, list[dict]],
                   indirect: dict[int, list[dict]], pointed: dict[int, list[dict]],
                   parents: dict[int, set]) -> None:
@@ -404,7 +413,8 @@ def assign_owners(rows: list[Row], functions: Functions, direct: dict[int, list[
                 continue
             owners = [{"origin": "objc", "source_file": "-"} if p == "objc" else
                       {"origin": rows[p].origin, "source_file": rows[p].source}
-                      for p in parents.get(index, ()) if p == "objc" or rows[p].how != "-"]
+                      for p in sorted(parents.get(index, ()), key=parent_order)
+                      if p == "objc" or rows[p].how != "-"]
             if own(row, vote(owners), "table") or own(row, vote(indirect.get(index, [])),
                                                        "pointer-slot"):
                 changed = True

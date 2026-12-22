@@ -80,6 +80,36 @@ void CHudManager::toggleWeaponSelector(bool show)
     static_cast<CDrivingHud*>(drivingHud)->toggleWeaponSelector(show);
 }
 
+#if defined(__APPLE__)
+// iPad: AnimatedButton::setWeaponAnim(int, bool, bool) (0x55e6c) takes the
+// weapon's skin flags (Weapon +0x74/+0x75), read after getWeaponType.
+static inline __attribute__((always_inline)) void setSelectorWeapon(AnimatedButton* selector, Weapon* weapon)
+{
+    const int type = weapon->getWeaponType();
+    selector->setWeaponAnim(type, weapon->isSilverSkin(), weapon->isGoldSkin());
+}
+
+void CHudManager::switchWeapon()
+{
+    WeaponManager* manager = Application::GetInstance()->GetWeaponManager();
+    Weapon* weapon = manager->nextWeapon(1);
+    setSelectorWeapon(weaponSelector, weapon);
+    manager->swapWeapon();
+    ammoDisplay->setWeapon(weapon);
+    weapon->show();
+}
+
+void CHudManager::switchWeapon(int id)
+{
+    if (id < 0)
+        return;
+    WeaponManager* manager = Application::GetInstance()->GetWeaponManager();
+    Weapon* weapon = manager->getWeaponInList(id, PlayerTest::AnyContext);
+    setSelectorWeapon(weaponSelector, weapon);
+    manager->swapWeapon(id);
+    ammoDisplay->setWeapon(weapon);
+}
+#else
 void CHudManager::switchWeapon()
 {
     WeaponManager* manager = Application::GetInstance()->GetWeaponManager();
@@ -97,6 +127,7 @@ void CHudManager::switchWeapon(int id)
     manager->swapWeapon(id);
     ammoDisplay->setWeapon(weapon);
 }
+#endif
 
 void CHudManager::toggleRadioCB(bool enabled)
 {
@@ -479,6 +510,21 @@ void CHudManager::setSteeringMode(SteeringMode mode)
 {
     steeringMode = mode;
     switch (mode) {
+#if defined(__APPLE__)
+    // iPad block order: 0x200000, 0x800000, 2, default.
+    case ObservedSteering200000:
+        drivingHud->unknown8 |= 0x200000;
+        drivingHud->unknown8 &= ~0x800003u;
+        break;
+    case ObservedSteering800000:
+        drivingHud->unknown8 |= 0x800000;
+        drivingHud->unknown8 &= ~0x200003u;
+        break;
+    case ObservedSteering2:
+        drivingHud->unknown8 |= 2;
+        drivingHud->unknown8 &= ~0xa00001u;
+        break;
+#else
     case ObservedSteering2:
         drivingHud->unknown8 |= 2;
         drivingHud->unknown8 &= ~0xa00001u;
@@ -491,6 +537,7 @@ void CHudManager::setSteeringMode(SteeringMode mode)
         drivingHud->unknown8 |= 0x800000;
         drivingHud->unknown8 &= ~0x200003u;
         break;
+#endif
     default:
         drivingHud->unknown8 |= 1;
         drivingHud->unknown8 &= ~0xa00002u;

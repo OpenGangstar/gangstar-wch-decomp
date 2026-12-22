@@ -48,6 +48,9 @@ public:
     void append(const T* values, int count) __attribute__((weak));
     void remove(int index) __attribute__((weak));
     void release_buffer() __attribute__((weak));
+#if defined(__APPLE__)
+    void reserve(int capacity) __attribute__((weak));
+#endif
     T* elements;
     int size;
     int capacity;

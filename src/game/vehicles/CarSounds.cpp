@@ -413,10 +413,17 @@ void CarSounds::UpdateOffEngineSounds()
     if (offEngineActive != 1)
         return;
 
+#if defined(__APPLE__)
+    if (state != 0) // iPad lays out the faded gain first
+        gain = offEngineGain * masterVolume * offFade->GetVolume();
+    else
+        gain = offEngineGain * masterVolume;
+#else
     if (state == 0)
         gain = offEngineGain * masterVolume;
     else
         gain = offEngineGain * masterVolume * offFade->GetVolume();
+#endif
 
     previousUpper = 0;
     for (i = 0; i < offEngineCount; ++i) {
@@ -814,10 +821,17 @@ void CarSounds::UpdateOnEngineSounds()
     if (onEngineActive != 1)
         return;
 
+#if defined(__APPLE__)
+    if (state != 0) // iPad lays out the faded gain first
+        gain = onEngineGain * masterVolume * onFade->GetVolume();
+    else
+        gain = onEngineGain * masterVolume;
+#else
     if (state == 0)
         gain = onEngineGain * masterVolume;
     else
         gain = onEngineGain * masterVolume * onFade->GetVolume();
+#endif
 
     previousUpper = 0;
     for (i = 0; i < onEngineCount; ++i) {

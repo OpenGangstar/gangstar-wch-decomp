@@ -810,6 +810,20 @@ void Vehicle::resetDriver()
     setDriver(GameObjectManager::s_gom->spawnNPCInVehicle(this, driverMetatype, driverBehavior));
 }
 
+#if defined(__APPLE__) && defined(WCH_MATRIX4_ROTATE_VECT_OUT)
+// Needs Matrix4.h's iPad rotateVect(out, in) (weak, 0x2f734), which defines the macro.
+void Vehicle::resetPreviousPos()
+{
+    irr::core::vector3d<float> offset;
+    sceneNode->getAbsoluteTransformation().rotateVect(offset, bodyOffset);
+    const b2Vec2& bodyPosition = collisionBody->GetXForm().position;
+    const float x = 100.0f * bodyPosition.x;
+    const float y = 100.0f * bodyPosition.y;
+    const float height = (wheelPosition0.Z + wheelPosition1.Z +
+        wheelPosition2.Z + wheelPosition3.Z) * 0.25f;
+    previousPosition = irr::core::vector3d<float>(x, y, height - offset.Z);
+}
+#else
 void Vehicle::resetPreviousPos()
 {
     const irr::core::matrix4& transform = sceneNode->getAbsoluteTransformation();
@@ -822,6 +836,7 @@ void Vehicle::resetPreviousPos()
         wheelPosition2.Z + wheelPosition3.Z) * 0.25f;
     previousPosition = irr::core::vector3d<float>(x, y, height - offsetZ);
 }
+#endif
 
 void Vehicle::resetVehicle()
 {
@@ -910,6 +925,47 @@ void Vehicle::immobilize()
 }
 
 
+#if defined(__APPLE__)
+float Vehicle::_adjustEnginePitch(unsigned int speed)
+{
+    using namespace gameloft::vehicle::gear_profiles;
+    float range;
+    float progress;
+    const GearProfile& profile = profiles[gearProfile];
+    unsigned int lower, span;
+    if (gear == profile.gearCount) {
+        lower = profile.shiftSpeeds[gear - 2];
+        span = lower - profile.shiftSpeeds[gear - 3];
+        if (speed > lower + span) {
+            range = static_cast<float>(span);
+            progress = 1.0f;
+            goto clamp; // iPad shares the progress division with the middle gears
+        }
+    } else if (gear == 1 || gear == static_cast<unsigned int>(-1)) {
+        progress = gearProgress = static_cast<float>(speed) / (range = static_cast<float>(profile.shiftSpeeds[0]));
+        goto clamp;
+    } else {
+        lower = profile.shiftSpeeds[gear - 2];
+        span = profile.shiftSpeeds[gear - 1] - lower;
+    }
+    {
+        const float offset = static_cast<float>(speed - lower);
+        range = static_cast<float>(span);
+        gearProgress = offset / range;
+        progress = 1.0f;
+    }
+clamp:
+    if (gearProgress > 1.0f)
+        gearProgress = 1.0f;
+    else if (gearProgress < 0.0f)
+        gearProgress = 0.0f;
+
+    enginePitchSpeed = static_cast<float>(speed) - __aeabi_fmul(range, 1.0f - gearProgress) * enginePitchFalloff;
+    if (enginePitchSpeed < 0.0f)
+        enginePitchSpeed = 0.0f;
+    return 1.0f - progress;
+}
+#else
 float Vehicle::_adjustEnginePitch(unsigned int speed)
 {
     using namespace gameloft::vehicle::gear_profiles;
@@ -943,6 +999,7 @@ float Vehicle::_adjustEnginePitch(unsigned int speed)
         enginePitchSpeed = 0.0f;
     return result;
 }
+#endif
 
 void Vehicle::UpdateCarSounds()
 {
@@ -1185,6 +1242,51 @@ static inline b2Vec2 ResetBodyWorldPoint(const b2Body* body, const b2Vec2& v)
     return ResetBodyAdd(body->GetXForm().position, ResetBodyMulR(body->GetXForm(), v));
 }
 
+#if defined(__APPLE__)
+namespace {
+// iPad: the four wheel offsets and their centre start at Vehicle+596.
+struct ResetBodyWheelViewApple {
+    unsigned char unknown0[596];
+    irr::core::vector3d<float> wheelOffsets[4];
+    irr::core::vector3d<float> bodyOffset;
+};
+}
+
+void Vehicle::ResetBodyPosition()
+{
+    if (!isEnabled())
+        return;
+    irr::core::vector3d<float> rotation;
+    GetRotation().toEulerDegree(rotation);
+    collisionBody->SetXForm(b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f),
+        rotation.Z * -0.017453292f);
+    resetPreviousPos();
+    if (wheelNodes[0]) {
+        ResetBodyWheelViewApple* view = reinterpret_cast<ResetBodyWheelViewApple*>(this);
+        const irr::core::vector3d<float>& front = wheelNodes[0]->getPosition();
+        const float frontX = front.X, frontY = front.Y;
+        view->wheelOffsets[0] = irr::core::vector3d<float>(frontX, frontY, 0.0f);
+        view->wheelOffsets[1] = irr::core::vector3d<float>(-frontX, frontY, 0.0f);
+        const irr::core::vector3d<float>& rear = wheelNodes[2]->getPosition();
+        const float rearX = rear.X, rearY = rear.Y;
+        view->wheelOffsets[2] = irr::core::vector3d<float>(rearX, rearY, 0.0f);
+        view->wheelOffsets[3] = irr::core::vector3d<float>(-rearX, rearY, 0.0f);
+        view->bodyOffset = (view->wheelOffsets[0] + view->wheelOffsets[1] +
+            view->wheelOffsets[2] + view->wheelOffsets[3]) / 4.0f;
+        if (leftCollisionBody && rightCollisionBody) {
+            leftCollisionBody->SetXForm(b2Mul(collisionBody->GetXForm(),
+                b2Vec2((view->wheelOffsets[0].X + view->wheelOffsets[1].X) * 0.5f / 100.0f,
+                       (view->wheelOffsets[0].Y + view->wheelOffsets[1].Y) * 0.5f / 100.0f)),
+                rotation.Z * -0.017453292f);
+            rightCollisionBody->SetXForm(b2Mul(collisionBody->GetXForm(),
+                b2Vec2((view->wheelOffsets[2].X + view->wheelOffsets[3].X) * 0.5f / 100.0f,
+                       (view->wheelOffsets[2].Y + view->wheelOffsets[3].Y) * 0.5f / 100.0f)),
+                rotation.Z * -0.017453292f);
+        }
+    }
+    init1008 = 1000.0f;
+}
+#else
 void Vehicle::ResetBodyPosition()
 {
     if (!isEnabled())
@@ -1238,6 +1340,7 @@ void Vehicle::ResetBodyPosition()
     }
     init1008 = 1000.0f;
 }
+#endif
 
 void Vehicle::SetPosition(const irr::core::vector3d<float>& position)
 {
@@ -5940,6 +6043,30 @@ extern "C" b2Joint* _ZN7b2World11CreateJointEPK10b2JointDef(b2World* world, cons
 extern "C" void _ZN12b2PolygonDef8SetAsBoxEff(b2PolygonDef* def, float hx, float hy);
 
 namespace {
+#if defined(__APPLE__)
+// iPad Vehicle layout: LevelObject fields +20, Vehicle wheel state +24.
+struct WheelView {
+    unsigned char unknown0[164];
+    float rotationZ;
+    unsigned char unknown168[20];
+    unsigned int mass;
+    unsigned char unknown192[52];
+    unsigned int tireWidth;
+    unsigned int tireLength;
+    unsigned char unknown252[344];
+    irr::core::vector3d<float> wheelOffset0;
+    irr::core::vector3d<float> wheelOffset1;
+    irr::core::vector3d<float> wheelOffset2;
+    irr::core::vector3d<float> wheelOffset3;
+    irr::core::vector3d<float> wheelCenter;
+    b2Body* collisionBody;
+    b2Body* leftCollisionBody;
+    b2Body* rightCollisionBody;
+    b2Joint* wheelJoint;
+    unsigned char unknown672[28];
+    irr::scene::ISceneNode* wheelNodes[4];
+};
+#else
 struct WheelView {
     unsigned char unknown0[144];
     float rotationZ;
@@ -5961,6 +6088,7 @@ struct WheelView {
     unsigned char unknown648[28];
     irr::scene::ISceneNode* wheelNodes[4];
 };
+#endif
 inline b2Vec2 bodyWorldPoint(const b2Body* body, const b2Vec2& v)
 {
     const float* r = body->transform.rotation;
@@ -5974,6 +6102,82 @@ inline const b2Vec2& bodyWorldCenter(const b2Body* body)
     return *reinterpret_cast<const b2Vec2*>(reinterpret_cast<const char*>(body) + 44);
 }
 
+#if defined(__APPLE__)
+extern "C" void _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo(Vehicle* self, Box2DUserInfo* info)
+{
+    b2World* world = PhysicAttributes::s_world;
+    WheelView* view = reinterpret_cast<WheelView*>(self);
+    if (!view->wheelNodes[0])
+        return;
+    const irr::core::vector3d<float>& front = view->wheelNodes[0]->getPosition();
+    const float frontY = front.Y, frontX = front.X;
+    view->wheelOffset0 = irr::core::vector3d<float>(frontX, frontY, 0.0f);
+    view->wheelOffset1 = irr::core::vector3d<float>(-frontX, frontY, 0.0f);
+    const irr::core::vector3d<float>& rear = view->wheelNodes[2]->getPosition();
+    const float rearX = rear.X, rearY = rear.Y;
+    view->wheelOffset2 = irr::core::vector3d<float>(rearX, rearY, 0.0f);
+    view->wheelOffset3 = irr::core::vector3d<float>(-rearX, rearY, 0.0f);
+    view->wheelCenter = (view->wheelOffset0 + view->wheelOffset1 + view->wheelOffset2 + view->wheelOffset3) / 4.0f;
+
+    b2BodyDef frontDef;
+    view->leftCollisionBody = world->CreateBody(&frontDef);
+    view->leftCollisionBody->SetXForm(b2Mul(view->collisionBody->GetXForm(),
+                                            b2Vec2((view->wheelOffset0.X + view->wheelOffset1.X) * 0.5f / 100.0f,
+                                                   (view->wheelOffset0.Y + view->wheelOffset1.Y) * 0.5f / 100.0f)),
+                                      -0.017453292f * view->rotationZ);
+    view->leftCollisionBody->data = info;
+
+    b2BodyDef rearDef;
+    view->rightCollisionBody = world->CreateBody(&rearDef);
+    view->rightCollisionBody->SetXForm(b2Mul(view->collisionBody->GetXForm(),
+                                             b2Vec2((view->wheelOffset2.X + view->wheelOffset3.X) * 0.5f / 100.0f,
+                                                    (view->wheelOffset2.Y + view->wheelOffset3.Y) * 0.5f / 100.0f)),
+                                       -0.017453292f * view->rotationZ);
+    view->rightCollisionBody->data = info;
+
+    b2PolygonDef frontShape;
+    _ZN12b2PolygonDef8SetAsBoxEff(&frontShape, view->tireWidth * 0.5f / 100.0f,
+                                  view->tireLength / 100.0f);
+    frontShape.density = 1.0f;
+    frontShape.filter.categoryBits = 0;
+    frontShape.filter.maskBits = 0;
+    frontShape.filter.groupIndex = 0;
+    view->leftCollisionBody->CreateShape(&frontShape);
+
+    b2PolygonDef rearShape;
+    _ZN12b2PolygonDef8SetAsBoxEff(&rearShape, view->tireWidth * 0.5f / 100.0f,
+                                  view->tireLength / 100.0f);
+    rearShape.density = 1.0f;
+    rearShape.filter.categoryBits = 0;
+    rearShape.filter.maskBits = 0;
+    rearShape.filter.groupIndex = 0;
+    view->rightCollisionBody->CreateShape(&rearShape);
+
+    view->leftCollisionBody->SetMassFromShapes();
+    view->rightCollisionBody->SetMassFromShapes();
+    b2MassData massData;
+    massData.I = view->leftCollisionBody->inertia;
+    massData.center = view->leftCollisionBody->localCenter;
+    massData.mass = view->mass / 3.0f;
+    view->leftCollisionBody->SetMass(&massData);
+    view->rightCollisionBody->SetMass(&massData);
+
+    b2RevoluteJointDef revolute;
+    revolute.Initialize(view->collisionBody, view->leftCollisionBody, bodyWorldCenter(view->leftCollisionBody));
+    revolute.enableMotor = false;
+    revolute.maxMotorTorque = 100.0f;
+    view->wheelJoint = (_ZN7b2World11CreateJointEPK10b2JointDef(world, &revolute));
+
+    b2PrismaticJointDef prismatic;
+    prismatic.Initialize(view->collisionBody, view->rightCollisionBody, bodyWorldCenter(view->rightCollisionBody), b2Vec2(1.0f, 0.0f));
+    prismatic.enableLimit = true;
+    prismatic.upperTranslation = 0.0f;
+    prismatic.lowerTranslation = 0.0f;
+    _ZN7b2World11CreateJointEPK10b2JointDef(world, &prismatic);
+
+    self->removeWheelCollisions();
+}
+#else
 extern "C" void _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo(Vehicle* self, Box2DUserInfo* info)
 {
     b2World* world = PhysicAttributes::s_world;
@@ -6053,6 +6257,7 @@ extern "C" void _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo(Vehicle* self, Box2DU
 
     self->removeWheelCollisions();
 }
+#endif
 
 
 #include "VehicleBodyShapes.h"
@@ -6100,6 +6305,26 @@ struct VehicleBodyDefView {
     bool allowSleep, isSleeping, fixedRotation, isBullet;
 };
 
+#if defined(__APPLE__)
+// iPad Vehicle layout: LevelObject fields +20, Vehicle fields +24.
+struct VehicleCreateBodyView {
+    unsigned char pad0[24];
+    PhysicAttributes* physic;
+    unsigned char pad28[164 - 28];
+    float rotationZ;
+    unsigned char pad168[188 - 168];
+    unsigned int mass;
+    unsigned char pad192[220 - 192];
+    unsigned int init200;
+    unsigned int init204;
+    unsigned char pad228[348 - 228];
+    irr::scene::ISceneNode* skinnedMesh;
+    unsigned char pad352[656 - 352];
+    b2Body* collisionBody;
+    unsigned char pad660[772 - 660];
+    irr::core::vector3d<float>* init748;
+};
+#else
 struct VehicleCreateBodyView {
     unsigned char pad0[24];
     PhysicAttributes* physic;
@@ -6117,9 +6342,93 @@ struct VehicleCreateBodyView {
     unsigned char pad636[748 - 636];
     irr::core::vector3d<float>* init748;
 };
+#endif
 
 extern "C" void _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo(Vehicle* self, Box2DUserInfo* user);
 
+#if defined(__APPLE__)
+extern "C" void _ZN7Vehicle10CreateBodyEv(Vehicle* self)
+{
+    VehicleCreateBodyView* view = reinterpret_cast<VehicleCreateBodyView*>(self);
+    b2World* world = PhysicAttributes::s_world;
+    b2BodyDef definition;
+    definition.position.x = 0.0f;
+    definition.position.y = 0.0f;
+    definition.linearDamping = 0.0f;
+    definition.angularDamping = 0.0f;
+    definition.allowSleep = true;
+    definition.isBullet = false;
+    view->collisionBody = world->CreateBody(&definition);
+    view->physic = new PhysicAttributes(5, view->collisionBody);
+    view->physic->SetIsOnGround(1, true);
+    view->physic->SetIsOnGround(2, true);
+    view->physic->SetIsOnGround(3, true);
+    view->physic->SetIsOnGround(4, true);
+
+    const float halfWidth = view->skinnedMesh->getBoundingBox().MaxEdge.X / 100.0f;
+    const float minY = view->skinnedMesh->getBoundingBox().MinEdge.Y / 100.0f;
+    const float front = halfWidth + minY;
+    const float rear = view->skinnedMesh->getBoundingBox().MaxEdge.Y / 100.0f - halfWidth;
+
+    b2PolygonDef hull;
+    hull.vertexCount = 4;
+    hull.vertices[0].x = -halfWidth; hull.vertices[0].y = front;
+    hull.vertices[1].x = halfWidth; hull.vertices[1].y = front;
+    hull.vertices[2].x = halfWidth; hull.vertices[2].y = rear;
+    hull.vertices[3].x = -halfWidth; hull.vertices[3].y = rear;
+    hull.density = 1.0f;
+    hull.restitution = 0.0f;
+    hull.filter.categoryBits = 8;
+    hull.filter.maskBits = 0xffff;
+    hull.filter.groupIndex = view->physic->getIndex() + 1;
+
+    b2CircleDef frontCap;
+    frontCap.density = hull.density;
+    frontCap.restitution = hull.restitution;
+    frontCap.filter = hull.filter;
+    frontCap.radius = halfWidth;
+    frontCap.localPosition.x = 0.0f;
+    frontCap.localPosition.y = rear;
+
+    b2CircleDef rearCap;
+    rearCap.density = hull.density;
+    rearCap.restitution = hull.restitution;
+    rearCap.filter = hull.filter;
+    rearCap.radius = halfWidth;
+    rearCap.localPosition.x = 0.0f;
+    rearCap.localPosition.y = front;
+
+    b2PolygonDef sensor;
+    sensor.SetAsBox(static_cast<float>(view->init200) * 0.5f / 100.0f, 2.5f, b2Vec2(0.0f, (static_cast<float>(view->init204) + 500.0f) * -0.5f / 100.0f), 0.0f);
+    sensor.isSensor = true;
+    sensor.density = 1.0f;
+
+    view->collisionBody->CreateShape(&hull);
+    view->collisionBody->CreateShape(&frontCap);
+    view->collisionBody->CreateShape(&rearCap);
+    view->collisionBody->CreateShape(&sensor);
+
+    b2Body* body = view->collisionBody;
+    const float x = self->GetPosition().X / 100.0f;
+    const float y = self->GetPosition().Y / 100.0f;
+    body->SetXForm(b2Vec2(x, y), -0.017453292519943295f * view->rotationZ);
+    view->collisionBody->SetMassFromShapes();
+    body = view->collisionBody;
+    b2MassData massData;
+    massData.I = body->inertia;
+    massData.center = body->localCenter;
+    massData.mass = static_cast<float>(view->mass) / 3.0f;
+    body->SetMass(&massData);
+
+    view->collisionBody->data = new PhysicsBodyData(self, view->skinnedMesh);
+    _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo(self, static_cast<Box2DUserInfo*>(view->collisionBody->data));
+
+    for (int i = 0; i < 4; ++i) {
+        view->init748[i].X = static_cast<float>(view->mass) * 0.25f;
+        view->init748[i].Y = 0.0f;
+    }
+}
+#else
 extern "C" void _ZN7Vehicle10CreateBodyEv(Vehicle* self)
 {
     VehicleCreateBodyView* view = reinterpret_cast<VehicleCreateBodyView*>(self);
@@ -6200,3 +6509,4 @@ extern "C" void _ZN7Vehicle10CreateBodyEv(Vehicle* self)
         view->init748[i].Y = 0.0f;
     }
 }
+#endif

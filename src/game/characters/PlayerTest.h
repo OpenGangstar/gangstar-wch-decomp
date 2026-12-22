@@ -55,6 +55,19 @@ public:
             setContextArmor(200);
     }
     enum eContext { Context0 = 0, Context1 = 1, AnyContext = -1 };
+#if defined(__APPLE__)
+    // iPad 1.0.0: an inline that -Os keeps out of line (weak copy at 0x609b8,
+    // called by ScriptManager::resetGame, SaveGame::LoadAndApply, the weapon
+    // shop and GSBustedMenu::update). Context -1 selects the current context.
+    // noinline: retail keeps this weak inline out of line at every caller.
+    __attribute__((noinline)) void setArmor(int amount, int armorContext)
+    {
+        if (armorContext == AnyContext)
+            armorContext = contextWord;
+        contextValues[armorContext] = 0;
+        addContextArmor(amount);
+    }
+#endif
     static PlayerTest* GetPlayer();
     void acquireTarget();
     static LevelObject* getAttackableTarget(LevelObject*, Weapon*, LevelObject*);

@@ -38,6 +38,10 @@ static void __tcf_3()
 }
 }
 
+#if defined(__APPLE__)
+typedef char WeaponExtent[sizeof(Weapon) == 212 ? 1 : -1];
+#endif
+
 static const char flashNodeUid[] WCH_SECTION(".rodata.weapon_flash_uid") = "flash_dummy_gun-node";
 
 void WepaonAnimCallback(irr::scene::ITimelineController*, void* data)
@@ -109,6 +113,94 @@ void Weapon::lock()
     locked = true;
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: constructor 0x800d4, destructors 0x80138/0x801bc; the member
+// initialisers keep the stores ahead of the two string constructors.
+Weapon::Weapon(int id)
+    : LevelObject(id), lastShot(0), silverSkin(false), goldSkin(false),
+      projectile(0), muzzle(0), secondSceneNode(0), secondMuzzle(0), locked(true)
+{
+}
+
+Weapon::~Weapon()
+{
+    if (muzzle) muzzle->remove();
+    if (secondMuzzle) secondMuzzle->remove();
+    if (secondSceneNode) secondSceneNode->drop();
+}
+
+void Weapon::replaceScene(const irr::core::string<char, irr::core::irrAllocator<char> >& name,
+                          irr::scene::ISceneNode*& node, irr::scene::ISceneNode* muzzle)
+{
+    irr::scene::ISceneNode* replacement =
+        irr::collada::CColladaDatabase::constructScene(name.c_str(), CGameFactory::getInstance());
+    if (!replacement) return;
+    GS3DStuff::SetMaterialFlag(replacement, irr::video::MaterialFlag2, true);
+    GS3DStuff::SetMaterialFlag(replacement, irr::video::MaterialFlag4, true);
+    GS3DStuff::SetMaterialFlag(replacement, irr::video::MaterialFlag16, true);
+    GS3DStuff::SetColor(replacement, irr::video::SColor(255, 0, 0, 0), GS3DStuff::Color3);
+    GS3DStuff::SetColor(replacement, irr::video::SColor(255, 255, 255, 255), GS3DStuff::Color0);
+    GS3DStuff::SetColor(replacement, irr::video::SColor(255, 255, 255, 255), GS3DStuff::Color1);
+    GS3DStuff::SetColor(replacement, irr::video::SColor(255, 255, 255, 255), GS3DStuff::Color2);
+    replacement->setPosition(node->getPosition());
+    replacement->setRotation(node->getRotation());
+    replacement->setScale(node->getScale());
+    replacement->setVisible(node->isVisible());
+    replacement->updateAbsolutePosition(false);
+    const irr::scene::SceneAnimatorList& animators = replacement->getAnimators();
+    if (animators.size) {
+        irr::scene::ITimelineController* controller = animators.first->animator->getTimelineCtrl();
+        if (controller) {
+            controller->setLoop(false);
+            controller->jumpTo(controller->endTime);
+        }
+    }
+    Application::GetInstance()->GetDevice()->getSceneManager()->getRootSceneNode()->addChild(replacement);
+    irr::scene::ISceneNode* dummy = replacement->getSceneNodeFromUID(flashNodeUid);
+    if (dummy) dummy->addChild(muzzle);
+    node->remove();
+    node = replacement;
+}
+
+#if defined(WCH_IRR_STRING_EDITING)
+// Needs the string editing members of ObservedString.h (find, subString,
+// operator+); setters must follow it to tail-call it as retail does.
+void Weapon::reloadSkin()
+{
+    irr::core::string<char, irr::core::irrAllocator<char> > name(sceneFileName);
+    int extension = name.find(".bdae");
+    if (extension == -1) return;
+    if (silverSkin) name = name.subString(0, extension) + "_silver.bdae";
+    if (goldSkin) name = name.subString(0, extension) + "_gold.bdae";
+    replaceScene(name, sceneNode, muzzle);
+    if (secondSceneNode) replaceScene(name, secondSceneNode, secondMuzzle);
+}
+#endif
+
+void Weapon::setSilverSkin()
+{
+    bool wasSilver = silverSkin;
+    silverSkin = true;
+    goldSkin = false;
+    if (!wasSilver) reloadSkin();
+}
+
+void Weapon::setGoldSkin()
+{
+    bool wasGold = goldSkin;
+    silverSkin = false;
+    goldSkin = true;
+    if (!wasGold) reloadSkin();
+}
+
+void Weapon::clearSkin()
+{
+    bool changed = silverSkin || goldSkin;
+    silverSkin = false;
+    goldSkin = false;
+    if (changed) reloadSkin();
+}
+#else
 Weapon::~Weapon()
 {
     if (muzzle) muzzle->remove();
@@ -125,6 +217,7 @@ Weapon::Weapon(int id) : LevelObject(id)
     secondMuzzle = 0;
     locked = true;
 }
+#endif
 
 #if defined(__APPLE__)
 // iPad 1.0.0: rocket metatype 128; weapon type 9 shrinks its projectile.

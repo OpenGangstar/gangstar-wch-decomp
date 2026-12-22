@@ -697,6 +697,75 @@ point.
 - `CopController::switchState`;
 - `AnalogStick::processTouchRelease`.
 
+## Sixth matching wave (2026-12-23)
+
+This wave follows the original Android coordinator rules: scopes recorded
+in `DECOMP_TASKS.md` before assignment, a six-iteration budget per target,
+an early stop when three different candidates give the same bytes, and a
+report of every stalled candidate. Ghidra was verified against
+`libsanangeles.so` before use; it holds only the Android image.
+
+**Named iPad helpers.** These replace earlier `extern` placeholders:
+- `PlayerTest::setArmor` (0x609b8, out of line);
+- `Weapon::setSilverSkin`, `setGoldSkin`, `clearSkin` (0x803a8, 0x803c8,
+  0x803e8), `reloadSkin` (0x80244) and `replaceScene` (0x7f328). The
+  Weapon flag word at +0x74 is two skin flags;
+- `CControlManager::unknown4ccfc` (0x4ccfc);
+- `SColor(u32)` (0x20510);
+- the Box2D and math helpers `b2BodyDef` (0x2f4c0), `PhysicsBodyData`
+  (0x2f508, 0x2f550), `b2Mul` (0x2f3ec), `quaternion::operator*=`
+  (0x7bb74), `quaternion::operator=(matrix4)` (0x30e50),
+  `CMatrix4::rotateVect(out, in)` (0x2f734) and `array::clear` (0x38808).
+
+**Layouts.** On the iPad `sizeof(Weapon)` is 212 and `sizeof(Rocket)` is
+152; both are asserted. `MissionConditionStayBetween` takes a second
+object. `ObservedString.h` gains the iPad's string editing members.
+
+**Menus.** The iPad's menu destructors are weak inline functions, so each
+D1 clone is a full body. `IGControlsMenu` is a new iPad menu class, and
+`OptionControls` gains a `Refresh`.
+
+**Bodies:**
+- Vehicle: `CreateBody`, `CreateWheels`, `ResetBodyPosition`,
+  `resetPreviousPos`, `SetRotation`;
+- GS3DStuff: `SetColor`, `SetAlpha`, `CleanNode`;
+- `NPC::attackTarget`, `CHudManager::switchWeapon`,
+  `setSteeringMode`, `SoundManager::isLowFpsMusicPlaying`.
+
+`Script::executeCommand` is now 15,836 bytes against retail's 15,888.
+Every case block except 69/110 and 90 has retail's size.
+
+**Tool fix.** `version_data.py` voted on a row's parents in set order. The
+set mixes row indices with the string `objc`, whose hash changes per run,
+so a tie flipped on every run. Parents are now taken in a fixed order.
+
+| | After wave 5 | After wave 6 |
+| --- | ---: | ---: |
+| Game functions matched | 1,575 of 2,927 (26.22%) | 1,619 of 2,954 (135,368 bytes, 27.14%) |
+| Data matched | 9,481 bytes | 10,165 of 39,699 bytes (25.61%) |
+
+The function total grew because mispaired catalogue rows were split. The
+Android gate gives 5,700 OK.
+
+**Still open:**
+- `Menus::Infos` D1 (0xcdf24) became differs: retail inlines `Infos` D2
+  into D1 only, which `noinline` prevents. The change makes about 20 other
+  destructors match.
+- The iPad's three-argument `AnimatedButton::setWeaponAnim` (0x55e6c) is
+  not built; the Android one-argument body is Android only.
+- `~array` (0x38838) stays a placeholder: a destructor on the general
+  template would change every iPad user of `array`.
+- Placeholders `unknown4ee140` (a GS3DStuff byte) and `unknown21060` (an
+  Objective-C helper).
+- Single-operand or register-order stalls: `reallocate` (0x80738),
+  `InfoHelp::Notify`, `VehicleRepairVisualState::setValue12/20`,
+  `PlayerTest::getAttackableTarget`, `AIManager::removeAI`,
+  `LevelObject::canGoToPoint`, `SpawnPoint::CreateAllSpawnInstances`.
+- Catalogue mispairings from the reports: 0x49ac4 is
+  `Vehicle::CreateWheels`, not `setSpeed`; 0x54ed4 is not
+  `getLockTarget` (0x38510 is); 0x2a988 is not `SetMaterialTexture`;
+  0x7bb74 holds two functions; many menu structor rows are shifted.
+
 ## Phases still to do
 
 5. **Source layout.** Darwin-correct shared headers, plus iPad translation

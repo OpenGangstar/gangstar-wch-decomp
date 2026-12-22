@@ -258,10 +258,14 @@ bool SaveGame::LoadAndApply(const char* name)
                 BlockIntPair block;
                 result = ReadBlock(block);
                 if (result && GSLoading::isGameLoaded()) {
+#if defined(__APPLE__)
+                    PlayerTest::GetPlayer()->setArmor(block.second, block.first);
+#else
                     PlayerTest* player = PlayerTest::GetPlayer();
                     int& value = player->contextValues[player->context];
                     value = block.second;
                     if (value > 200) value = 200;
+#endif
                 }
                 break;
             }

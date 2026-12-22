@@ -34,6 +34,19 @@ extern const char widgetButtonPrefix[] __attribute__((visibility("hidden")));
 #include "../missions/Mission.h"
 #include "../characters/PlayerTest.h"
 #include "../combat/WeaponManager.h"
+#if defined(__APPLE__)
+#include "../rendering/CharacterVisibility.h"
+#endif
+
+#if defined(__APPLE__)
+// iPad: these destructors are weak inline (coalesced, each clone a full body).
+#define IPAD_DTOR inline
+// iPad: the intermediate menu destructors stay out of line in their derived ones.
+#define IPAD_BASE_DTOR __attribute__((noinline))
+#else
+#define IPAD_DTOR
+#define IPAD_BASE_DTOR
+#endif
 
 extern "C" {
 void _ZN11MenuManager3popEb(MenuManager* manager, bool restoreFocus);
@@ -63,7 +76,7 @@ namespace Menus {
 class Infos : public InGameMenu {
 public:
     explicit Infos(const char* name);
-    virtual inline ~Infos() __attribute__((used));
+    virtual inline ~Infos() __attribute__((used)) IPAD_BASE_DTOR;
     virtual void GotFocus();
     virtual void Update();
     virtual bool Notify(const MenuWidget* widget, int event);
@@ -76,7 +89,7 @@ protected:
 class InfoStatistics : public Infos {
 public:
     InfoStatistics();
-    virtual ~InfoStatistics();
+    virtual IPAD_DTOR ~InfoStatistics();
     virtual void GotFocus();
     virtual void OnFSCommand(const char* command, const char* args);
 };
@@ -84,7 +97,7 @@ public:
 class InfoAchievements : public Infos {
 public:
     InfoAchievements();
-    virtual ~InfoAchievements();
+    virtual IPAD_DTOR ~InfoAchievements();
     virtual void GotFocus();
     virtual void LostFocus();
     virtual void OnFSCommand(const char* command, const char* args);
@@ -94,7 +107,7 @@ public:
 class InfoAbout : public Infos {
 public:
     InfoAbout();
-    virtual ~InfoAbout();
+    virtual IPAD_DTOR ~InfoAbout();
     virtual void GotFocus();
     virtual void OnFSCommand(const char* command, const char* args);
 };
@@ -102,7 +115,7 @@ public:
 class InfoHelp : public Infos {
 public:
     InfoHelp();
-    virtual ~InfoHelp();
+    virtual IPAD_DTOR ~InfoHelp();
     virtual void GotFocus();
     virtual void LostFocus();
     virtual bool Notify(const MenuWidget* widget, int event);
@@ -132,21 +145,29 @@ namespace Menus {
 class OptionLanguage : public Options {
 public:
     OptionLanguage();
-    virtual ~OptionLanguage();
+    virtual IPAD_DTOR ~OptionLanguage();
     virtual void GotFocus();
 };
 
 class OptionControls : public Options {
 public:
     OptionControls();
-    virtual ~OptionControls();
+    virtual IPAD_DTOR ~OptionControls();
     virtual void GotFocus();
+#if defined(__APPLE__)
+    virtual void LostFocus();
+    virtual bool Notify(const MenuWidget* widget, int event);
+    void Refresh();
+
+private:
+    int unknown104;
+#endif
 };
 
 class OptionVolumes : public Options {
 public:
     OptionVolumes();
-    virtual ~OptionVolumes();
+    virtual IPAD_DTOR ~OptionVolumes();
     virtual void GotFocus();
     virtual void LostFocus();
     virtual bool Notify(const MenuWidget* widget, int event);
@@ -158,7 +179,7 @@ protected:
 class Services : public InGameMenu {
 public:
     explicit Services(const char* name);
-    virtual inline ~Services() __attribute__((used));
+    virtual inline ~Services() __attribute__((used)) IPAD_BASE_DTOR;
     virtual void GotFocus();
     virtual bool Notify(const MenuWidget* widget, int event);
 };
@@ -166,7 +187,7 @@ public:
 class ServiceCorruption : public Services {
 public:
     ServiceCorruption();
-    virtual ~ServiceCorruption();
+    virtual IPAD_DTOR ~ServiceCorruption();
     virtual void GotFocus();
     virtual void LostFocus();
     virtual bool Notify(const MenuWidget* widget, int event);
@@ -175,7 +196,7 @@ public:
 class ServiceMissions : public Services {
 public:
     ServiceMissions();
-    virtual ~ServiceMissions();
+    virtual IPAD_DTOR ~ServiceMissions();
     virtual void GotFocus();
     virtual void LostFocus();
     virtual bool Notify(const MenuWidget* widget, int event);
@@ -196,8 +217,20 @@ public:
 class Splash : public MenuState {
 public:
     Splash();
-    virtual ~Splash();
+    virtual IPAD_DTOR ~Splash();
 };
+
+#if defined(__APPLE__)
+// iPad-only in-game controls state ("IGControlsMenu", widget 32).
+class IGControlsMenu : public MenuState {
+public:
+    IGControlsMenu();
+    virtual inline ~IGControlsMenu();
+    virtual void GotFocus();
+    virtual void LostFocus();
+    virtual bool Notify(const MenuWidget* widget, int event);
+};
+#endif
 
 class ServiceCarRental : public Services {
 public:
@@ -236,7 +269,7 @@ protected:
 class Map : public InGameMenu {
 public:
     Map();
-    virtual ~Map();
+    virtual IPAD_DTOR ~Map();
     virtual void GotFocus();
     virtual void LostFocus();
     virtual void Update();
@@ -253,7 +286,7 @@ class Achievement : public MenuState {
 public:
     Achievement();
     void SetAchievement(const AchievementManager::Achievement* achievement);
-    virtual ~Achievement();
+    virtual IPAD_DTOR ~Achievement();
     virtual void Show();
     virtual void GotFocus();
     virtual void LostFocus();
@@ -266,7 +299,7 @@ protected:
 class BlockingTutorial : public Tutorial {
 public:
     BlockingTutorial();
-    virtual ~BlockingTutorial();
+    virtual IPAD_DTOR ~BlockingTutorial();
     virtual void GotFocus();
     virtual void LostFocus();
     virtual bool Notify(const MenuWidget* widget, int event);
@@ -275,7 +308,7 @@ public:
 class InGameCarRental : public ServiceCarRental {
 public:
     InGameCarRental();
-    virtual ~InGameCarRental();
+    virtual IPAD_DTOR ~InGameCarRental();
     virtual void Hide();
     virtual void GotFocus();
 };
@@ -283,7 +316,7 @@ public:
 class InGameWeaponShop : public ServiceWeaponShop {
 public:
     InGameWeaponShop();
-    virtual ~InGameWeaponShop();
+    virtual IPAD_DTOR ~InGameWeaponShop();
     virtual void Hide();
     virtual void GotFocus();
 };
@@ -291,13 +324,13 @@ public:
 class CopBribe : public ConfirmPayment {
 public:
     CopBribe();
-    virtual ~CopBribe();
+    virtual IPAD_DTOR ~CopBribe();
 };
 
 class CarRepair : public ConfirmPayment {
 public:
     CarRepair();
-    virtual ~CarRepair();
+    virtual IPAD_DTOR ~CarRepair();
 };
 }
 
@@ -437,8 +470,14 @@ static const char optionControlsName[] = "OptionControls";
 Menus::OptionControls::OptionControls()
     : Options(optionControlsName)
 {
+#if defined(__APPLE__)
+    int ids[] = {8, 18};
+    widgetIds.append(ids, 2);
+    unknown104 = 0;
+#else
     const int widgetId = 8;
     widgetIds.append(&widgetId, 1);
+#endif
 }
 
 static const char optionVolumesName[] = "OptionVolumes";
@@ -534,10 +573,14 @@ Menus::Splash::Splash()
 Menus::ServiceCarRental::ServiceCarRental(const char* name)
     : Services(name), scale(1.0f), selectedVehicle(-1)
 {
+#if defined(__APPLE__)
+    int ids[] = {16, 3, 18};
+#else
     int ids[3];
     ids[0] = 16;
     ids[1] = 3;
     ids[2] = 18;
+#endif
     widgetIds.append(ids, 3);
 }
 
@@ -619,18 +662,36 @@ Menus::CopBribe::CopBribe()
 
 static const char carRepairName[] = "CarRepair";
 
+
 Menus::CarRepair::CarRepair()
     : ConfirmPayment(carRepairName)
 {
 }
 
-Menus::MainMenu::~MainMenu()
+#if defined(__APPLE__)
+static const char igControlsMenuName[] = "IGControlsMenu";
+
+Menus::IGControlsMenu::IGControlsMenu()
+    : MenuState(igControlsMenuName)
+{
+    const int widgetId = 32;
+    widgetIds.append(&widgetId, 1);
+}
+#endif
+
+IPAD_DTOR Menus::MainMenu::~MainMenu()
 {
 }
 
-Menus::Splash::~Splash()
+IPAD_DTOR Menus::Splash::~Splash()
 {
 }
+
+#if defined(__APPLE__)
+inline Menus::IGControlsMenu::~IGControlsMenu()
+{
+}
+#endif
 
 inline Menus::ServiceCarRental::~ServiceCarRental()
 {
@@ -640,27 +701,27 @@ inline Menus::ServiceWeaponShop::~ServiceWeaponShop()
 {
 }
 
-Menus::Map::~Map()
+IPAD_DTOR Menus::Map::~Map()
 {
 }
 
-Menus::Achievement::~Achievement()
+IPAD_DTOR Menus::Achievement::~Achievement()
 {
 }
 
-Menus::InGameCarRental::~InGameCarRental()
+IPAD_DTOR Menus::InGameCarRental::~InGameCarRental()
 {
 }
 
-Menus::InGameWeaponShop::~InGameWeaponShop()
+IPAD_DTOR Menus::InGameWeaponShop::~InGameWeaponShop()
 {
 }
 
-Menus::CopBribe::~CopBribe()
+IPAD_DTOR Menus::CopBribe::~CopBribe()
 {
 }
 
-Menus::CarRepair::~CarRepair()
+IPAD_DTOR Menus::CarRepair::~CarRepair()
 {
 }
 
@@ -684,7 +745,7 @@ inline Menus::Tutorial::~Tutorial()
 {
 }
 
-Menus::BlockingTutorial::~BlockingTutorial()
+IPAD_DTOR Menus::BlockingTutorial::~BlockingTutorial()
 {
 }
 
@@ -706,43 +767,43 @@ void Menus::Tutorial::Show()
 #endif
 }
 
-Menus::InfoStatistics::~InfoStatistics()
+IPAD_DTOR Menus::InfoStatistics::~InfoStatistics()
 {
 }
 
-Menus::InfoAchievements::~InfoAchievements()
+IPAD_DTOR Menus::InfoAchievements::~InfoAchievements()
 {
 }
 
-Menus::InfoHelp::~InfoHelp()
+IPAD_DTOR Menus::InfoHelp::~InfoHelp()
 {
 }
 
-Menus::InfoAbout::~InfoAbout()
+IPAD_DTOR Menus::InfoAbout::~InfoAbout()
 {
 }
 
-Menus::OptionGameSettings::~OptionGameSettings()
+IPAD_DTOR Menus::OptionGameSettings::~OptionGameSettings()
 {
 }
 
-Menus::OptionLanguage::~OptionLanguage()
+IPAD_DTOR Menus::OptionLanguage::~OptionLanguage()
 {
 }
 
-Menus::OptionControls::~OptionControls()
+IPAD_DTOR Menus::OptionControls::~OptionControls()
 {
 }
 
-Menus::OptionVolumes::~OptionVolumes()
+IPAD_DTOR Menus::OptionVolumes::~OptionVolumes()
 {
 }
 
-Menus::ServiceCorruption::~ServiceCorruption()
+IPAD_DTOR Menus::ServiceCorruption::~ServiceCorruption()
 {
 }
 
-Menus::ServiceMissions::~ServiceMissions()
+IPAD_DTOR Menus::ServiceMissions::~ServiceMissions()
 {
 }
 
@@ -752,7 +813,13 @@ void MenuFX::State::Create()
 
 MenuState::~MenuState()
 {
+#if defined(__APPLE__)
+    // iPad: release_buffer is inline here.
+    widgetIds.resize(0);
+    widgetIds.reserve(0);
+#else
     widgetIds.release_buffer();
+#endif
 }
 
 inline Menus::Dialog::~Dialog()
@@ -1044,11 +1111,50 @@ void Menus::OptionLanguage::GotFocus()
     static_cast<MenuWidget*>(getWidgetByIndex(manager, 9))->SetListener(this);
 }
 
+#if defined(__APPLE__)
+// iPad: GS3DStuff.cpp __data byte at 0x4ee140, not yet named.
+extern "C" bool unknown4ee140;
+
+void Menus::OptionControls::Refresh()
+{
+    MenuManager* manager = MenuManager::getInstance();
+    MenuWidget* arrows = static_cast<MenuWidget*>(getWidgetByIndex(manager, 18));
+    if (unknown4ee140) {
+        arrows->Hide(true);
+        _ZN7Widgets6Arrows12SetPageCountEiib(arrows, 1, 0, true);
+    } else {
+        _ZN7Widgets6Arrows12SetPageCountEiib(arrows, 2, 0, true);
+    }
+    setCharacterVisible(getMenu()->Find("widgetControls.btnOk"), false);
+}
+
+void Menus::OptionControls::GotFocus()
+{
+    Options::GotFocus();
+    MenuManager* manager = MenuManager::getInstance();
+    static_cast<MenuWidget*>(getWidgetByIndex(manager, 18))->SetListener(this);
+    _ZN7Widgets6IGMenu15SetActiveButtonENS0_7eButtonEb(getWidgetByIndex(manager, 1), 1, true);
+    Refresh();
+}
+
+void Menus::OptionControls::LostFocus()
+{
+    static_cast<MenuWidget*>(getWidgetByIndex(18))->SetListener(0);
+}
+
+bool Menus::OptionControls::Notify(const MenuWidget* widget, int event)
+{
+    if (Options::Notify(widget, event))
+        return true;
+    return false;
+}
+#else
 void Menus::OptionControls::GotFocus()
 {
     Options::GotFocus();
     _ZN7Widgets6IGMenu15SetActiveButtonENS0_7eButtonEb(getWidgetByIndex(1), 1, true);
 }
+#endif
 
 void Menus::OptionVolumes::GotFocus()
 {
@@ -1144,6 +1250,26 @@ void Menus::OptionVolumes::LostFocus()
     Options::GotFocus();
     static_cast<MenuWidget*>(getWidgetByIndex(7))->SetListener(0);
 }
+
+#if defined(__APPLE__)
+void Menus::IGControlsMenu::GotFocus()
+{
+    MenuState::GotFocus();
+    static_cast<MenuWidget*>(getWidgetByIndex(32))->SetListener(this);
+    MenuState::Show();
+}
+
+void Menus::IGControlsMenu::LostFocus()
+{
+    static_cast<MenuWidget*>(getWidgetByIndex(32))->SetListener(0);
+    MenuState::Hide();
+}
+
+bool Menus::IGControlsMenu::Notify(const MenuWidget*, int)
+{
+    return false;
+}
+#endif
 
 extern "C" void _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(void*, int, int, bool, bool);
 
@@ -3037,13 +3163,13 @@ void Menus::ServiceCarRental::Update()
 }
 
 #if defined(__APPLE__)
+#if defined(__APPLE__)
+#include "../combat/Weapon.h"
+#else
 class Weapon;
+#endif
 // iPad-only out-of-line helpers, unnamed: a PlayerTest armor setter (0x609b8,
 // context -1 = current) and three Weapon flag setters (0x803a8, 0x803c8, 0x803e8).
-extern "C" void unknown609b8(PlayerTest* player, int amount, int context);
-extern "C" void unknown803a8(Weapon* weapon);
-extern "C" void unknown803c8(Weapon* weapon);
-extern "C" void unknown803e8(Weapon* weapon);
 #endif
 
 void Menus::ServiceWeaponShop::Update()
@@ -3068,31 +3194,31 @@ void Menus::ServiceWeaponShop::Update()
                         player->health = player->getMaxHealth();
                         break;
                     case 1:
-                        unknown609b8(player, 200, -1);
+                        player->setArmor(200, PlayerTest::AnyContext);
                         break;
                     }
                     break;
                 case 165: {
                     Application* application = Application::GetInstance();
                     int weapon = application->GetWeaponManager()->unlockWeapon(value);
-                    unknown803e8(application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext));
-                    unknown803e8(application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext));
+                    application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext)->clearSkin();
+                    application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext)->clearSkin();
                     application->GetHudManager()->switchWeapon(weapon);
                     break;
                 }
                 case 199: {
                     Application* application = Application::GetInstance();
                     int weapon = application->GetWeaponManager()->unlockWeapon(value);
-                    unknown803a8(application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext));
-                    unknown803a8(application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext));
+                    application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext)->setSilverSkin();
+                    application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext)->setSilverSkin();
                     application->GetHudManager()->switchWeapon(weapon);
                     break;
                 }
                 case 198: {
                     Application* application = Application::GetInstance();
                     int weapon = application->GetWeaponManager()->unlockWeapon(value);
-                    unknown803c8(application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext));
-                    unknown803c8(application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext));
+                    application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext)->setGoldSkin();
+                    application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext)->setGoldSkin();
                     application->GetHudManager()->switchWeapon(weapon);
                     break;
                 }

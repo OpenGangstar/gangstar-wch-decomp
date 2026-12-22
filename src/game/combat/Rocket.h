@@ -23,6 +23,11 @@ public:
     void launch(irr::core::vector3d<float> direction);
     void explode(bool drawEffect);
 private:
+#if defined(__APPLE__)
+    // iPad 1.0.0: one more word before body (0x4c in the iPad's constructor
+    // at 0x946d8 and destructor at 0x9461c).
+    int unknownPrefix72;
+#endif
     b2Body* body;
     Weapon* weapon;
     SavePositionInterface* owner;
@@ -34,9 +39,17 @@ private:
     int unknown84;
     int unknown88;
     bool unknown92;
+#if defined(__APPLE__)
+    // iPad 1.0.0: one more flag before launched (0x75, cleared by the constructor).
+    bool unknown117;
+#endif
     bool launched;
     irr::core::vector3d<float> unknown96;
     irr::core::vector3d<float> unknown108;
+#if defined(__APPLE__)
+    // iPad 1.0.0: an unrecovered 8-byte tail (152-byte allocation).
+    int unknown144[2];
+#endif
 };
 
 #endif

@@ -31,6 +31,8 @@ void AnimatedButton::grayOut(bool gray)
         flags &= ~32u;
 }
 
+#if !defined(__APPLE__)
+// The iPad's setWeaponAnim(int, bool, bool) (0x55e6c) is not built yet.
 void AnimatedButton::setWeaponAnim(int weapon)
 {
     switch (weapon) {
@@ -66,6 +68,7 @@ void AnimatedButton::setWeaponAnim(int weapon)
         break;
     }
 }
+#endif
 
 void AnimatedButton::setAnim(int animation)
 {

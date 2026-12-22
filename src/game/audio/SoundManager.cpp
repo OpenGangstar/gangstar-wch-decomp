@@ -128,11 +128,16 @@ void SoundManager::resumeLowFpsMusic()
 
 bool SoundManager::isLowFpsMusicPlaying() const
 {
+#if defined(__APPLE__)
+    // iPad: the low-fps music is sound 30 of the CSound table.
+    return SoundManager::getInstance()->isSoundPlaying(30);
+#else
     if (lowFpsSound && (lowFpsSound->GetStatus() == 0 || lowFpsSound->GetStatus() == 1)) {
         lowFpsSound->GetStatus();
         return true;
     }
     return false;
+#endif
 }
 
 #if defined(__APPLE__)

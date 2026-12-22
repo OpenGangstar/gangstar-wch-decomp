@@ -48,6 +48,7 @@ struct AIManager::ReceiverNode : ReceiverList {
     IEventReceiver* receiver;
 };
 
+#if !defined(__APPLE__)
 inline __attribute__((always_inline)) void AIManager::ReceiverList::removeForTarget(const void* target)
 {
     ReceiverList* link = next;
@@ -66,6 +67,34 @@ inline __attribute__((always_inline)) void AIManager::ReceiverList::removeForTar
         link = link->next;
     }
 }
+#endif
+
+#if defined(__APPLE__)
+// iPad 1.0.0: libstdc++ lists. The node erase is the weak
+// std::list<IEventReceiver*>::erase at 0x294e4; the receiver release is an
+// out-of-line template (0x7ee04).
+extern "C" void* eraseReceiverNode(void* list, void* node)
+    __asm__("_ZNSt4listIP14IEventReceiverSaIS1_EE5eraseESt14_List_iteratorIS1_E")
+    __attribute__((weak));
+
+template<class T> void deleteAndClear(T*& pointer)
+{
+    if (pointer) delete pointer;
+    pointer = 0;
+}
+
+inline __attribute__((always_inline)) void AIManager::ReceiverList::removeForTarget(const void* target)
+{
+    for (ReceiverList* link = next; link != this; link = link->next) {
+        ReceiverNode* node = static_cast<ReceiverNode*>(link);
+        if (static_cast<AIControllerPrefix*>(node->receiver)->target == target) {
+            deleteAndClear(node->receiver);
+            eraseReceiverNode(this, node);
+            return;
+        }
+    }
+}
+#endif
 
 void AIManager::removeAI(Vehicle* vehicle)
 {

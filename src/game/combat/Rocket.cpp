@@ -39,6 +39,8 @@ extern "C" irr::collada::CColladaFactory* _ZN12CGameFactory11getInstanceEv() __a
 // Android layouts; the iPad's differ (docs/IPAD.md) and its bytes check them.
 typedef char RocketExtent[sizeof(Rocket) == 120 ? 1 : -1];
 typedef char RocketPhysicExtent[sizeof(PhysicAttributes) == 120 ? 1 : -1];
+#else
+typedef char RocketExtent[sizeof(Rocket) == 152 ? 1 : -1];
 #endif
 
 static const char rocketAttachmentUid[] WCH_SECTION(".rodata.rocket_attach_uid") = "rocket_dummy_gun-node";
@@ -93,10 +95,25 @@ void Rocket::Load(const Structs::Rocket& data)
     unknown84 = data.unknown88;
     unknown24 = new PhysicAttributes(1, 0);
     weapon = owner->getWeapon();
+#if defined(__APPLE__)
+    // iPad 1.0.0: weapon type 9 also carries a rocket; retail looks the
+    // attachment up in each arm.
+    irr::scene::ISceneNode* node = 0;
+    if (weapon->getWeaponType() == 7) {
+        node = weapon->projectileSceneNode()->getSceneNodeFromUID(rocketAttachmentUid);
+    } else if (weapon->getWeaponType() == 9) {
+        node = weapon->projectileSceneNode()->getSceneNodeFromUID(rocketAttachmentUid);
+    } else {
+        weapon = 0;
+        return;
+    }
+    {
+#else
     if (weapon->getWeaponType() != 7) {
         weapon = 0;
     } else {
         irr::scene::ISceneNode* node = weapon->projectileSceneNode()->getSceneNodeFromUID(rocketAttachmentUid);
+#endif
         if (node) {
             node->addChild(sceneNode);
             ++reinterpret_cast<RocketReferenceView*>(&static_cast<irr::IReferenceCounted&>(*sceneNode))->references;
@@ -148,10 +165,17 @@ Rocket::~Rocket()
     }
 }
 
+#if defined(__APPLE__)
+Rocket::Rocket(int type)
+    : LevelObject(type), unknownPrefix72(0), body(0), weapon(0), owner(PlayerTest::GetPlayer()),
+      unknown88(0), unknown92(false), unknown117(false), launched(false)
+{
+#else
 Rocket::Rocket(int type)
     : LevelObject(type), body(0), weapon(0), owner(PlayerTest::GetPlayer()),
       unknown88(0), unknown92(false), launched(false)
 {
+#endif
     Explosion::loadExplosion();
 }
 
