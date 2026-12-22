@@ -99,11 +99,21 @@ void StringManager::unloadPack(unsigned int pack)
 void StringManager::unloadPackSheet(unsigned int pack, unsigned int sheet)
 {
     if (isPackSheetLoaded(pack, sheet)) {
+#if defined(__APPLE__)
+        // iPad: the strings are walked with a post-incremented pointer.
+        char** cursor = static_cast<char**>(packSheets[pack][sheet]);
+        for (char* string = *cursor++; string; string = *cursor++) {
+            delete string;
+            cursor[-1] = 0;
+        }
+        char** strings;
+#else
         char** strings = static_cast<char**>(packSheets[pack][sheet]);
         for (int i = 0; strings[i]; ++i) {
             delete strings[i];
             strings[i] = 0;
         }
+#endif
         strings = static_cast<char**>(packSheets[pack][sheet]);
         delete[] strings;
         packSheets[pack][sheet] = 0;

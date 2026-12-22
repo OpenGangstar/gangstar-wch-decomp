@@ -25,7 +25,17 @@ private:
     float displacementX;
     float displacementY;
     float magnitude;
+#if defined(__APPLE__)
+    // iPad: the draw origin is HudElement's unknown32/unknown36 (processTouch
+    // 0x556d4 reads +0x20/+0x24); mode is at +0x9c (switchMode 0x55000).
+    float drawPositionX, drawPositionY;
+#define WCH_STICK_ORIGIN_X unknown32
+#define WCH_STICK_ORIGIN_Y unknown36
+#else
     float drawOriginX, drawOriginY, drawPositionX, drawPositionY;
+#define WCH_STICK_ORIGIN_X drawOriginX
+#define WCH_STICK_ORIGIN_Y drawOriginY
+#endif
     Mode mode;
     int stickFrame;
 };

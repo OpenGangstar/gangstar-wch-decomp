@@ -246,7 +246,12 @@ struct MenuManagerFocusFields {
 }
 
 extern "C" {
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+int _ZN11MenuManager19s_currentSequenceIdE = 0;
+#else
 int _ZN11MenuManager19s_currentSequenceIdE;
+#endif
 extern int _ZN7Widgets7Volumes10s_playlistE;
 }
 
@@ -495,25 +500,46 @@ extern "C" void _ZN11MenuManager13topSetVisibleEb(MenuManager* manager, bool vis
 
 extern "C" int strcmp(const char* left, const char* right);
 extern const char menuMapStateName[] __attribute__((visibility("hidden")));
+#if defined(__APPLE__)
+// The iPad compares against a merged __cstring literal, not a hidden symbol.
+#define MENU_MAP_STATE_NAME "Map"
+#else
+#define MENU_MAP_STATE_NAME menuMapStateName
+#endif
+#if defined(__APPLE__)
+// The iPad reads the depth through the same menu FX load its callers reuse.
+#define MENU_DEPTH(manager, fields) ((fields).menuFX->stackDepth())
+#else
+#define MENU_DEPTH(manager, fields) ((manager)->getDepth())
+#endif
+#if defined(__APPLE__)
+#define MENU_OPEN_SOUND 212
+#else
+#define MENU_OPEN_SOUND 223
+#endif
 
 static inline __attribute__((always_inline)) void finishMenuTransition(
     MenuManager* manager, MenuManagerFocusFields& fields, const char* name)
 {
     fields.widgetVisibility = false;
     fields.unknown192 = 0;
-    if (strcmp(name, menuMapStateName) == 0)
-        fields.inGameMenu = manager->getDepth();
+    if (strcmp(name, MENU_MAP_STATE_NAME) == 0)
+        fields.inGameMenu = MENU_DEPTH(manager, fields);
     static_cast<MenuState*>(fields.menuFX->GetCurrentState())->UpdateLocalization();
 }
 
 extern "C" void _ZN11MenuManager8switchToEPKcb(MenuManager* manager, const char* name, bool silent)
 {
     MenuManagerFocusFields& fields = *reinterpret_cast<MenuManagerFocusFields*>(manager);
-    if (manager->getDepth() <= 0 && !silent) {
+    if (MENU_DEPTH(manager, fields) <= 0 && !silent) {
         SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+        sound->unknown316fc(MENU_OPEN_SOUND, false, 0, true);
+#else
         sound->unknown140 = true;
         sound->playEx(223, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
 
     fields.menuFX->SwitchMenu(name);
@@ -524,23 +550,27 @@ extern "C" void _ZN11MenuManager3popEb(MenuManager* manager, bool silent)
 {
     MenuManagerFocusFields& fields = *reinterpret_cast<MenuManagerFocusFields*>(manager);
     bool poppedMap = false;
-    if (manager->getDepth() > 0 &&
-        strcmp(fields.menuFX->GetCurrentState()->getName(), menuMapStateName) == 0) {
+    if (MENU_DEPTH(manager, fields) > 0 &&
+        strcmp(fields.menuFX->GetCurrentState()->getName(), MENU_MAP_STATE_NAME) == 0) {
         fields.inGameMenu = 0;
         poppedMap = true;
     }
 
     fields.unknown192 = 0;
-    if (manager->getDepth() > 0)
+    if (MENU_DEPTH(manager, fields) > 0)
         fields.menuFX->PopMenu();
-    if (manager->getDepth() > 0)
+    if (MENU_DEPTH(manager, fields) > 0)
         static_cast<MenuState*>(fields.menuFX->GetCurrentState())->UpdateLocalization();
 
     if (poppedMap && !silent) {
         SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+        sound->unknown316fc(218, false, 0, true);
+#else
         sound->unknown140 = true;
         sound->playEx(218, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
 }
 
@@ -579,9 +609,13 @@ void MenuManager::popAll(bool silent)
 
     if (!silent) {
         SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+        sound->unknown316fc(218, false, 0, true);
+#else
         sound->unknown140 = true;
         sound->playEx(218, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
 }
 
@@ -589,10 +623,15 @@ void MenuManager::push(const char* name, bool silent)
 {
     if (!silent) {
         SoundManager* sound = SoundManager::getInstance();
-        int soundId = getDepth() > 0 ? 222 : 223;
+#if defined(__APPLE__)
+        int soundId = getDepth() <= 0 ? MENU_OPEN_SOUND : 222; // inverted test: retail emits movgt before movle
+        sound->unknown316fc(soundId, false, 0, true);
+#else
+        int soundId = getDepth() > 0 ? 222 : MENU_OPEN_SOUND;
         sound->unknown140 = true;
         sound->playEx(soundId, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
 
     MenuManagerFocusFields& fields = *reinterpret_cast<MenuManagerFocusFields*>(this);
@@ -1083,7 +1122,7 @@ void MenuManager::draw(const StateMachine*)
     if (inGameMenu != 0) {
         application->GetDevice()->getVideoDriver()->beginScene2D();
         _ZNK3Map4drawEv(Map::getInstance());
-        MenuState* state = static_cast<MenuState*>(reinterpret_cast<MyMenuFX*>(menuFX)->GetState(menuMapStateName));
+        MenuState* state = static_cast<MenuState*>(reinterpret_cast<MyMenuFX*>(menuFX)->GetState(MENU_MAP_STATE_NAME));
         if (getDepth() == state->GetDepth())
             _ZNK11MenuManager8_drawMapEv(this);
         application->GetDevice()->getVideoDriver()->endScene2D();
@@ -1700,9 +1739,13 @@ void MenuManager::update(StateMachine* machine)
                     if (getDepth() == static_cast<MenuState*>(state)->GetDepth())
                         _ZN5Menus18OptionGameSettings7RefreshEv(state);
                     SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+                    sound->unknown316fc(217, false, 0, true);
+#else
                     sound->unknown140 = true;
                     sound->playEx(217, 0, false, 1.0f, 0, true, 1.0f, 0);
                     sound->unknown140 = false;
+#endif
                 }
             } else {
                 _ZN11MenuManager19s_currentSequenceIdE = 0;
@@ -1924,7 +1967,12 @@ extern "C" void _ZN11MenuManager8tearDownEv(MenuManager* manager)
 
 // Uncached rental table filled by setup() from CarRentals.gmap.
 extern "C" {
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+int _ZN11MenuManager20s_CarRentalDataCountE = 0;
+#else
 int _ZN11MenuManager20s_CarRentalDataCountE;
+#endif
 Structs::CarRental** _ZN11MenuManager15s_CarRentalDataE;
 }
 

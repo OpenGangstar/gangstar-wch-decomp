@@ -55,6 +55,17 @@ public:
     void attackTarget(LevelObject* object);
     bool isTargetable();
     virtual void SetTarget(LevelObject* object);
+#if defined(__APPLE__)
+    // iPad 1.0.0: an inline target helper that -Os keeps out of line (weak
+    // copy at 0x82c44, after CopController's constructor). Retail name unknown.
+    void lockTarget(LevelObject* object, bool chase)
+    {
+        SetTarget(object);
+        flags356 |= 0x80u;
+        if (chase)
+            flags356 |= 0x100u;
+    }
+#endif
     const Path* getPathToFollow() const;
     void setCurrentWaypoint(int waypoint);
     int getCurrentWaypoint() const;

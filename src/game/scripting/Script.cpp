@@ -206,16 +206,22 @@ static void _GLOBAL__I__ZN6Script16s_driveBadPointsE()
 }
 }
 
+#if defined(__APPLE__)
+extern "C" void eraseScriptActionNodes(
+    ScriptActionTree*, stlp_priv::_Rb_tree_node_base*)
+    __asm__("__ZN9stlp_priv8_Rb_treeIP11LevelObjectSt4lessIS2_ESt4pairIKS2_iENS_10_Select1stIS7_EENS_11_MapTraitsTIS7_EESaIS7_EE8_M_eraseEPNS_18_Rb_tree_node_baseE");
+#else
 extern "C" void eraseScriptActionNodes(
     ScriptActionTree*, stlp_priv::_Rb_tree_node_base*)
     __asm__("_ZN9stlp_priv8_Rb_treeIP11LevelObjectSt4lessIS2_ESt4pairIKS2_iENS_10_Select1stIS7_EENS_11_MapTraitsTIS7_EESaIS7_EE8_M_eraseEPNS_18_Rb_tree_node_baseE")
     __attribute__((weak));
+#endif
 
 inline void ScriptActionTree::clear()
 {
     if (count != 0) {
         eraseScriptActionNodes(this, root);
-        stlp_priv::_Rb_tree_node_base* header = reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(this);
+        stlp_priv::_Rb_tree_node_base* header = WCH_SCRIPT_ACTION_HEADER(*this);
         left = header;
         root = 0;
         right = header;
@@ -244,9 +250,14 @@ void Script::clearScriptObjectAction()
     objectActions.clear();
 }
 
+#if defined(__APPLE__)
+extern "C" stlp_priv::_Rb_tree_node_base* incrementScriptAction(stlp_priv::_Rb_tree_node_base*)
+    __asm__("__ZSt18_Rb_tree_incrementPSt18_Rb_tree_node_base"); // iPad: libstdc++ std::map
+#else
 extern "C" stlp_priv::_Rb_tree_node_base* incrementScriptAction(stlp_priv::_Rb_tree_node_base*)
     __asm__("_ZN9stlp_priv10_Rb_globalIbE12_M_incrementEPNS_18_Rb_tree_node_baseE")
     __attribute__((weak));
+#endif
 extern "C" void scriptManagerSetState(ScriptManager*, int)
     __asm__("_ZN13ScriptManager8setStateENS_5StateE");
 extern "C" float _ZN6Script16s_driveBadPointsE;
@@ -263,16 +274,39 @@ struct ScriptActionEntry : stlp_priv::_Rb_tree_node_base {
     int second;
 };
 
+#if defined(__APPLE__)
+#define WCH_REWIND_CAMERA_BLEND 0.2f
+#else
+#define WCH_REWIND_CAMERA_BLEND 0.1f
+#endif
+
 void Script::rewind()
 {
     if (!isEnded()) {
         Race* race = static_cast<Race*>(ScriptManager::getInstance()->getRace());
         if (race->getState() != 0)
             race->reset();
+#if defined(__APPLE__)
+        ScriptRewindIterator it(objectActions.left);
+        MenuManager::getInstance();
+        // Integer compare: keeps the retail operand order (cmp node, end).
+        while (reinterpret_cast<unsigned int>(it._M_node) != reinterpret_cast<unsigned int>(WCH_SCRIPT_ACTION_HEADER(objectActions))) {
+#else
         ScriptRewindIterator it(objectActions.left);
         MenuManager::getInstance();
         while (ScriptRewindIterator(reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(&objectActions)) != it) {
+#endif
             ScriptActionEntry* entry = static_cast<ScriptActionEntry*>(it._M_node);
+#if defined(__APPLE__)
+            if (entry->second & 1) {
+                if (LevelObject::s_type[entry->first->getObjectType()] == 3 && !entry->first->isDead()
+                    && entry->first == reinterpret_cast<LevelObject*>(PlayerTest::GetPlayer()->getVehicle())
+                    && static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).isInVehicle())
+                    reinterpret_cast<unsigned int*>(entry->first)[1] |= 0x400;
+                else
+                    entry->first->disable();
+            }
+#else
             if (entry->second & 1) {
                 if (LevelObject::s_type[entry->first->getObjectType()] == 3 && !entry->first->isDead()
                     && entry->first == reinterpret_cast<LevelObject*>(PlayerTest::GetPlayer()->getVehicle())) {
@@ -286,6 +320,7 @@ void Script::rewind()
                     entry->first->disable();
                 }
             }
+#endif
             if (entry->second & 2)
                 entry->first->showHighlight(-1);
             if (entry->second & 4)
@@ -300,6 +335,17 @@ void Script::rewind()
             }
             if (entry->second & 32) {
                 LevelObject* object = entry->first;
+#if defined(__APPLE__)
+                // iPad block order follows case 5 before case 3.
+                switch (LevelObject::s_type[object->getObjectType()]) {
+                case 5:
+                    reinterpret_cast<NPC*>(object)->tagForKill(false);
+                    break;
+                case 3:
+                    reinterpret_cast<Vehicle*>(object)->tagForKill(false);
+                    break;
+                }
+#else
                 switch (LevelObject::s_type[object->getObjectType()]) {
                 case 3:
                     reinterpret_cast<Vehicle*>(object)->tagForKill(false);
@@ -308,6 +354,7 @@ void Script::rewind()
                     reinterpret_cast<NPC*>(object)->tagForKill(false);
                     break;
                 }
+#endif
             }
             if (entry->second & 128) {
                 if (Application::GetInstance()->GetWeaponManager()->getWeaponLimitedTo(PlayerTest::AnyContext) != -1)
@@ -322,7 +369,7 @@ void Script::rewind()
                 LevelObject* vehicle = reinterpret_cast<LevelObject*>(ScriptManager::s_playerTest->getVehicle());
                 if (vehicle && vehicle->isEnabled())
                     CameraManager::getInstance()->enterMode(2,
-                        reinterpret_cast<LevelObject*>(ScriptManager::s_playerTest->getVehicle()), 0.1f, 0);
+                        reinterpret_cast<LevelObject*>(ScriptManager::s_playerTest->getVehicle()), WCH_REWIND_CAMERA_BLEND, 0);
                 else
                     CameraManager::getInstance()->enterMode(0, ScriptManager::s_playerTest, 0.0f, 0);
                 CameraManager::getInstance()->setTouchScreenInputs(true);
@@ -331,7 +378,16 @@ void Script::rewind()
         }
         ScriptManager::getInstance()->taggedCount = 0;
     }
+#if defined(__APPLE__)
+    // iPad: the map clear is written inline here, without the empty-map test.
+    eraseScriptActionNodes(&objectActions, objectActions.root);
+    objectActions.left = WCH_SCRIPT_ACTION_HEADER(objectActions);
+    objectActions.root = 0;
+    objectActions.right = WCH_SCRIPT_ACTION_HEADER(objectActions);
+    objectActions.count = 0;
+#else
     clearScriptObjectAction();
+#endif
     commandIndex = 0;
     unknown72 = 0;
     source = 0;
@@ -386,7 +442,7 @@ struct ScriptActionIterator {
 void Script::unsetScriptObjectAction(LevelObject* object, eScriptAction action)
 {
     ScriptActionIterator it(findScriptAction(objectActions, object));
-    if (it != ScriptActionIterator(reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(&objectActions))) {
+    if (it != ScriptActionIterator(WCH_SCRIPT_ACTION_HEADER(objectActions))) {
         objectActions[object] &= ~action;
         if (objectActions[object] == 0)
             eraseUniqueScriptAction(&objectActions, object);

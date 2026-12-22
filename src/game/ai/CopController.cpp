@@ -102,6 +102,58 @@ CopController::CopController(NPC* npc,gameloft::ai::StateID initial)
 #include "../characters/PlayerTest.h"
 #include "../characters/PlayerEvent.h"
 #include "../vehicles/Vehicle.h"
+#if defined(__APPLE__)
+// iPad 1.0.0: pursue is the header inline NPC::lockTarget (weak, so never a
+// sibling call).
+#define pursue(pursuer, target, aggressive) (pursuer)->lockTarget((target), (aggressive))
+// iPad 1.0.0: the case order gives the retail block order; the player test
+// goes through isInVehicle.
+void CopController::switchState(gameloft::ai::StateID next,gameloft::ai::TransitionCondition condition)
+{
+    switch (next) {
+    case static_cast<gameloft::ai::StateID>(1):
+        npc->goToNextPoint(false);
+        break;
+    case static_cast<gameloft::ai::StateID>(6):
+        npc->goToLocation(PlayerTest::GetPlayer()->GetPosition());
+        break;
+    case static_cast<gameloft::ai::StateID>(10):
+        npc->flags356 &= ~0x40u;
+        npc->runToLocation(PlayerTest::GetPlayer()->GetPosition());
+        break;
+    case static_cast<gameloft::ai::StateID>(8): {
+        LevelObject* target=static_cast<SavePositionInterface*>(PlayerTest::GetPlayer());
+        // Reference cast: the player is never null here (no null check in retail).
+        if (static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).isInVehicle())
+            target=static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle();
+        if (condition==static_cast<gameloft::ai::TransitionCondition>(21)) {
+            if (npc->target!=static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle()) {
+                switchState(static_cast<gameloft::ai::StateID>(1),static_cast<gameloft::ai::TransitionCondition>(21));
+                return;
+            }
+            Application::GetInstance()->GetEventManager()->raise(EvPlayer(4));
+        }
+        pursue(npc, target, true);
+        if (WantedLevelManager::getInstance()->unknown8<=1)
+            npc->flags356 |= 0x40000u;
+        else
+            npc->flags356 &= ~0x40000u;
+        if (static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle()==target && !s_hasAttemptedArrest) {
+            s_hasAttemptedArrest=true;
+            unknown20=true;
+            npc->goToVehicle(static_cast<Vehicle*>(static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle()),true,true,false,true);
+        } else {
+            npc->attackTarget(target);
+        }
+        break;
+    }
+    case static_cast<gameloft::ai::StateID>(2):
+        npc->wait(5);
+        break;
+    }
+    state=next;
+}
+#else
 void CopController::switchState(gameloft::ai::StateID next,gameloft::ai::TransitionCondition condition)
 {
     switch (next) {
@@ -150,6 +202,7 @@ void CopController::switchState(gameloft::ai::StateID next,gameloft::ai::Transit
     }
     state=next;
 }
+#endif
 
 #include "../characters/NPCEvent.h"
 #include "../missions/WantedLevelManager.h"
@@ -161,12 +214,19 @@ static inline void raiseWantedLevel(WantedLevelManager* manager, const int level
     }
 }
 // File-local view of the NPC fields this unit writes outside its friend access.
+#if defined(__APPLE__)
+// iPad 1.0.0: LevelObject is 24 bytes larger.
+#define COP_NPC_VIEW_HEAD 260
+#else
+#define COP_NPC_VIEW_HEAD 236
+#endif
 struct CopNPCView {
-    unsigned char unknown0[236];
+    unsigned char unknown0[COP_NPC_VIEW_HEAD];
     unsigned int movementFlags;
     unsigned char unknown240[116];
     unsigned int flags356;
 };
+#if !defined(__APPLE__)
 static inline void pursue(NPC* pursuer, LevelObject* target, bool aggressive)
 {
     pursuer->SetTarget(target);
@@ -174,6 +234,13 @@ static inline void pursue(NPC* pursuer, LevelObject* target, bool aggressive)
     if (aggressive)
         reinterpret_cast<CopNPCView*>(pursuer)->flags356 |= 0x100u;
 }
+#endif
+#if defined(__APPLE__)
+// iPad 1.0.0: the out-of-line Character::isInVehicle; reference cast, no null check.
+#define COP_PLAYER_IN_VEHICLE(player) static_cast<SavePositionInterface&>(*(player)).isInVehicle()
+#else
+#define COP_PLAYER_IN_VEHICLE(player) (((player)->flags240 & 0x400u) && static_cast<SavePositionInterface*>(player)->getVehicle())
+#endif
 void CopController::onEvent(const IEvent* event, const EventManager* manager)
 {
     NPCController::onEvent(event, manager);
@@ -196,7 +263,7 @@ void CopController::onEvent(const IEvent* event, const EventManager* manager)
         case 21:
             if (wanted) {
                 PlayerTest* player = PlayerTest::GetPlayer();
-                if ((player->flags240 & 0x400u) && static_cast<SavePositionInterface*>(player)->getVehicle())
+                if (COP_PLAYER_IN_VEHICLE(player))
                     npc->SetTarget(static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle());
                 else
                     npc->SetTarget(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())));
@@ -205,12 +272,13 @@ void CopController::onEvent(const IEvent* event, const EventManager* manager)
         }
         break;
     }
+#if !defined(__APPLE__)
     case 22:
         switch (static_cast<const EvPlayer*>(event)->getState()) {
         case 2:
             if ((static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).GetPosition() - npc->GetPosition()).getLengthSQ() <= 9000000.0f) {
                 PlayerTest* player = PlayerTest::GetPlayer();
-                if ((player->flags240 & 0x400u) && static_cast<SavePositionInterface*>(player)->getVehicle())
+                if (COP_PLAYER_IN_VEHICLE(player))
                     npc->attackTarget(static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle());
                 else
                     npc->attackTarget(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())));
@@ -246,7 +314,17 @@ void CopController::onEvent(const IEvent* event, const EventManager* manager)
             break;
         }
         break;
+#endif
     case 23:
+#if defined(__APPLE__)
+        // iPad 1.0.0: the zero level is tested first.
+        if (wanted <= 0)
+            unknown16 = 0;
+        else if (wanted > 2)
+            unknown16 = 3;
+        else
+            unknown16 = wanted;
+#else
         if (wanted > 0) {
             if (wanted > 2)
                 unknown16 = 3;
@@ -254,10 +332,11 @@ void CopController::onEvent(const IEvent* event, const EventManager* manager)
                 unknown16 = wanted;
         } else
             unknown16 = 0;
+#endif
         if (wanted > 0) {
             bool aggressive = wanted > 2;
             PlayerTest* player = PlayerTest::GetPlayer();
-            if ((player->flags240 & 0x400u) && static_cast<SavePositionInterface*>(player)->getVehicle())
+            if (COP_PLAYER_IN_VEHICLE(player))
                 pursue(npc, static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle(), aggressive);
             else
                 pursue(npc, reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())), aggressive);
@@ -268,7 +347,57 @@ void CopController::onEvent(const IEvent* event, const EventManager* manager)
         npc->clearOnAlert();
         switchState(static_cast<gameloft::ai::StateID>(1), static_cast<gameloft::ai::TransitionCondition>(19));
         break;
+#if defined(__APPLE__)
+    // iPad 1.0.0: case 22 comes last in the retail block order, and its
+    // case 11 before 9 and 10.
+    case 22:
+        switch (static_cast<const EvPlayer*>(event)->getState()) {
+        case 2:
+            if ((static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).GetPosition() - npc->GetPosition()).getLengthSQ() <= 9000000.0f) {
+                PlayerTest* player = PlayerTest::GetPlayer();
+                if (COP_PLAYER_IN_VEHICLE(player))
+                    npc->attackTarget(static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle());
+                else
+                    npc->attackTarget(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())));
+                raiseWantedLevel(getWanted(), 1);
+            }
+            break;
+        case 11:
+            unknown16 = 0;
+            npc->clearOnAlert();
+            switchState(static_cast<gameloft::ai::StateID>(1), static_cast<gameloft::ai::TransitionCondition>(14));
+            break;
+        case 9:
+            if (wanted > 0) {
+                npc->SetTarget(static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle());
+                if (!s_hasAttemptedArrest && state == 8) {
+                    s_hasAttemptedArrest = true;
+                    unknown20 = true;
+                    npc->goToVehicle(static_cast<Vehicle*>(static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle()), true, true, false, true);
+                }
+            }
+            break;
+        case 10:
+            if (wanted > 0) {
+                npc->clearOnAlert();
+                npc->flags356 = 0;
+                reinterpret_cast<CopNPCView*>(npc)->movementFlags = 0;
+                pursue(npc, reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())), true);
+                if (unknown20) {
+                    unknown20 = false;
+                    s_hasAttemptedArrest = false;
+                }
+            }
+            break;
+        }
+        break;
+#endif
     }
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: explicitly zero-initialised, so it lives in __data.
+bool CopController::s_hasAttemptedArrest = false;
+#else
 bool CopController::s_hasAttemptedArrest;
+#endif

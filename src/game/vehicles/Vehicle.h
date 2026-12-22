@@ -252,7 +252,9 @@ private:
 #if defined(__APPLE__)
     // The iPad has one more word here: entryAnimationScale is at 0x14c
     // (Vehicle::Load), doorAnimationScale at 0x150 and leftDoor at 0x154.
-    int ipadUnknown148;
+    // A byte flag: the constructor, repair and OnDespawn set it.
+    bool ipadUnknown148;
+    unsigned char ipadUnknown149[3];
 #endif
     float entryAnimationScale;
     float doorAnimationScale;

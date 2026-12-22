@@ -234,10 +234,14 @@ void Weapon::unlock()
 
 void Weapon::playDrySound()
 {
+#if defined(__APPLE__)
+    SoundManager::getInstance()->unknown316fc(260, false, 0, true);
+#else
     SoundManager* sound = SoundManager::getInstance();
     sound->unknown140 = true;
     sound->playEx(258, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
 }
 
 bool Weapon::isReady(bool ignoreClip)
@@ -252,6 +256,36 @@ bool Weapon::isReady(bool ignoreClip)
     return false;
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: its own sound ids; the case order gives the retail block order.
+void Weapon::playReloadSound()
+{
+    switch (getWeaponType()) {
+    case 1:
+    case 2:
+        SoundManager::getInstance()->unknown316fc(255, false, 0, true);
+        break;
+    case 3:
+        SoundManager::getInstance()->unknown316fc(258, false, 0, true);
+        break;
+    case 5:
+        SoundManager::getInstance()->unknown316fc(266, false, 0, true);
+        break;
+    case 4:
+        SoundManager::getInstance()->unknown316fc(246, false, 0, true);
+        break;
+    case 7:
+        SoundManager::getInstance()->unknown316fc(252, false, 0, true);
+        break;
+    case 9:
+        SoundManager::getInstance()->unknown316fc(263, false, 0, true);
+        break;
+    case 8:
+        SoundManager::getInstance()->unknown316fc(274, false, 0, true);
+        break;
+    }
+}
+#else
 void Weapon::playReloadSound()
 {
     switch (getWeaponType()) {
@@ -300,6 +334,7 @@ void Weapon::playReloadSound()
     }
     }
 }
+#endif
 
 void Weapon::reload(bool unlimited)
 {
@@ -327,6 +362,53 @@ void Weapon::reload(bool unlimited)
     playReloadSound();
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: ten weapon types and their own sound ids; the case order gives
+// the retail block order.
+void Weapon::playShootSound()
+{
+    switch (getWeaponType()) {
+    case 1:
+    case 2:
+        SoundManager::getInstance()->unknown316fc(272, false, 0, true);
+        break;
+    case 3:
+        if (flags & 8) {
+            flags &= ~8U;
+            SoundManager::getInstance()->unknown316fc(270, false, 0, true);
+        } else {
+            flags |= 8;
+            SoundManager::getInstance()->unknown316fc(250, false, 0, true);
+        }
+        break;
+    case 5:
+    case 6:
+        if (flags & 8) {
+            flags &= ~8U;
+            SoundManager::getInstance()->unknown316fc(267, false, 0, true);
+        } else {
+            flags |= 8;
+            SoundManager::getInstance()->unknown316fc(254, false, 0, true);
+        }
+        break;
+    case 4:
+        SoundManager::getInstance()->unknown316fc(249, false, 0, true);
+        break;
+    case 7:
+        SoundManager::getInstance()->unknown316fc(271, false, 0, true);
+        break;
+    case 9:
+        SoundManager::getInstance()->unknown316fc(259, false, 0, true);
+        break;
+    case 8:
+        SoundManager::getInstance()->unknown316fc(257, false, 0, true);
+        break;
+    case 10:
+        SoundManager::getInstance()->unknown316fc(261, false, 0, true);
+        break;
+    }
+}
+#else
 void Weapon::playShootSound()
 {
     switch (getWeaponType()) {
@@ -399,6 +481,7 @@ void Weapon::playShootSound()
     }
     }
 }
+#endif
 
 void Weapon::shootProjectileFromCar(const irr::core::vector3d<float>& direction)
 {

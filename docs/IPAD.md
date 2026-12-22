@@ -524,6 +524,106 @@ Android is unchanged: the full gate gives 5,700 OK.
 - **Objective-C calls.** `FileSystemWin32`'s `_FileHandle` methods call
   `objc_msgSend`, so they belong to the Objective-C layer.
 
+## Fourth matching wave (2026-12-23)
+
+### Tool fixes
+
+**Literal targets in the data tool.** `literal_pairs` in
+`tools/version_data.py` left out the ARM PC bias (+8), so every literal
+resolved 8 bytes early. The matcher therefore checked the atom just before
+each real target. With the bias added, 350 data rows match instead of 172.
+
+**iPad-only builds are credited.** Some functions build EXACT at a unique
+address but have no Android row of their name: iPad-only helpers, and weak
+or inline copies such as `operator delete` (0xe238). The catalogue now
+names and matches them from their own source, with `attributed_by compile`
+and no counterpart. Their callers no longer fail on an unnamed callee.
+
+**References settled by verified data.** A REFS function equals retail
+apart from its references. `confirmed_references` (version_data) settles
+each reference in one of two ways:
+- **Literals:** the compiled atom it reaches is placed at the matching
+  retail address and verified byte for byte, pointers included. Zerofill
+  atoms are checked by placement and size.
+- **Local pointer slots:** the variable the slot holds is such a verified
+  atom, in whichever object defines it, at the address retail's slot holds.
+  A verified function's slot is itself placement evidence for that variable.
+
+When every reference is settled, the function is exact: `ipad_reuse.py`
+records it shared and the catalogue's reverify accepts it. Unlocated
+callees and absolute words still keep a function REFS.
+
+**Explicit zero initializers.** Retail keeps about 25 class statics in
+`__data` with zero values, where our objects put them in common storage.
+The iPad source defined them `= 0`, and they are now defined that way under
+`__APPLE__`.
+
+### Bodies (four sub-agents)
+
+**Vehicles:**
+- door, animation and horn getters (the catalogue rows were shifted by one);
+- `playSiren` (sound 242);
+- the C1 constructor, `Stop`, `clearOnAlert`;
+- `CopVehicleController::pursue`, `PhysicInfo::Reset`.
+
+**Menus:**
+- `MenuManager::push`, `pop`, `switchTo` and `popAll` through the 0x316fc
+  sound helper, which now returns the channel;
+- Tutorial, Achievement and Options focus and show methods;
+- five `OnEvent` handlers;
+- `Shop::Update` through `Character::isInVehicle`.
+
+**Characters and AI:**
+- `Character::isInVehicle` (0x2f5f8) and `groundHeight`, both weak inline;
+- `shooted`, which uses `rand` because the iPad calls `_rand`;
+- weapon sound methods with the iPad's sound ids;
+- `WeaponManager::setWeapon`;
+- `NPC::lockTarget`, weak inline.
+
+**World:**
+- the GameObject readers;
+- `Script::rewind`, where the iPad map is libstdc++'s;
+- `Mission::message`, `AnalogStick::switchMode`;
+- SpawnPoint's iPad metatypes.
+
+### Results
+
+| | After wave 3 | After wave 4 |
+| --- | ---: | ---: |
+| Game functions matched | 1,141 (14.08%) | 1,506 (119,684 bytes, 23.57%) |
+| Data matched | 2,616 bytes | 9,034 bytes |
+
+Android is unchanged: the full gate gives 5,700 OK.
+
+The data denominator fell from 48,627 to 39,795 game bytes. About 160
+`__const` rows (mostly vtables) are no longer credited to game code. Some
+are now attributed to Irrlicht (for example `CGUITTFont`); about 3,900
+bytes have no owner. Most of this follows from naming the engine's own
+functions instead of leaving them unnamed.
+
+### For the next wave
+
+**Out-of-line helpers the iPad calls where Android inlines them:**
+- `PlayerTest` context armour (0x609b8);
+- the cross product (0x2f62c), used by 32 callers;
+- the StateMachine vector's `size`, `back` and `push_back`;
+- `Transition::begin`;
+- the `b2BodyDef` and `PhysicsBodyData` constructors;
+- `ObservedString` default constructor and `operator=`;
+- `quaternion::operator*=`.
+
+**Platform layouts:**
+- `sizeof(Weapon)` is 212 on the iPad (Android 148), `sizeof(Rocket)` 152
+  (Android 140);
+- the control-manager vtable is one slot longer (0x50 where Android uses
+  0x4c).
+
+**Large rewrites:** `Script::executeCommand` (15,964 bytes against 15,888;
+opcodes up to 122) and `ScriptManager::update`.
+
+**Catalogue mispairings** found this wave (Vehicle getters, CarSounds,
+Preferences and Menus structors, Trail) are listed in the wave reports.
+
 ## Phases still to do
 
 5. **Source layout.** Darwin-correct shared headers, plus iPad translation

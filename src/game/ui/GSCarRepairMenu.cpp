@@ -158,6 +158,26 @@ void GSCarRepairMenu::update(StateMachine* machine)
     unknown12 -= machine->getTimeStamp();
     switch (unknown4) {
     case 0: {
+#if defined(__APPLE__)
+        bool confirmed = static_cast<Menus::Confirm*>(MenuManager::getInstance()->getState("CarRepair"))->Confirmed();
+        // Expect the reject path: retail lays the paid repair out after the other cases.
+        if (__builtin_expect(!confirmed || !unknown20, 1)) {
+            SoundManager::getInstance()->unknown316fc(219, false, 0, true);
+            StateMachine::getInstance()->popState();
+            break;
+        }
+        SoundManager* sound = SoundManager::getInstance();
+        sound->unknown316fc(214, false, 0, true);
+        PlayerTest* player = PlayerTest::GetPlayer();
+        player->subCash(MenuManager::getInstance()->getRepairCost());
+        AchievementManager* achievements = AchievementManager::s_achievementManager;
+        achievements->recordRepair(MenuManager::getInstance()->getRepairCost());
+        unknown4 = 1;
+        unknown12 = 250;
+        unknown8 = 250;
+        break;
+    }
+#else
         bool confirmed = static_cast<Menus::Confirm*>(MenuManager::getInstance()->getState("CarRepair"))->Confirmed();
         if (!confirmed || !unknown20) {
             SoundManager* sound = SoundManager::getInstance();
@@ -181,15 +201,20 @@ void GSCarRepairMenu::update(StateMachine* machine)
 
         break;
     }
+#endif
     case 1:
         if (unknown12 < 0) {
             unknown4 = 2;
             unknown12 = 1000;
             unknown8 = 1000;
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(223, false, 0, true); // the iPad swaps sounds 212 and 223
+#else
             sound->unknown140 = true;
             sound->playEx(212, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             unknown20->repair();
         }
         break;

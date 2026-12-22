@@ -160,7 +160,12 @@ irr::core::vector3d<float> VehicleCamera::getFacing() const
     if (vehicle) {
         facing = vehicle->GetPosition() - position;
         const irr::core::vector3d<float> up(0.0f, 0.0f, 1.0f);
+#if defined(__APPLE__)
+        // The iPad crosses the other way round (retail 0x62788).
+        facing = facing.crossProduct(up);
+#else
         facing = up.crossProduct(facing);
+#endif
         facing = facing.normalize();
     }
     return facing;

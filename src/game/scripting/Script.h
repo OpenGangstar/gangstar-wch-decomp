@@ -21,13 +21,31 @@ namespace stlp_priv {
 struct _Rb_tree_node_base;
 }
 
+#if defined(__APPLE__)
+// iPad std::map is libstdc++'s: the empty key compare takes the tree's first
+// word, so the header node (and every end() pointer) is at +4 of the tree.
+#define WCH_SCRIPT_ACTION_HEADER(tree) \
+    reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(&(tree).headerColor)
+#else
+#define WCH_SCRIPT_ACTION_HEADER(tree) \
+    reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(&(tree))
+#endif
+
 struct ScriptActionTree {
     struct Allocator {};
+#if defined(__APPLE__)
+    ScriptActionTree(const Allocator& = Allocator())
+        : headerColor(0), root(0),
+          left(WCH_SCRIPT_ACTION_HEADER(*this)),
+          right(WCH_SCRIPT_ACTION_HEADER(*this)),
+          count(0) {}
+#else
     ScriptActionTree(const Allocator& storage = Allocator())
         : headerColor(0), root(0),
           left(reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(this)),
           right(reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(this)),
           count(0), allocator(storage) {}
+#endif
     ~ScriptActionTree();
     void clear();
 #if defined(__APPLE__)
@@ -38,12 +56,17 @@ struct ScriptActionTree {
         __asm__("_ZNSt3mapIP11LevelObjectiSt4lessIS1_ESaISt4pairIKS1_iEEEixIS1_EERiRKT_")
         __attribute__((weak));
 #endif
+#if defined(__APPLE__)
+    unsigned char keyCompare[4];
+#endif
     unsigned char headerColor;
     stlp_priv::_Rb_tree_node_base* root;
     stlp_priv::_Rb_tree_node_base* left;
     stlp_priv::_Rb_tree_node_base* right;
     unsigned int count;
+#if !defined(__APPLE__)
     Allocator allocator;
+#endif
 };
 
 // Partial layout. The script storage beyond the observed fields is unresolved.

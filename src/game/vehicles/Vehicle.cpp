@@ -286,6 +286,18 @@ int Vehicle::getVelDirec()
         const b2Vec2 linearVelocity = collisionBody->linearVelocity;
         const irr::core::vector3d<float> velocity(linearVelocity.x, linearVelocity.y, 0.0f);
         const irr::core::vector3d<float> front = GetFront();
+#if defined(__APPLE__)
+        // The iPad takes the plain VFP dot product.
+        const float alignmentTerms[3] = {front.X, front.Y, front.Z}; // an array keeps the iPad register order
+        if (velocity.getLength() > 0.00001f) {
+            const float alignment = alignmentTerms[0] * velocity.X + alignmentTerms[1] * velocity.Y + alignmentTerms[2] * velocity.Z;
+            if (alignment == 0.0f)
+                return 2;
+            if (alignment > 0.0f)
+                return 1;
+            return 3;
+        }
+#else
         const float frontX = front.X;
         const float frontY = front.Y;
         const float frontZ = front.Z;
@@ -300,6 +312,7 @@ int Vehicle::getVelDirec()
                 return 1;
             return 3;
         }
+#endif
     }
     return 0;
 }
@@ -379,10 +392,14 @@ void Vehicle::onDoorClosed()
     if (doorSoundSuppression) {
         --doorSoundSuppression;
     } else {
+#if defined(__APPLE__)
+        SoundManager::getInstance()->unknown316fc(113, false, 0, true);
+#else
         SoundManager* sound = SoundManager::getInstance();
         sound->unknown140 = true;
         sound->playEx(113, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
 }
 
@@ -410,10 +427,12 @@ irr::scene::ISceneNode* Vehicle::getMesh()
     return sceneNode;
 }
 
+#if !defined(__APPLE__) // the iPad image has no isHiVehicle (unreferenced, not emitted)
 bool Vehicle::isHiVehicle()
 {
     return strcmp(highVehicleEnterClip, enterAnim) == 0;
 }
+#endif
 
 bool Vehicle::isLowVehicle()
 {
@@ -454,8 +473,12 @@ int Vehicle::getRightEjectAnimation()
 
 int Vehicle::getLeftEjectAnimation()
 {
+#if defined(__APPLE__)
+    return 7;
+#else
     isLowVehicle();
     return 7;
+#endif
 }
 
 int Vehicle::getRightExitAnimation()
@@ -535,10 +558,14 @@ inline __attribute__((always_inline)) void Vehicle::openDoorWithClip(const char*
     enableBackfaceCulling(false);
     setDoorAnim(clip, left);
 
+#if defined(__APPLE__)
+    SoundManager::getInstance()->unknown316fc(122, false, 0, true);
+#else
     SoundManager* sound = SoundManager::getInstance();
     sound->unknown140 = true;
     sound->playEx(122, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
 }
 
 void Vehicle::openDoor(bool left)
@@ -639,12 +666,22 @@ void Vehicle::setDriver(Character* value)
 
 void Vehicle::_setYaw(float radians)
 {
+#if defined(__APPLE__)
+    // The iPad stores the two vectors in field order.
+    basisY.X = 0.0f;
+    basisY.Y = -1.0f;
+    basisY.Z = 0.0f;
+    basisX.X = -1.0f;
+    basisX.Y = 0.0f;
+    basisX.Z = 0.0f;
+#else
     basisY.Y = -1.0f;
     basisX.X = -1.0f;
     basisY.X = 0.0f;
     basisY.Z = 0.0f;
     basisX.Y = 0.0f;
     basisX.Z = 0.0f;
+#endif
     rotateBasisPair<&irr::core::vector3d<float>::rotateXYBy>(basisY, basisX, radians, -57.2957763671875f);
 }
 
@@ -1038,10 +1075,18 @@ void Vehicle::mobilize()
 irr::scene::ISceneNode* Vehicle::getNearestDoorDummy(irr::core::vector3d<float> point)
 {
     point.Z = 0.0f;
+#if defined(__APPLE__)
+    // The iPad flattens each position as soon as it has it.
+    irr::core::vector3d<float> left = leftDoor->getAbsolutePosition();
+    left.Z = 0.0f;
+    irr::core::vector3d<float> right = rightDoor->getAbsolutePosition();
+    right.Z = 0.0f;
+#else
     irr::core::vector3d<float> left = leftDoor->getAbsolutePosition();
     irr::core::vector3d<float> right = rightDoor->getAbsolutePosition();
     left.Z = 0.0f;
     right.Z = 0.0f;
+#endif
     if (point.getDistanceFromSQ(left) < point.getDistanceFromSQ(right))
         return leftDoor;
     return rightDoor;
@@ -1675,6 +1720,13 @@ void Vehicle::resetCollisions()
 
 void __attribute__((weak)) Vehicle::playSiren()
 {
+#if defined(__APPLE__)
+    // The iPad plays the siren (sound 242) through the 0x316fc helper.
+    const int channel = SoundManager::getInstance()->unknown316fc(242, true, 0, false);
+    sirenChannel = channel;
+    if (channel >= 0)
+        flags344 |= 1u << 27;
+#else
     SoundManager* sound = SoundManager::getInstance();
     sound->unknown140 = true;
     const int channel = sound->playEx(241, 0, true, 1.0f, 0, false, 1.0f, 0);
@@ -1682,6 +1734,7 @@ void __attribute__((weak)) Vehicle::playSiren()
     sirenChannel = channel;
     if (channel >= 0)
         flags344 |= 1u << 27;
+#endif
 }
 
 #if defined(__APPLE__)
@@ -1710,9 +1763,11 @@ void __attribute__((weak)) Vehicle::stopSiren()
 
 #include "VehicleEvents.h"
 
+#if !defined(__APPLE__)
 inline EvVehicleDeactivated::~EvVehicleDeactivated()
 {
 }
+#endif
 
 extern "C" void _ZN20EvVehicleDeactivatedD1Ev(void*) __attribute__((weak));
 
@@ -1752,9 +1807,11 @@ void Vehicle::clean()
 
 
 
+#if !defined(__APPLE__)
 inline EvVehicleDestroyed::~EvVehicleDestroyed()
 {
 }
+#endif
 
 void Vehicle::cleanupTargetDetection()
 {
@@ -1795,6 +1852,11 @@ void Vehicle::clearOnAlert()
 #include "../combat/WeaponManager.h"
 
 extern "C" long lrand48();
+#if defined(__APPLE__)
+// The iPad calls the C library's rand(); Android's rand() is lrand48().
+extern "C" int rand();
+#define lrand48 rand
+#endif
 extern "C" void _ZN8EvPlayerD1Ev(void*) __attribute__((weak));
 
 void Vehicle::shoot()
@@ -1958,8 +2020,44 @@ void Vehicle::startDriving()
     carSoundTrigger = true;
 }
 
+#if !defined(__APPLE__)
 extern "C" long lrand48();
+#endif
 
+#if defined(__APPLE__)
+// The iPad horn ids differ (retail 0x3f238).
+void Vehicle::playHorn()
+{
+    const int choice = lrand48() % 7;
+    if (driverBehavior == -1)
+        driverBehavior = lrand48() % 2;
+
+    int horn = 226;
+    if (driverBehavior == 0) {
+        switch (choice) {
+        case 2: horn = 230; break;
+        case 1: horn = 240; break;
+        case 3: horn = 232; break;
+        case 4: horn = 229; break;
+        case 5: horn = 237; break;
+        case 6: horn = 244; break;
+        default: break;
+        }
+    } else {
+        switch (choice) {
+        case 2: horn = 230; break;
+        case 1: horn = 240; break;
+        case 3: horn = 232; break;
+        case 4: horn = 236; break;
+        case 5: horn = 227; break;
+        case 6: horn = 234; break;
+        default: break;
+        }
+    }
+    SoundManager::getInstance()->unknown316fc(horn, false, 0, true);
+    turnSoundPlaying = true;
+}
+#else
 void Vehicle::playHorn()
 {
     const int choice = lrand48() % 7;
@@ -1994,11 +2092,22 @@ void Vehicle::playHorn()
     sound->unknown140 = false;
     turnSoundPlaying = true;
 }
+#endif
 
+#if defined(__APPLE__)
+// iPad Vehicle fields sit further than Android's: 20 bytes (LevelObject)
+// below 0x148, 24 bytes (also the 0x148 flag) from leftDoor on. The views'
+// fields keep their relative layout.
+#define WCH_VEHICLE_VIEW_SHIFT_LOW 20
+#define WCH_VEHICLE_VIEW_SHIFT 24
+#else
+#define WCH_VEHICLE_VIEW_SHIFT_LOW 0
+#define WCH_VEHICLE_VIEW_SHIFT 0
+#endif
 struct VehicleDriveSfxView {
-    unsigned char pad0[132];
+    unsigned char pad0[132 + WCH_VEHICLE_VIEW_SHIFT_LOW];
     int unknown132;
-    unsigned char pad136[344 - 136];
+    unsigned char pad136[344 - 136 + WCH_VEHICLE_VIEW_SHIFT - WCH_VEHICLE_VIEW_SHIFT_LOW];
     unsigned int flags344;
     unsigned char pad348[364 - 348];
     int init364;
@@ -2014,6 +2123,8 @@ struct VehicleDriveSfxView {
 
 extern "C" float _ZN7Vehicle18_adjustEnginePitchEj(Vehicle* self, unsigned int speed);
 
+#if defined(__APPLE__)
+// The iPad loops the skid sounds and orders the tests differently (retail 0x40ea8).
 extern "C" void _ZN7Vehicle12playDriveSfxEj(Vehicle* self, unsigned int speed)
 {
     VehicleDriveSfxView* view = reinterpret_cast<VehicleDriveSfxView*>(self);
@@ -2022,18 +2133,67 @@ extern "C" void _ZN7Vehicle12playDriveSfxEj(Vehicle* self, unsigned int speed)
 
     if (view->skidAmount > 0.0f && view->unknown509 && view->unknown508 && view->unknown507 && view->unknown506
         && !SoundManager::getInstance()->isSoundPlaying(123)) {
+        SoundManager::getInstance()->unknown316fc(123, true, 0, true);
+    } else if (!(view->skidAmount > 0.0f && view->unknown509 && view->unknown508 && view->unknown507
+                 && view->unknown506 && !view->unknown510)
+               && SoundManager::getInstance()->isSoundPlaying(123)) {
+        SoundManager::getInstance()->stop(123, -1, 0);
+    } else if ((view->flags344 & 2) && (view->unknown509 || view->unknown508) && view->unknown132 == 1
+               && !SoundManager::getInstance()->isSoundPlaying(106)) {
+        SoundManager::getInstance()->unknown316fc(106, true, 0, true);
+    } else if (!((view->flags344 & 2) && view->unknown132 == 1 && !view->unknown510)
+               && SoundManager::getInstance()->isSoundPlaying(106)) {
+        SoundManager::getInstance()->stop(106, -1, 0);
+    }
+
+    if (!view->unknown506 && !view->unknown507 && !view->unknown508 && !view->unknown509)
+        view->unknown510 = true;
+    if (view->unknown510 && (view->unknown506 || view->unknown507 || view->unknown508 || view->unknown509)) {
+        view->unknown510 = false;
+        SoundManager* sound = SoundManager::getInstance();
+        int id = Vehicle::s_smallImpactSounds[lrand48() % 3];
+        sound->unknown316fc(id, false, 0, true);
+    }
+
+    int state;
+    if (speed > 1) {
+        _ZN7Vehicle18_adjustEnginePitchEj(self, speed);
+        state = 1;
+    } else {
+        state = 0;
+    }
+    if (view->init364 != state)
+        view->init364 = state;
+}
+#else
+extern "C" void _ZN7Vehicle12playDriveSfxEj(Vehicle* self, unsigned int speed)
+{
+    VehicleDriveSfxView* view = reinterpret_cast<VehicleDriveSfxView*>(self);
+    if (!(view->flags344 & 0x10))
+        return;
+
+    if (view->skidAmount > 0.0f && view->unknown509 && view->unknown508 && view->unknown507 && view->unknown506
+        && !SoundManager::getInstance()->isSoundPlaying(123)) {
+#if defined(__APPLE__)
+        SoundManager::getInstance()->unknown316fc(123, false, 0, true);
+#else
         SoundManager* sound = SoundManager::getInstance();
         sound->unknown140 = true;
         sound->playEx(123, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     } else if (view->skidAmount > 0.0f && view->unknown509 && view->unknown508 && view->unknown507 && view->unknown506
                && !view->unknown510 && !(view->skidAmount <= 0.0f)) {
         if ((view->flags344 & 2) && view->unknown132 == 1 && !view->unknown510
             && !SoundManager::getInstance()->isSoundPlaying(106)) {
+#if defined(__APPLE__)
+            SoundManager::getInstance()->unknown316fc(106, false, 0, true);
+#else
             SoundManager* sound = SoundManager::getInstance();
             sound->unknown140 = true;
             sound->playEx(106, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         } else if (!((view->flags344 & 2) && view->unknown132 == 1 && !view->unknown510)
                    && SoundManager::getInstance()->isSoundPlaying(106)) {
             SoundManager::getInstance()->stop(106, -1, 0);
@@ -2048,9 +2208,13 @@ extern "C" void _ZN7Vehicle12playDriveSfxEj(Vehicle* self, unsigned int speed)
         view->unknown510 = false;
         SoundManager* sound = SoundManager::getInstance();
         int id = Vehicle::s_smallImpactSounds[lrand48() % 3];
+#if defined(__APPLE__)
+        sound->unknown316fc(id, false, 0, true);
+#else
         sound->unknown140 = true;
         sound->playEx(id, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
 
     int newState;
@@ -2066,6 +2230,7 @@ extern "C" void _ZN7Vehicle12playDriveSfxEj(Vehicle* self, unsigned int speed)
     if (view->init364 != state)
         view->init364 = newState;
 }
+#endif
 
 namespace {
 inline void subtractVector(irr::core::vector3d<float>& target, const irr::core::vector3d<float>& value)
@@ -2221,8 +2386,79 @@ struct VehicleRepairVisualState {
     VehicleRepairVisualBlock* block;
     unsigned char unknown64[24];
     bool dirty;
+#if defined(__APPLE__)
+    // iPad 0x4b368 and 0x4b39c: clamped weight setters the retail keeps out of
+    // line (noinline reproduces that).
+    __attribute__((noinline)) void setValue12(float value)
+    {
+        if (value > 1.0f)
+            value = 1.0f;
+        if (value != block->value12) {
+            block->value12 = value;
+            dirty = true;
+        }
+    }
+    __attribute__((noinline)) void setValue20(float value)
+    {
+        if (value > 1.0f)
+            value = 1.0f;
+        if (value != block->value20) {
+            block->value20 = value;
+            dirty = true;
+        }
+    }
+#endif
 };
 
+#if defined(__APPLE__)
+// The iPad clamps the visual weights through setters, shows the burn spot
+// state again and sets its 0x148 flag (retail 0x4933c).
+void Vehicle::repair()
+{
+    unknown960Word = -5000;
+    if (enabledSceneNode)
+        GS3DStuff::SetAlpha(enabledSceneNode, 255, GS3DStuff::Color0);
+    if (sceneNode)
+        GS3DStuff::SetAlpha(sceneNode, 255, GS3DStuff::Color0);
+    if (explosionTimeline) {
+        enableSkinning(false);
+        toggleInterior(false);
+        enableBackfaceCulling(true);
+        sceneNode->removeAnimator(explosionAnimator);
+    }
+
+    exploding = false;
+    explosionFinished = false;
+    explosionFlag = 0;
+    repairVisualState->setValue12(0.0f);
+    repairVisualState->setValue20(0.0f);
+    health = getMaxHealth();
+    repairMaterialNode->getMaterial(0).setTexture(0, repairTexture);
+    GS3DStuff::SetMaterialFiltering(repairMaterialNode, false, true);
+    repairFlag420 = false;
+    const irr::video::SColor white(255, 255, 255, 255);
+    GS3DStuff::SetMaterialFlag(sceneNode, irr::video::MaterialFlag2, true);
+    GS3DStuff::SetColor(sceneNode, white, GS3DStuff::Color0);
+    GS3DStuff::SetColor(interior, white, GS3DStuff::Color0);
+    GS3DStuff::SetMaterialFlag(repairGlassNode, irr::video::MaterialFlag2, false);
+    GS3DStuff::SetMaterialType(repairGlassNode, static_cast<irr::video::E_MATERIAL_TYPE>(25));
+    GS3DStuff::SetMaterialType(repairLightNode, irr::video::MaterialType13);
+    _resetLights();
+    showWheels();
+    if (irr::scene::ISceneNode* burnSpot = sceneNode->getSceneNodeFromUID("burn_spot-node")) {
+        burnSpot->setVisible(false);
+        if (enabledSceneNode)
+            enabledSceneNode->setVisible(true);
+    }
+    doorSoundSuppression = 2;
+    closeDoor(true);
+    closeDoor(false);
+    sceneNode->resetTransform(true);
+    reinterpret_cast<irr::scene::ISceneNode*>(skinnedMesh)->resetTransform(true);
+    ResetBodyPosition();
+    ipadUnknown148 = true;
+}
+#else
 void Vehicle::repair()
 {
     unknown960Word = -5000;
@@ -2274,6 +2510,7 @@ void Vehicle::repair()
     reinterpret_cast<irr::scene::ISceneNode*>(skinnedMesh)->resetTransform(true);
     ResetBodyPosition();
 }
+#endif
 
 namespace {
 const char vehicleLight00Asset[] = "car_light_00.bdae";
@@ -2405,7 +2642,7 @@ void Vehicle::InitV8Z06Sounds()
     settings->filterFrequency = 0.1f;
 
     settings->onEngineCount = 7;
-    settings->onEngineGain = 100.0f;
+    settings->onEngineGain = 140.0f;
     settings->onEngineIds = new int[settings->onEngineCount];
     settings->onEngineIds[0] = 194;
     settings->onEngineIds[1] = 206;
@@ -2440,7 +2677,7 @@ void Vehicle::InitV8Z06Sounds()
     settings->onEngineUpperRpm[6] = soundMaximumRpm;
 
     settings->offEngineCount = 7;
-    settings->offEngineGain = 100.0f;
+    settings->offEngineGain = 140.0f;
     settings->offEngineIds = new int[settings->offEngineCount];
     settings->offEngineIds[0] = 198;
     settings->offEngineIds[1] = 197;
@@ -2477,7 +2714,7 @@ void Vehicle::InitV8Z06Sounds()
     settings->rumbleEnabled = false;
     settings->startupEnabled = true;
     settings->startupSound = 202;
-    settings->startupGain = 100.0f;
+    settings->startupGain = 140.0f;
     settings->clutchEnabled = false;
     settings->turboEnabled = false;
     carSounds->Init(settings);
@@ -2602,7 +2839,7 @@ void Vehicle::InitV6TurboSounds()
     settings->filterFrequency = 0.1f;
 
     settings->onEngineCount = 6;
-    settings->onEngineGain = 100.0f;
+    settings->onEngineGain = 140.0f;
     settings->onEngineIds = new int[settings->onEngineCount];
     settings->onEngineIds[0] = 192;
     settings->onEngineIds[1] = 185;
@@ -2633,7 +2870,7 @@ void Vehicle::InitV6TurboSounds()
     settings->onEngineUpperRpm[5] = soundMaximumRpm;
 
     settings->offEngineCount = 6;
-    settings->offEngineGain = 100.0f;
+    settings->offEngineGain = 140.0f;
     settings->offEngineIds = new int[settings->offEngineCount];
     settings->offEngineIds[0] = 190;
     settings->offEngineIds[1] = 187;
@@ -2666,9 +2903,9 @@ void Vehicle::InitV6TurboSounds()
     settings->rumbleEnabled = false;
     settings->startupEnabled = true;
     settings->startupSound = 188;
+    settings->startupGain = 140.0f;
     settings->clutchEnabled = false;
     settings->turboEnabled = false;
-    settings->startupGain = 100.0f;
     carSounds->Init(settings);
     delete settings;
 }
@@ -2764,7 +3001,7 @@ void Vehicle::InitV6TurboSounds()
 #endif
 
 #if defined(__APPLE__)
-// The iPad sizes the id arrays from the stored counts.
+// The iPad sizes the id arrays from the stored counts and uses other sound ids (retail 0x3fe8c).
 void Vehicle::InitV6naSounds()
 {
     CarSoundSettings* settings = new CarSoundSettings;
@@ -2783,10 +3020,10 @@ void Vehicle::InitV6naSounds()
     settings->filterFrequency = 0.1f;
 
     settings->onEngineCount = 4;
-    settings->onEngineGain = 100.0f;
+    settings->onEngineGain = 140.0f;
     settings->onEngineIds = new int[settings->onEngineCount];
-    settings->onEngineIds[0] = 179;
-    settings->onEngineIds[1] = 178;
+    settings->onEngineIds[0] = 178;
+    settings->onEngineIds[1] = 177;
     settings->onEngineIds[2] = 172;
     settings->onEngineIds[3] = 171;
     settings->onEngineReferenceRpm = new int[settings->onEngineCount];
@@ -2806,11 +3043,11 @@ void Vehicle::InitV6naSounds()
     settings->onEngineUpperRpm[3] = soundMaximumRpm;
 
     settings->offEngineCount = 4;
-    settings->offEngineGain = 100.0f;
+    settings->offEngineGain = 140.0f;
     settings->offEngineIds = new int[settings->offEngineCount];
-    settings->offEngineIds[0] = 180;
+    settings->offEngineIds[0] = 181;
     settings->offEngineIds[1] = 170;
-    settings->offEngineIds[2] = 181;
+    settings->offEngineIds[2] = 180;
     settings->offEngineIds[3] = 169;
     settings->offEngineReferenceRpm = new int[settings->offEngineCount];
     settings->offEngineReferenceRpm[0] = 900;
@@ -2830,10 +3067,10 @@ void Vehicle::InitV6naSounds()
 
     settings->rumbleEnabled = false;
     settings->startupEnabled = true;
-    settings->startupSound = 176;
+    settings->startupSound = 175;
+    settings->startupGain = 140.0f;
     settings->clutchEnabled = false;
     settings->turboEnabled = false;
-    settings->startupGain = 100.0f;
     carSounds->Init(settings);
     delete settings;
 }
@@ -2932,7 +3169,7 @@ void Vehicle::Init4CylNaSounds()
     settings->filterFrequency = 0.1f;
 
     settings->onEngineCount = 6;
-    settings->onEngineGain = 100.0f;
+    settings->onEngineGain = 140.0f;
     settings->onEngineIds = new int[settings->onEngineCount];
     settings->onEngineIds[0] = 158;
     settings->onEngineIds[1] = 161;
@@ -2963,7 +3200,7 @@ void Vehicle::Init4CylNaSounds()
     settings->onEngineUpperRpm[5] = soundMaximumRpm;
 
     settings->offEngineCount = 6;
-    settings->offEngineGain = 100.0f;
+    settings->offEngineGain = 140.0f;
     settings->offEngineIds = new int[settings->offEngineCount];
     settings->offEngineIds[0] = 167;
     settings->offEngineIds[1] = 165;
@@ -2998,7 +3235,7 @@ void Vehicle::Init4CylNaSounds()
     settings->startupSound = 166;
     settings->clutchEnabled = false;
     settings->turboEnabled = false;
-    settings->startupGain = 100.0f;
+    settings->startupGain = 140.0f;
     carSounds->Init(settings);
     delete settings;
 }
@@ -3300,6 +3537,9 @@ Vehicle::Vehicle(int type)
       gearProgress(0.0f),
       pathToFollow(0),
       currentWaypoint(0),
+#if defined(__APPLE__)
+      ipadUnknown148(true),
+#endif
       turnLeft(true),
       turnAmount(0.0f),
       flags344(8388608),
@@ -3400,6 +3640,9 @@ Vehicle::Vehicle(int type)
       maxHealth(100),
       health(100),
       unknown924(0),
+#if defined(__APPLE__)
+      unknown960Word(-5000),
+#endif
       animationClipIndex(999999),
       driverMetatype(-1),
       driverBehavior(-1),
@@ -3491,9 +3734,76 @@ void Vehicle::stepPhysic()
 #include "../combat/Explosion.h"
 #include "../meta/Achievements.h"
 #include "../core/Geometry.h"
+#if !defined(__APPLE__)
 extern "C" long lrand48();
+#endif
 extern "C" void _ZN18EvVehicleDestroyedD1Ev(void*) __attribute__((weak));
 
+#if defined(__APPLE__)
+// iPad 0x43718: out-of-line weight setters, a second (reflection) texture,
+// the playEx helper and a plain stack event.
+void Vehicle::explode()
+{
+    if (exploding)
+        return;
+    exploding = true;
+    if (flags344 & 0x10000u) {
+        showHighlight(-1);
+        ScriptManager::displayOnMinimap(this, false, true);
+    }
+
+    const irr::video::SColor burnedColor(255, 35, 25, 25);
+    GS3DStuff::SetMaterialFlag(sceneNode, irr::video::MaterialFlag2, false);
+    GS3DStuff::SetColor(sceneNode, burnedColor, GS3DStuff::Color0);
+    GS3DStuff::SetColor(interior, burnedColor, GS3DStuff::Color0);
+    if (explosionTimeline) {
+        enableSkinning(true);
+        toggleInterior(true);
+        enableBackfaceCulling(false);
+        sceneNode->addAnimator(explosionAnimator);
+        explosionTimeline->setClip(0);
+        explosionTimeline->setLoop(false);
+        explosionTimeline->jumpTo(explosionTimeline->startTime);
+        irr::scene::ITimelineController* const timeline = explosionTimeline;
+        timeline->callbackData = this;
+        timeline->callback = VehicleExplosionAnimCallback;
+    }
+
+    if (repairVisualState) {
+        repairVisualState->setValue12(repairVisualState->block->value12 + 1.0f);
+        repairVisualState->setValue20(repairVisualState->block->value20 + 1.0f);
+    }
+
+    if (repairMaterialNode && !repairFlag420 &&
+        static_cast<float>(health) / static_cast<float>(maxHealth) < 0.5f) {
+        repairMaterialNode->getMaterial(0).setTexture(0, damageTexture);
+        if (repairMaterialNode->getMaterial(0).layers[1].texture) {
+            irr::video::SMaterial& material = repairMaterialNode->getMaterial(0);
+            irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+            material.setTexture(1, driver->getTexture("./body_reflection_darker.tga"));
+        }
+        repairFlag420 = true;
+    }
+
+    health = 0;
+    if (PlayerTest::GetPlayer()->getVehicle() == this)
+        PlayerTest::GetPlayer()->health = 0;
+    SoundManager::getInstance()->unknown316fc(110, false, 0, true);
+    Explosion::drawExplosion(GetPosition(), irr::core::vector3d<float>(50.0f, 50.0f, 50.0f));
+    Explosion::applyExplosionDamage(this, GetPosition(), 700.0f, 800);
+    stopDriving();
+    Stop();
+
+    EventManager* events = Application::GetInstance()->GetEventManager();
+    EvVehicleDestroyed notice(this);
+    events->raise(notice);
+    stopSiren();
+    cleanupTargetDetection();
+    explosionFlag = true;
+    showHighlight(-1);
+    AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
+}
+#else
 void Vehicle::explode()
 {
     if (exploding)
@@ -3573,6 +3883,7 @@ void Vehicle::explode()
     showHighlight(-1);
     AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
 }
+#endif
 
 void Vehicle::collision(irr::core::vector3d<float> impact, int type)
 {
@@ -4781,13 +5092,21 @@ void Vehicle::disable()
         Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(player));
         if (hud->minimap)
             static_cast<MiniMap*>(hud->minimap)->setFollowedObject(character);
+#if defined(__APPLE__)
+        if (character->isInVehicle()) {
+#else
         if ((player->flags240 & 0x400u) && character->getVehicle()) {
+#endif
             player->stopDriving(playertest::PlayerCarState::MovingOut, true);
             character->setAnimation(165, 1.0f, false, false, false);
             Application::GetInstance()->GetHudManager()->walking();
             Application::GetInstance()->GetControlManager()->exitCar(true);
         } else {
+#if defined(__APPLE__)
+            CameraManager::getInstance()->enterMode(0, character, 0.6f, 0); // the iPad blends for 0.6 s
+#else
             CameraManager::getInstance()->enterMode(0, character, 0.3f, 0);
+#endif
         }
         primary->setVehicle(0);
     }
@@ -4812,12 +5131,19 @@ void Vehicle::disable()
     aiTarget = 0;
 
     EventManager* events = Application::GetInstance()->GetEventManager();
+#if defined(__APPLE__)
+    EvVehicleDeactivated notice(this);
+    events->raise(notice);
+    flags344 = 1u << 23;
+    LevelObject::disable();
+#else
     unsigned int storage[sizeof(EvVehicleDeactivated) / sizeof(unsigned int)];
     EvVehicleDeactivated* event = new (storage) EvVehicleDeactivated(this);
     events->raise(*event);
     flags344 = 1u << 23;
     LevelObject::disable();
     _ZN20EvVehicleDeactivatedD1Ev(event);
+#endif
 }
 void Vehicle::OnDespawn()
 {
@@ -4856,7 +5182,12 @@ void Vehicle::OnDespawn()
         dropSceneNode();
     else
         sceneNode->setVisible(false);
+#if defined(__APPLE__)
+    // The iPad never calls the event destructor here; it sets its flag.
+    ipadUnknown148 = true;
+#else
     _ZN20EvVehicleDeactivatedD1Ev(event);
+#endif
 }
 
 // Observed root-scene view: CRootSceneNode places ISceneNode 100 bytes in;
@@ -5075,7 +5406,7 @@ void Vehicle::Load(const Structs::Car& data)
 }
 
 struct VehicleDropSceneView {
-    unsigned char pad0[316];
+    unsigned char pad0[316 + WCH_VEHICLE_VIEW_SHIFT];
     irr::scene::ISceneNode* leftDoor;
     irr::scene::ISceneNode* rightDoor;
     irr::collada::CSkinnedMeshSceneNode* skinnedMesh;
@@ -5127,6 +5458,9 @@ extern "C" void _ZN7Vehicle13dropSceneNodeEv(Vehicle* self)
     view->repairTexture = 0;
     view->damageTexture = 0;
     view->repairMaterialNode = 0;
+#if defined(__APPLE__)
+    view->enabledSceneNode = 0; // the iPad clears it before the wheels
+#endif
     view->wheelNodes[0] = 0;
     view->wheelNodes[1] = 0;
     view->wheelNodes[2] = 0;
@@ -5135,7 +5469,9 @@ extern "C" void _ZN7Vehicle13dropSceneNodeEv(Vehicle* self)
     view->sceneData820 = 0;
     view->sceneData848 = 0;
     view->sceneData852 = 0;
+#if !defined(__APPLE__)
     view->enabledSceneNode = 0;
+#endif
     view->sceneData888 = 0;
     SceneNodeManager* manager = SceneNodeManager::getInstance();
     manager->drop(view->scenePool812, view->repairGlassNode);
@@ -5386,7 +5722,7 @@ void Vehicle::_processAIFlags()
 }
 
 struct VehicleDoorClearView {
-    unsigned char pad0[316];
+    unsigned char pad0[316 + WCH_VEHICLE_VIEW_SHIFT];
     irr::scene::ISceneNode* leftDoor;
     irr::scene::ISceneNode* rightDoor;
     unsigned char pad324[632 - 324];

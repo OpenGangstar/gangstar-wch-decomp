@@ -195,6 +195,15 @@ def main(argv: list[str] | None = None) -> int:
     else:
         output = versions.get("ipad").config / "reuse.tsv"
         write_tsv(output, HEADER, rows, command="python tools/ipad_reuse.py")
+        # A REFS function whose references all reach data verified in place
+        # (tools/version_data.py) is exact: record it shared.
+        from .version_data import confirmed_references
+        confirmed = confirmed_references(versions.get("ipad"), args.work)
+        for row in rows:
+            if row[3] == "refs" and confirmed.get(row[0]) == int(row[4], 16):
+                row[3], row[6] = "shared", f"data verified in place; {row[6]}"
+                stats["refs settled by verified data"] += 1
+        write_tsv(output, HEADER, rows, command="python tools/ipad_reuse.py")
         print(f"wrote {output} ({len(rows)} game functions compiled)")
     for key, count in stats.most_common():
         print(f"  {key:24} {count}")

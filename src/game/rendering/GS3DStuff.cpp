@@ -1097,8 +1097,18 @@ const char billboard[] WCH_SECTION(".rodata.game_factory_billboard") = "billboar
 }
 
 
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+BulletTraceManager* GS3DStuff::s_bulletManager = 0;
+#else
 BulletTraceManager* GS3DStuff::s_bulletManager;
+#endif
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+TrailMgr* GS3DStuff::s_TrailMgr = 0;
+#else
 TrailMgr* GS3DStuff::s_TrailMgr;
+#endif
 irr::scene::ISceneNode* GS3DStuff::skyBox;
 irr::scene::ISceneNode* GS3DStuff::city;
 GameObjectManager* GS3DStuff::gom;
@@ -1110,7 +1120,12 @@ irr::core::array<CollisionBodyDef*>* GS3DStuff::LastVisibleNodes;
 irr::core::array<irr::scene::ISceneNode*>* GS3DStuff::VisibleSceneNodes;
 irr::core::array<irr::scene::ISceneNode*>* GS3DStuff::LastVisibleSceneNodes;
 irr::core::array<SpawnPoint*>* GS3DStuff::VisibleSpawnPoint;
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+int GS3DStuff::s_perfConfig = 0;
+#else
 int GS3DStuff::s_perfConfig;
+#endif
 Structs::PhonePerformanceProfile GS3DStuff::s_phonePerformanceProfile;
 unsigned int GS3DStuff::lastTime;
 PlayerTest* GS3DStuff::playerTest;
@@ -1119,7 +1134,12 @@ char** GS3DStuff::s_cityParts;
 int GS3DStuff::s_curCityPart;
 int GS3DStuff::s_cityPartsNum;
 int GS3DStuff::s_curCityStep;
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+Vehicle* GS3DStuff::s_vehicle = 0;
+#else
 Vehicle* GS3DStuff::s_vehicle;
+#endif
 
 // Only the touch-screen and event-manager words at 44 and 56 are observed here.
 struct ApplicationEventView {

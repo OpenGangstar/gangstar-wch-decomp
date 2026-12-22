@@ -14,7 +14,12 @@ struct SVector3 {
 struct GameObjectHeader {
     int type;
     char* name;
+#if defined(__APPLE__)
+    // iPad: inline, folded into GameObjectBasic::Read (no out-of-line copy).
+    void Read(DataStream& stream);
+#else
     void Read(DataStream& stream) __attribute__((weak));
+#endif
 };
 struct GameObjectBasic : public GameObjectHeader {
     int flags;

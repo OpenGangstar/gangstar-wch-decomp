@@ -169,6 +169,11 @@ void CopVehicleController::switchState(gameloft::ai::StateID next)
 #include "../vehicles/VehicleEvents.h" // overlay
 #include "../world/GameObjectManager.h"
 extern "C" long lrand48();
+#if defined(__APPLE__)
+// The iPad calls the C library's rand(); Android's rand() is lrand48().
+extern "C" int rand();
+#define lrand48 rand
+#endif
 namespace {
 struct CopDriverView {
     void* vtable;
@@ -216,6 +221,25 @@ void CopVehicleController::onEvent(const IEvent* event, const EventManager* mana
     int wanted = getWanted()->unknown8;
     switch (event->getEventID()) {
     case 23:
+#if defined(__APPLE__)
+        // The iPad tests the player through Character::isInVehicle (0x2f5f8).
+        if (wanted <= 0)
+            unknown28 = 0;
+        else if (wanted > 2)
+            unknown28 = 3;
+        else
+            unknown28 = wanted;
+        if (wanted > 0) {
+            if (PlayerTest::GetPlayer()->isInVehicle()) {
+                Vehicle* value = vehicle;
+                pursue(value, static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle());
+            } else {
+                Vehicle* value = vehicle;
+                pursue(value, reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())));
+            }
+            break;
+        }
+#else
         if (wanted > 0) {
             if (wanted > 2)
                 unknown28 = 3;
@@ -234,6 +258,7 @@ void CopVehicleController::onEvent(const IEvent* event, const EventManager* mana
             }
             break;
         }
+#endif
     case 24:
         unknown28 = 0;
         vehicle->clearOnAlert();
@@ -256,6 +281,23 @@ void CopVehicleController::onEvent(const IEvent* event, const EventManager* mana
         case 23: {
             PlayerTest* player = PlayerTest::GetPlayer();
             LevelObject* last = player->unknown312 ? player->unknown312 : player->unknown368;
+#if defined(__APPLE__)
+            // The iPad spawns metatype 49 and raises a real EvVehicleDeactivated.
+            if (last != affected || !PlayerTest::GetPlayer()->unknown372) {
+                Character* driver = vehicle->driver;
+                if (driver && !(reinterpret_cast<const CopDriverView*>(driver)->flags & 0x80u)) {
+                    driver->disable();
+                    vehicle->setDriver(0);
+                }
+                GameObjectManager::s_gom->spawnNPCInVehicle(vehicle, 49, -1)->getOutOfVehicle(true, false);
+                vehicle->clearOnAlert();
+                vehicle->flags344 = 0;
+                EventManager* events = Application::GetInstance()->GetEventManager();
+                EvVehicleDeactivated notice(vehicle);
+                events->raise(notice);
+            }
+            break;
+#else
             if (last == affected && PlayerTest::GetPlayer()->unknown372)
                 break;
             Character* driver = vehicle->driver;
@@ -271,6 +313,7 @@ void CopVehicleController::onEvent(const IEvent* event, const EventManager* mana
             events->raise(*reinterpret_cast<const IEvent*>(&notice));
             _ZN20EvVehicleDeactivatedD1Ev(&notice);
             break;
+#endif
         }
         }
         break;
@@ -287,6 +330,14 @@ void CopVehicleController::onEvent(const IEvent* event, const EventManager* mana
                 }
             }
             break;
+#if defined(__APPLE__)
+        // The iPad lays case 11 out before cases 9 and 10.
+        case 11:
+            unknown28 = 0;
+            vehicle->clearOnAlert();
+            switchState(static_cast<gameloft::ai::StateID>(1));
+            break;
+#endif
         case 9:
             if (wanted > 0)
                 vehicle->aiTarget = static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle();
@@ -295,11 +346,13 @@ void CopVehicleController::onEvent(const IEvent* event, const EventManager* mana
             if (wanted > 0)
                 vehicle->aiTarget = reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer()));
             break;
+#if !defined(__APPLE__)
         case 11:
             unknown28 = 0;
             vehicle->clearOnAlert();
             switchState(static_cast<gameloft::ai::StateID>(1));
             break;
+#endif
         }
         break;
     }

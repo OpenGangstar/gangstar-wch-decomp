@@ -226,6 +226,10 @@ irr::scene::ISceneNode* WeaponManager::setWeapon(Weapon* value, bool left)
                 parent->addChild(node);
                 parent->setVisible(true);
                 primary->setVisible(true);
+#if defined(__APPLE__)
+                // iPad 1.0.0: the weapon also shows itself.
+                value->show();
+#endif
             }
         }
     }

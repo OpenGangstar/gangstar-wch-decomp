@@ -169,6 +169,9 @@ void Structs::SVector3::Read(DataStream& stream)
     Z = stream.ReadInt();
 }
 
+#if defined(__APPLE__)
+inline
+#endif
 void Structs::GameObjectHeader::Read(DataStream& stream)
 {
     type = stream.ReadInt();

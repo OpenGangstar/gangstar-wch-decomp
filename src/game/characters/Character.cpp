@@ -42,10 +42,29 @@ irr::scene::ITimelineController* Character::s_timelineController;
 bool Character::b_isBloodOn = true;
 int Character::s_bloodpuddle = -1;
 int Character::s_bloodsplash = -1;
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+irr::scene::ISceneNode* Character::m_bloodSplash = 0;
+#else
 irr::scene::ISceneNode* Character::m_bloodSplash;
+#endif
 
 extern "C" float acosf(float);
+#if defined(__APPLE__)
+extern "C" double acos(double);
+#endif
+#if defined(__APPLE__)
+// iPad 1.0.0: Irrlicht's out-of-line quaternion::operator*= (0x7bb74),
+// *this = other * *this. Quaternion.h does not declare it.
+extern "C" irr::core::quaternion& _ZN3irr4core10quaternionmLERKS1_(irr::core::quaternion* self,
+    const irr::core::quaternion& other) __attribute__((weak));
+#endif
 extern "C" long lrand48();
+#if defined(__APPLE__)
+// The iPad calls the C library's rand(); Android's rand() is lrand48().
+extern "C" int rand();
+#define lrand48 rand
+#endif
 extern "C" irr::collada::CColladaFactory* _ZN12CGameFactory11getInstanceEv() __attribute__((weak));
 void operator delete(void*) throw();
 extern "C" {
@@ -135,9 +154,23 @@ bool Character::canAnimationBeInterrupted(int id)
     case 164:
     case 175:
         return false;
+#if defined(__APPLE__)
+    // iPad 1.0.0: the player's fist-combat clips can also be interrupted
+    // (s_fistsCombatSequence[0..5]).
+    default:
+        break;
+    }
+    if (isPlayerSlot()) {
+        for (int i = 0; i < 6; ++i)
+            if (s_fistsCombatSequence[i] == id)
+                return false;
+    }
+    return true;
+#else
     default:
         return true;
     }
+#endif
 }
 
 void Character::setVehicle(Vehicle* value)
@@ -491,10 +524,14 @@ void Character::shooted(int amount, LevelObject* source)
         }
     }
     if (isPlayer()) {
+#if defined(__APPLE__)
+        SoundManager::getInstance()->unknown316fc(129, false, 0, true);
+#else
         SoundManager* sound = SoundManager::getInstance();
         sound->unknown140 = true;
         sound->playEx(129, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
     if (reinterpret_cast<Character*>(Lock::getInstance()->target) != this)
         return;
@@ -571,8 +608,14 @@ bool Character::setAnimation(int id, float speed, bool loop, bool flag149, bool 
         return false;
     }
 
+#if defined(__APPLE__)
+    // iPad 1.0.0: weapon type 9 reloads like type 7.
+    if (currentAnimation == 67 && (getWeapon()->getWeaponType() == 7 || getWeapon()->getWeaponType() == 9))
+        getWeapon()->reloadRocket();
+#else
     if (currentAnimation == 67 && getWeapon()->getWeaponType() == 7)
         getWeapon()->reloadRocket();
+#endif
     if (id == 164)
         movementFlags |= 0x80000000u;
 
@@ -727,7 +770,11 @@ void Character::positionAtDoor(bool left)
     const float x = transform[12];
     const float y = transform[13];
     irr::core::quaternion rotation(transform);
+#if defined(__APPLE__)
+    _ZN3irr4core10quaternionmLERKS1_(&rotation, irr::core::quaternion(0.0f, 0.0f, 3.14159265358979323846f));
+#else
     rotation = irr::core::quaternion(0.0f, 0.0f, 3.14159265358979323846f) * rotation;
+#endif
     sceneNode->setRotation(rotation);
     collisionBody->SetXForm(b2Vec2(x / 100.0f, y / 100.0f), 0.0f);
 }
@@ -1089,10 +1136,32 @@ void Character::show()
             SetPosition(vehicle->GetPosition());
             irr::core::matrix4 transform(vehicle->sceneNode->getAbsoluteTransformation(), irr::core::matrix4::EM4CONST_COPY);
             irr::core::quaternion rotation(transform);
+#if defined(__APPLE__)
+            _ZN3irr4core10quaternionmLERKS1_(&rotation, irr::core::quaternion(0.0f, 0.0f, 1.57079637f));
+#else
             rotation = irr::core::quaternion(0.0f, 0.0f, 1.57079637f) * rotation;
+#endif
             sceneNode->setRotation(rotation);
 
             irr::core::vector3d<float> point;
+#if defined(__APPLE__)
+            // iPad 1.0.0: integer offsets, converted at each use.
+            int rightOffset;
+            int frontOffset;
+            if (vehicle->isLowVehicle()) {
+                rightOffset = 111;
+                frontOffset = 11;
+            } else {
+                rightOffset = 118;
+                frontOffset = 21;
+            }
+            if (vehicle->getDriver() == this)
+                point = vehicle->leftDoor->getAbsolutePosition()
+                    + scaleVector(vehicle->GetRight(), rightOffset) + scaleVector(vehicle->GetFront(), frontOffset);
+            else
+                point = vehicle->rightDoor->getAbsolutePosition()
+                    + scaleVector(-vehicle->GetRight(), rightOffset) + scaleVector(vehicle->GetFront(), frontOffset);
+#else
             float rightOffset;
             irr::core::vector3d<float> offset;
             if (vehicle->isLowVehicle()) {
@@ -1108,6 +1177,7 @@ void Character::show()
             else
                 point = vehicle->rightDoor->getAbsolutePosition()
                     + scaleVector(-vehicle->GetRight(), rightOffset) + scaleVector(vehicle->GetFront(), offset.Y);
+#endif
             collisionBody->SetXForm(b2Vec2(point.X / 100.0f, point.Y / 100.0f), 0.0f);
         }
         objectList->Remove(this);
@@ -1126,9 +1196,25 @@ void Character::initInVehicle(Vehicle* value)
 
     irr::core::matrix4 transform(vehicle->sceneNode->getAbsoluteTransformation(), irr::core::matrix4::EM4CONST_COPY);
     irr::core::quaternion rotation(transform);
+#if defined(__APPLE__)
+    _ZN3irr4core10quaternionmLERKS1_(&rotation, irr::core::quaternion(0.0f, 0.0f, 1.57079637f));
+#else
     rotation = irr::core::quaternion(0.0f, 0.0f, 1.57079637f) * rotation;
+#endif
     sceneNode->setRotation(rotation);
 
+#if defined(__APPLE__)
+    // iPad 1.0.0: integer offsets, converted at each use.
+    int rightOffset;
+    int frontOffset;
+    if (vehicle->isLowVehicle()) {
+        rightOffset = 111;
+        frontOffset = 11;
+    } else {
+        rightOffset = 118;
+        frontOffset = 21;
+    }
+#else
     float rightOffset;
     float frontOffset;
     if (vehicle->isLowVehicle()) {
@@ -1138,6 +1224,7 @@ void Character::initInVehicle(Vehicle* value)
         rightOffset = 118.0f;
         frontOffset = 21.0f;
     }
+#endif
     irr::core::vector3d<float> point = vehicle->leftDoor->getAbsolutePosition()
         + scaleVector(vehicle->GetRight(), rightOffset) + scaleVector(vehicle->GetFront(), frontOffset);
     collisionBody->SetXForm(b2Vec2(point.X / 100.0f, point.Y / 100.0f), 0.0f);
@@ -1150,9 +1237,32 @@ void Character::positionInVehicle(bool left)
     irr::core::matrix4 transform(vehicle->sceneNode->getAbsoluteTransformation(), irr::core::matrix4::EM4CONST_COPY);
     if (!left) {
         irr::core::quaternion rotation(transform);
+#if defined(__APPLE__)
+        _ZN3irr4core10quaternionmLERKS1_(&rotation, irr::core::quaternion(0.0f, 0.0f, 1.57079637f));
+#else
         rotation = irr::core::quaternion(0.0f, 0.0f, 1.57079637f) * rotation;
+#endif
         sceneNode->setRotation(rotation);
     }
+#if defined(__APPLE__)
+    // iPad 1.0.0: integer offsets, converted at each use.
+    int rightOffset;
+    int frontOffset;
+    if (vehicle->isLowVehicle()) {
+        rightOffset = 111;
+        frontOffset = 11;
+    } else {
+        rightOffset = 118;
+        frontOffset = 21;
+    }
+    irr::core::vector3d<float> point;
+    if (left)
+        point = vehicle->leftDoor->getAbsolutePosition()
+            + vehicle->GetRight() * rightOffset + vehicle->GetFront() * frontOffset;
+    else
+        point = vehicle->rightDoor->getAbsolutePosition()
+            + -vehicle->GetRight() * rightOffset + vehicle->GetFront() * frontOffset;
+#else
     irr::core::vector3d<float> right;
     irr::core::vector3d<float> front;
     if (vehicle->isLowVehicle()) {
@@ -1169,6 +1279,7 @@ void Character::positionInVehicle(bool left)
     else
         point = vehicle->rightDoor->getAbsolutePosition()
             + -vehicle->GetRight() * right.X + vehicle->GetFront() * front.X;
+#endif
     if (isPlayer())
         SetPosition(point);
     else
@@ -1332,7 +1443,12 @@ bool Character::isTargetInRange(float range, float degrees)
         const float* bounded = dot < lower ? &lower : &dot;
         bounded = *bounded < upper ? bounded : &upper;
         const float degreesPerRadian = 180.0f / 3.14159265358979323846f;
+#if defined(__APPLE__)
+        // iPad 1.0.0: the double acos, scaled in double precision.
+        const float angle = acos(*bounded) * degreesPerRadian;
+#else
         const float angle = acosf(*bounded) * degreesPerRadian;
+#endif
         const float minimum = -degrees;
         if (angle < degrees) {
             bool within = false;
@@ -1689,32 +1805,54 @@ bool Character::punch()
         SoundManager* sound;
         switch (lrand48() % 3) {
         case 0:
+#if defined(__APPLE__)
+            SoundManager::getInstance()->unknown316fc(145, false, 0, true);
+#else
             sound = SoundManager::getInstance();
             sound->unknown140 = true;
             sound->playEx(145, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             break;
         case 1:
+#if defined(__APPLE__)
+            SoundManager::getInstance()->unknown316fc(146, false, 0, true);
+#else
             sound = SoundManager::getInstance();
             sound->unknown140 = true;
             sound->playEx(146, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             break;
         case 2:
+#if defined(__APPLE__)
+            SoundManager::getInstance()->unknown316fc(154, false, 0, true);
+#else
             sound = SoundManager::getInstance();
             sound->unknown140 = true;
             sound->playEx(154, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             break;
         }
     }
     if (target) {
+#if defined(__APPLE__)
+        // iPad 1.0.0: the non-player test first, for the retail block order.
+        if (s_type[target->getObjectType()] != 8) {
+            if (!(static_cast<Character*>(target)->unknown4 & 4u))
+                goto skip;
+        } else if (!PlayerTest::GetPlayer()->unknown372) {
+            goto hit;
+        }
+#else
         if (s_type[target->getObjectType()] == 8) {
             if (!PlayerTest::GetPlayer()->unknown372)
                 goto hit;
         } else if (!(static_cast<Character*>(target)->unknown4 & 4u)) {
             goto skip;
         }
+#endif
         if (s_type[target->getObjectType()] == 5) {
         hit:
             if (isTargetInRange(getWeapon()->getRange(), getWeapon()->getCone())) {
@@ -1722,7 +1860,11 @@ bool Character::punch()
                 if (!victim->isDying() && victim->currentAnimation != 164 && !victim->isDead()
                     && (!victim->isDown() || (unsigned)(currentAnimation - 90) <= 1u)) {
                     float height = unknown156 * 0.5f;
+#if defined(__APPLE__)
+                    victim->groundHeight();
+#else
                     victim->position();
+#endif
                     showBloodSplash(irr::core::vector3d<float>(target->GetPosition().X, target->GetPosition().Y,
                                         target->GetPosition().Z + height),
                         irr::core::vector3d<float>(0.0f, 0.0f, 0.0f));
@@ -2082,7 +2224,11 @@ pursue:
         } else if (!vehicle) {
             if (reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())) == unknown264) {
                 PlayerTest* player = PlayerTest::GetPlayer();
+#if defined(__APPLE__)
+                if (static_cast<SavePositionInterface&>(*player).isInVehicle())
+#else
                 if ((player->flags240 & 0x400u) && static_cast<SavePositionInterface&>(*player).getVehicle())
+#endif
                     goto turningStep;
             }
             {
@@ -2258,6 +2404,99 @@ void Character::exitVehicle(bool left)
 int Character::getSpecificAnimation(int id)
 {
     switch (id) {
+#if defined(__APPLE__)
+    // iPad 1.0.0: the case order that gives the retail block order.
+    case 188:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 192;
+            if (getWeapon()->isTwoHanded()) return 189;
+            return 188;
+        case 1: return 39;
+        case 2: return 44;
+        }
+        break;
+    case 202:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 206;
+            if (getWeapon()->isTwoHanded()) return 203;
+            return 202;
+        case 1: return 40;
+        case 2: return 48;
+        }
+        break;
+    case 165:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 169;
+            if (getWeapon()->isTwoHanded()) return 166;
+            return 165;
+        case 1: return 36;
+        case 2: return 42;
+        }
+        break;
+    case 212:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 207;
+            if (getWeapon()->isTwoHanded()) return 204;
+            return 212;
+        case 1: return 41;
+        case 2: return 49;
+        }
+        break;
+    case 180:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 171;
+            if (getWeapon()->isTwoHanded()) return 168;
+            return 180;
+        case 1: return 38;
+        case 2: return 43;
+        }
+        break;
+    case 179:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 170;
+            if (getWeapon()->isTwoHanded()) return 167;
+            return 179;
+        case 1: return 179;
+        case 2: return 179;
+        }
+        break;
+    case 200:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 194;
+            if (getWeapon()->isTwoHanded()) return 191;
+            return 200;
+        case 1: return 200;
+        case 2: return 200;
+        }
+        break;
+    case 0:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 208;
+            if (getWeapon()->isTwoHanded()) return 205;
+            return 0;
+        case 1: return 0;
+        case 2: return 0;
+        }
+        break;
+    case 198:
+        switch (unknown212) {
+        case 0:
+            if (getWeapon()->getWeaponType() == 7) return 193;
+            if (getWeapon()->isTwoHanded()) return 190;
+            return 198;
+        case 1: return 198;
+        case 2: return 198;
+        }
+        break;
+#else
     case 0:
         switch (unknown212) {
         case 0:
@@ -2348,6 +2587,7 @@ int Character::getSpecificAnimation(int id)
         case 2: return 49;
         }
         break;
+#endif
     }
     return -1;
 }

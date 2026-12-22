@@ -597,7 +597,9 @@ def literal_pairs(obj, index: int, where: int, image: MachOFile) -> list[tuple[i
             continue
         ours = struct.unpack_from("<I", obj.image.read(reloc.address, 4))[0]
         theirs = image.word(where + reloc.address - start)
-        pairs.append(((ours + base) & MASK, (theirs + where + base - start) & MASK))
+        # ARM reads pc as the instruction's address + 8: the literal holds
+        # target - (anchor + 8), where the PAIR names the anchor.
+        pairs.append(((ours + base + 8) & MASK, (theirs + where + base - start + 8) & MASK))
     return pairs
 
 
@@ -637,6 +639,11 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     found = {r["symbol"]: int(r["address"], 16) for r in reuse if r["address"] != "-"}
     recorded = {r["symbol"] for r in reuse if r["reuse"] in ("shared", "refs")}
     init_rows = {matcher.image.word(a): a for a in range(*_range(matcher.sections[INIT_SECTION]), 4)}
+    # A verified function's local pointer slot that retail fills with an
+    # address places the variable the compiled slot names (in whichever
+    # object defines it) there.
+    held_by_slots: list[tuple[str, int]] = []
+    objects: dict[str, object] = {}
     for source in sorted({r["source"] for r in reuse if r["source"] != "-"}):
         path = work / (Path(source).stem + ".o")
         if not path.exists():
@@ -645,6 +652,7 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
             raise SystemExit(f"{path} is older than {source}: run python tools/ipad_reuse.py")
         obj = ObjectFile(path, path.with_suffix(".ual.s"))
         base = Path(source).name
+        objects[base] = obj
         confirmed = {}
         for index, (_, name) in enumerate(obj.functions):
             address = found.get(name, target.by_name.get(name))
@@ -660,16 +668,111 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
                 continue
             stats["verified functions (EXACT or REFS)"] += 1
             confirmed[name] = address
+            for item in result.unchecked:
+                text = item.split(": ", 1)[-1]
+                held_name, _, held = text[len("pointer to "):].partition(" -> retail @")
+                if text.startswith("pointer to ") and held:
+                    held_by_slots.append((held_name, int(held, 16)))
             for compiled, retail_target in literal_pairs(obj, index, address, matcher.image):
                 stats["literals of verified functions"] += 1
                 matcher.place(base, obj, compiled, retail_target)
         for entry, initializer in initializer_pairs(obj, confirmed):
             if initializer in init_rows:
                 matcher.place(base, obj, entry, init_rows[initializer])
+    definitions: dict[str, list[tuple[str, object, int]]] = defaultdict(list)
+    for base, obj in objects.items():
+        for symbol in obj.image.symbols:
+            if symbol.defined and not symbol.name.startswith("L"):
+                definitions[plain(symbol.name)].append((base, obj, symbol.value))
+    for held_name, held in sorted(set(held_by_slots)):
+        if len(definitions.get(held_name, ())) == 1:
+            base, obj, value = definitions[held_name][0]
+            stats["variables placed by pointer slots"] += 1
+            matcher.place(base, obj, value, held)
     for piece in matcher.pieces.values():
         matcher.verify(piece)
         stats["pieces verified" if piece.verified else "pieces rejected"] += 1
     return stats
+
+
+#: Unverified references check_function reports that data verification
+#: cannot settle: unlocated callees, local pointer slots, absolute words.
+UNSETTLED = ("calls unlocated ", "base outside", "absolute reference")
+POINTER_SECTIONS = ("__nl_symbol_ptr", "__la_symbol_ptr", "__pointers")
+
+
+def confirmed_references(version: versions.Version, work: Path) -> dict[str, int]:
+    """Functions whose only unverified references are to data verified in place.
+
+    A REFS function equals retail apart from references. When every one of
+    them reaches a compiled atom that this tool placed at the matching retail
+    address and verified byte for byte (pointers included; zerofill by
+    placement and size), the references are settled as a link would settle
+    them, and the function is exact. A local pointer slot is settled the
+    same way: the variable it holds must be a verified atom (of whichever
+    object defines it) at the address retail's slot holds. Returns
+    symbol -> address.
+    """
+    from .ipad_check import ObjectFile, check_function, retail
+
+    _, _, matcher = collect(version, work)
+    target = retail()
+    pieces: dict[str, list[Piece]] = defaultdict(list)
+    for piece in matcher.pieces.values():
+        if piece.verified:
+            pieces[piece.source].append(piece)
+    # Where verified atoms put each symbol they define.
+    placed_symbols: dict[str, set[int]] = defaultdict(set)
+    for piece in matcher.pieces.values():
+        if not piece.verified:
+            continue
+        for symbol in piece.obj.image.symbols:
+            if symbol.defined and piece.compiled <= symbol.value < piece.compiled + piece.size \
+                    and piece.obj.image.section_for_address(symbol.value) is not None:
+                placed_symbols[plain(symbol.name)].add(piece.address + symbol.value - piece.compiled)
+    objects: dict[str, object] = {}
+    result: dict[str, int] = {}
+    for row in read_tsv(version.config / "reuse.tsv"):
+        if row["reuse"] not in ("refs", "shared") or row["source"] == "-" or row["address"] == "-":
+            continue
+        source, address = row["source"], int(row["address"], 16)
+        if source not in objects:
+            path = work / (Path(source).stem + ".o")
+            objects[source] = ObjectFile(path, path.with_suffix(".ual.s"))
+        obj = objects[source]
+        index = next((i for i, (_, n) in enumerate(obj.functions) if n == row["symbol"]), None)
+        if index is None:
+            continue
+        check = check_function(obj, index, target, address)
+        if check.verdict != "REFS" or any(item.split(": ", 1)[-1].startswith(UNSETTLED)
+                                          for item in check.unchecked):
+            continue
+        settled = True
+        for item in check.unchecked:
+            text = item.split(": ", 1)[-1]
+            if text.startswith("pointer to "):
+                held_name, _, held = text[len("pointer to "):].partition(" -> retail @")
+                if not held or placed_symbols.get(held_name) != {int(held, 16)}:
+                    settled = False
+                    break
+        if not settled:
+            continue
+        for compiled, retail_target in literal_pairs(obj, index, address, matcher.image):
+            section = obj.image.section_for_address(compiled)
+            if section is None:
+                settled = False
+                break
+            if full_name(section) in CODE_SECTIONS or section.name in POINTER_SECTIONS \
+                    or section.name == "__cstring":
+                continue        # check_function verified these itself
+            if not any(p.compiled <= compiled < p.compiled + p.size
+                       and p.address + compiled - p.compiled == retail_target
+                       for p in pieces[Path(source).name]):
+                settled = False
+                break
+        if settled:
+            result[row["symbol"]] = address
+    return result
 
 
 def _range(section) -> tuple[int, int]:

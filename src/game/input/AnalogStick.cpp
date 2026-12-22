@@ -162,8 +162,8 @@ void AnalogStick::processTouch(long id)
     const Point2D<short>* first = screen->getFirstTouchPoint(id);
     if (!first)
         first = current;
-    const float positionY = static_cast<float>(current->y - first->x) + drawOriginY;
-    drawPositionX = drawOriginX + static_cast<float>(current->x - first->x);
+    const float positionY = static_cast<float>(current->y - first->x) + WCH_STICK_ORIGIN_Y;
+    drawPositionX = WCH_STICK_ORIGIN_X + static_cast<float>(current->x - first->x);
     drawPositionY = positionY;
 
     const int currentX = current->x;
@@ -374,7 +374,11 @@ struct ModuleExtent {
 
 AnalogStick::AnalogStick(ASprite* image, int baseFrame, int handleFrame)
     : HudElement(image, baseFrame, true), displacement(0.0f), releasedHorizontal(false), releasedVertical(false),
+#if defined(__APPLE__)
+      displacementX(0.0f), displacementY(0.0f), magnitude(0.0f),
+#else
       displacementX(0.0f), displacementY(0.0f), magnitude(0.0f), drawOriginX(0.0f), drawOriginY(0.0f),
+#endif
       drawPositionX(0.0f), drawPositionY(0.0f), mode(Mode2), stickFrame(handleFrame)
 {
     const SpriteFrame* base = sprite->GetFrame(frame);
@@ -400,7 +404,7 @@ AnalogStick::AnalogStick(ASprite* image, int baseFrame, int handleFrame)
     const SpriteModule* handleModule = sprite->GetModule(handlePart->module);
     const float centerX = (handleModule->width >> 1) + handlePart->x;
     const float centerY = (handleModule->height >> 1) + handlePart->y;
-    drawOriginX = centerX;
-    drawOriginY = centerY;
+    WCH_STICK_ORIGIN_X = centerX;
+    WCH_STICK_ORIGIN_Y = centerY;
     stickRadius = static_cast<int>(static_cast<float>((baseModule->width >> 1) - (handleModule->width >> 1)) + 30.0f);
 }

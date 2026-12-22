@@ -146,7 +146,7 @@ public:
     // iPad 0x316fc: a header inline that -Os keeps out of line (it lies
     // among the weak functions of its first user). Android's callers write
     // its body out. Its name is not known.
-    void unknown316fc(int id, bool flag, int value2, bool flag2);
+    int unknown316fc(int id, bool flag, int value2, bool flag2);
 #endif
 };
 
@@ -162,11 +162,12 @@ SoundManager* SoundManager::getInstance()
     return s_soundManager;
 }
 
-inline void SoundManager::unknown316fc(int id, bool flag, int value2, bool flag2)
+inline int SoundManager::unknown316fc(int id, bool flag, int value2, bool flag2)
 {
     unknown140 = true;
-    playEx(id, 0, flag, 1.0f, value2, flag2, 1.0f, 0);
+    const int channel = playEx(id, 0, flag, 1.0f, value2, flag2, 1.0f, 0);
     unknown140 = false;
+    return channel;
 }
 #endif
 

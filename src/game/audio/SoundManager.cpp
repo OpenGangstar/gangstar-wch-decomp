@@ -469,7 +469,12 @@ bool SoundManager::isSoundPlayingCallback(int id, int channel)
     return false;
 }
 
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+int SoundManager::s_soundsPlaying = 0;
+#else
 int SoundManager::s_soundsPlaying;
+#endif
 
 void soundEndCallback()
 {

@@ -958,17 +958,38 @@ void Widgets::Objective::Show()
 }
 
 extern const char objectiveButtonLabel[] __attribute__((visibility("hidden")));
+#if defined(__APPLE__)
+// The iPad compares against merged __cstring literals, not hidden symbols.
+#define OBJECTIVE_BUTTON_LABEL "btnObjective"
+#define MAP_LEGEND_BUTTON_NAME "btnLegend"
+// iPad Application word +0x70, stamped when a folding widget toggles.
+struct ApplicationStampField {
+    unsigned char before[0x70];
+    int value;
+};
+static inline int applicationStamp()
+{
+    return reinterpret_cast<ApplicationStampField*>(Application::GetInstance())->value;
+}
+#else
+#define OBJECTIVE_BUTTON_LABEL objectiveButtonLabel
+#define MAP_LEGEND_BUTTON_NAME mapLegendButtonName
+#endif
 
 void Widgets::Objective::OnEvent(RenderFX::Event& event)
 {
     MenuWidget::OnEvent(event);
     switch (event.type) {
     case 6:
-        if (strcmp(event.characterName, objectiveButtonLabel) == 0) {
+        if (strcmp(event.characterName, OBJECTIVE_BUTTON_LABEL) == 0) {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(220, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
 
             expanded = !expanded;
             renderFX->GotoFrame(character, expanded ? objectiveOpen : objectiveClose, false);
@@ -976,6 +997,9 @@ void Widgets::Objective::OnEvent(RenderFX::Event& event)
             renderFX->GotoFrame(objectiveArrow, expanded ? objectiveArrowUp : objectiveArrowDown, false);
             UpdateLocalization();
             event.consumed = true;
+#if defined(__APPLE__)
+            unknown14 = applicationStamp();
+#endif
         }
         break;
     }
@@ -2002,16 +2026,23 @@ void Widgets::MapLegend::OnEvent(RenderFX::Event& event)
     MenuWidget::OnEvent(event);
     switch (event.type) {
     case 6:
-        if (strcmp(event.characterName, mapLegendButtonName) == 0) {
+        if (strcmp(event.characterName, MAP_LEGEND_BUTTON_NAME) == 0) {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(220, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             expanded = !expanded;
             renderFX->GotoFrame(character, expanded ? objectiveOpen : objectiveClose, false);
             renderFX->GotoFrame(mapLegendButton, expanded ? objectiveOpen : objectiveClose, false);
             renderFX->GotoFrame(mapLegendArrow, expanded ? objectiveArrowDown : objectiveArrowUp, false);
             event.consumed = true;
+#if defined(__APPLE__)
+            unknown14 = applicationStamp();
+#endif
         }
         break;
     }
@@ -2571,9 +2602,13 @@ void Widgets::MainMenu::OnEvent(RenderFX::Event& event)
                     listener->Notify(this, 1);
             } else {
                 SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+                sound->unknown316fc(215, false, 0, true);
+#else
                 sound->unknown140 = true;
                 sound->playEx(215, 0, false, 1.0f, 0, true, 1.0f, 0);
                 sound->unknown140 = false;
+#endif
             }
             event.consumed = true;
         } else if (strcmp(name, mainTwitterButton) == 0) {
@@ -2605,9 +2640,13 @@ void Widgets::Volumes::Show()
     UpdateLocalization();
     if (!SoundManager::getInstance()->isLowFpsMusicPlaying()) {
         SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+        sound->unknown316fc(36, true, 0, true); // the iPad menu music id is one higher
+#else
         sound->unknown140 = true;
         sound->playEx(35, 0, true, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
 }
 
@@ -2622,9 +2661,13 @@ void Widgets::Arrows::OnEvent(RenderFX::Event& event)
         const char* name = event.characterName;
         if (strcmp(name, arrowLeftLabel) == 0) {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(220, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             if (pageCount > 0) {
                 --currentPage;
                 if (currentPage < 0)
@@ -2633,9 +2676,13 @@ void Widgets::Arrows::OnEvent(RenderFX::Event& event)
             event.consumed = true;
         } else if (strcmp(name, arrowRightLabel) == 0) {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(220, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             if (pageCount > 0)
                 currentPage = (currentPage + 1) % pageCount;
             event.consumed = true;
@@ -2693,9 +2740,13 @@ void Widgets::Volumes::OnEvent(RenderFX::Event& event)
             if (strcmp(name, volumesButton) == 0) {
                 if (strstr(path, volumesSfxPart)) {
                     SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+                    sound->unknown316fc(225, false, 0, true);
+#else
                     sound->unknown140 = true;
                     sound->playEx(225, 0, false, 1.0f, 0, true, 1.0f, 0);
                     sound->unknown140 = false;
+#endif
                 }
                 _ZN11MenuManager10clearFocusEv(MenuManager::getInstance());
                 event.consumed = true;
@@ -2710,16 +2761,24 @@ void Widgets::Volumes::OnEvent(RenderFX::Event& event)
                     }
                 } else if (strcmp(name, volumesLeftButton) == 0) {
                     SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+                    sound->unknown316fc(220, false, 0, true);
+#else
                     sound->unknown140 = true;
                     sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
                     sound->unknown140 = false;
+#endif
                     if (listener) listener->Notify(this, 1);
                     event.consumed = true;
                 } else if (strcmp(name, volumesRightButton) == 0) {
                     SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+                    sound->unknown316fc(220, false, 0, true);
+#else
                     sound->unknown140 = true;
                     sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
                     sound->unknown140 = false;
+#endif
                     if (listener) listener->Notify(this, 2);
                     event.consumed = true;
                 }
@@ -3000,9 +3059,13 @@ void Widgets::Controls::OnEvent(RenderFX::Event& event)
 
         if (direction) {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(220, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
         const char* path = _ZN8RenderFX5Event16GetCharacterPathEv(&event);
         if (strstr(path, controlsSteeringPart)) {
@@ -3041,23 +3104,35 @@ void Widgets::GameSetting::OnEvent(RenderFX::Event& event)
         SoundManager* sound;
         if (strcmp(name, volumesLeftButton) == 0) {
             sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(220, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             listener->Notify(this, 2);
             event.consumed = true;
         } else if (strcmp(name, volumesRightButton) == 0) {
             sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(220, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             listener->Notify(this, 3);
             event.consumed = true;
         } else if (strcmp(name, tutorialOkButton) == 0) {
             sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(214, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             listener->Notify(this, 1);
             event.consumed = true;
         }
@@ -3217,9 +3292,13 @@ void Widgets::Language::OnEvent(RenderFX::Event& event)
                 manager->preloadGlyphs(true);
             manager->updateLocalization();
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(214, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             Preferences preferences;
             preferences.SampleAndSave(Preferences::GetDefaultFilename());
             event.consumed = true;
@@ -3234,9 +3313,13 @@ void Widgets::Language::OnEvent(RenderFX::Event& event)
         }
         if (selection != oldSelection) {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(220, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(220, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             UpdateLocalization();
         }
         break;

@@ -153,6 +153,24 @@ void CarSounds::RemoveTurboSounds(TurboSoundSettings*)
 
 CarSounds::CarSounds()
 {
+#if defined(__APPLE__)
+    // The iPad clears the members in field order.
+    engineSoundsEnabled = false;
+    soundMode = 0;
+    onEngineIds = 0;
+    onEngineChannels = 0;
+    engineArray88 = 0;
+    engineArray92 = 0;
+    engineArray96 = 0;
+    offEngineIds = 0;
+    offEngineChannels = 0;
+    engineArray124 = 0;
+    engineArray128 = 0;
+    engineArray132 = 0;
+    auxiliaryTurboIds = 0;
+    auxiliaryTurboChannels = 0;
+    turboArray284 = 0;
+#else
     engineArray128 = 0;
     engineArray132 = 0;
     auxiliaryTurboIds = 0;
@@ -168,6 +186,7 @@ CarSounds::CarSounds()
     offEngineChannels = 0;
     engineArray124 = 0;
     turboArray284 = 0;
+#endif
 }
 
 void CarSounds::StopAllSounds()
@@ -284,6 +303,13 @@ void SoundFade::StartFade(int state)
 void SoundFade::Update()
 {
     if (--remainingFrames >= 0) {
+#if defined(__APPLE__)
+        // The iPad tests the two fades in turn.
+        if (fadeState == 1)
+            gain = s_fadeGains[s_nbFadeFrames - remainingFrames + 1];
+        else if (fadeState == 2)
+            gain = s_fadeGains[remainingFrames];
+#else
         switch (fadeState) {
         case 1:
             gain = s_fadeGains[s_nbFadeFrames - remainingFrames + 1];
@@ -292,6 +318,7 @@ void SoundFade::Update()
             gain = s_fadeGains[remainingFrames];
             break;
         }
+#endif
     } else {
         remainingFrames = 0;
         fadeState = 0;

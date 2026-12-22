@@ -30,8 +30,18 @@
 #include "../core/Vector3.h"
 #include "../core/LocalStartupStorage.h"
 
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+int Item::s_numHealthCrate = 0;
+#else
 int Item::s_numHealthCrate;
+#endif
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+int Item::s_numArmorVest = 0;
+#else
 int Item::s_numArmorVest;
+#endif
 irr::core::array<Item*, irr::core::irrAllocator<Item*> > Item::s_placedItems;
 
 // The startup helper constructs the factory in one aligned word. Item.ld gives

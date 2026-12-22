@@ -501,6 +501,16 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
             pairing.forward[address], pairing.how[address] = other, "compile"
             pairing.backward.setdefault(other, address)
             compiled_symbol[address] = symbol
+    # A function the iPad compiler builds EXACT at a unique address but that
+    # has no Android row of its name (an iPad-only helper, or an inline or
+    # weak copy Android never emitted out of line) is still compile-proven:
+    # it is named and matched from its own source, with no counterpart.
+    sources = {r["symbol"]: r["source"] for r in read_tsv(version.config / "reuse.tsv")}
+    ipad_only: dict[int, str] = {}
+    for symbol, (address, reuse) in shared.items():
+        if reuse == "shared" and address in ours and claims[address] == 1 \
+                and address not in compiled_symbol and sources.get(symbol, "-") != "-":
+            ipad_only[address] = symbol
     pairing.by_symbol(names, by_name)
     ours_tables, theirs_tables = macho_vtables(image, ours), elf_vtables(elf, theirs)
     while True:
@@ -519,7 +529,13 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
     for address in ordered:
         function = ours[address]
         other = pairing.forward.get(address)
-        if other is not None:
+        if address in ipad_only:
+            symbol = ipad_only[address]
+            source = Path(sources[symbol]).name
+            kind = classify(symbol, source)
+            origin, area = kind.origin or "-", kind.area or "-"
+            counterpart, how, attributed, status = "-", "-", "compile", "matched"
+        elif other is not None:
             row = by_address[other]
             origin, area, source, symbol = row["origin"], row["area"], row["source_file"], row["symbol"]
             symbol = compiled_symbol.get(address, symbol)
@@ -549,16 +565,20 @@ def reverify(version: versions.Version, table: list[list[object]]) -> int:
     A function's check depends on where the catalogue names its callees (a
     C1 thunk branches to C2), so a row is kept matched only if the compiled
     object (build/ipad-reuse, from tools/ipad_reuse.py) still checks EXACT
-    at its address with the table just written. Without those objects every
-    matched row is demoted: nothing is credited unchecked.
+    at its address with the table just written, or checks REFS with every
+    reference reaching data verified in place (version_data). Without those
+    objects every matched row is demoted: nothing is credited unchecked.
     """
     from pathlib import Path as _Path
 
     from . import ipad_check
     from .project import ROOT
 
+    from .version_data import confirmed_references
+
     sources = {r["symbol"]: r["source"] for r in read_tsv(version.config / "reuse.tsv")}
     ipad_check.retail.cache_clear()
+    confirmed = confirmed_references(version, ROOT / "build" / "ipad-reuse")
     target = ipad_check.retail()
     objects: dict[str, ipad_check.ObjectFile] = {}
     demoted = 0
@@ -576,6 +596,8 @@ def reverify(version: versions.Version, table: list[list[object]]) -> int:
             index = next((i for i, (_, name) in enumerate(obj.functions) if name == symbol), None)
             if index is not None:
                 verdict = ipad_check.check_function(obj, index, target, address).verdict
+        if verdict == "REFS" and confirmed.get(symbol) == address:
+            verdict = "EXACT"       # every reference reaches data verified in place
         if verdict != "EXACT":
             row[5] = "pending"
             demoted += 1
