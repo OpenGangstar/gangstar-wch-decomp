@@ -47,8 +47,13 @@ irr::core::vector3d<float> VehicleController::getNextPoint()
 {
     const Path* nextPath = vehicle->getPathToFollow();
     if (!nextPath || nextPath != path) {
+#if defined(__APPLE__)
+        path = nextPath;
+        waypoint = 0;
+#else
         waypoint = 0;
         path = nextPath;
+#endif
     }
 
     if (path) {

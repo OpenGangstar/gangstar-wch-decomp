@@ -26,7 +26,12 @@ public:
     virtual bool Notify(const MenuWidget* widget, int event);
 
 private:
+#if defined(__APPLE__)
+    // The iPad has one more game setting.
+    int selections[9];
+#else
     int selections[8];
+#endif
     int chapterStartup[6];
 };
 }

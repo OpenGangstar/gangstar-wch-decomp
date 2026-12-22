@@ -1653,7 +1653,12 @@ void ScriptManager::freezeRunningScripts(const Script* script, PlayerTest::eCont
         if (scripts[i] != script && scripts[i]->getState() == Script::State2 &&
             scripts[i]->contextWord == targetContext) {
             const int opcode = scripts[i]->peekCommand(0)->opcode;
+#if defined(__APPLE__)
+            // iPad 1.0.0 (0x5d220): the iPad numbers these opcodes 69 and 110.
+            if ((opcode == 69 || opcode == 110) && scripts[i]->source) {
+#else
             if ((opcode == 64 || opcode == 105) && scripts[i]->source) {
+#endif
                 displayOnMinimap(scripts[i]->source, false, true);
                 scripts[i]->unsetScriptObjectAction(scripts[i]->source, Script::MinimapObject);
                 scripts[i]->source->disable();
@@ -1686,6 +1691,19 @@ void ScriptManager::pause()
 
 void ScriptManager::playerDrives(Vehicle* vehicle)
 {
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x5e164): the same tests, the other way round.
+    if (vehicle && !isInCinematic()) {
+        if (vehicle->vehicleIndex != -1) {
+            vehicleNameAnimation->SetAnim(25);
+            vehicleNameTimer = 3000;
+        }
+    } else {
+        vehicleNameAnimation->SetAnim(-1);
+        vehicleNameTimer = 0;
+        MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(0), -1, 0);
+    }
+#else
     if (!vehicle || isInCinematic()) {
         vehicleNameAnimation->SetAnim(-1);
         vehicleNameTimer = 0;
@@ -1694,6 +1712,7 @@ void ScriptManager::playerDrives(Vehicle* vehicle)
         vehicleNameAnimation->SetAnim(25);
         vehicleNameTimer = 3000;
     }
+#endif
 }
 
 void ScriptManager::drawFade() const

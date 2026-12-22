@@ -722,7 +722,12 @@ void Vehicle::OnSpawn()
     init();
     sceneNode->setVisible(true);
     ResetBodyPosition();
+#if defined(__APPLE__)
+    if (enabledSceneNode)
+        enabledSceneNode->setVisible(true);
+#else
     enabledSceneNode->setVisible(true);
+#endif
     unknown4 |= 4u;
     _resetLights();
     flags344 &= ~2u;
@@ -735,7 +740,12 @@ void Vehicle::enable()
     flags344 &= ~(1u << 28);
     if (!wasEnabled) {
         init();
+#if defined(__APPLE__)
+        if (enabledSceneNode)
+            enabledSceneNode->setVisible(true);
+#else
         enabledSceneNode->setVisible(true);
+#endif
         unknown4 |= 4u;
     }
     repair();
@@ -903,6 +913,21 @@ void Vehicle::UpdateCarSounds()
         carSoundParameters->trigger = carSoundTrigger;
         carSoundParameters->gear = gear;
 
+#if defined(__APPLE__)
+        if (!soundLoadCountdown) {
+            if (previousSoundGear != static_cast<float>(gear) ||
+                previousSoundRpm > carSoundParameters->rpm || carSoundParameters->rpm == 0)
+                carSoundParameters->load = 0;
+            else if (previousSoundRpm < carSoundParameters->rpm)
+                carSoundParameters->load = mode;
+            else
+                carSoundParameters->load = previousSoundLoad;
+            if (previousSoundLoad != carSoundParameters->load)
+                soundLoadCountdown = soundLoadDuration;
+        } else {
+            carSoundParameters->load = previousSoundLoad;
+        }
+#else
         if (soundLoadCountdown) {
             carSoundParameters->load = previousSoundLoad;
         } else {
@@ -918,6 +943,7 @@ void Vehicle::UpdateCarSounds()
             if (previousSoundLoad != carSoundParameters->load)
                 soundLoadCountdown = soundLoadDuration;
         }
+#endif
         if (--soundLoadCountdown < 0)
             soundLoadCountdown = 0;
 
@@ -981,8 +1007,12 @@ void Vehicle::mobilize()
         b2Body* body = collisionBody;
         b2MassData bodyMass;
         bodyMass.I = body->inertia;
+#if defined(__APPLE__)
+        bodyMass.center = body->localCenter;
+#else
         bodyMass.center.x = body->localCenter.x;
         bodyMass.center.y = body->localCenter.y;
+#endif
         bodyMass.mass = static_cast<float>(mass) / 3.0f;
         body->SetMass(&bodyMass);
 
@@ -991,8 +1021,12 @@ void Vehicle::mobilize()
         body = leftCollisionBody;
         b2MassData sideMass;
         sideMass.I = body->inertia;
+#if defined(__APPLE__)
+        sideMass.center = body->localCenter;
+#else
         sideMass.center.x = body->localCenter.x;
         sideMass.center.y = body->localCenter.y;
+#endif
         sideMass.mass = static_cast<float>(mass) / 3.0f;
         body->SetMass(&sideMass);
         rightCollisionBody->SetMass(&sideMass);
@@ -1693,16 +1727,26 @@ void Vehicle::clean()
         }
         PhysicAttributes::s_world->DestroyBody(collisionBody);
         collisionBody = 0;
+#if defined(__APPLE__)
+        if (enabledSceneNode)
+            enabledSceneNode->setVisible(false);
+#else
         enabledSceneNode->setVisible(false);
+#endif
         if (unknown24) {
             delete unknown24;
             unknown24 = 0;
         }
         EventManager* events = Application::GetInstance()->GetEventManager();
+#if defined(__APPLE__)
+        EvVehicleDeactivated event(this);
+        events->raise(event);
+#else
         unsigned int storage[sizeof(EvVehicleDeactivated) / sizeof(unsigned int)];
         EvVehicleDeactivated* event = new (storage) EvVehicleDeactivated(this);
         events->raise(*event);
         _ZN20EvVehicleDeactivatedD1Ev(event);
+#endif
     }
 }
 
@@ -1895,10 +1939,15 @@ void Vehicle::startDriving()
     }
     if (flags344 & 0x800u) {
         EventManager* events = Application::GetInstance()->GetEventManager();
+#if defined(__APPLE__)
+        EvVehicleDeactivated event(this);
+        events->raise(event);
+#else
         unsigned int storage[sizeof(EvVehicleDeactivated) / sizeof(unsigned int)];
         EvVehicleDeactivated* event = new (storage) EvVehicleDeactivated(this);
         events->raise(*event);
         _ZN20EvVehicleDeactivatedD1Ev(event);
+#endif
         flags344 &= ~0x800u;
     }
     flags344 |= 0x10u;
@@ -3357,8 +3406,10 @@ Vehicle::Vehicle(int type)
       speed(0.0f),
       init980(0.0f),
       unknown984(0.0f),
+#if !defined(__APPLE__)
       unknown988(0.0f),
       unknown992(0.0f),
+#endif
       leftDoorClosed(true),
       rightDoorClosed(true),
       leftDoorTransition(false),

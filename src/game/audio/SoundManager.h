@@ -20,13 +20,7 @@ public:
     static SoundManager* s_soundManager;
     void clear();
     void toggleSound();
-#if defined(__APPLE__)
-    // Darwin calls a weak declaration through a pointer; the iPad calls
-    // getInstance directly.
-    static SoundManager* getInstance();
-#else
     static SoundManager* getInstance() __attribute__((weak));
-#endif
     int playEx(int id, const irr::core::vector3d<float>* position, bool flag,
                 float value1, int value2, bool flag2, float value3, void (*callback)());
     void init();
@@ -147,6 +141,33 @@ public:
 #if defined(__APPLE__)
     float ipadUnknown160;
 #endif
+
+#if defined(__APPLE__)
+    // iPad 0x316fc: a header inline that -Os keeps out of line (it lies
+    // among the weak functions of its first user). Android's callers write
+    // its body out. Its name is not known.
+    void unknown316fc(int id, bool flag, int value2, bool flag2);
+#endif
 };
+
+#if defined(__APPLE__)
+// On the iPad getInstance is a weak definition in this header, not inline:
+// every user emits it, callers call it, and it reaches s_soundManager through
+// a non-lazy pointer. The linked copy (0x20a48) lies among Application.cpp's
+// weak functions.
+SoundManager* SoundManager::getInstance()
+{
+    if (!s_soundManager)
+        s_soundManager = new SoundManager;
+    return s_soundManager;
+}
+
+inline void SoundManager::unknown316fc(int id, bool flag, int value2, bool flag2)
+{
+    unknown140 = true;
+    playEx(id, 0, flag, 1.0f, value2, flag2, 1.0f, 0);
+    unknown140 = false;
+}
+#endif
 
 #endif

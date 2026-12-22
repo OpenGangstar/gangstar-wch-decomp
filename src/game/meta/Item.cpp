@@ -243,6 +243,23 @@ void Item::show()
 void Item::place(int type, irr::core::vector3d<float> position)
 {
     int metatype;
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x975c0): the iPad's metatype numbers (two more from 69 on).
+    // This case order lays the blocks out 0 to 9, as the iPad has them.
+    switch (type) {
+    case 2: metatype = 71; break;
+    case 3: metatype = 116; break;
+    case 4: metatype = 9; break;
+    case 5: metatype = 1; break;
+    case 6: metatype = 131; break;
+    case 7: metatype = 158; break;
+    case 8: metatype = 126; break;
+    case 9: metatype = 133; break;
+    case 0: metatype = 16; break;
+    case 1: metatype = 6; break;
+    default: return;
+    }
+#else
     switch (type) {
     case 0: metatype = 16; break;
     case 1: metatype = 6; break;
@@ -256,6 +273,7 @@ void Item::place(int type, irr::core::vector3d<float> position)
     case 9: metatype = 131; break;
     default: return;
     }
+#endif
     Item* item = static_cast<Item*>(GameObjectManager::s_gom->CreateGameObjectFromMetatype(metatype));
     GameObjectManager::s_gom->AddGameObjectOfType(s_type[item->getObjectType()]);
     item->SetPosition(position);
@@ -362,6 +380,31 @@ void Item::addWeapon(int type)
 {
     WeaponManager* manager = Application::GetInstance()->GetWeaponManager();
     Weapon* weapon = manager->getWeaponInList(type, PlayerTest::AnyContext);
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x96824): the branches the other way round, and weapon
+    // type 10 where Android has 9 (the iPad adds a weapon type 9).
+    if (weapon->isLocked()) {
+        weapon->unlock();
+        if (manager->getWeaponLimitedTo(PlayerTest::AnyContext) == -1 &&
+                (manager->getCurrentWeapon()->getWeaponType() < weapon->getWeaponType() ||
+                 manager->getCurrentWeapon()->getWeaponType() == 10))
+            Application::GetInstance()->GetHudManager()->switchWeapon(weapon->getWeaponType());
+    } else {
+        Weapon* secondary = 0;
+        switch (type) {
+        case 1: secondary = manager->getWeaponInList(2, PlayerTest::AnyContext); break;
+        case 5: secondary = manager->getWeaponInList(6, PlayerTest::AnyContext); break;
+        default: break;
+        }
+        if (secondary && secondary->isLocked()) {
+            secondary->unlock();
+            if (manager->getWeaponLimitedTo(PlayerTest::AnyContext) == -1 &&
+                (manager->getCurrentWeapon()->getWeaponType() < weapon->getWeaponType() ||
+                 manager->getCurrentWeapon()->getWeaponType() == 10))
+                Application::GetInstance()->GetHudManager()->switchWeapon(secondary->getWeaponType());
+        }
+    }
+#else
     if (!weapon->isLocked()) {
         Weapon* secondary = 0;
         switch (type) {
@@ -383,6 +426,7 @@ void Item::addWeapon(int type)
                  manager->getCurrentWeapon()->getWeaponType() == 9))
             Application::GetInstance()->GetHudManager()->switchWeapon(weapon->getWeaponType());
     }
+#endif
 }
 
 

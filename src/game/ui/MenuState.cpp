@@ -309,10 +309,16 @@ Menus::InGameMenu::InGameMenu(const char* name)
 Menus::Infos::Infos(const char* name)
     : InGameMenu(name), unknown104(false)
 {
+#if defined(__APPLE__)
+    // The iPad's info menus have no widget 19.
+    int widgetId = 17;
+    widgetIds.append(&widgetId, 1);
+#else
     int ids[2];
     ids[0] = 17;
     ids[1] = 19;
     widgetIds.append(ids, 2);
+#endif
 }
 
 static const char infoStatisticsName[] = "InfoStatistics";
@@ -367,10 +373,16 @@ Menus::InfoHelp::InfoHelp()
 Menus::Options::Options(const char* name)
     : InGameMenu(name)
 {
+#if defined(__APPLE__)
+    // The iPad has no widget 19.
+    int widgetId = 17;
+    widgetIds.append(&widgetId, 1);
+#else
     int ids[2];
     ids[0] = 17;
     ids[1] = 19;
     widgetIds.append(ids, 2);
+#endif
 }
 
 static const char optionGameSettingsName[] = "OptionGameSettings";
@@ -379,17 +391,26 @@ static const char scriptChapterStartupPath[] = "./ScriptChapterStartup.array";
 Menus::OptionGameSettings::OptionGameSettings()
     : Options(optionGameSettingsName)
 {
+#if defined(__APPLE__)
+    int ids[2] = { 18, 26 };
+#else
     int ids[2];
     ids[0] = 18;
     ids[1] = 26;
+#endif
     widgetIds.append(ids, 2);
     memset(selections, 0, sizeof(selections));
     ResStream resource(scriptChapterStartupPath, 1);
     DataStream stream(resource, DataStream::BigEndian);
     const int count = stream.ReadInt();
+#if defined(__APPLE__)
+    for (int i = 0; i < count; ++i)
+        chapterStartup[i] = stream.ReadInt();
+#else
     int* chapter = chapterStartup;
     for (int i = 0; i < count; ++i)
         *chapter++ = stream.ReadInt();
+#endif
     stream.Stream::Close();
 }
 
@@ -423,10 +444,16 @@ Menus::OptionVolumes::OptionVolumes()
 Menus::Services::Services(const char* name)
     : InGameMenu(name)
 {
+#if defined(__APPLE__)
+    // The iPad has no widget 19.
+    int widgetId = 17;
+    widgetIds.append(&widgetId, 1);
+#else
     int ids[2];
     ids[0] = 17;
     ids[1] = 19;
     widgetIds.append(ids, 2);
+#endif
 }
 
 static const char serviceCorruptionName[] = "ServiceCorruption";
@@ -517,9 +544,13 @@ static const char mapName[] = "Map";
 Menus::Map::Map()
     : InGameMenu(mapName), unknown104(false), unknown105(false), inputDelay(0)
 {
+#if defined(__APPLE__)
+    int ids[2] = { 2, 4 };
+#else
     int ids[2];
     ids[0] = 2;
     ids[1] = 4;
+#endif
     widgetIds.append(ids, 2);
 }
 
@@ -940,7 +971,12 @@ void Menus::Services::GotFocus()
 namespace {
 inline __attribute__((always_inline)) int settingsPageCount(const MenuManager* manager)
 {
+#if defined(__APPLE__)
+    // The iPad's game settings have one more page.
+    return _ZN9GSLoading12isGameLoadedEv() && manager->areCheatsUnlocked() ? 8 : 2;
+#else
     return _ZN9GSLoading12isGameLoadedEv() && manager->areCheatsUnlocked() ? 7 : 1;
+#endif
 }
 }
 
@@ -1005,6 +1041,13 @@ void Menus::OptionVolumes::GotFocus()
     _ZN7Widgets6IGMenu15SetActiveButtonENS0_7eButtonEb(getWidgetByIndex(manager, 1), 0, true);
 }
 
+// Items on one shop page: the iPad's shop shows eight.
+#if defined(__APPLE__)
+#define SHOP_PAGE_ITEMS 8
+#else
+#define SHOP_PAGE_ITEMS 4
+#endif
+
 namespace {
 template <int button, int& itemCount>
 inline void configureShopWidgets(MenuState* state, const int& selectedItem)
@@ -1015,8 +1058,8 @@ inline void configureShopWidgets(MenuState* state, const int& selectedItem)
     MenuWidget* arrows = static_cast<MenuWidget*>(getWidgetByIndex(manager, 18));
     arrows->SetListener(state);
     const int count = itemCount;
-    const int page = selectedItem < 0 ? 0 : selectedItem / 4;
-    const int pages = (count - 1) / 4 + 1;
+    const int page = selectedItem < 0 ? 0 : selectedItem / SHOP_PAGE_ITEMS;
+    const int pages = (count - 1) / SHOP_PAGE_ITEMS + 1;
     _ZN7Widgets6Arrows12SetPageCountEiib(arrows, pages, page, true);
 }
 }
@@ -1078,9 +1121,24 @@ void MenuState::GotFocus()
     const int count = widgetIds.size;
     MenuManager* manager = MenuManager::getInstance();
     const bool animate = manager->areAnimsEnabled();
-    for (int index = 0; index < 32; ++index) {
+    for (int index = 0; index < MENU_WIDGET_SLOTS; ++index) {
         MenuWidget* widget = manager->getWidgetByIndex(index);
         if (widget->IsVisible()) {
+#if defined(__APPLE__)
+            int entry;
+            for (entry = 0; entry < count; ++entry) {
+                if (widgetIds.elements[entry] == index) {
+                    widget->Enable();
+                    break;
+                }
+            }
+            if (entry < count)
+                continue;
+            if (IsModal())
+                widget->Disable();
+            else if (widget->AutoHide())
+                widget->Hide(animate);
+#else
             bool included = false;
             for (int entry = 0; entry < count; ++entry) {
                 if (widgetIds.elements[entry] == index) {
@@ -1094,6 +1152,7 @@ void MenuState::GotFocus()
                 widget->Disable();
             else if (widget->AutoHide())
                 widget->Hide(animate);
+#endif
         }
     }
     for (int entry = 0; entry < count; ++entry) {
@@ -1427,7 +1486,12 @@ void MenuState::UpdateLocalization()
     MenuManager* manager = MenuManager::getInstance();
     for (int i = 0; i < count; ++i) {
         const int index = widgetIds.elements[i];
+#if defined(__APPLE__)
+        MenuWidget* widget = static_cast<MenuWidget*>(index >= 0 && index < reinterpret_cast<const MenuWidgetTable*>(manager)->count
+            ? reinterpret_cast<const MenuWidgetTable*>(manager)->widgets[index] : 0);
+#else
         MenuWidget* widget = static_cast<MenuWidget*>(index < 0 ? 0 : getWidgetByIndex(manager, index));
+#endif
         widget->UpdateLocalization();
     }
 }
@@ -1788,7 +1852,7 @@ void MenuState::Hide()
     MenuManager* manager = MenuManager::getInstance();
     bool animate = manager->areAnimsEnabled();
     if (depth == 1) {
-        for (int index = 0; index < 32; ++index) {
+        for (int index = 0; index < MENU_WIDGET_SLOTS; ++index) {
             MenuWidget* widget = manager->getWidgetByIndex(index);
             if (widget && widget->IsVisible() && widget->AutoHide()) {
                 widget->Hide(animate);

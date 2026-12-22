@@ -415,9 +415,21 @@ private:
     float init980;
     friend class CDrivingControlHandler;
     friend class CControlManager;
+#if defined(__APPLE__)
+    // The iPad has one steering word here (0x3f0): the constructor clears
+    // 0x3e8..0x3f0, Vehicle::Update turns by it, and collisionFilter follows
+    // at 0x3f4 (the door flags are at 0x3fa). The three Android names alias
+    // it so the shared input handlers still build; they need iPad bodies.
+    union {
+        float unknown984;
+        float unknown988;
+        float unknown992;
+    };
+#else
     float unknown984;
     float unknown988;
     float unknown992;
+#endif
     b2FilterData collisionFilter;
     bool leftDoorClosed;
     bool rightDoorClosed;

@@ -69,7 +69,13 @@ public:
 #else
     bool isDown();
 #endif
+#if defined(__APPLE__)
+    // iPad 1.0.0: inline, like isDown (Character::kick and punch test the
+    // animation ids in place).
+    bool isDying() { return isCurrentAnimation(86) || isCurrentAnimation(175); }
+#else
     bool isDying() __attribute__((weak));
+#endif
     virtual bool isDead();
     virtual int getSpawnType();
     virtual void setSpawnType(int type);

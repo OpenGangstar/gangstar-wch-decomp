@@ -75,7 +75,7 @@ void GSBustedMenu::ctor(const StateMachine*)
     unknown4 = Application::GetInstance()->GetWeaponManager()->getKeepWeaponsWhenBustedCost();
     MenuManager::getInstance()->hideTexts();
     Menus::ConfirmPayment* dialog = static_cast<Menus::ConfirmPayment*>(MenuManager::getInstance()->getState("CopBribe"));
-    dialog->SetMessage(0x305f);
+    dialog->SetMessage(PLATFORM_TEXT_ID(0x305f, 0x3066));
     dialog->SetPrice(unknown4);
     MenuManager::getInstance()->push("CopBribe", false);
 }

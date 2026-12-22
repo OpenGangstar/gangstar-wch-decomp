@@ -53,8 +53,13 @@ void CHudManager::init()
 
 void CHudManager::show()
 {
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x4e968): no cutscene flag to clear.
+    activeHud->show();
+#else
     bIsInCutscene = false;
     activeHud->show();
+#endif
 }
 
 bool CHudManager::isVisible() const { return activeHud->isVisible(); }
@@ -381,6 +386,38 @@ void CHudManager::unregDrawableComponents()
 
 void CHudManager::blink(int component)
 {
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x4eaac): the same cases, laid out in this order.
+    switch (component) {
+    case 3:
+        component76->blink(true, false);
+        break;
+    case 4:
+        enterCarButton->blink(true, true);
+        break;
+    case 5:
+        enterShopButton->blink(true, true);
+        break;
+    case 1:
+        component84->blink(true, false);
+        component40->blink(true, false);
+        break;
+    case 0:
+        analogStick->blink(true, false);
+        break;
+    case 2:
+        component80->blink(true, false);
+        component52->blink(true, false);
+        component60->blink(true, false);
+        component56->blink(true, false);
+        component64->blink(true, false);
+        break;
+    case 6:
+        weaponSelector->blink(true, false);
+        weaponSelectorExtra->blink(true, false);
+        break;
+    }
+#else
     switch (component) {
     case 0:
         analogStick->blink(true, false);
@@ -410,6 +447,7 @@ void CHudManager::blink(int component)
         weaponSelectorExtra->blink(true, false);
         break;
     }
+#endif
 }
 
 void CHudManager::setThrottleMode(ThrottleMode mode)

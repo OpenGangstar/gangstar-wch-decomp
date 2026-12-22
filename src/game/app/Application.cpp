@@ -37,8 +37,14 @@ CCustomMaterialRenderer* Application::s_materialRenderer;
 void Application::GetScreenDimensions(int& width, int& height) const
 {
     irr::core::dimension2d<unsigned int> dimensions = device->getVideoDriver()->getScreenSize();
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x1f0e0): the screen is used rotated, so the two are swapped.
+    width = dimensions.Height;
+    height = dimensions.Width;
+#else
     width = dimensions.Width;
     height = dimensions.Height;
+#endif
 }
 
 // Recovered module startup family; storage remains local to this TU.

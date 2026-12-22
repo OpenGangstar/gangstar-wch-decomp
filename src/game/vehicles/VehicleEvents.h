@@ -7,7 +7,11 @@ class Vehicle;
 
 class EvVehicleDeactivated : public IEvent {
 public:
+#if defined(__APPLE__)
+    explicit EvVehicleDeactivated(Vehicle* vehicle) : IEvent(21), vehicle(vehicle) {}
+#else
     explicit EvVehicleDeactivated(Vehicle* vehicle) : vehicle(vehicle) { eventID = 21; }
+#endif
     Vehicle* vehicle;
     Vehicle* getTarget() const { return vehicle; }
     virtual ~EvVehicleDeactivated() __attribute__((used));

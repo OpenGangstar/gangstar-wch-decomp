@@ -464,6 +464,66 @@ Android is unchanged: the full gate gives 5,700 OK.
 - `EventManager` uses STLport maps and lists on the iPad.
 - `VirtualButton` is 140 bytes on the iPad.
 
+## Third matching wave (2026-12-23)
+
+**The prefix header.** The iPad build includes `src/game/core/IPadPrefix.h`
+before every unit (`-include`, like an Xcode prefix header).
+- Retail's `delete[]` sites test the pointer and call the game's
+  `operator delete` (0xe238) directly. So `operator delete[]` is inline
+  everywhere except `Memory.cpp`, whose out-of-line copy is 0xe250.
+- The prefix defines it inline, forwarding to `operator delete`. No `delete`
+  replaces a `delete[]`, so nothing frees `new[]` storage the wrong way.
+- `Memory.cpp` builds with `WCH_MEMORY_UNIT`, so it keeps its own
+  definition.
+
+**Weak functions are checked.** Inline and weak definitions go to
+`__TEXT,__textcoal_nt`, which the linker places in `__text`. `ObjectFile`
+now reads both sections, so weak functions are checked and credited like
+the others. For example, Vehicle's single-source exact count went from 41
+to 51.
+
+**Shared headers:**
+- **IrrlichtDevice.** The iPad vtable is one slot shorter (`getVideoDriver`
+  0x14, `getSceneManager` 0x20, `getTimer` 0x34).
+- **SoundManager.**
+  - The iPad's out-of-line helper at 0x316fc is `unknown316fc`, named by
+    its address. It sets +0x98, calls `playEx`, then clears +0x98. Android
+    writes this sequence out at each caller.
+  - `getInstance` is a weak out-of-line definition, called at 0x20a48.
+- **HudElement.** 120 bytes, with three more virtual slots (17-19).
+- **VirtualButton.** 140 bytes.
+
+**Bodies.**
+- UI: `MenuState`, `MenuWidget`, `Shop`, `GotoFrame`.
+- Gameplay: `Vehicle`, `Character`, `WeaponManager`, `PlayerTest`.
+- World: `CHudManager`, `ScriptManager`, `Item`, `GameObjectManager`,
+  `SideMission`, `WantedLevelManager`.
+- Recurring iPad shifts: text ids +7, script opcodes +5 from 64, NPC
+  metatypes +2 from 69, weapon types from 9 +1, HudElement-derived fields
+  +0x40.
+
+**Android-only constants.** An iPad/Android constant must be a macro, not a
+`static const`. GCC 4.2 emits a `static const` into `.rodata` on Android,
+which moved the `weapon` unit's data.
+
+| | After wave 2 | After wave 3 |
+| --- | ---: | ---: |
+| Functions matched | 927 (55,668 bytes) | 1,141 (71,372 bytes, 14.08%) |
+| Data matched | 1,944 bytes | 2,616 bytes |
+
+Android is unchanged: the full gate gives 5,700 OK.
+
+**Open questions for the next wave:**
+- **Loop rotation.** Retail rotates some loops (test at the bottom; for
+  example `VehicleController::onEvent` and `NPCController::onEvent`). No
+  source shape tried yet makes GCC 5659 do this.
+- **`vcmp` and `vcmpe`.** Retail compares with `vcmp.f32` where GCC 5659
+  emits `vcmpe` for `>` and `<=` (`Checkpoint::Update`, `Item::Update`).
+- **EventManager.** The iPad version uses a `std::map` of `std::list`s,
+  read from the constructor at 0x28df8.
+- **Objective-C calls.** `FileSystemWin32`'s `_FileHandle` methods call
+  `objc_msgSend`, so they belong to the Objective-C layer.
+
 ## Phases still to do
 
 5. **Source layout.** Darwin-correct shared headers, plus iPad translation

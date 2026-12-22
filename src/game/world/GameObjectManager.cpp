@@ -531,6 +531,38 @@ LevelObject* GameObjectManager::despawn(LevelObject* object)
     if (Lock::getInstance()->target == object)
         Lock::getInstance()->setTarget(0);
 
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x3ac14): each type test is two separate branches (type 5
+    // first), which the combined condition does not give.
+    {
+        int type = LevelObject::s_type[object->getObjectType()];
+        if (type == 5) goto despawned;
+        if (type == 3) {
+despawned:
+            EventManager* events = Application::GetInstance()->GetEventManager();
+            EvNPCDespawn event(object);
+            events->raise(event);
+        }
+    }
+
+    if (object->getName()) {
+        LevelObject* next = object->next;
+        object->disable();
+        return next;
+    }
+
+    object->OnDespawn();
+    {
+        int type = LevelObject::s_type[object->getObjectType()];
+        if (type == 5) goto released;
+        if (type == 3) {
+released:
+            SpawnPoint::releaseSpawnObject(object);
+            return Remove(object);
+        }
+    }
+    return RemoveAndDestroy(object);
+#else
     int type = LevelObject::s_type[object->getObjectType()];
     if (type == 5 || type == 3) {
         EventManager* events = Application::GetInstance()->GetEventManager();
@@ -551,6 +583,7 @@ LevelObject* GameObjectManager::despawn(LevelObject* object)
         return Remove(object);
     }
     return RemoveAndDestroy(object);
+#endif
 }
 
 GameObjectManager::~GameObjectManager()

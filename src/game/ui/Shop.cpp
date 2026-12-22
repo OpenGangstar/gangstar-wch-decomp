@@ -94,8 +94,14 @@ static void __tcf_4()
 #include "../hud/MiniMap.h"
 #include "../core/CameraManager.h"
 #include "../world/GameObjectManager.h"
+#if defined(__APPLE__)
+// The iPad keeps the shop counters in __data.
+int Shop::s_numShopWeapon = 0;
+int Shop::s_numShopRental = 0;
+#else
 int Shop::s_numShopWeapon;
 int Shop::s_numShopRental;
+#endif
 
 void Shop::Load(const Structs::CheckpointShop& data)
 {
@@ -108,12 +114,21 @@ void Shop::Load(const Structs::CheckpointShop& data)
         minimap->registerForMapTracking(this, false);
 
     switch (GetMetatype()) {
+#if defined(__APPLE__)
+    case 33:
+        shopId = s_numShopWeapon++;
+        break;
+    case 31:
+        shopId = s_numShopRental++;
+        break;
+#else
     case 31:
         shopId = s_numShopRental++;
         break;
     case 33:
         shopId = s_numShopWeapon++;
         break;
+#endif
     }
 }
 
@@ -134,6 +149,37 @@ void Shop::trigger(bool enabled)
     if (!enabled)
         return;
 
+#if defined(__APPLE__)
+    switch (GetMetatype()) {
+    case 33:
+        StateMachine::getInstance()->pushState<GSWeaponShopMenu>();
+        AchievementManager::s_achievementManager->recordShopWeapon(shopId);
+        break;
+    case 32: {
+        PlayerTest* player = PlayerTest::GetPlayer();
+        Vehicle* car = static_cast<SavePrimaryInterface*>(player)->getVehicle();
+        if (!car)
+            return;
+        if (car->getHealth() == car->getMaxHealth()) {
+            ScriptManager::getInstance()->message(0x302d);
+        } else if (car->getMaxHealth() > 0) {
+            const int fullPrice = car->getRepairPrice();
+            const int price = fullPrice * (car->getMaxHealth() - car->getHealth()) / car->getMaxHealth();
+            if (!player->isRichAsCroesus() && price > player->cash) {
+                ScriptManager::getInstance()->message(0x302c);
+            } else {
+                MenuManager::getInstance()->setRepairCost(price);
+                StateMachine::getInstance()->pushState<GSCarRepairMenu>();
+            }
+        }
+        break;
+    }
+    case 31:
+        StateMachine::getInstance()->pushState<GSCarRentalMenu>();
+        AchievementManager::s_achievementManager->recordShopCarRental(shopId);
+        break;
+    }
+#else
     switch (GetMetatype()) {
     case 31:
         StateMachine::getInstance()->pushState<GSCarRentalMenu>();
@@ -163,6 +209,7 @@ void Shop::trigger(bool enabled)
         AchievementManager::s_achievementManager->recordShopWeapon(shopId);
         break;
     }
+#endif
 }
 
 Shop::Shop(int type)

@@ -479,6 +479,14 @@ protected:
     int unknown28;
     bool cursorPressed;
     int unknown36;
+#if defined(__APPLE__)
+    // The iPad's tutorial shows one of two characters, widgetTuto1 and
+    // widgetTuto2; BlockingTutorial sets the flag at +0x34.
+    gameswf::character* tuto1Character;
+    gameswf::character* tuto2Character;
+    gameswf::character* ipadUnknown30;
+    bool blocking;
+#endif
 };
 
 class BlockingTutorial : public Tutorial {
@@ -639,8 +647,15 @@ Widgets::BlackBox::BlackBox()
 
 void Widgets::BlackBox::SetState(eState next)
 {
+#if defined(__APPLE__)
+    if (!IsVisible())
+        return;
+    if (state == next)
+        return;
+#else
     if (!IsVisible() || state == next)
         return;
+#endif
     state = next;
     switch (next) {
     case Thin:
@@ -1265,21 +1280,46 @@ Widgets::DemoBuy::DemoBuy()
 {
 }
 
+#if defined(__APPLE__)
+static const char widgetTuto1Name[] = "widgetTuto1";
+static const char widgetTuto2Name[] = "widgetTuto2";
+
+Widgets::Tutorial::Tutorial(const char* name)
+    : MenuWidget(name), unknown20(-1), unknown24(0), unknown28(0),
+      cursorPressed(false), unknown36(0), ipadUnknown30(0), blocking(false)
+{
+    tuto1Character = getWidgetRenderFX()->Find(widgetTuto1Name);
+    tuto2Character = getWidgetRenderFX()->Find(widgetTuto2Name);
+    setCharacterVisible(tuto1Character, false);
+    setCharacterVisible(tuto2Character, false);
+    ipadUnknown30 = character;
+}
+#else
 Widgets::Tutorial::Tutorial(const char* name)
     : MenuWidget(name), unknown20(-1), unknown24(0), unknown28(0),
       cursorPressed(false), unknown36(0)
 {
 }
+#endif
 
 Widgets::BlockingTutorial::BlockingTutorial()
     : Tutorial(widgetTutoBlockName)
 {
+#if defined(__APPLE__)
+    blocking = true;
+#endif
 }
 
 void Widgets::Tutorial::Show()
 {
     MenuWidget::Show();
+#if defined(__APPLE__)
+    setCharacterVisible(character, false);
+    setCharacterVisible(tuto1Character, false);
+    setCharacterVisible(tuto2Character, false);
+#else
     renderFX->PlayAnim(character, widgetShowAnimation, 0);
+#endif
     cursorPressed = false;
     unknown20 = -1;
     unknown24 = 0;
@@ -1390,7 +1430,7 @@ void Widgets::Money::UpdateLocalization()
     MenuWidget::UpdateLocalization();
     StringManager* strings = Application::GetInstance()->GetStringManager();
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, widgetMoneyLabel,
-                               _ZNK13StringManager9getStringEi(strings, 0x105d), true);
+                               _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x105d, 0x105c)), true);
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, widgetMoneyAmount,
                                strings->formatAmount(PlayerTest::GetPlayer()->cash, true, true), true);
 }
@@ -2010,18 +2050,18 @@ void Widgets::Corruption::UpdateLocalization()
     renderFX->SetVisible(corruptionValue, wantedLevel != 0);
     renderFX->SetVisible(corruptionPerBadge, wantedLevel != 0);
     renderFX->SetEnabled(corruptionButton, wantedLevel != 0);
-    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionButtonText, _ZNK13StringManager9getStringEi(strings, 0x1050), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionButtonText, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x1050, 0x104e)), true);
     renderFX->SetVisible(corruptionNoWantedLevel, wantedLevel == 0);
     if (wantedLevel == 0) {
-        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionNoWantedLevel, _ZNK13StringManager9getStringEi(strings, 0x104d), true);
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionNoWantedLevel, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x104d, 0x104b)), true);
     } else {
         PlayerTest* player = PlayerTest::GetPlayer();
         const bool canAfford = player->isRichAsCroesus() || player->cash >= 1500;
-        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionTitle, _ZNK13StringManager9getStringEi(strings, 0x104c), true);
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionTitle, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x104c, 0x104a)), true);
         _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionSlashField, corruptionSlash, true);
         renderFX->SetEnabled(corruptionButton, canAfford);
-        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionPrice, _ZNK13StringManager9getStringEi(strings, 0x104e), true);
-        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionPerBadge, _ZNK13StringManager9getStringEi(strings, 0x104f), true);
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionPrice, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x104e, 0x104c)), true);
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionPerBadge, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x104f, 0x104d)), true);
         _ZN8RenderFX7SetTextEPKcS1_b(renderFX, corruptionValue, strings->formatAmount(1500, true, true), true);
     }
 }
@@ -2073,11 +2113,29 @@ static const char tutorialOkButton[] = "btnOk";
 void Widgets::BlockingTutorial::OnEvent(RenderFX::Event& event)
 {
     Tutorial::OnEvent(event);
+#if defined(__APPLE__)
+    if (event.consumed)
+        return;
+    switch (event.type) {
+    case 4:
+        MenuManager::getInstance()->consumeCursor();
+        break;
+    case 6:
+        if (strcmp(event.characterName, tutorialOkButton) != 0)
+            return;
+        if (listener)
+            listener->Notify(this, 1);
+        break;
+    default:
+        return;
+    }
+#else
     if (event.consumed || event.type != 6 || strcmp(event.characterName, tutorialOkButton) != 0)
         return;
 
     if (listener)
         listener->Notify(this, 1);
+#endif
     event.consumed = true;
 }
 
@@ -2224,7 +2282,11 @@ void Widgets::Volumes::Hide(bool animate)
         }
     }
     if (!SoundManager::getInstance()->isLowFpsMusicPlaying())
+#if defined(__APPLE__)
+        SoundManager::getInstance()->stop(36, -1, 0);
+#else
         SoundManager::getInstance()->stop(35, -1, 0);
+#endif
     MenuWidget::Hide(animate);
 }
 
@@ -2310,6 +2372,12 @@ void Widgets::Achievements::SetCategory(int category)
     const int count = AchievementManager::s_achievementCount;
     unknown36 = category;
     unknown140 = 0;
+#if defined(__APPLE__)
+    for (int id = 0; id < count; ++id) {
+        if (static_cast<unsigned int>(unknown36) == AchievementManager::s_achievementManager->getAchievementFromID(id)->unknown0)
+            achievementIds[unknown140++] = id;
+    }
+#else
     // unknown140 was just reset to 0; reading it back through a view keeps the guard unpredicted.
     if (count > reinterpret_cast<const AchievementsCountView*>(this)->count) {
         const AchievementManager* manager = AchievementManager::s_achievementManager;
@@ -2318,6 +2386,7 @@ void Widgets::Achievements::SetCategory(int category)
                 achievementIds[unknown140++] = id;
         }
     }
+#endif
     unknown20 = unknown140;
 }
 
@@ -2355,6 +2424,12 @@ void Widgets::Statistics::Show()
     unknown20 = 0;
     const int statCount = AchievementManager::s_statCount;
     unknown96 = 0;
+#if defined(__APPLE__)
+    for (int id = 0; id < statCount; ++id) {
+        if (*reinterpret_cast<const unsigned int*>(AchievementManager::s_achievementManager->getStatFromID(id)) & 1)
+            statisticIds[unknown96++] = id;
+    }
+#else
     if (statCount > 0) {
         // unknown20 was just reset to 0; reading it back keeps retail's register overlap.
         int id = unknown20;
@@ -2364,6 +2439,7 @@ void Widgets::Statistics::Show()
                 statisticIds[unknown96++] = id;
         } while (++id != statCount);
     }
+#endif
 
     unknown20 = unknown96;
     UpdateLocalization();

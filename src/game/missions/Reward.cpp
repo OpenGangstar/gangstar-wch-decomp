@@ -80,7 +80,12 @@ static void _GLOBAL__I__ZN6RewardC2EP7ASpritei()
 void Reward::setAnim(int id)
 {
     currentAnimation = id;
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0xc7774): the two-argument form, with no frame limit.
+    animation->SetAnim(id, 0);
+#else
     animation->SetAnim(id);
+#endif
 }
 
 void Reward::setMessage(int amount, int duration)

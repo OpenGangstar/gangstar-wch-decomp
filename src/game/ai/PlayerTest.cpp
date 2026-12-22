@@ -569,6 +569,11 @@ void PlayerTest::stopMoving(bool fast)
     flags240 = preservedFlags | 1u;
 }
 
+#if defined(__APPLE__)
+#define kTargetCameraBlend 0.6f
+#else
+#define kTargetCameraBlend 0.3f
+#endif
 void PlayerTest::_SetTarget(LevelObject* replacement, bool changeCamera)
 {
     if (target && LevelObject::s_type[target->getObjectType()] == 5) {
@@ -584,7 +589,7 @@ void PlayerTest::_SetTarget(LevelObject* replacement, bool changeCamera)
             (changeCamera && !(flags240 & 0xfeu))) {
             CameraManager* camera = CameraManager::getInstance();
             Character* character = reinterpret_cast<Character*>(&static_cast<SavePositionInterface&>(*this));
-            camera->enterMode(0, character, 0.3f, 0);
+            camera->enterMode(0, character, kTargetCameraBlend, 0);
         }
     } else {
         targetLocked = true;
@@ -594,7 +599,7 @@ void PlayerTest::_SetTarget(LevelObject* replacement, bool changeCamera)
                 true, reinterpret_cast<Character*>(&static_cast<SavePositionInterface&>(*this)));
         Character* character = reinterpret_cast<Character*>(&static_cast<SavePositionInterface&>(*this));
         if (changeCamera)
-            CameraManager::getInstance()->enterMode(1, character, 0.3f, 0);
+            CameraManager::getInstance()->enterMode(1, character, kTargetCameraBlend, 0);
         character->goToCombatIdle();
     }
     Lock::getInstance()->setTarget(target);

@@ -19,6 +19,21 @@ struct MenuCheatZone {
 class MenuWidget;
 class StateMachine;
 
+// The menus walk every widget slot; the iPad has one more widget.
+#if defined(__APPLE__)
+#define MENU_WIDGET_SLOTS 33
+#else
+#define MENU_WIDGET_SLOTS 32
+#endif
+
+// A text id that differs between the string tables: the iPad's table has
+// fewer entries before some texts.
+#if defined(__APPLE__)
+#define PLATFORM_TEXT_ID(android, ipad) (ipad)
+#else
+#define PLATFORM_TEXT_ID(android, ipad) (android)
+#endif
+
 class MenuManager {
 public:
     void updateLocalization();

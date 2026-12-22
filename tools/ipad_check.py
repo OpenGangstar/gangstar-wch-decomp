@@ -30,7 +30,7 @@ if __package__ in (None, ""):
 
 import argparse
 import struct
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -175,9 +175,16 @@ class ObjectFile:
     def __init__(self, path: Path, assembly: Path | None = None) -> None:
         self.image = MachOFile.load(str(path))
         self.text = self.image.section("__TEXT", "__text")
+        # Weak and inline definitions go to the coalesced text section; the
+        # linker places them in __text with the rest.
+        self.code = [s for s in (self.text, self.image.section("__TEXT", "__textcoal_nt"))
+                     if s is not None]
+        by_index = {section.index: section for section in self.code}
         symbols = [s for s in self.image.symbols
-                   if s.defined and s.sect == self.text.index and not s.name.startswith("L")]
+                   if s.defined and s.sect in by_index and not s.name.startswith("L")]
         self.functions = sorted({(s.value, plain(s.name)) for s in symbols})
+        self._section_of = {s.value: by_index[s.sect] for s in symbols}
+        self._relocations: dict[int, list] = {}
         self.pointers = Retail._pointers(self.image)
         # PIC calls to other units go through the object's own symbol stubs.
         self.stubs = {a: plain(n) for a, n in self.image.stubs().items()}
@@ -188,8 +195,18 @@ class ObjectFile:
 
     def extent(self, index: int) -> tuple[int, int]:
         start = self.functions[index][0]
-        end = self.functions[index + 1][0] if index + 1 < len(self.functions) else self.text.end
+        section = self._section_of[start]
+        following = self.functions[index + 1][0] if index + 1 < len(self.functions) else None
+        end = following if following is not None and following <= section.end else section.end
         return start, end
+
+    def relocations(self, index: int) -> list:
+        """The relocations of the function's section, at addresses (not offsets)."""
+        section = self._section_of[self.functions[index][0]]
+        if section.index not in self._relocations:
+            self._relocations[section.index] = [
+                replace(r, address=r.address + section.addr) for r in section.relocations]
+        return self._relocations[section.index]
 
     def name_at(self, address: int) -> str | None:
         for value, name in self.functions:
@@ -226,7 +243,7 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
     theirs = retail.image.read(where, size)
     masked: set[int] = set()
     unchecked: list[str] = []
-    relocations = [r for r in obj.text.relocations]
+    relocations = list(obj.relocations(index))
     k = 0
     while k < len(relocations):
         reloc = relocations[k]
@@ -316,7 +333,7 @@ def find(obj: ObjectFile, index: int, retail: Retail) -> list[int]:
     start, end = obj.extent(index)
     size = end - start
     first = struct.unpack_from("<I", obj.image.read(start, 4))[0]
-    relocated = any(r.address == start for r in obj.text.relocations)
+    relocated = any(r.address == start for r in obj.relocations(index))
     found = []
     for address in retail.starts_by_word.get(None if relocated else first, ()) if not relocated \
             else retail.sizes:
@@ -337,7 +354,7 @@ def loose_matches(obj: ObjectFile, index: int, retail: Retail) -> list[tuple[int
     start, end = obj.extent(index)
     size = end - start
     ours = obj.image.read(start, size)
-    relocations = [r for r in obj.text.relocations
+    relocations = [r for r in obj.relocations(index)
                    if start <= r.address < end and r.type != ARM_RELOC_PAIR]
     relocated = any(r.address == start for r in relocations)
     first = struct.unpack_from("<I", ours)[0]

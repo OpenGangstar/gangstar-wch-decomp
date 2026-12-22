@@ -18,7 +18,11 @@
 
 void operator delete(void*) throw();
 
+#if defined(__APPLE__)
+typedef char HudElementExtent[sizeof(HudElement) == 120 ? 1 : -1];
+#else
 typedef char HudElementExtent[sizeof(HudElement) == 56 ? 1 : -1];
+#endif
 typedef char HudTouchRegionExtent[sizeof(HudTouchRegion) == 16 ? 1 : -1];
 
 void HudElement::hide()
@@ -89,6 +93,101 @@ void HudElement::updateBlinkTimer(int elapsed) { unknown52 += elapsed; }
 
 void HudElement::setWasInRegionLastFrame(bool value) { wasInRegionLastFrame = value; }
 
+#if defined(__APPLE__)
+void HudElement::unknown56470()
+{
+    if (ipadUnknown105 && !ipadUnknown116) {
+        if (ipadUnknown84 == -1.0f)
+            ipadUnknown84 = 1.0f;
+        else
+            ipadUnknown84 = -1.0f;
+    }
+}
+
+void HudElement::unknown564a8() { ipadUnknown116 = false; }
+
+void HudElement::unknown564b4()
+{
+    ipadUnknown116 = true;
+    ipadUnknown84 = 0.0f;
+}
+
+void HudElement::unknown564c8()
+{
+    touchRegion.coordinates[0] = ipadUnknown40.coordinates[0];
+    touchRegion.coordinates[1] = ipadUnknown40.coordinates[1];
+    touchRegion.coordinates[2] = ipadUnknown40.coordinates[2];
+    touchRegion.coordinates[3] = ipadUnknown40.coordinates[3];
+    unknown32 = ipadUnknown56;
+    unknown36 = ipadUnknown60;
+    ipadUnknown108 = 0.0f;
+    ipadUnknown112 = 0.0f;
+}
+
+void HudElement::unknown56554(float dx, float dy)
+{
+    if (ipadUnknown105) {
+        irr::core::position2d<float> p(unknown32 + dx, unknown36 + dy);
+        unknown32 = p.X;
+        unknown36 = p.Y;
+        ipadUnknown108 += dx;
+        ipadUnknown112 += dy;
+    }
+}
+
+void HudElement::draw2d() const
+{
+    if (!(flags & 1)) return;
+    irr::video::SColor colors[4];
+    if ((flags & 16) && (unknown52 & 256)) {
+        setHudColor(colors[0],191,51);
+        setHudColor(colors[1],191,51);
+        setHudColor(colors[2],191,51);
+        setHudColor(colors[3],191,51);
+        ASprite::s_global_color = colors;
+    } else {
+        if (flags & 2) goto paint;
+        if (flags & 4) {
+            setHudColor(colors[0],128,255);
+            setHudColor(colors[1],128,255);
+            setHudColor(colors[2],128,255);
+            setHudColor(colors[3],128,255);
+            ASprite::s_global_color = colors;
+        }
+    }
+paint:
+    sprite->PaintFrame(frame, (int)(unknown32 - ipadUnknown64),
+                       (int)(unknown36 - ipadUnknown68 + ipadUnknown84), 0);
+    ASprite::s_global_color = 0;
+}
+
+HudElement::HudElement(ASprite* value, int firstFrame, bool hand)
+    : flags(8), touchRegion(), ipadUnknown40(), ipadUnknown56(0.0f), ipadUnknown60(0.0f),
+      ipadUnknown64(0.0f), ipadUnknown68(0.0f), ipadUnknown72(0.0f), ipadUnknown76(0.0f),
+      ipadUnknown80(0.0f), ipadUnknown84(0.0f), sprite(value), frame(firstFrame),
+      unknown52(0), ipadUnknown104(true), ipadUnknown105(false), ipadUnknown108(0.0f),
+      ipadUnknown112(0.0f), ipadUnknown116(false)
+{
+    unknown32 = 0.0f;
+    unknown36 = 0.0f;
+    if (hand) flags = 4;
+}
+
+void HudElement::unknown56820()
+{
+    if (ipadUnknown105) {
+        const float dx = ipadUnknown108, dy = ipadUnknown112;
+        touchRegion.coordinates[0] += dx;
+        touchRegion.coordinates[1] += dy;
+        touchRegion.coordinates[2] += dx;
+        touchRegion.coordinates[3] += dy;
+        ipadUnknown108 = 0.0f;
+        ipadUnknown112 = 0.0f;
+        ipadUnknown116 = true;
+        ipadUnknown84 = 0.0f;
+    }
+}
+#else
 void HudElement::draw2d() const
 {
     if (!(flags & 1)) return;
@@ -120,6 +219,7 @@ HudElement::HudElement(ASprite* value, int firstFrame, bool hand)
 {
     if (hand) flags = 4;
 }
+#endif
 
 HudElement::~HudElement() {}
 

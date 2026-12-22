@@ -23,7 +23,15 @@ class IEventReceiver;
 class IrrlichtDevice : public virtual IReferenceCounted {
 public:
     virtual ~IrrlichtDevice(); virtual void reinitDriver();
+#if defined(__APPLE__)
+    // The iPad vtable has one slot fewer before getVideoDriver (0x14 rather
+    // than 0x18; getSceneManager 0x20, getTimer 0x34). Which of the slots
+    // between the destructors and getVideoDriver is absent is not
+    // established; no caller uses them, so the layout is all that counts.
+    virtual void unknown3(); virtual void unknown4();
+#else
     virtual void unknown3(); virtual void unknown4(); virtual void unknown5();
+#endif
     virtual video::IVideoDriver* getVideoDriver();
     virtual io::IFileSystem* getFileSystem(); virtual void* getGUIEnvironment();
     virtual scene::ISceneManager* getSceneManager();

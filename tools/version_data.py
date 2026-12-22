@@ -580,7 +580,7 @@ class Matcher:
 def literal_pairs(obj, index: int, where: int, image: MachOFile) -> list[tuple[int, int]]:
     """(compiled target, retail target) of each PC-relative literal of a function."""
     start, end = obj.extent(index)
-    relocations = obj.text.relocations
+    relocations = obj.relocations(index)
     pairs = []
     k = 0
     while k < len(relocations):
