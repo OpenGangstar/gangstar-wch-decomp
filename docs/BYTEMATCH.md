@@ -62,3 +62,11 @@ https://bytematch.dev/docs/getting-started for artifact requirements and
 https://github.com/encounter/objdiff/blob/main/objdiff-core/protos/report.proto
 for the report schema. Source links depend on ByteMatch's C++ symbol resolver;
 report metadata supplies the original demangled names and source files.
+
+## Other versions
+
+Each release has its own report id (docs/VERSIONS.md). CI writes
+`build/ipad-hd-1.0.0/report.json` with `python tools/bytematch.py --version ipad`,
+validates it with objdiff, and uploads it as `ipad-hd-1.0.0_report`, next to
+`android-arm_report`. That report counts only game-attributed functions; the
+rest are listed in its `unattributed` category and counted in no total.

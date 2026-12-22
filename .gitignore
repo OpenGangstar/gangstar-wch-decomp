@@ -8,6 +8,7 @@
 # The retail shared object and the APK it came from.
 *.so
 *.apk
+*.ipa
 *.dex
 *.obb
 

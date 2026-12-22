@@ -58,6 +58,10 @@ def _tracked_files() -> list[str] | None:
     return [name for name in proc.stdout.decode("utf-8").split("\0") if name]
 
 
+#: Retail executables without an extension (docs/VERSIONS.md).
+RETAIL_BINARIES = {"GangstariPadUS"}
+
+
 def check_no_game_data() -> list[str]:
     """Game data must not be committed."""
     tracked = _tracked_files()
@@ -66,7 +70,8 @@ def check_no_game_data() -> list[str]:
             name
             for name in tracked
             if name.split("/")[0] in FORBIDDEN
-            or name.lower().endswith((".so", ".apk", ".dex", ".obb"))
+            or name.lower().endswith((".so", ".apk", ".ipa", ".dex", ".obb"))
+            or name.split("/")[-1] in RETAIL_BINARIES
         ]
         if offenders:
             return ["game data is committed: " + ", ".join(offenders[:10])]

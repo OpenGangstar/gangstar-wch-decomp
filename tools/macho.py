@@ -1,0 +1,188 @@
+"""A minimal reader for 32-bit little-endian Mach-O executables (iOS armv7).
+
+Only what the version tools need: segments and sections, the symbol table,
+the encryption state and virtual-address reads. No third-party package.
+"""
+
+from __future__ import annotations
+
+import struct
+from dataclasses import dataclass, field
+
+MH_MAGIC = 0xFEEDFACE
+CPU_TYPE_ARM = 12
+
+LC_SEGMENT = 0x1
+LC_SYMTAB = 0x2
+LC_DYSYMTAB = 0xB
+LC_ENCRYPTION_INFO = 0x21
+
+N_STAB = 0xE0
+N_TYPE = 0x0E
+N_SECT = 0x0E
+N_ARM_THUMB_DEF = 0x0008
+
+
+class MachOError(Exception):
+    """The file is not a 32-bit little-endian Mach-O image this reader handles."""
+
+
+@dataclass
+class Section:
+    segment: str
+    name: str
+    addr: int
+    size: int
+    offset: int
+    index: int
+    reserved1: int = 0
+    reserved2: int = 0
+
+    @property
+    def end(self) -> int:
+        return self.addr + self.size
+
+    @property
+    def zerofill(self) -> bool:
+        return self.offset == 0
+
+    def contains(self, address: int) -> bool:
+        return self.addr <= address < self.end
+
+
+@dataclass
+class Segment:
+    name: str
+    vmaddr: int
+    vmsize: int
+    fileoff: int
+    filesize: int
+
+
+@dataclass
+class Symbol:
+    name: str
+    type: int
+    sect: int
+    desc: int
+    value: int
+
+    @property
+    def defined(self) -> bool:
+        return not self.type & N_STAB and self.type & N_TYPE == N_SECT
+
+    @property
+    def thumb(self) -> bool:
+        return bool(self.desc & N_ARM_THUMB_DEF)
+
+
+@dataclass
+class MachOFile:
+    path: str
+    data: bytes = field(repr=False)
+    cputype: int = 0
+    cpusubtype: int = 0
+    segments: list[Segment] = field(default_factory=list)
+    sections: list[Section] = field(default_factory=list)
+    symbols: list[Symbol] = field(default_factory=list)
+    cryptid: int | None = None
+    indirect: list[int] = field(default_factory=list)
+
+    @classmethod
+    def load(cls, path: str) -> "MachOFile":
+        with open(path, "rb") as handle:
+            return cls.parse(path, handle.read())
+
+    @classmethod
+    def parse(cls, path: str, data: bytes) -> "MachOFile":
+        if len(data) < 28:
+            raise MachOError(f"{path}: too short for a Mach-O header")
+        magic, cputype, cpusubtype, _, ncmds, _, _ = struct.unpack_from("<7I", data, 0)
+        if magic != MH_MAGIC:
+            raise MachOError(f"{path}: not a 32-bit little-endian Mach-O image")
+        image = cls(path, data, cputype, cpusubtype)
+        offset = 28
+        for _ in range(ncmds):
+            cmd, size = struct.unpack_from("<2I", data, offset)
+            if cmd == LC_SEGMENT:
+                image._read_segment(offset)
+            elif cmd == LC_SYMTAB:
+                image._read_symbols(*struct.unpack_from("<4I", data, offset + 8))
+            elif cmd == LC_DYSYMTAB:
+                indirectoff, nindirect = struct.unpack_from("<2I", data, offset + 8 + 4 * 12)
+                image.indirect = list(struct.unpack_from(f"<{nindirect}I", data, indirectoff))
+            elif cmd == LC_ENCRYPTION_INFO:
+                image.cryptid = struct.unpack_from("<3I", data, offset + 8)[2]
+            offset += size
+        return image
+
+    def _read_segment(self, offset: int) -> None:
+        name = self.data[offset + 8:offset + 24].rstrip(b"\0").decode("ascii")
+        vmaddr, vmsize, fileoff, filesize, _, _, nsects, _ = struct.unpack_from(
+            "<8I", self.data, offset + 24)
+        self.segments.append(Segment(name, vmaddr, vmsize, fileoff, filesize))
+        for index in range(nsects):
+            base = offset + 56 + index * 68
+            sectname = self.data[base:base + 16].rstrip(b"\0").decode("ascii")
+            segname = self.data[base + 16:base + 32].rstrip(b"\0").decode("ascii")
+            addr, size, fileoffset = struct.unpack_from("<3I", self.data, base + 32)
+            reserved1, reserved2 = struct.unpack_from("<2I", self.data, base + 60)
+            self.sections.append(Section(segname, sectname, addr, size, fileoffset,
+                                         len(self.sections) + 1, reserved1, reserved2))
+
+    def _read_symbols(self, symoff: int, nsyms: int, stroff: int, _strsize: int) -> None:
+        for index in range(nsyms):
+            strx, ntype, sect, desc, value = struct.unpack_from(
+                "<IBBHI", self.data, symoff + index * 12)
+            start = stroff + strx
+            end = self.data.index(b"\0", start)
+            name = self.data[start:end].decode("latin-1")
+            self.symbols.append(Symbol(name, ntype, sect, desc, value))
+
+    # -- queries ----------------------------------------------------------------
+
+    def section(self, segment: str, name: str) -> Section | None:
+        for section in self.sections:
+            if section.segment == segment and section.name == name:
+                return section
+        return None
+
+    def section_for_address(self, address: int) -> Section | None:
+        for section in self.sections:
+            if section.contains(address):
+                return section
+        return None
+
+    def file_offset(self, address: int) -> int:
+        for segment in self.segments:
+            if segment.vmaddr <= address < segment.vmaddr + segment.filesize:
+                return segment.fileoff + address - segment.vmaddr
+        raise MachOError(f"{address:#x} has no file contents")
+
+    def read(self, address: int, size: int) -> bytes:
+        offset = self.file_offset(address)
+        return self.data[offset:offset + size]
+
+    def word(self, address: int) -> int:
+        return struct.unpack_from("<I", self.data, self.file_offset(address))[0]
+
+    def cstring(self, address: int, limit: int = 1024) -> bytes:
+        offset = self.file_offset(address)
+        end = self.data.find(b"\0", offset, offset + limit)
+        return self.data[offset:end if end >= 0 else offset + limit]
+
+    def stubs(self) -> dict[int, str]:
+        """Symbol stub address -> the imported name it calls."""
+        result = {}
+        for section in self.sections:
+            if section.name not in ("__symbolstub1", "__symbol_stub4", "__picsymbolstub4") \
+                    or not section.reserved2:
+                continue
+            for index in range(section.size // section.reserved2):
+                symbol = self.indirect[section.reserved1 + index]
+                if symbol < len(self.symbols):
+                    result[section.addr + index * section.reserved2] = self.symbols[symbol].name
+        return result
+
+    def defined_symbols(self) -> list[Symbol]:
+        return [s for s in self.symbols if s.defined]

@@ -101,6 +101,23 @@ Game data is tracked in `config/data.tsv`, separately from code; read
 - **Check before committing.** Run `python3 tools/data_check.py` before every
   commit. CI runs it before it publishes the ByteMatch report.
 
+## Versions
+
+The repository covers more than one release; read `docs/VERSIONS.md`. The
+Android library is the primary. Other versions have their own binary under
+`baselib/<key>/`, catalogue in `config/versions/<key>/` and ByteMatch report.
+
+- **Generate the tables.** Regenerate a version's catalogue with
+  `python tools/version_catalogue.py --version <key>`. Never edit it by hand.
+- **Mark only verified matches.** A version's function is matched only after
+  an exact-byte comparison against that version's binary, built with that
+  version's compiler.
+- **Share the source.** Every version uses the C++ in `src/game/`. A version
+  gets its own definition (`src/versions/<key>/...`) only where its bytes
+  cannot come from the shared source.
+- **Never commit a retail binary**, an `.ipa`, or any other game data from
+  any version.
+
 ## Rules that are not negotiable
 
 - **A match is a byte for byte comparison**, not a "looks right". Report the

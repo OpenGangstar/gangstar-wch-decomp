@@ -4384,3 +4384,4 @@ Root independently accepted ONLY the nextCommand trial size annotation change in
 | libsanangeles.so | PhysicAttributes statics (23 objects) | PhysicAttributes | coordinator | COMPLETED | defined; WCH_ISEG_PAD 8->7 keeps GetHeight exact | src/game/characters/PhysicAttributes.cpp |
 | libsanangeles.so | LevelObject statics, Preferences/SaveGame buffers | LevelObject, Preferences, SaveGame | coordinator | COMPLETED | matched (PR 935) | data/tail-1 |
 | libsanangeles.so | NPC, ScriptManager, StringManager, DataReloaderManager data; last tail objects | all remaining game data | coordinator | COMPLETED | 100% data matched+linked (161011/161011 bytes) | docs/matches/data-final.md |
+| ipad-hd-1.0.0 (GangstariPadUS) | all | iPad HD 1.0.0 version: catalogue, pairing, report | coordinator | COMPLETED | 14394 functions found; 5821 attributed; 0 matched (no Apple GCC 4.2) | docs/VERSIONS.md |

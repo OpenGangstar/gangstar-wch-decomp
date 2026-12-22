@@ -28,6 +28,8 @@ from .project import read_tsv, repo_path
 TABLE_START = "<!-- progress:start -->"
 TABLE_END = "<!-- progress:end -->"
 DATA_START = "<!-- data-progress:start -->"
+VERSIONS_START = "<!-- versions:start -->"
+VERSIONS_END = "<!-- versions:end -->"
 DATA_END = "<!-- data-progress:end -->"
 
 
@@ -128,7 +130,25 @@ def replace_block(text: str, start: str, end: str, table: str) -> str:
     return pattern.sub(lambda _: f"{start}\n{table}\n{end}", text)
 
 
-def update_readme(readme: Path, table: str, data_table: str | None = None) -> bool:
+def render_versions() -> str:
+    """One row per release: functions found, attributed to the game, matched."""
+    from .versions import VERSIONS
+
+    lines = ["| Version | Report id | Functions | Game functions | Game code | Matched |",
+             "| --- | --- | ---: | ---: | ---: | ---: |"]
+    for version in VERSIONS:
+        rows = read_tsv(version.functions)
+        game = [r for r in rows if r["origin"] == "game"]
+        total = sum(int(r["size"], 16) for r in game)
+        done = sum(int(r["size"], 16) for r in game if r["status"] == "matched")
+        lines.append("| %s | `%s` | %d | %d | %d | %.2f%% |"
+                     % (version.label, version.id, len(rows), len(game), total,
+                        100.0 * done / max(1, total)))
+    return "\n".join(lines)
+
+
+def update_readme(readme: Path, table: str, data_table: str | None = None,
+                  versions_table: str | None = None) -> bool:
     """Rewrite the generated tables in *readme*.  Returns True when it changed."""
     if not readme.exists():
         return False
@@ -136,6 +156,8 @@ def update_readme(readme: Path, table: str, data_table: str | None = None) -> bo
     updated = replace_block(text, TABLE_START, TABLE_END, table)
     if data_table is not None:
         updated = replace_block(updated, DATA_START, DATA_END, data_table)
+    if versions_table is not None:
+        updated = replace_block(updated, VERSIONS_START, VERSIONS_END, versions_table)
     if updated == text:
         return False
     readme.write_text(updated, encoding="utf-8", newline="\n")
@@ -173,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     table = render(report)
     data_report = collect_data(args.data)
     data_table = render_data(data_report)
+    versions_table = render_versions()
 
     print("Gangstar: West Coast Hustle -- decompilation progress")
     print(
@@ -199,15 +222,18 @@ def main(argv: list[str] | None = None) -> int:
     print(table)
     print()
     print(data_table)
+    print()
+    print(versions_table)
 
     if args.check:
         current = args.readme.read_text(encoding="utf-8") if args.readme.exists() else ""
-        if table not in current or f"{DATA_START}\n{data_table}\n{DATA_END}" not in current:
+        if (table not in current or f"{DATA_START}\n{data_table}\n{DATA_END}" not in current
+                or f"{VERSIONS_START}\n{versions_table}\n{VERSIONS_END}" not in current):
             print(f"\n{args.readme} is out of date", file=sys.stderr)
             return 1
         return 0
 
-    if update_readme(args.readme, table, data_table):
+    if update_readme(args.readme, table, data_table, versions_table):
         print(f"\nupdated the table in {args.readme}")
     return 0
 
