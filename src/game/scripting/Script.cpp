@@ -115,6 +115,19 @@ void Script::executeSubScript(int id, int command)
         child->nextCommand(command);
 }
 
+#if defined(__APPLE__)
+void Script::execute(int elapsed)
+{
+    EventManager* events = Application::GetInstance()->GetEventManager();
+    while (getState() == State2 && !isEnded()
+           && executeCommand(commands[commandIndex], elapsed, -1)) {
+        nextCommand(-1);
+        events->refresh();
+    }
+    if (isEnded())
+        finalize();
+}
+#else
 void Script::execute(int elapsed)
 {
     EventManager* events = Application::GetInstance()->GetEventManager();
@@ -127,6 +140,7 @@ void Script::execute(int elapsed)
     if (__builtin_expect(isEnded(), 0))
         finalize();
 }
+#endif
 
 // Recovered translation-unit SDK and AI startup callbacks.
 #include "../core/LocalStartupStorage.h"
@@ -391,6 +405,35 @@ void Script::setState(State newState, PlayerTest::eContext newContext)
     context = newContext;
 }
 
+#if defined(__APPLE__)
+bool Script::nextCommand(int index)
+{
+    if (index == -1) {
+        if (commandIndex < commandCount) {
+            ScriptManager::getInstance()->printCommand(*commands[commandIndex]);
+            ++commandIndex;
+            unknown72 = 0;
+            source = 0;
+        }
+        return commandIndex < commandCount;
+    }
+
+    ScriptManager* manager = ScriptManager::getInstance();
+    manager->skipBlockingCommands();
+    EventManager* events = Application::GetInstance()->GetEventManager();
+    while (!isEnded() && getState() == State2 && commands[commandIndex]->opcode != index
+           && !(static_cast<Mission*>(manager->getMission())->getState() == 0 &&
+                (commands[commandIndex]->opcode == 69 || commands[commandIndex]->opcode == 110))) {
+        executeCommand(commands[commandIndex], 0, index);
+        events->refresh();
+        nextCommand(-1);
+    }
+    ScriptManager::getInstance()->resumeBlockingCommands();
+    if (isEnded())
+        finalize();
+    return commands[commandIndex]->opcode == index;
+}
+#else
 bool Script::nextCommand(int index)
 {
     if (index == -1) {
@@ -419,6 +462,7 @@ bool Script::nextCommand(int index)
         finalize();
     return commands[commandIndex]->opcode == index;
 }
+#endif
 
 // ---- executeCommand port (w3zdt): file-local script payload records ----
 // Existing native script payload records, extracted without field or Read changes.

@@ -177,6 +177,20 @@ When this tracking was added, `complete_units` fell from 202 to 32. The
 code-only rule had marked every unit complete while most of their data was
 still unverified. `complete_code` stayed at 100%.
 
+## Other versions
+
+The iPad's data table, `config/versions/ipad/data.tsv`, uses the same
+columns. `tools/version_data.py` writes it, `tools/versions.py tables` checks
+it, and `tools/bytematch.py --version ipad` reports it.
+
+The iPad has no verification link, so its matching and linking rules differ:
+- an object is matched by evidence from verified functions, through their
+  literals;
+- an object is linked when its own source's compiled object verified it.
+
+docs/IPAD.md, Phase 7, gives the rules. Zero-fill sections of any version are
+listed in `BSS_SECTIONS` in `tools/bytematch.py`.
+
 ## Workflow
 
 After changing source, manifests or linker scripts:

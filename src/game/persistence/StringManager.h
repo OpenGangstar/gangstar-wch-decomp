@@ -12,8 +12,16 @@ public:
     virtual ~StringManager();
     int loadPack(unsigned int pack);
     int loadPackSheet(unsigned int pack, unsigned int sheet);
+#if defined(__APPLE__)
+    bool isPackLoaded(unsigned int pack) const;
+#else
     bool isPackLoaded(unsigned int pack) const __attribute__((noinline));
+#endif
+#if defined(__APPLE__)
+    bool isPackSheetLoaded(unsigned int pack, unsigned int sheet) const;
+#else
     bool isPackSheetLoaded(unsigned int pack, unsigned int sheet) const __attribute__((noinline));
+#endif
     int getNumberOfLoadedPack() const;
     bool switchPack(unsigned int pack);
     void loadStyles(const char* name);

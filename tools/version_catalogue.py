@@ -489,11 +489,17 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
 
     pairing = Pairing(ours, theirs)
     shared = compiled_pairs(version)
-    proposals = defaultdict(set)
+    # Compile-proven pairs are keyed by symbol: Android aliases C1/C2 (and
+    # D1/D2) to one address, while the iPad has a body and a thunk, so two
+    # iPad functions can share one Android counterpart.
+    compiled_symbol: dict[int, str] = {}
+    claims = Counter(address for address, _ in shared.values())
     for symbol, (address, _) in shared.items():
-        if address in ours and symbol in by_name:
-            proposals[address].add(by_name[symbol])
-    pairing.accept(proposals, "compile", check_size=False)
+        if address in ours and symbol in by_name and claims[address] == 1:
+            other = by_name[symbol]
+            pairing.forward[address], pairing.how[address] = other, "compile"
+            pairing.backward.setdefault(other, address)
+            compiled_symbol[address] = symbol
     pairing.by_symbol(names, by_name)
     ours_tables, theirs_tables = macho_vtables(image, ours), elf_vtables(elf, theirs)
     while True:
@@ -515,6 +521,7 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
         if other is not None:
             row = by_address[other]
             origin, area, source, symbol = row["origin"], row["area"], row["source_file"], row["symbol"]
+            symbol = compiled_symbol.get(address, symbol)
             counterpart, how, attributed = f"0x{int(row['address'], 16):08x}", pairing.how[address], "pair"
             match = shared.get(symbol)
             status = "matched" if match and match == (address, "shared") else "pending"
@@ -533,6 +540,45 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
         table.append([f"0x{address:08x}", f"0x{function.size:x}", origin, area, source, status,
                       counterpart, how, attributed, symbol, demangled.get(symbol, symbol)])
     return table, stats
+
+
+def reverify(version: versions.Version, table: list[list[object]]) -> int:
+    """Demote matched rows that no longer verify against this table's own names.
+
+    A function's check depends on where the catalogue names its callees (a
+    C1 thunk branches to C2), so a row is kept matched only if the compiled
+    object (build/ipad-reuse, from tools/ipad_reuse.py) still checks EXACT
+    at its address with the table just written. Without those objects every
+    matched row is demoted: nothing is credited unchecked.
+    """
+    from pathlib import Path as _Path
+
+    from . import ipad_check
+    from .project import ROOT
+
+    sources = {r["symbol"]: r["source"] for r in read_tsv(version.config / "reuse.tsv")}
+    ipad_check.retail.cache_clear()
+    target = ipad_check.retail()
+    objects: dict[str, ipad_check.ObjectFile] = {}
+    demoted = 0
+    for row in table:
+        if row[5] != "matched":
+            continue
+        address, symbol = int(row[0], 16), row[9]
+        source = sources.get(symbol)
+        obj_path = ROOT / "build" / "ipad-reuse" / (_Path(source).stem + ".o") if source else None
+        verdict = None
+        if obj_path is not None and obj_path.exists():
+            if source not in objects:
+                objects[source] = ipad_check.ObjectFile(obj_path, obj_path.with_suffix(".ual.s"))
+            obj = objects[source]
+            index = next((i for i, (_, name) in enumerate(obj.functions) if name == symbol), None)
+            if index is not None:
+                verdict = ipad_check.check_function(obj, index, target, address).verdict
+        if verdict != "EXACT":
+            row[5] = "pending"
+            demoted += 1
+    return demoted
 
 
 def compiled_pairs(version: versions.Version) -> dict[str, tuple[int, str]]:
@@ -588,7 +634,12 @@ def main(argv: list[str] | None = None) -> int:
     write_tsv(output, versions.CATALOGUE_HEADER, table,
               command=f"python tools/version_catalogue.py --version {version.key}")
     paired = sum(v for (o, a), v in stats.items() if a == "pair")
-    print(f"wrote {output} ({len(table)} functions, {paired} paired)")
+    demoted = reverify(version, table)
+    if demoted:
+        write_tsv(output, versions.CATALOGUE_HEADER, table,
+                  command=f"python tools/version_catalogue.py --version {version.key}")
+    print(f"wrote {output} ({len(table)} functions, {paired} paired, "
+          f"{sum(r[5] == 'matched' for r in table)} matched, {demoted} demoted)")
     for (origin, attributed), count in sorted(stats.items()):
         print(f"  {origin:10} {attributed:11} {count}")
     return 0

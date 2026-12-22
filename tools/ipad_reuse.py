@@ -31,6 +31,7 @@ if __package__ in (None, ""):
     __package__ = "tools"
 
 import argparse
+import os
 import json
 import subprocess
 from collections import Counter
@@ -41,11 +42,11 @@ from .ipad_asm import assemble
 from .ipad_check import ObjectFile, check_function, find, retail
 from .project import ROOT, read_tsv, repo_path, write_tsv
 
-CC1PLUS = ROOT / "toolchain" / "ipad" / "cc1plus.exe"
+CC1PLUS = Path(os.environ.get("WCH_IPAD_CC1PLUS", ROOT / "toolchain" / "ipad" / "cc1plus.exe"))
 NDK_INCLUDE = ROOT / "toolchain" / "android-ndk-1.6_r1" / "build" / "platforms" / "android-4" / \
     "arch-arm" / "usr" / "include"
 #: The iPad's flags (docs/IPAD.md, Phase 1).
-FLAGS = ["-Os", "-marm", "-mcpu=cortex-a8", "-mfloat-abi=softfp", "-mfpu=vfp",
+FLAGS = ["-Os", "-marm", "-mcpu=cortex-a8", "-mfloat-abi=softfp", "-mfpu=neon", "-fPIC",
          "-fno-rtti", "-fno-exceptions"]
 #: Flags for an experiment (--flags); the committed table always uses FLAGS.
 FLAGS_OVERRIDE: list[str] = []
@@ -78,7 +79,7 @@ def sources() -> list[Path]:
     return sorted(ROOT / n for n in names if n.startswith("src/"))
 
 
-def investigate(work: Path) -> tuple[list[list[object]], Counter]:
+def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]], Counter]:
     rows: list[list[object]] = []
     stats: Counter = Counter()
     target = retail()
@@ -86,12 +87,14 @@ def investigate(work: Path) -> tuple[list[list[object]], Counter]:
                   if r["origin"] == "game"}
     seen: set[str] = set()
     for source in sources():
+        if only and source.relative_to(ROOT).as_posix() != only and source.name != only:
+            continue
         obj_path = compile_unit(source, work)
         relative = source.relative_to(ROOT).as_posix()
         if obj_path is None:
             stats["unit does not build"] += 1
             continue
-        obj = ObjectFile(obj_path)
+        obj = ObjectFile(obj_path, obj_path.with_suffix(".ual.s"))
         for index, (_, name) in enumerate(obj.functions):
             if name in seen or name not in game_names:
                 continue
@@ -120,12 +123,19 @@ def main(argv: list[str] | None = None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--work", type=Path, default=ROOT / "build" / "ipad-reuse")
     parser.add_argument("--flags", help="experiment: replace the flags (the table is not written)")
+    parser.add_argument("--source", help="one source (path or file name): print each function's "
+                        "verdict; the table is not written")
     args = parser.parse_args(argv)
     if args.flags:
         FLAGS_OVERRIDE[:] = args.flags.split()
     if not CC1PLUS.exists():
         raise SystemExit("missing toolchain/ipad/cc1plus.exe: run tools/ipad_toolchain.sh")
-    rows, stats = investigate(args.work)
+    rows, stats = investigate(args.work, args.source)
+    if args.source:
+        for row in rows:
+            print(f"{row[3]:9} {row[4]:12} {row[2]:6} {row[0]}  {row[6] if row[6] != '-' else ''}")
+        print(dict(stats))
+        return 0
     if args.flags:
         print(f"experiment {args.flags}: {len(rows)} game functions compiled")
     else:

@@ -45,6 +45,18 @@ void AnimObject::SetPosition(float px, float py, float pz)
 void AnimObject::ChangeAnim(int id) { animation = id; }
 void AnimObject::Restart() { frame = 0.0f; }
 
+#if defined(__APPLE__)
+void AnimObject::SetAnim(int id)
+{
+    if (animation == id) {
+        if (id > -1)
+            return;
+    }
+    ChangeAnim(id);
+    Restart();
+    frameLimit = 0x00ffffff;
+}
+#else
 void AnimObject::SetAnim(int id)
 {
     if (id != animation || id + 1 <= 0) {
@@ -53,6 +65,7 @@ void AnimObject::SetAnim(int id)
         frameLimit = 0x00ffffff;
     }
 }
+#endif
 
 void AnimObject::SetAnim(int id, int limit)
 {

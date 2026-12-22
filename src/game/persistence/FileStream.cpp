@@ -35,10 +35,19 @@ int FileStream::Size()
     return size;
 }
 
+#if defined(__APPLE__)
+extern "C" void free(void* memory);
+
+void FileStream::Unload(void* memory)
+{
+    free(memory);
+}
+#else
 void FileStream::Unload(void* memory)
 {
     operator delete(memory);
 }
+#endif
 
 bool FileStream::Delete(const char* name)
 {
@@ -83,6 +92,22 @@ FileStream::~FileStream()
     handle = 0;
 }
 
+#if defined(__APPLE__)
+bool FileStream::Open(const char* name, int flags)
+{
+    const char* access;
+    if ((flags & 1) == flags) access = readMode;
+    else if ((flags & 2) == flags) access = updateMode;
+    else if ((flags & 8) == flags) access = appendMode;
+    else if ((flags & 3) == flags) access = updateMode;
+    else if ((flags & 10) == flags) access = appendMode;
+    else if (flags & 16) access = createMode;
+    else if (flags & 32) access = createMode;
+    *handle = fopen(name, access);
+    isOpen = *handle != 0;
+    return isOpen;
+}
+#else
 bool FileStream::Open(const char* name, int flags)
 {
     const char* access;
@@ -100,6 +125,7 @@ bool FileStream::Open(const char* name, int flags)
     isOpen = *handle != 0;
     return isOpen;
 }
+#endif
 
 bool FileStream::Create(const char* name)
 {

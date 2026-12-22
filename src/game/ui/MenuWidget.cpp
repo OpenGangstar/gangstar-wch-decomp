@@ -44,7 +44,11 @@ void MenuWidget::SetListener(MenuState* state)
 
 namespace {
 struct MenuRenderFXStorage {
+#if defined(__APPLE__)
+    unsigned char prefix[0x4];
+#else
     unsigned char prefix[0xbc];
+#endif
     RenderFX* renderFX;
 };
 
@@ -90,8 +94,13 @@ void MenuWidget::UpdateLocalization()
 {
 }
 
+#if defined(__APPLE__)
+static const char widgetHideAnimation[] = "hide";
+static const char widgetShowAnimation[] = "show";
+#else
 extern const char widgetHideAnimation[] __attribute__((visibility("hidden")));
 extern const char widgetShowAnimation[] __attribute__((visibility("hidden")));
+#endif
 
 void MenuWidget::Hide(bool animate)
 {
@@ -107,7 +116,11 @@ void MenuWidget::Show()
     renderFX->PlayAnim(character, widgetShowAnimation, 0);
 }
 
+#if defined(__APPLE__)
+static const char widgetButtonPrefix[] = "btn";
+#else
 extern const char widgetButtonPrefix[] __attribute__((visibility("hidden")));
+#endif
 
 void MenuWidget::Enable()
 {
@@ -276,8 +289,14 @@ public:
     void SetObjectiveText(int id);
 
 private:
+#if defined(__APPLE__)
+    bool expanded;
+    int unknown14;
+    int textId;
+#else
     int textId;
     bool expanded;
+#endif
 };
 
 class Achievement : public MenuWidget {
@@ -769,10 +788,18 @@ void Widgets::Achievements::Disable()
     renderFX->GotoFrame(animation, unknown32, false);
 }
 
+#if defined(__APPLE__)
+Widgets::Objective::Objective()
+    : MenuWidget(widgetObjectiveName), expanded(false), textId(-1)
+{
+    unknown14 = 0;
+}
+#else
 Widgets::Objective::Objective()
     : MenuWidget(widgetObjectiveName), textId(-1), expanded(false)
 {
 }
+#endif
 
 void Widgets::Objective::SetObjectiveText(int id)
 {
@@ -838,6 +865,21 @@ static const char achievementTitlePath[] = "widgetAchievement.anim.txtName";
 static const char objectiveTextPath[] = "widgetObjective.text";
 static const char objectiveButtonPath[] = "widgetObjective.btnObjective.text";
 
+#if defined(__APPLE__)
+static const char achievementTitle2Path[] = "widgetAchievement.anim.txtName2";
+
+void Widgets::Achievement::UpdateLocalization()
+{
+    MenuWidget::UpdateLocalization();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, achievementCaptionPath,
+                               _ZNK13StringManager9getStringEi(strings, 0x3095), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, achievementTitlePath,
+                               _ZNK13StringManager9getStringEi(strings, titleId), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, achievementTitle2Path,
+                               _ZNK13StringManager9getStringEi(strings, titleId), true);
+}
+#else
 void Widgets::Achievement::UpdateLocalization()
 {
     MenuWidget::UpdateLocalization();
@@ -847,7 +889,22 @@ void Widgets::Achievement::UpdateLocalization()
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, achievementTitlePath,
                                _ZNK13StringManager9getStringEi(strings, titleId), true);
 }
+#endif
 
+#if defined(__APPLE__)
+void Widgets::Objective::UpdateLocalization()
+{
+    MenuWidget::UpdateLocalization();
+    MenuManager::getInstance();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    if (textId != -1) {
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, objectiveTextPath,
+                                   _ZNK13StringManager9getStringEi(strings, textId), true);
+    }
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, objectiveButtonPath,
+                               _ZNK13StringManager9getStringEi(strings, 0x1036), true);
+}
+#else
 void Widgets::Objective::UpdateLocalization()
 {
     MenuWidget::UpdateLocalization();
@@ -860,6 +917,7 @@ void Widgets::Objective::UpdateLocalization()
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, objectiveButtonPath,
                                _ZNK13StringManager9getStringEi(strings, 0x1038), true);
 }
+#endif
 
 static const char widgetHelpName[] = "widgetHelp";
 
@@ -922,6 +980,15 @@ void Widgets::GameSetting::ShowSelection()
     renderFX->SetVisible(gameSettingSelectionBackground, true);
 }
 
+#if defined(__APPLE__)
+void Widgets::GameSetting::ShowButtonOk()
+{
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    renderFX->SetVisible(gameSettingOkButton, true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, gameSettingOkText,
+                               _ZNK13StringManager9getStringEi(strings, 0x1029), true);
+}
+#else
 void Widgets::GameSetting::ShowButtonOk()
 {
     StringManager* strings = Application::GetInstance()->GetStringManager();
@@ -929,6 +996,7 @@ void Widgets::GameSetting::ShowButtonOk()
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, gameSettingOkText,
                                _ZNK13StringManager9getStringEi(strings, 0x102b), true);
 }
+#endif
 
 void Widgets::GameSetting::HideButtonOk()
 {
@@ -1007,6 +1075,18 @@ void Widgets::Language::Show()
     UpdateLocalization();
 }
 
+#if defined(__APPLE__)
+void Widgets::Language::UpdateLocalization()
+{
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, languageTitlePath,
+                               _ZNK13StringManager9getStringEi(strings, 0x1001), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, languageValuePath,
+                               _ZNK13StringManager9getStringEi(strings, s_languageIds[selection]), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, languageOkPath,
+                               _ZNK13StringManager9getStringEi(strings, 0x1029), true);
+}
+#else
 void Widgets::Language::UpdateLocalization()
 {
     StringManager* strings = Application::GetInstance()->GetStringManager();
@@ -1017,6 +1097,7 @@ void Widgets::Language::UpdateLocalization()
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, languageOkPath,
                                _ZNK13StringManager9getStringEi(strings, 0x102b), true);
 }
+#endif
 
 void Widgets::Controls::Show()
 {
@@ -1193,6 +1274,15 @@ void Widgets::Money::UpdateLocalization()
                                strings->formatAmount(PlayerTest::GetPlayer()->cash, true, true), true);
 }
 
+#if defined(__APPLE__)
+void Widgets::BlockingTutorial::UpdateLocalization()
+{
+    Tutorial::UpdateLocalization();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, blockingTutorialOkText,
+                               _ZNK13StringManager9getStringEi(strings, 0x1029), true);
+}
+#else
 void Widgets::BlockingTutorial::UpdateLocalization()
 {
     Tutorial::UpdateLocalization();
@@ -1200,6 +1290,7 @@ void Widgets::BlockingTutorial::UpdateLocalization()
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, blockingTutorialOkText,
                                _ZNK13StringManager9getStringEi(strings, 0x102b), true);
 }
+#endif
 
 static const char widgetTitleIcon[] = "widgetTitle.icon";
 
@@ -1585,13 +1676,34 @@ public:
     virtual void UpdateLocalization();
 
 private:
+#if defined(__APPLE__)
+    bool expanded;
+    int unknown14;
+    int textIds[9];
+#else
     int textIds[8];
     bool expanded;
+#endif
 };
 }
 
 static const char widgetMapLegendName[] = "widgetMapLegend";
 
+#if defined(__APPLE__)
+Widgets::MapLegend::MapLegend() : MenuWidget(widgetMapLegendName), expanded(false)
+{
+    textIds[0] = 0x105b;
+    textIds[1] = 0x1059;
+    textIds[2] = 0x1052;
+    textIds[3] = 0x1054;
+    textIds[4] = 0x1055;
+    textIds[5] = 0x1058;
+    textIds[6] = 0x1057;
+    textIds[7] = 0x1056;
+    unknown14 = 0;
+    textIds[8] = 0x105a;
+}
+#else
 Widgets::MapLegend::MapLegend() : MenuWidget(widgetMapLegendName), expanded(false)
 {
     textIds[0] = 0x105c;
@@ -1603,6 +1715,7 @@ Widgets::MapLegend::MapLegend() : MenuWidget(widgetMapLegendName), expanded(fals
     textIds[6] = 0x1059;
     textIds[7] = 0x1058;
 }
+#endif
 
 static const char mapLegendButton[] = "widgetMapLegend.btnLegend";
 
@@ -1616,6 +1729,22 @@ void Widgets::MapLegend::Show()
 static const char mapLegendRowLabelFormat[] = "widgetMapLegend.group.txt%d";
 static const char mapLegendButtonText[] = "widgetMapLegend.btnLegend.text";
 
+#if defined(__APPLE__)
+void Widgets::MapLegend::UpdateLocalization()
+{
+    MenuWidget::UpdateLocalization();
+    MenuManager::getInstance();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    for (int row = 0; row < 9; ++row) {
+        if (textIds[row] != -1) {
+            char name[128];
+            sprintf(name, mapLegendRowLabelFormat, row);
+            _ZN8RenderFX7SetTextEPKcS1_b(renderFX, name, _ZNK13StringManager9getStringEi(strings, textIds[row]), true);
+        }
+    }
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, mapLegendButtonText, _ZNK13StringManager9getStringEi(strings, 0x1050), true);
+}
+#else
 void Widgets::MapLegend::UpdateLocalization()
 {
     MenuWidget::UpdateLocalization();
@@ -1630,6 +1759,7 @@ void Widgets::MapLegend::UpdateLocalization()
     }
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, mapLegendButtonText, _ZNK13StringManager9getStringEi(strings, 0x1052), true);
 }
+#endif
 
 extern const char mapLegendButtonName[] __attribute__((visibility("hidden")));
 static const char mapLegendArrow[] = "widgetMapLegend.arrow";
@@ -1723,6 +1853,17 @@ static const char demoBuyBackText[] = "widgetBuy.btnBack.text";
 static const char demoBuyDescription0[] = "widgetBuy.groupTxt.txtBuy0";
 static const char demoBuyDescription1[] = "widgetBuy.groupTxt.txtBuy1";
 
+#if defined(__APPLE__)
+void Widgets::DemoBuy::UpdateLocalization()
+{
+    MenuWidget::UpdateLocalization();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, demoBuyConfirmText, _ZNK13StringManager9getStringEi(strings, 0x107e), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, demoBuyBackText, _ZNK13StringManager9getStringEi(strings, 0x1025), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, demoBuyDescription0, _ZNK13StringManager9getStringEi(strings, 0x1080), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, demoBuyDescription1, _ZNK13StringManager9getStringEi(strings, 0x1081), true);
+}
+#else
 void Widgets::DemoBuy::UpdateLocalization()
 {
     MenuWidget::UpdateLocalization();
@@ -1732,6 +1873,7 @@ void Widgets::DemoBuy::UpdateLocalization()
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, demoBuyDescription0, _ZNK13StringManager9getStringEi(strings, 0x1081), true);
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, demoBuyDescription1, _ZNK13StringManager9getStringEi(strings, 0x1082), true);
 }
+#endif
 
 static const char tutorialOkButton[] = "btnOk";
 
@@ -2438,7 +2580,11 @@ namespace {
 // Authentic get_name const-reference API adapted to observed retail name+136.
 // Partial field view only, never constructed or copied; no complete character claim.
 struct TutorialLocalizationNameFields {
+#if defined(__APPLE__)
+    unsigned char opaque[120];
+#else
     unsigned char opaque[136];
+#endif
     gameswf::tu_string name;
     const gameswf::tu_string& get_name() const { return name; }
 };
@@ -2486,6 +2632,21 @@ static const char confirmMessageFormat[] = "%s.txtMessage";
 static const char confirmYesFormat[] = "%s.btnYes.text";
 static const char confirmNoFormat[] = "%s.btnNo.text";
 
+#if defined(__APPLE__)
+void Widgets::Confirm::UpdateLocalization()
+{
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    char name[128];
+    if (GetMessageId() != -1) {
+        sprintf(name, confirmMessageFormat, reinterpret_cast<const TutorialLocalizationNameFields*>(character)->get_name().c_str());
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX, name, _ZNK13StringManager9getStringEi(strings, GetMessageId()), true);
+    }
+    sprintf(name, confirmYesFormat, reinterpret_cast<const TutorialLocalizationNameFields*>(character)->get_name().c_str());
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, name, _ZNK13StringManager9getStringEi(strings, 0x1027), true);
+    sprintf(name, confirmNoFormat, reinterpret_cast<const TutorialLocalizationNameFields*>(character)->get_name().c_str());
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, name, _ZNK13StringManager9getStringEi(strings, 0x1028), true);
+}
+#else
 void Widgets::Confirm::UpdateLocalization()
 {
     StringManager* strings = Application::GetInstance()->GetStringManager();
@@ -2499,6 +2660,7 @@ void Widgets::Confirm::UpdateLocalization()
     sprintf(name, confirmNoFormat, reinterpret_cast<const TutorialLocalizationNameFields*>(character)->get_name().c_str());
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, name, _ZNK13StringManager9getStringEi(strings, 0x102a), true);
 }
+#endif
 
 #include "../hud/CHudManager.h"
 
@@ -2647,6 +2809,32 @@ struct MissionTeleportCommand {
 static const char startMissionButton[] = "btnStartMission";
 static const char missionMapName[] = "Map";
 
+#if defined(__APPLE__)
+void Widgets::Mission::OnEvent(RenderFX::Event& event)
+{
+    switch (event.type) {
+    case 6:
+        if (strcmp(event.characterName, startMissionButton) == 0) {
+
+    if (script) {
+        const MissionTeleportCommand* command = reinterpret_cast<const MissionTeleportCommand*>(script->peekCommand(0));
+        if (command->opcode == 69) {
+            LevelObject* object = ScriptManager::findObject(command->objectName, false);
+            if (object) {
+                PlayerTest::GetPlayer()->teleportTo(object);
+                GSInGameMenu::skipFadeIn();
+                ScriptManager::getInstance()->missionSkipFadeOut();
+            }
+        }
+        MenuManager::getInstance()->popTo(missionMapName, true, true);
+        ScriptManager::getInstance()->finishReviveAnims();
+    }
+    event.consumed = true;
+        }
+        break;
+    }
+}
+#else
 void Widgets::Mission::OnEvent(RenderFX::Event& event)
 {
     switch (event.type) {
@@ -2671,6 +2859,7 @@ void Widgets::Mission::OnEvent(RenderFX::Event& event)
         break;
     }
 }
+#endif
 
 static const char dialogButtonPart[] = ".btn";
 static const char dialogOpenButton[] = "btnOpen";

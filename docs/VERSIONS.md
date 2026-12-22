@@ -118,8 +118,11 @@ differences:
 - **Unattributed functions** are reported in an `unattributed` category and
   counted in no total. Counting them would add engine code to the game's
   size; hiding them would hide how much is still unidentified.
-- **Data.** There is no data catalogue for this version yet, so every data
-  measure is 0.
+- **Data.** The data measures come from `config/versions/ipad/data.tsv`
+  (`tools/version_data.py`, docs/IPAD.md Phase 7), with the primary's rules:
+  zero-fill rows (`__bss`, `__common`) in the `bss` category, and a unit
+  complete only when its code is matched and its data rows are linked.
+  Without that table every data measure is 0 and no unit is complete.
 
 CI validates the table (`tools/versions.py tables`), writes this report,
 checks it with objdiff 3.8.1, and uploads it as `ipad-hd-1.0.0_report` next to

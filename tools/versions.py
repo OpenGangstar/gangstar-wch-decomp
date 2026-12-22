@@ -2,7 +2,7 @@
 
     python tools/versions.py            # the table of versions
     python tools/versions.py check      # every local binary against its SHA-256
-    python tools/versions.py tables     # every version's committed catalogue is consistent (CI)
+    python tools/versions.py tables     # every version's committed tables are consistent (CI)
 
 Each version is one retail binary that the user provides under ``baselib/``
 (never committed). The primary version keeps the paths the project always
@@ -144,7 +144,7 @@ def check_catalogue(rows: list[dict], header: list[str],
             errors.append(f"{where}: unknown pairing {row['paired_by']}")
         if (row["counterpart"] == "-") != (row["paired_by"] == "-"):
             errors.append(f"{where}: counterpart and pairing disagree")
-        if row["counterpart"] != "-":
+        if row["counterpart"] != "-" and row["paired_by"] != "compile":
             if row["counterpart"] in counterparts:
                 errors.append(f"{where}: counterpart {row['counterpart']} is also paired with "
                               f"{counterparts[row['counterpart']]}")
@@ -191,7 +191,39 @@ def check_tables() -> int:
         failed = failed or bool(errors)
         if not errors:
             print(f"{version.key}: {path.relative_to(ROOT)} consistent")
+        failed = check_data_table(version) or failed
     return 1 if failed else 0
+
+
+def check_data_table(version: Version) -> bool:
+    """Check a version's data table (tools/version_data.py), if it has one. True on failure."""
+    from . import version_data
+
+    path = version.config / "data.tsv"
+    if not path.exists():
+        return False
+    if version.key not in version_data.SECTIONS:
+        print(f"{version.key}: {path.relative_to(ROOT)} exists, but tools/version_data.py "
+              f"has no sections for this version", file=sys.stderr)
+        return True
+    rows = read_tsv(path)
+    errors = version_data.check_rows(version.key, read_header(path), rows,
+                                     version_data.verified_sources(version))
+    if not errors:
+        from .bytematch import add_unattributed, report, validate
+
+        functions = read_tsv(version.functions)
+        try:
+            result = report(functions, rows, data_verified=True)
+            add_unattributed(result, functions)
+            validate(result)
+        except ValueError as error:
+            errors.append(f"ByteMatch report: {error}")
+    for error in errors[:30]:
+        print(f"{version.key}: {error}", file=sys.stderr)
+    if not errors:
+        print(f"{version.key}: {path.relative_to(ROOT)} consistent ({len(rows)} rows)")
+    return bool(errors)
 
 
 def main(argv: list[str] | None = None) -> int:

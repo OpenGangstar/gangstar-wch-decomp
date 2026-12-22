@@ -937,6 +937,10 @@ bool LevelObject::CastRay(const irr::core::vector3d<float>& start,
 // setup() fills all 256 entries at run time.
 int* LevelObject::s_highlights;
 int* LevelObject::s_highlightsIcons;
+#if defined(__APPLE__)
+signed char LevelObject::s_type[256] = { -1 };
+#else
 int LevelObject::s_type[256] = { -1 };
+#endif
 unsigned char LevelObject::s_nodePoolID[256] = { 0xff };
 unsigned char LevelObject::s_nodePoolMinimumSize[256];

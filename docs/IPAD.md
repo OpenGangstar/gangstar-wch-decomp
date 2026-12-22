@@ -20,8 +20,8 @@ catalogue and report are in [VERSIONS.md](VERSIONS.md).
 | Mach-O armv7, decrypted | `LC_ENCRYPTION_INFO` cryptid 0 |
 | ARM-mode code | all 1,123 code symbols are ARM; data pointers into code are word-aligned |
 | Built against iOS SDK 3.2 | `Info.plist`: `DTSDKName iphoneos3.2`, `MinimumOSVersion 3.2`, no `DTCompiler` key |
-| Compiler: Apple GCC 4.2, build 5664 | Proven below: compiled functions match byte for byte |
-| Flags: `-Os` (Xcode's Release default), `-marm -mcpu=cortex-a8 -mfloat-abi=softfp -mfpu=vfp -fno-rtti -fno-exceptions` | Only `-Os` inlines `AnimObject::ChangeAnim`/`Restart` into `SetAnim(int)` without inlining `SetAnim` into `SetAnim(int,int)`, the iPad's pattern; `-O2`/`-O3` differ elsewhere |
+| Compiler: Apple GCC 4.2, build **5659** (January 2010) | Retail calls through memory as `mov lr, pc; ldr pc, [..]`; build 5664 lost that form with Apple Radar 7649286 (2010-02-16). 5659 gives the most exact functions of the published builds (below) |
+| Flags: `-Os -marm -mcpu=cortex-a8 -mfloat-abi=softfp -mfpu=neon -fPIC -fno-rtti -fno-exceptions` (Xcode's Release defaults: `-Os`, PIC) | Only `-Os` inlines `AnimObject::ChangeAnim`/`Restart` into `SetAnim(int)` without inlining `SetAnim` into `SetAnim(int,int)`, the iPad's pattern; `-O2`/`-O3` differ elsewhere |
 
 `-Os` and the CPU flags are the best evidence so far, not final. They will be
 confirmed across many functions, as the Android flags were.
@@ -34,7 +34,7 @@ fetches `llvm-mc` (LLVM 19.1.7) as the Mach-O assembler, because Apple's
 `cctools as` is not available. Both are pinned by SHA-256 and land in
 `toolchain/ipad/` (git ignored, never committed).
 
-**Host patches.** `config/toolchain/ipad/gcc-5664-msys2-host.patch` makes two
+**Host patches.** `config/toolchain/ipad/gcc-msys2-host.patch` makes two
 host fixes in `config/arm/arm.c`: it removes a `<ctype.h>` include that
 clashes with GCC's `safe-ctype.h` on newlib, and uses `TOLOWER`/`ISDIGIT`
 instead of `tolower`/`isdigit`. Neither changes code generation.
@@ -105,9 +105,9 @@ All 184 translation units compile and assemble for the iPad.
 a build. The iPad report shows **175 matched game functions**: verified
 EXACT builds of committed source, reproducible with `tools/ipad_reuse.py`.
 
-**No completed units.** There is no iPad data catalogue yet, so no iPad unit
-is reported complete (`complete_units` 0). Code-only completion stays
-reported, as for Android.
+**Completed units.** Until Phase 7 there was no iPad data table, so no iPad
+unit was reported complete. With it, completion follows the Android rule (see
+Phase 7).
 
 ## Phase 4: the Mach-O checker (done)
 
@@ -134,6 +134,231 @@ spellings (GNU `as` on the original, `llvm-mc` on the respelling), with
 identical bytes (`tests/data/ipad_pre_ual.s`, run by the unit tests wherever
 both assemblers exist).
 
+## Phase 7: data catalogue, matching and linking (tooling done)
+
+    python -B tools/version_data.py --version ipad    # needs the binary and build/ipad-reuse
+    python -B tools/versions.py tables                # checks the committed table (CI)
+    python -B tools/bytematch.py --version ipad       # reports it
+
+`tools/version_data.py` writes `config/versions/ipad/data.tsv` with the
+columns of `config/data.tsv`, so the report reads it like the Android table.
+
+### What is catalogued
+
+| Section | Rows |
+| --- | --- |
+| `__TEXT,__cstring` | one row per string; a run of NULs stays with the string before it |
+| `__TEXT,__const` | read-only objects; unnamed ranges split into strings and binary literals (`split_anonymous`) |
+| `__DATA,__mod_init_func` | one row per initializer pointer, named after the initializer |
+| `__DATA,__const` | vtables, typeinfo and other relocated constants |
+| `__DATA,__data` | writable globals and statics, guards |
+| `__DATA,__common`, `__DATA,__bss` | zero-fill storage, kind `bss`, reported apart |
+
+Rows tile each section without gaps or overlaps. The section ranges are fixed
+in `SECTIONS`. The generator checks them against the binary, and the table
+check uses them to prove the tiling without it.
+
+| Excluded | Reason |
+| --- | --- |
+| `__text`, `__symbolstub1`, `__stub_helper` | code, and import stubs the static linker generates |
+| `__nl_symbol_ptr`, `__lazy_symbol` | pointer slots the static linker generates, one per indirect symbol. Code reaches the objects through them, and those objects are catalogued. |
+| `__gcc_except_tab` | compiler-generated exception tables (as `.ARM.extab` on Android) |
+| `__program_vars` | C runtime startup data (`crt1.o`) |
+| `__objc_*`, `__cfstring`, `__ustring` | Objective-C metadata and CoreFoundation constant strings of the iOS platform layer, which has no Android source. Their pointers still count as references, so a string only they use is platform data, not game data. |
+
+### Row boundaries
+
+The executable keeps no symbol sizes and no relocations, so objects are
+bounded by what the binary shows:
+- named symbols (exported and weak: vtables, typeinfo, guards); extra names
+  at the same address become aliases;
+- addresses the code loads. The code is position-independent (17,120
+  PC-relative literal references): `ldr rT, [pc, #n]` followed by `add rD,
+  pc, rT` or `ldr rD, [pc, rT]`, either directly or through a local
+  non-lazy pointer slot;
+- addresses that data words point to.
+
+The binary has no relocations, so a data word counts as a pointer whenever
+its value lies in a catalogued section. A rare integer of that value adds a
+boundary, but never a match.
+
+### Ownership
+
+Each row's `source_file`, `origin` and `area` come from the iPad functions
+that refer to it. Their own origin and source come from `functions.tsv` (`pair`
+or `neighbours`). The first rule that applies decides:
+
+1. A named object whose name classifies as a library belongs to that
+   library.
+2. **Direct loads.** On Mach-O, a PC-relative literal reaches only an object
+   of its own translation unit. Another unit's object is reached through a
+   non-lazy pointer. If any game function loads the row, it is game data of
+   the most frequent game source. Otherwise the most frequent library owns it.
+3. **Code pointers.** For a row such as a vtable, the functions it points to
+   decide, by majority.
+4. **Pointing rows, then pointer slots.** The rows that point to it decide,
+   and after them the functions that reach it through a non-lazy pointer.
+   This step repeats until nothing changes.
+5. **No owner.** Unreferenced rows, and rows that only unattributed functions
+   use, get origin `-` and are not game data.
+
+When one source's compiled object emitted an unnamed matched row, that source
+owns it, as on Android.
+
+### Matching
+
+Nothing is matched by similarity. A row is `matched` only when all three steps
+hold.
+
+**1. Placement.** A function gives evidence when `reuse.tsv` records it as
+`shared` or `refs` and `tools/ipad_check.py` verifies it again, EXACT or
+REFS, at that address. Each PC-relative literal it loads is a compiled
+`SECTDIFF`/`PAIR`, which names the compiled object and offset. The same
+literal in the retail function gives the retail address.
+
+The compiled object is the atom around that offset:
+- from the preceding non-temporary symbol to the next one, which is how
+  `ld` splits a `.subsections_via_symbols` object;
+- in `__cstring`, the whole string.
+
+An `__mod_init_func` entry is placed where the retail entry holds the address
+of the initializer verified from the same object.
+
+**2. Comparison.** The atom's section must map to the retail section
+(`COMPILED_SECTIONS`: coalesced sections go to their plain counterpart).
+- Every byte outside a relocation must be equal.
+- Every pointer word (`ARM_RELOC_VANILLA`) must hold the retail address of
+  the same function, the same string, or the same compiled object placed by
+  step 1, plus the same addend.
+- Any other relocation rejects the atom, and so does a pointer whose target
+  has no verified address.
+- Strings compare by content. Zero-fill atoms compare by placement and size
+  only.
+
+**3. Coverage.** Verified atoms must cover the whole row, except at most 3
+trailing zero bytes, as on Android.
+
+The retail binary has no relocations to compare against. An integer in the
+compiled object can therefore never pass as a pointer: it would have to equal
+a retail absolute address, which an unlinked object cannot know.
+
+### Linking
+
+Android counts a row as linked when its own unit's verification image no
+longer reaches the retail copy through an absolute symbol. The iPad has no
+verification link: no linker scripts and no absolute retail symbols. Nothing
+binds a compiled object to a retail address except the evidence above.
+
+So a matched row is `linked` exactly when one of the atoms that verified it
+came from **its owning source's own compiled object** (`is_linked`; the table
+check enforces it both ways). If only another unit's object verified it, as
+with a shared string, the row stays `unlinked`.
+
+### Report
+
+`tools/bytematch.py --version ipad` reads the table when it exists:
+- `total_data`, `matched_data` and `complete_data` come from the stored rows;
+- `__bss` and `__common` go to the `bss` category;
+- each unit lists its data sections.
+
+A unit is complete when all its functions are matched and all its data rows
+are linked, the Android rule. A unit whose functions are all matched and which
+owns no data row is therefore complete. Ownership comes from references, so
+data that only another unit or an unattributed function uses is not counted
+against it. That is the same limitation as Android's anchor attribution.
+
+### Numbers (current table)
+
+31,316 rows. 914 rows (47,077 bytes) are game data: 33,238 stored bytes and
+13,839 zero-fill bytes.
+
+| Section | Rows | Bytes | Game rows | Game bytes | Matched | Linked |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `__TEXT,__cstring` | 4,391 | 98,268 | 530 | 9,950 | 0 | 0 |
+| `__TEXT,__const` | 20,468 | 407,908 | 29 | 427 | 0 | 0 |
+| `__DATA,__mod_init_func` | 259 | 1,036 | 0 | 0 | 0 | 0 |
+| `__DATA,__const` | 3,218 | 231,172 | 184 | 12,644 | 0 | 0 |
+| `__DATA,__data` | 262 | 14,956 | 104 | 10,217 | 0 | 0 |
+| `__DATA,__common` | 121 | 1,876 | 43 | 440 | 0 | 0 |
+| `__DATA,__bss` | 2,597 | 43,388 | 24 | 13,399 | 0 | 0 |
+
+Most rows have no origin because most functions are still unattributed. Game
+data grows as attribution does.
+
+**Why nothing is matched yet.** The objects `tools/ipad_reuse.py` builds
+are not position-independent. `cc1plus` is invoked directly, so it does not
+get the `-fPIC` that Apple's driver adds by default. The objects therefore
+reach data through absolute literal words (`ARM_RELOC_VANILLA` in `__text`),
+while the retail code uses PC-relative literals. Every compiled function that
+touches data differs from the retail function, so no function gives placement
+evidence.
+
+The objects also put relocated constants (vtables) in `__TEXT,__const`, where
+the retail binary has them in `__DATA,__const`.
+
+An experiment with `-fPIC` added (`--experiment --work <objects> --output
+<file>`, which never writes the committed table) gives:
+- objects with `SECTDIFF` literals, and relocated constants in
+  `__DATA,__const`;
+- a pipeline that works end to end: 168 functions verify, their 4 data
+  literals place 2 atoms, and 3 `__common` rows of `Achievements.cpp`
+  (12 bytes) match and link.
+
+Phase 1 has since settled it: the retail build is PIC (see "Settling the
+compiler and flags" below).
+
+## Settling the compiler and flags (2026-12-23)
+
+All 184 units, exact (EXACT) and data-only (REFS) functions, with the checker
+fixes below:
+
+| Build and flags | Exact | REFS |
+| --- | ---: | ---: |
+| 5664, `-mfpu=vfp` | 203 | - |
+| 5664, `-mfpu=neon` | 226 | - |
+| 5659, `-mfpu=neon` | 277 | 369 |
+| **5659, `-mfpu=neon -fPIC`** | **286** | **409** |
+| 5659, `-mfpu=neon -fPIC -fvisibility-inlines-hidden` | lower | |
+
+The non-PIC run's REFS are inflated: it masks absolute words where retail
+has PC-relative code. Under PIC the sizes are retail's. For example,
+`LevelObject::setup` is 84 bytes without PIC, 128 with it, and 132 in retail.
+
+**Checker fixes this exposed (`tools/ipad_check.py`):**
+- PC-relative literals add the ARM PC bias of 8. Without it, both sides
+  resolved 8 bytes early and could agree on the wrong string.
+- Stub and pointer names come from the assembly's `.indirect_symbol` lines.
+  `llvm-mc` interleaves PIC stubs and lazy pointers in the indirect table,
+  which shifted every name.
+- Local pointer slots resolve to the function they hold.
+- A call to a function the catalogue has not located is an unverified
+  reference (REFS, never credited), not a difference.
+- Compile-proven pairs are keyed by symbol, because Android aliases C1/C2
+  to one address while the iPad has a body and a branch thunk. Before this,
+  the catalogue dropped both pairs, which made it oscillate.
+- `tools/version_catalogue.py` re-verifies every matched row against the
+  table it writes and demotes any that no longer check EXACT.
+
+**State after integrating the first matching wave:**
+- **Sources.** 33 iPad-specific blocks (bodies and layouts, in 13 files) are written under
+  `#if defined(__APPLE__)`. The Android build is byte-identical (full gate
+  5,700 OK).
+- **Code.** 350 functions are matched (15,140 bytes).
+- **Data.** 460 bytes are matched: 200 bytes of strings, 260 of `__data`,
+  and 20 of zero-fill storage.
+
+The workers' main findings, for the next waves:
+- **Class layouts.** The iPad's layouts differ in `LevelObject` (rewritten
+  in `LevelObject.h`), `PlayerTest` (+0x1c), `Vehicle` (+0x18),
+  `MenuManager` (reordered), `EventManager` (lists instead of arrays) and
+  `SoundManager` (+0xc).
+- **`double` alignment.** Darwin ARM aligns `double` to 4 bytes, so Android
+  padding inserted for 8-byte alignment is wrong on the iPad
+  (`TouchScreenBase.h` fixed).
+- **Unlocated callees.** Many functions are byte-identical except for calls
+  to iPad functions the catalogue has not located. Their names come from
+  exact compilation of the callee.
+
 ## Phases still to do
 
 5. **Source layout.** Darwin-correct shared headers, plus iPad translation
@@ -141,6 +366,3 @@ both assemblers exist).
    Only where the bytes require it does a body get its own iPad definition.
 6. **Code matching** to 100% of the iPad's game functions. Unattributed
    functions are attributed as matching proves which file they belong to.
-7. **Data.** A Mach-O data catalogue (`__const`, `__data`, `__cstring`,
-   `__bss`, `__common`, `__mod_init_func`), relocation-aware data matching,
-   and linking, reported to ByteMatch like Android's (docs/DATA.md).
