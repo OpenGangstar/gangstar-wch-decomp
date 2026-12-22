@@ -113,7 +113,7 @@ def binary(version: Version) -> Path:
 CATALOGUE_HEADER = ["address", "size", "origin", "area", "source_file", "status",
                     "counterpart", "paired_by", "attributed_by", "symbol", "demangled"]
 PAIRINGS = {"compile", "symbol", "string", "order", "call", "vtable", "-"}
-ATTRIBUTIONS = {"pair", "neighbours", "symbol", "-"}
+ATTRIBUTIONS = {"pair", "neighbours", "symbol", "compile", "-"}
 
 
 def check_catalogue(rows: list[dict], header: list[str],

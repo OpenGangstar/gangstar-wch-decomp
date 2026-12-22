@@ -597,7 +597,9 @@ def literal_pairs(obj, index: int, where: int, image: MachOFile) -> list[tuple[i
             continue
         ours = struct.unpack_from("<I", obj.image.read(reloc.address, 4))[0]
         theirs = image.word(where + reloc.address - start)
-        pairs.append(((ours + base) & MASK, (theirs + where + base - start) & MASK))
+        # ARM reads pc as the instruction's address + 8: the literal holds
+        # target - (anchor + 8), where the PAIR names the anchor.
+        pairs.append(((ours + base + 8) & MASK, (theirs + where + base - start + 8) & MASK))
     return pairs
 
 
@@ -670,6 +672,65 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
         matcher.verify(piece)
         stats["pieces verified" if piece.verified else "pieces rejected"] += 1
     return stats
+
+
+#: Unverified references check_function reports that data verification
+#: cannot settle: unlocated callees, local pointer slots, absolute words.
+UNSETTLED = ("calls unlocated ", "pointer to ", "base outside", "absolute reference")
+POINTER_SECTIONS = ("__nl_symbol_ptr", "__la_symbol_ptr", "__pointers")
+
+
+def confirmed_references(version: versions.Version, work: Path) -> dict[str, int]:
+    """Functions whose only unverified references are to data verified in place.
+
+    A REFS function equals retail apart from references. When every one of
+    them reaches a compiled atom that this tool placed at the matching retail
+    address and verified byte for byte (pointers included; zerofill by
+    placement and size), the references are settled as a link would settle
+    them, and the function is exact. Returns symbol -> address.
+    """
+    from .ipad_check import ObjectFile, check_function, retail
+
+    _, _, matcher = collect(version, work)
+    target = retail()
+    pieces: dict[str, list[Piece]] = defaultdict(list)
+    for piece in matcher.pieces.values():
+        if piece.verified:
+            pieces[piece.source].append(piece)
+    objects: dict[str, object] = {}
+    result: dict[str, int] = {}
+    for row in read_tsv(version.config / "reuse.tsv"):
+        if row["reuse"] not in ("refs", "shared") or row["source"] == "-" or row["address"] == "-":
+            continue
+        source, address = row["source"], int(row["address"], 16)
+        if source not in objects:
+            path = work / (Path(source).stem + ".o")
+            objects[source] = ObjectFile(path, path.with_suffix(".ual.s"))
+        obj = objects[source]
+        index = next((i for i, (_, n) in enumerate(obj.functions) if n == row["symbol"]), None)
+        if index is None:
+            continue
+        check = check_function(obj, index, target, address)
+        if check.verdict != "REFS" or any(item.split(": ", 1)[-1].startswith(UNSETTLED)
+                                          for item in check.unchecked):
+            continue
+        settled = True
+        for compiled, retail_target in literal_pairs(obj, index, address, matcher.image):
+            section = obj.image.section_for_address(compiled)
+            if section is None:
+                settled = False
+                break
+            if full_name(section) in CODE_SECTIONS or section.name in POINTER_SECTIONS \
+                    or section.name == "__cstring":
+                continue        # check_function verified these itself
+            if not any(p.compiled <= compiled < p.compiled + p.size
+                       and p.address + compiled - p.compiled == retail_target
+                       for p in pieces[Path(source).name]):
+                settled = False
+                break
+        if settled:
+            result[row["symbol"]] = address
+    return result
 
 
 def _range(section) -> tuple[int, int]:
