@@ -19,6 +19,12 @@ public:
     void exitSniping(bool restoreCamera);
     void enterCar(bool changeCamera);
     void exitCar(bool restoreCamera);
+#if defined(__APPLE__)
+    // iPad 1.0.0 only (0x4ccfc, called by PlayerTest::initDriving): sets the
+    // on-foot handler's +0xc flag and, when clearing it, the player's four
+    // movement keys.
+    void unknown4ccfc(bool enabled);
+#endif
     bool isLocked() const;
     void setCameraProxy(GS3DStuff* proxy);
     void update();

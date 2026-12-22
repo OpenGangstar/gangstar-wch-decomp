@@ -29,6 +29,10 @@ public:
     virtual long getTouchIDInRegion(const irr::core::rect<float>& region) const;
     virtual Point2D<short>* getTouchPoint(long id);
     virtual Point2D<short>* getFirstTouchPoint(long id);
+#if defined(__APPLE__)
+    // iPad 1.0.0 only (0x27d04, vtable slot 0x48): the slot's previous point.
+    virtual Point2D<short>* getPreviousTouchPoint(long id);
+#endif
     virtual int getNumPoints(long id) const;
     virtual Point2D<short> getTouchDisplacement(long id) const;
     virtual int getSwipeDirection(long id) const;

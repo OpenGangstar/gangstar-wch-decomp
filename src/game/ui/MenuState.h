@@ -103,4 +103,9 @@ private:
     int depth;
 };
 
+#if defined(__APPLE__)
+// iPad: set while Menus::Infos::GotFocus runs InGameMenu::GotFocus (MenuWidget.cpp defines it).
+extern bool g_infosGotFocus;
+#endif
+
 #endif

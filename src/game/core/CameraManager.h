@@ -27,6 +27,11 @@ public:
     AnimatableType() : interpolationMode(0), interpolate(true) {}
     void Update(float elapsed) __attribute__((weak));
 #endif
+#if defined(__APPLE__)
+    // iPad 1.0.0: the interpolation mode is a parameter and the body is out
+    // of line in CameraManager.cpp (0x64720).
+    void begin(const T& from, const T& to, int mode, float time);
+#else
     void begin(const T& from, T to, float time)
     {
         start = from;
@@ -37,6 +42,7 @@ public:
         duration = time;
         interpolate = true;
     }
+#endif
 
     T start;
     T end;
@@ -49,6 +55,8 @@ public:
 
 #if defined(__APPLE__)
 template<> AnimatableType<irr::core::vector3d<float> >::AnimatableType();
+template<> void AnimatableType<irr::core::vector3d<float> >::begin(
+    const irr::core::vector3d<float>& from, const irr::core::vector3d<float>& to, int mode, float time);
 #endif
 
 class CameraManager : public ITouchable {

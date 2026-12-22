@@ -111,6 +111,21 @@ public:
     bool isFacingTarget();
     bool orientTowards(irr::core::vector3d<float> direction);
     void debug(irr::video::IVideoDriver* driver);
+#if defined(__APPLE__)
+    // iPad 1.0.0: an inline that -Os keeps out of line (weak copy at
+    // 0x38a00, called by NPC::_arrest and Respawn). Android writes the same
+    // stores at each use.
+    void setArrested(bool arrested)
+    {
+        if (unknown417) {
+            unknown424 = false;
+            return;
+        }
+        if (arrested)
+            _SetTarget(0, true);
+        unknown424 = arrested;
+    }
+#endif
     using Character::facing;
     using Character::shadowNode;
     using Character::collisionBody;

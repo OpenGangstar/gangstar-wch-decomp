@@ -217,6 +217,10 @@ class ServiceWeaponShop : public Services {
 public:
     explicit ServiceWeaponShop(const char* name);
     void Refresh();
+#if defined(__APPLE__)
+    int GetEntryIndex(int item);
+    int UpdateAvailability();
+#endif
     virtual inline ~ServiceWeaponShop() __attribute__((used));
     virtual void GotFocus();
     virtual void LostFocus();
@@ -300,9 +304,14 @@ public:
 Menus::InGameMenu::InGameMenu(const char* name)
     : MenuState(name)
 {
+#if defined(__APPLE__)
+    // Aggregate initialiser: retail copies the pair from a constant.
+    int ids[2] = {27, 1};
+#else
     int ids[2];
     ids[0] = 27;
     ids[1] = 1;
+#endif
     widgetIds.append(ids, 2);
 }
 
@@ -954,7 +963,13 @@ inline void configureFourButtonMenu(MenuManager* manager)
 
 void Menus::Infos::GotFocus()
 {
+#if defined(__APPLE__)
+    g_infosGotFocus = true;
     InGameMenu::GotFocus();
+    g_infosGotFocus = false;
+#else
+    InGameMenu::GotFocus();
+#endif
     MenuManager* manager = MenuManager::getInstance();
     static_cast<MenuState*>(manager->getState(mapName))->GetDepth();
     configureFourButtonMenu<PLATFORM_TEXT_ID(0x105e, 0x105d), PLATFORM_TEXT_ID(0x105f, 0x105e), PLATFORM_TEXT_ID(0x1060, 0x105f), PLATFORM_TEXT_ID(0x100e, 0x100f), PLATFORM_TEXT_ID(0x1037, 0x1035), true>(manager);
@@ -1087,7 +1102,19 @@ void Menus::ServiceCarRental::GotFocus()
 void Menus::ServiceWeaponShop::GotFocus()
 {
     Services::GotFocus();
+#if defined(__APPLE__)
+    // The iPad pages only the unlocked entries.
+    MenuManager* manager = MenuManager::getInstance();
+    static_cast<MenuWidget*>(getWidgetByIndex(manager, 3))->SetListener(this);
+    _ZN7Widgets6IGMenu15SetActiveButtonENS0_7eButtonEb(getWidgetByIndex(manager, 1), 1, true);
+    MenuWidget* arrows = static_cast<MenuWidget*>(getWidgetByIndex(manager, 18));
+    arrows->SetListener(this);
+    const int count = UpdateAvailability();
+    const int page = selectedWeapon < 0 ? 0 : selectedWeapon / SHOP_PAGE_ITEMS;
+    _ZN7Widgets6Arrows12SetPageCountEiib(arrows, (count + SHOP_PAGE_ITEMS - 1) / SHOP_PAGE_ITEMS, page, true);
+#else
     configureShopWidgets<1, MenuManager::s_WeaponShopDataCount>(this, selectedWeapon);
+#endif
 }
 
 void Menus::InGameCarRental::GotFocus()
@@ -1660,6 +1687,12 @@ void Menus::InfoAbout::OnFSCommand(const char* command, const char*)
 extern "C" void _ZN7Widgets9Objective16SetObjectiveTextEi(void*, int);
 extern "C" void* _ZN12StateMachine11switchStateI10GSMainMenuEEPT_v(StateMachine*) __attribute__((weak));
 
+#if defined(__APPLE__)
+// iPad-only Objective-C helpers (wrapper), unnamed: 0x210b8 and 0x210f4.
+extern "C" void unknown210b8();
+extern "C" void unknown210f4();
+#endif
+
 void Menus::Map::GotFocus()
 {
     InGameMenu::GotFocus();
@@ -1680,11 +1713,16 @@ void Menus::Map::GotFocus()
         _ZN7Widgets9Objective16SetObjectiveTextEi(objective,
             static_cast<const Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText());
     } else {
-        _ZN7Widgets9Objective16SetObjectiveTextEi(objective, 0x1055);
+        _ZN7Widgets9Objective16SetObjectiveTextEi(objective, PLATFORM_TEXT_ID(0x1055, 0x1053));
     }
     manager->initMap();
     _ZN7Widgets8BlackBox8SetStateENS0_6eStateE(getWidgetByIndex(manager, 27), 1);
+#if defined(__APPLE__)
+    _ZN7Widgets6IGMenu15SetActiveButtonENS0_7eButtonEb(menu, 10, false);
+    unknown210f4();
+#else
     _ZN7Widgets6IGMenu15SetActiveButtonENS0_7eButtonEb(menu, 5, false);
+#endif
 }
 
 void Menus::Map::Update()
@@ -1854,7 +1892,12 @@ bool Menus::InfoHelp::Notify(const MenuWidget* widget, int event)
     if (Infos::Notify(widget, event))
         return true;
     MenuManager* manager = MenuManager::getInstance();
+#if defined(__APPLE__)
+    // Member lookup: retail passes the looked-up arrows (r0) to GetCurrentPage.
+    const Widgets::Arrows* arrows = static_cast<const Widgets::Arrows*>(manager->getWidgetByIndex(18));
+#else
     const Widgets::Arrows* arrows = static_cast<const Widgets::Arrows*>(getWidgetByIndex(manager, 18));
+#endif
     if (widget != arrows || (event != 1 && event != 2))
         return false;
     const int page = arrows->GetCurrentPage();
@@ -1888,6 +1931,8 @@ bool Menus::InfoHelp::Notify(const MenuWidget* widget, int event)
 
 #include "../core/PointerVector.h"
 #include "../scripting/Script.h"
+// Android only: the iPad keeps the default first/last/limit store order.
+#if !defined(__APPLE__)
 namespace stlp_priv {
 template<>
 inline _Vector_base<Script*, std::allocator<Script*> >::_Vector_base()
@@ -1897,6 +1942,7 @@ inline _Vector_base<Script*, std::allocator<Script*> >::_Vector_base()
     last = 0;
 }
 }
+#endif
 void Menus::ServiceMissions::GotFocus()
 {
     Services::GotFocus();
@@ -1907,11 +1953,19 @@ void Menus::ServiceMissions::GotFocus()
     scripts->getAvailableMissionScripts(available);
     const Mission* mission = static_cast<const Mission*>(ScriptManager::getInstance()->getMission());
     Application::GetInstance();
+#if defined(__APPLE__)
+    int count = 0;
+    // Unsigned loop index: retail compares index against size (cmp index, size; blo).
+    for (unsigned index = 0; index < available.size(); ++index)
+        if (mission->mission(available[index]->getMissionId()))
+            ++count;
+#else
     int index = 0;
     int count = 0;
     for (; index < available.size(); ++index)
         if (mission->mission(available[index]->getMissionId()))
             ++count;
+#endif
     MenuWidget* arrows = static_cast<MenuWidget*>(getWidgetByIndex(manager, 18));
     arrows->SetListener(this);
     _ZN7Widgets6Arrows12SetPageCountEiib(arrows, count, 0, true);
@@ -1980,6 +2034,18 @@ bool Menus::Options::Notify(const MenuWidget* widget, int event)
         return true;
     MenuManager* manager = MenuManager::getInstance();
     const Widgets::IGMenu* menu = static_cast<const Widgets::IGMenu*>(manager->getWidgetByIndex(1));
+#if defined(__APPLE__)
+    // Retail tests widget and event with separate branches (no cmpeq).
+    if (widget != menu)
+        return false;
+    switch (event) {
+    case 2:
+        break;
+    default:
+        return false;
+    }
+    SoundManager::getInstance()->unknown316fc(222, false, 0, true);
+#else
     if (widget != menu || event != 2)
         return false;
     SoundManager* sound = SoundManager::getInstance();
@@ -1987,6 +2053,7 @@ bool Menus::Options::Notify(const MenuWidget* widget, int event)
     playbackOverride = true;
     sound->playEx(222, 0, false, 1.0f, 0, true, 1.0f, 0);
     playbackOverride = false;
+#endif
     switch (menu->GetLastPressedButton()) {
     case 0:
         _ZN11MenuManager8switchToEPKcb(manager, optionVolumesName, false);
@@ -2249,12 +2316,16 @@ bool Menus::Services::Notify(const MenuWidget* widget, int event)
     if (InGameMenu::Notify(widget, event))
         return true;
     MenuManager* manager = MenuManager::getInstance();
+#if defined(__APPLE__)
+    // Retail tests widget and event with separate branches (no cmpeq).
+    const Widgets::IGMenu* menu = static_cast<const Widgets::IGMenu*>(manager->getWidgetByIndex(1));
+    if (widget == menu) if (event == 2) {
+        SoundManager* sound = SoundManager::getInstance();
+        sound->unknown316fc(222, false, 0, true);
+#else
     const Widgets::IGMenu* menu = static_cast<const Widgets::IGMenu*>(manager->getWidgetByIndex(1));
     if (widget == menu && event == 2) {
         SoundManager* sound = SoundManager::getInstance();
-#if defined(__APPLE__)
-        sound->unknown316fc(222, false, 0, true);
-#else
         sound->unknown140 = true;
         sound->playEx(222, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
@@ -2317,6 +2388,48 @@ bool Menus::OptionVolumes::Notify(const MenuWidget* widget, int event)
 
 bool Menus::Infos::Notify(const MenuWidget* widget, int event)
 {
+#if defined(__APPLE__)
+    if (InGameMenu::Notify(widget, event))
+        return true;
+
+    MenuManager* manager = MenuManager::getInstance();
+    const Widgets::IGMenu* menu = static_cast<const Widgets::IGMenu*>(manager->getWidgetByIndex(1));
+    if (widget == menu) {
+        // iPad: event 3 runs the Android button-4 path; buttons are 0-3 only.
+        switch (event) {
+        case 2:
+            SoundManager::getInstance()->unknown316fc(222, false, 0, true);
+            switch (menu->GetLastPressedButton()) {
+            case 0:
+                _ZN11MenuManager8switchToEPKcb(manager, infoAchievementsName, false);
+                break;
+            case 1:
+                _ZN11MenuManager8switchToEPKcb(manager, infoStatisticsName, false);
+                break;
+            case 2:
+                _ZN11MenuManager8switchToEPKcb(manager, infoHelpName, false);
+                break;
+            case 3:
+                _ZN11MenuManager8switchToEPKcb(manager, infoAboutName, false);
+                break;
+            }
+            return true;
+        case 3:
+            _ZN11MenuManager10clearFocusEv(manager);
+            if (_ZN9GSLoading12isGameLoadedEv()) {
+                unknown104 = true;
+                Dialog* confirmation = static_cast<Dialog*>(manager->getState(confirmMenuName));
+                confirmation->SetMessage(static_cast<const Mission*>(ScriptManager::getInstance()->getMission())->getState() == 4
+                    ? PLATFORM_TEXT_ID(0x1021, 0x101f) : PLATFORM_TEXT_ID(0x1020, 0x101e));
+                manager->push(confirmMenuName, false);
+            } else {
+                launchTwitter();
+            }
+            break;
+        }
+    }
+    return false;
+#else
     if (InGameMenu::Notify(widget, event))
         return true;
 
@@ -2361,6 +2474,7 @@ bool Menus::Infos::Notify(const MenuWidget* widget, int event)
         break;
     }
     return true;
+#endif
 }
 
 namespace Widgets {
@@ -2452,6 +2566,32 @@ bool Menus::ServiceCarRental::Notify(const MenuWidget* widget, int event)
 
 bool Menus::ServiceWeaponShop::Notify(const MenuWidget* widget, int event)
 {
+#if defined(__APPLE__)
+    if (Services::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
+    Widgets::Shop* shop = static_cast<Widgets::Shop*>(manager->getWidgetByIndex(3));
+    if (widget == arrows) {
+        if (static_cast<unsigned int>(event) - 1u > 1u)
+            return false;
+        Refresh();
+        return true;
+    } else if (widget == shop) {
+        // One-case switch: retail keeps a separate event branch (no cmpeq).
+        switch (event) {
+        case 1: {
+            const int selected = shop->GetSelectedItem();
+            // The iPad shop page holds 8 items.
+            selectedWeapon = arrows->GetCurrentPage() * 8 + selected;
+            static_cast<Dialog*>(manager->getState(confirmMenuName))->SetMessage(PLATFORM_TEXT_ID(0x1024, 0x1022));
+            manager->push(confirmMenuName, false);
+            return true;
+        }
+        }
+    }
+    return false;
+#else
     if (Services::Notify(widget, event))
         return true;
     MenuManager* manager = MenuManager::getInstance();
@@ -2471,6 +2611,7 @@ bool Menus::ServiceWeaponShop::Notify(const MenuWidget* widget, int event)
         return true;
     }
     return false;
+#endif
 }
 
 struct WeaponShopEntry {
@@ -2479,8 +2620,64 @@ struct WeaponShopEntry {
     int textId;
     const char* frame;
     bool contextRestricted;
+#if defined(__APPLE__)
+    // The iPad's 24-byte entries add flags; +0x15 marks an entry unlocked for the shop.
+    bool unknown17;
+    bool unknown18;
+    bool unknown19;
+    bool unknown20;
+    bool available;
+#endif
 };
 extern "C" { extern WeaponShopEntry _ZN11MenuManager16s_WeaponShopDataE[]; }
+
+#if defined(__APPLE__)
+// iPad: the shop index of the item'th unlocked entry, or -1.
+int Menus::ServiceWeaponShop::GetEntryIndex(int item)
+{
+    int visible = 0;
+    for (int index = 0; index < MenuManager::s_WeaponShopDataCount; ++index) {
+        if (_ZN11MenuManager16s_WeaponShopDataE[index].available) {
+            if (visible == item)
+                return index;
+            ++visible;
+        }
+    }
+    return -1;
+}
+
+// iPad: unlocks the score-gated entries (types 198 and 199) and counts the unlocked ones.
+int Menus::ServiceWeaponShop::UpdateAvailability()
+{
+    PlayerTest* player = PlayerTest::GetPlayer();
+    int available = 0;
+    const int count = MenuManager::s_WeaponShopDataCount;
+    for (int index = 0; index < count; ++index) {
+        WeaponShopEntry& entry = _ZN11MenuManager16s_WeaponShopDataE[index];
+        const int type = entry.code & 0xffff;
+        const int value = entry.code >> 16;
+        int required = type == 199 && value == 1 ? 30000 : 0;
+        if (type == 199 && value == 5)
+            required = 40000;
+        if (type == 199 && value == 3)
+            required = 50000;
+        if (value == 1 && type == 198)
+            required = 60000;
+        if (value == 5 && type == 198)
+            required = 70000;
+        if (value == 3 && type == 198)
+            required = 80000;
+        const int score = AchievementManager::s_achievementManager->getStatFromID(8)->getValue();
+        if (player->isRichAsCroesus() || required <= score) {
+            ++available;
+            entry.available = true;
+        } else {
+            entry.available = false;
+        }
+    }
+    return available;
+}
+#endif
 
 void Menus::ServiceWeaponShop::Refresh()
 {
@@ -2575,7 +2772,12 @@ bool Menus::ServiceMissions::Notify(const MenuWidget* widget, int event)
     const Script* chosen = 0;
     const Structs::Mission* record = 0;
     int valid = 0;
+#if defined(__APPLE__)
+    // Unsigned loop index: retail compares index against size (cmp index, size; bhs).
+    for (unsigned i = 0; i < scripts.size() && valid <= arrows->GetCurrentPage(); ++i) {
+#else
     for (int i = 0; i < scripts.size() && valid <= arrows->GetCurrentPage(); ++i) {
+#endif
         record = mission->mission(scripts[i]->getMissionId());
         if (record) {
             chosen = scripts[i];
@@ -2593,7 +2795,7 @@ bool Menus::ServiceMissions::Notify(const MenuWidget* widget, int event)
     if (record)
         title->SetTextId(record->unknown16);
     else
-        title->SetTextId(0x104a);
+        title->SetTextId(PLATFORM_TEXT_ID(0x104a, 0x1048));
     title->UpdateLocalization();
     return true;
 }
@@ -2606,8 +2808,14 @@ bool Menus::ServiceCorruption::Notify(const MenuWidget* widget, int event)
     if (Services::Notify(widget, event))
         return true;
     MenuManager* manager = MenuManager::getInstance();
+#if defined(__APPLE__)
+    Widgets::Corruption* corruption = static_cast<Widgets::Corruption*>(manager->getWidgetByIndex(5));
+    // Retail tests widget and event with separate branches (no cmpeq).
+    if (widget == corruption) if (event == 1) {
+#else
     Widgets::Corruption* corruption = static_cast<Widgets::Corruption*>(getWidgetByIndex(manager, 5));
     if (widget == corruption && event == 1) {
+#endif
         int level = WantedLevelManager::getInstance()->unknown8;
         PlayerTest* player = PlayerTest::GetPlayer();
         if (level > 0 && (player->isRichAsCroesus() || player->cash >= 1500)) {
@@ -2626,6 +2834,45 @@ bool Menus::ServiceCorruption::Notify(const MenuWidget* widget, int event)
 
 bool Menus::Map::Notify(const MenuWidget* widget, int event)
 {
+#if defined(__APPLE__)
+    if (InGameMenu::Notify(widget, event))
+        return true;
+
+    MenuManager* manager = MenuManager::getInstance();
+    const Widgets::IGMenu* menu = static_cast<const Widgets::IGMenu*>(manager->getWidgetByIndex(1));
+    // Retail tests widget and event with separate branches (no cmpeq).
+    if (widget != menu)
+        return false;
+    switch (event) {
+    case 2:
+        break;
+    default:
+        return false;
+    }
+
+    // iPad: every button but 3 first calls the Objective-C helper.
+    if (menu->GetLastPressedButton() != 3)
+        unknown210b8();
+    switch (menu->GetLastPressedButton()) {
+    case 0:
+        manager->push(serviceMissionsName, false);
+        break;
+    case 1:
+        manager->push(optionVolumesName, false);
+        break;
+    case 2:
+        manager->push(infoAchievementsName, false);
+        break;
+    case 3:
+        unknown104 = true;
+        Dialog* confirmation = static_cast<Dialog*>(manager->getState(confirmMenuName));
+        confirmation->SetMessage(static_cast<const Mission*>(ScriptManager::getInstance()->getMission())->getState() == 4
+            ? PLATFORM_TEXT_ID(0x1021, 0x101f) : PLATFORM_TEXT_ID(0x1020, 0x101e));
+        manager->push(confirmMenuName, false);
+        break;
+    }
+    return true;
+#else
     if (InGameMenu::Notify(widget, event))
         return true;
 
@@ -2653,6 +2900,7 @@ bool Menus::Map::Notify(const MenuWidget* widget, int event)
         break;
     }
     return true;
+#endif
 }
 
 struct CarRentalVehicleOffer {
@@ -2788,8 +3036,86 @@ void Menus::ServiceCarRental::Update()
     }
 }
 
+#if defined(__APPLE__)
+class Weapon;
+// iPad-only out-of-line helpers, unnamed: a PlayerTest armor setter (0x609b8,
+// context -1 = current) and three Weapon flag setters (0x803a8, 0x803c8, 0x803e8).
+extern "C" void unknown609b8(PlayerTest* player, int amount, int context);
+extern "C" void unknown803a8(Weapon* weapon);
+extern "C" void unknown803c8(Weapon* weapon);
+extern "C" void unknown803e8(Weapon* weapon);
+#endif
+
 void Menus::ServiceWeaponShop::Update()
 {
+#if defined(__APPLE__)
+    MenuState::Update();
+    if (selectedWeapon >= 0) {
+        MenuManager* manager = MenuManager::getInstance();
+        Confirm* confirmation = static_cast<Confirm*>(manager->getState(confirmMenuName));
+        if (confirmation->Confirmed()) {
+            PlayerTest* player = PlayerTest::GetPlayer();
+            const WeaponShopEntry& entry = _ZN11MenuManager16s_WeaponShopDataE[GetEntryIndex(selectedWeapon)];
+            int price = static_cast<int>(entry.price * scale);
+            if (player->isRichAsCroesus() || price <= player->cash) {
+                int code = entry.code;
+                int value = code >> 16;
+                switch (code & 0xffff) {
+                case 75:
+                    // Switch: retail places the value-2 (health) block first.
+                    switch (value) {
+                    case 2:
+                        player->health = player->getMaxHealth();
+                        break;
+                    case 1:
+                        unknown609b8(player, 200, -1);
+                        break;
+                    }
+                    break;
+                case 165: {
+                    Application* application = Application::GetInstance();
+                    int weapon = application->GetWeaponManager()->unlockWeapon(value);
+                    unknown803e8(application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext));
+                    unknown803e8(application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext));
+                    application->GetHudManager()->switchWeapon(weapon);
+                    break;
+                }
+                case 199: {
+                    Application* application = Application::GetInstance();
+                    int weapon = application->GetWeaponManager()->unlockWeapon(value);
+                    unknown803a8(application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext));
+                    unknown803a8(application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext));
+                    application->GetHudManager()->switchWeapon(weapon);
+                    break;
+                }
+                case 198: {
+                    Application* application = Application::GetInstance();
+                    int weapon = application->GetWeaponManager()->unlockWeapon(value);
+                    unknown803c8(application->GetWeaponManager()->getWeaponInList(weapon, PlayerTest::AnyContext));
+                    unknown803c8(application->GetWeaponManager()->getWeaponInList(value, PlayerTest::AnyContext));
+                    application->GetHudManager()->switchWeapon(weapon);
+                    break;
+                }
+                }
+                player->subCash(price);
+                {
+                    const MenuWidgetTable& table = *reinterpret_cast<const MenuWidgetTable*>(manager);
+                    MenuWidget* widget;
+                    if (table.count <= 16)
+                        widget = 0;
+                    else
+                        widget = static_cast<MenuWidget*>(table.widgets[16]);
+                    widget->UpdateLocalization();
+                }
+                SoundManager::getInstance()->unknown316fc(143, false, 0, true);
+                Refresh();
+            }
+        } else {
+            SoundManager::getInstance()->unknown316fc(219, false, 0, true);
+        }
+        selectedWeapon = -1;
+    }
+#else
     MenuState::Update();
     if (selectedWeapon >= 0) {
         MenuManager* manager = MenuManager::getInstance();
@@ -2846,6 +3172,7 @@ void Menus::ServiceWeaponShop::Update()
         }
         selectedWeapon = -1;
     }
+#endif
 }
 
 extern "C" {

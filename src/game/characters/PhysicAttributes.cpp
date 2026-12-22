@@ -340,8 +340,10 @@ PhysicAttributes::~PhysicAttributes()
         }
         delete[] info;
     }
+#if !defined(__APPLE__)
     if (path.free_when_destroyed)
         ::operator delete(path.data);
+#endif
 }
 
 extern "C" {
@@ -592,10 +594,14 @@ void PhysicAttributes::Init(unsigned short region,unsigned short surface,const i
     info->vector36=origin+buffer->getPosition(indices[info->unknown8+2]);
     irr::core::vector3d<float> first=info->vector12-info->vector24;
     irr::core::vector3d<float> second=info->vector36-info->vector24;
+#if defined(__APPLE__)
+    info->vector48=second.crossProduct(first).normalize();
+#else
     info->vector48=irr::core::vector3d<float>(
         (-first.Y)*second.Z+first.Z*second.Y,
         second.X*(-first.Z)+first.X*second.Z,
         second.Y*(-first.X)+first.Y*second.X).normalize();
+#endif
     info->unknown64=position;
     UpdateEdgesCollisions(0);
 }
@@ -1151,7 +1157,11 @@ float PhysicAttributes::GetHeight(const irr::core::vector3d<float>& position, in
     if (info[slot].unknown64.Z == 999999.0f)
         info[slot].unknown64 = position;
     info[slot].unknown60 = false;
+#if defined(__APPLE__)
+    if (info[slot].unknown4 != 0) {
+#else
     if (__builtin_expect(info[slot].unknown4 != 0, 1)) {
+#endif
         s_currentUsed += 4;
         float height = _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(this, slot, position, true, detailed);
         if (height != 999999.0f) {

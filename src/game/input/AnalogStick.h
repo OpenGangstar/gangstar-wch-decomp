@@ -15,6 +15,13 @@ public:
     virtual void draw2d() const;
     virtual void processTouch(long id);
     virtual void processTouchRelease();
+#if defined(__APPLE__)
+    // iPad-only HudElement slots 17-19, overridden at 0x554d8, 0x55008 and
+    // 0x5505c: the stick also moves its rest position (ipadUnknown64/68).
+    virtual void unknown56554(float dx, float dy);
+    virtual void unknown56820();
+    virtual void unknown564c8();
+#endif
 
 private:
     unsigned char unknown56[4];

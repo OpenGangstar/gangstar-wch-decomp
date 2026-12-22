@@ -2,6 +2,9 @@
 #define WCH_WORLD_LEVEL_OBJECT_H
 
 #include "../core/SceneNode.h"
+#if defined(__APPLE__)
+#include "../core/ObservedString.h"
+#endif
 
 namespace irr { namespace core {
 template<class T> class vector3d;
@@ -122,7 +125,7 @@ protected:
     // iPad 1.0.0 layout (constructor 0x3c85c, Load 0x3c4dc, showHighlight
     // 0x3bb14): a 32-byte string object at 0x1c, constructed out of line and
     // given the scene name by Load, then the name and four byte fields.
-    unsigned int unknown28String[8];
+    irr::core::string<char, irr::core::irrAllocator<char> > unknown28String;
     char* unknown28;
     GameObjectList* objectList;
     unsigned char objectType;

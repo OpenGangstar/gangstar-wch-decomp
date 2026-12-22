@@ -4406,3 +4406,7 @@ Root independently accepted ONLY the nextCommand trial size annotation change in
 | GangstariPadUS | wave 4: menus: MenuManager, MenuState, MenuWidget, Shop, GS menus | see docs/IPAD.md | ipad4-B | COMPLETED | integrated; 1,506 matched after the wave | worktree _scratch/claude/ip4-B |
 | GangstariPadUS | wave 4: characters and AI: Character, PlayerTest, Weapon, WeaponManager, CopController | see docs/IPAD.md | ipad4-C | COMPLETED | integrated; 1,506 matched after the wave | worktree _scratch/claude/ip4-C |
 | GangstariPadUS | wave 4: world: Script, GameObjectManager, Mission, AnalogStick, SpawnPoint | see docs/IPAD.md | ipad4-D | COMPLETED | integrated; 1,506 matched after the wave | worktree _scratch/claude/ip4-D |
+| GangstariPadUS | wave 5: vehicles, physics, weak vector helpers | see docs/IPAD.md | ipad5-A | COMPLETED | integrated; 1,575 matched after the wave | worktree _scratch/claude/ip5-A |
+| GangstariPadUS | wave 5: menus, AchievementManager rules | see docs/IPAD.md | ipad5-B | COMPLETED | integrated; 1,575 matched after the wave | worktree _scratch/claude/ip5-B |
+| GangstariPadUS | wave 5: characters, StateMachine and touch containers, CameraManager | see docs/IPAD.md | ipad5-C | COMPLETED | integrated; 1,575 matched after the wave | worktree _scratch/claude/ip5-C |
+| GangstariPadUS | wave 5: scripting (executeCommand iPad copy), ObservedString, LevelObject | see docs/IPAD.md | ipad5-D | COMPLETED | integrated; 1,575 matched after the wave | worktree _scratch/claude/ip5-D |

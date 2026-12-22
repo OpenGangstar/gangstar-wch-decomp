@@ -248,6 +248,15 @@ void PlayerTest::addPhotoTarget(LevelObject* target)
     photoTargets.push_back(target);
 }
 
+#if defined(__APPLE__)
+// The iPad keeps irr::core::array<LevelObject*>::clear() out of line (weak, 0x38808).
+extern "C" void _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE5clearEv(irr::core::array<LevelObject*>*);
+extern "C" void _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev(irr::core::array<LevelObject*>*);
+void PlayerTest::clearPhotoTargets()
+{
+    _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE5clearEv(&photoTargets);
+}
+#else
 void PlayerTest::clearPhotoTargets()
 {
     ::operator delete(photoTargets.data);
@@ -256,6 +265,7 @@ void PlayerTest::clearPhotoTargets()
     photoTargets.data = 0;
     photoTargets.is_sorted = true;
 }
+#endif
 
 void PlayerTest::setClosestShop(Shop* shop)
 {
@@ -624,10 +634,19 @@ public:
     bool free_when_destroyed;
     bool is_sorted;
     unsigned int unknown16;
+#if defined(__APPLE__)
+    // iPad 1.0.0: Irrlicht's own bodies, which -Os keeps out of line (weak
+    // copies at 0x38888 and 0x38858).
+    __attribute__((noinline)) ~array() { if (free_when_destroyed) ::operator delete(data); }
+    __attribute__((noinline)) void clear() { ::operator delete(data); data = 0; used = 0; allocated = 0; is_sorted = true; }
+#else
     ~array() { if (free_when_destroyed) { is_sorted = true; allocated = 0; used = 0; data = 0; ::operator delete(data); } }
+#endif
     NPC*& operator[](unsigned int index) { return data[index]; }
     unsigned int size() const { return used; }
+#if !defined(__APPLE__)
     void clear() { ::operator delete(data); }
+#endif
     void push_back(NPC* const& value) __attribute__((weak));
 };
 } }
@@ -717,6 +736,11 @@ bool PlayerTest::shoot(float elapsed, bool pressed)
 }
 
 extern "C" long lrand48();
+#if defined(__APPLE__)
+// The iPad calls the C library's rand(); Android's rand() is lrand48().
+extern "C" int rand();
+#define lrand48 rand
+#endif
 extern "C" bool _ZN9Character21switchCombatAnimationEv(Character* character);
 namespace {
 // Reconstructed inline test of movement-flag bit 19; claims no retail symbol.
@@ -1084,15 +1108,26 @@ bool PlayerTest::orientTowards(irr::core::vector3d<float> direction)
     facing.x = front.X;
     facing.y = front.Y;
     facing.z = front.Z;
-    return dot < 0.01f && dot > -0.01f;
+#if defined(__APPLE__)
+#define PLAYER_ORIENT_TOLERANCE 0.03f
+#else
+#define PLAYER_ORIENT_TOLERANCE 0.01f
+#endif
+    return dot < PLAYER_ORIENT_TOLERANCE && dot > -PLAYER_ORIENT_TOLERANCE;
 }
 
 extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle*, bool, b2Body*);
 extern "C" int _ZN9Character20getSpecificAnimationEi(Character*, int);
 
 // Vehicle::leftDoor/rightDoor are private; read them through a layout view.
+// iPad 1.0.0: Vehicle and Character fields sit 24 bytes later.
+#if defined(__APPLE__)
+#define PLAYER_MOVE_TO_PAD 24
+#else
+#define PLAYER_MOVE_TO_PAD 0
+#endif
 struct PlayerMoveToVehicleView {
-    unsigned char pad0[316];
+    unsigned char pad0[316 + PLAYER_MOVE_TO_PAD];
     irr::scene::ISceneNode* leftDoor;
     irr::scene::ISceneNode* rightDoor;
 };
@@ -1100,13 +1135,29 @@ struct PlayerMoveToVehicleView {
 // Character::destination/adjustedDestination are private; read them through a
 // PlayerTest layout view (Character subobject at +4).
 struct PlayerMoveToDestinationView {
-    unsigned char pad0[96];
+    unsigned char pad0[96 + PLAYER_MOVE_TO_PAD];
     irr::core::vector3d<float> destination;
     irr::core::vector3d<float> adjustedDestination;
 };
 
 extern "C" bool _ZN10PlayerTest6moveToERK7Vehicle(PlayerTest* self, const Vehicle& car)
 {
+#if defined(__APPLE__)
+    irr::core::vector3d<float> position = self->GetPosition();
+    position.Z = 0.0f;
+    irr::scene::ISceneNode* left = reinterpret_cast<const PlayerMoveToVehicleView*>(&car)->leftDoor;
+    irr::scene::ISceneNode* right = reinterpret_cast<const PlayerMoveToVehicleView*>(&car)->rightDoor;
+    float leftDistance;
+    float rightDistance;
+    {
+        irr::core::vector3d<float> leftPosition = left->getAbsolutePosition();
+        irr::core::vector3d<float> rightPosition = right->getAbsolutePosition();
+        leftPosition.Z = 0.0f;
+        rightPosition.Z = 0.0f;
+        leftDistance = position.getDistanceFrom(leftPosition);
+        rightDistance = position.getDistanceFrom(rightPosition);
+    }
+#else
     const irr::core::vector3d<float> position = self->GetPosition();
     const float y = position.Y;
     const float x = position.X;
@@ -1120,6 +1171,7 @@ extern "C" bool _ZN10PlayerTest6moveToERK7Vehicle(PlayerTest* self, const Vehicl
         leftDistance = irr::core::vector3d<float>(x - leftPosition.X, y - leftPosition.Y, 0.0f).getLength();
         rightDistance = irr::core::vector3d<float>(x - rightPosition.X, y - rightPosition.Y, 0.0f).getLength();
     }
+#endif
     const bool rightClear = _ZNK7Vehicle11isDoorClearEbP6b2Body(&car, false, self->collisionBody);
     const bool leftClear = _ZNK7Vehicle11isDoorClearEbP6b2Body(&car, true, self->collisionBody);
     float distance;
@@ -1141,9 +1193,13 @@ extern "C" bool _ZN10PlayerTest6moveToERK7Vehicle(PlayerTest* self, const Vehicl
     }
     self->setAnim(_ZN9Character20getSpecificAnimationEi(&static_cast<Character&>(*self), 188), true, true, false, 1.0f);
     reinterpret_cast<PlayerMoveToDestinationView*>(self)->destination = reinterpret_cast<irr::scene::ISceneNode*>(self->unknown324)->getAbsolutePosition();
+#if defined(__APPLE__)
+    self->orientTowards(self->GetPosition() - reinterpret_cast<const PlayerMoveToDestinationView*>(self)->adjustedDestination);
+#else
     const irr::core::vector3d<float> current = self->GetPosition();
     const irr::core::vector3d<float> target = reinterpret_cast<const PlayerMoveToDestinationView*>(self)->adjustedDestination;
     self->orientTowards(current - target);
+#endif
     const irr::core::vector3d<float> front = self->GetFront();
     self->facing.x = front.X;
     self->facing.y = front.Y;
@@ -1218,6 +1274,10 @@ void PlayerTest::Respawn()
     // Both arms do the same stores: the if/else join splits cse1 so the zero
     // gets its own register, and flow2 cross-jumping later removes the branch
     // without code, as retail's bytes require.
+#if defined(__APPLE__)
+    flags240=0;
+    setArrested(false);
+#else
     if (health > 0) {
         flags240=0;
         unknown424=false;
@@ -1225,6 +1285,7 @@ void PlayerTest::Respawn()
         flags240=0;
         unknown424=false;
     }
+#endif
     _SetTarget(0,false);
     WantedLevelManager* wanted=WantedLevelManager::getInstance();
     wanted->unknown8=0;
@@ -1238,17 +1299,25 @@ void PlayerTest::Respawn()
         unknown316=0;
         unknown372=0;
         ResetPlayerTest(false);
+#if defined(__APPLE__)
+        SoundManager::getInstance()->unknown316fc(PlayerTest::GetPlayer()->getAmbientSound(),true,0,true);
+#else
         SoundManager* sound=SoundManager::getInstance();
         int ambient=PlayerTest::GetPlayer()->getAmbientSound();
         sound->unknown140=true;
         sound->playEx(ambient,0,true,1.0f,0,true,1.0f,0);
         sound->unknown140=false;
+#endif
     }
     LevelObject* object=GameObjectManager::s_gom->getObjectList(2)->GetFirst();
     float nearestDistance=-1.0f;
     LevelObject* nearest=0;
     for (;object;object=object->next) {
+#if defined(__APPLE__)
+        if (object->GetMetatype()==127) {
+#else
         if (object->GetMetatype()==125) {
+#endif
             float distance=position->GetPosition().getDistanceFromSQ(object->GetPosition());
             if (!nearest || distance<nearestDistance) {
                 nearest=object;
@@ -1271,6 +1340,9 @@ void PlayerTest::Respawn()
 #include "../ui/Message.h"
 #include "../core/Geometry.h"
 extern "C" float acosf(float);
+#if defined(__APPLE__)
+extern "C" double acos(double);
+#endif
 namespace {
 template<class T> inline const T& photoClamp(const T& value,const T& low,const T& high)
 {
@@ -1278,6 +1350,14 @@ template<class T> inline const T& photoClamp(const T& value,const T& low,const T
 }
 }
 
+#if defined(__APPLE__)
+// Inlined, so its temporary is numbered after photo's own locals: that
+// orders the two stack vectors as the iPad does.
+static inline irr::core::vector3d<float> photoDirection(LevelObject* target)
+{
+    return target->GetPosition()-CameraManager::getInstance()->getPosition();
+}
+#endif
 bool PlayerTest::photo(Weapon* weapon)
 {
     Application* app=Application::GetInstance();
@@ -1286,6 +1366,26 @@ bool PlayerTest::photo(Weapon* weapon)
     irr::core::vector3d<float> point;
     weapon->photo();
     bool found=false;
+#if defined(__APPLE__)
+    for (int i=0;i<photoTargets.used;++i) {
+        if (photoTargets.data[i] && photoTargets.data[i]->isEnabled()) {
+        const irr::core::vector3d<float> direction=photoDirection(photoTargets.data[i]);
+        // The iPad takes the double acos and measures the unnormalised copy.
+        double angle=acos(photoClamp(forward.dotProduct(irr::core::vector3d<float>(direction).normalize()),-1.0f,1.0f));
+        if (angle < float(CameraManager::getInstance()->getFOV())*0.5f*0.01745329238474369049f*7.0f*0.125f) {
+            Character* character=reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(this));
+            if (character->canSeeLevelObject(photoTargets.data[i],point)) {
+                float scaledDistance=direction.getLength()*float(CameraManager::getInstance()->getFOV());
+                if (scaledDistance<30000.0f && scaledDistance>5000.0f) {
+                    static_cast<Message*>(app->GetHudManager()->message172)->setMessage(12381,3000,static_cast<MenuManager::eText>(9));
+                    photoTargets.data[i]->photographed();
+                    found=true;
+                }
+            }
+        }
+        }
+    }
+#else
     for (int i=0;i<photoTargets.used;++i) {
         if (!photoTargets.data[i] || !photoTargets.data[i]->isEnabled())
             continue;
@@ -1313,8 +1413,13 @@ bool PlayerTest::photo(Weapon* weapon)
             }
         }
     }
+#endif
     if (!found && photoTargets.used)
+#if defined(__APPLE__)
+        static_cast<Message*>(app->GetHudManager()->message172)->setMessage(12382,3000,static_cast<MenuManager::eText>(9));
+#else
         static_cast<Message*>(app->GetHudManager()->message172)->setMessage(12375,3000,static_cast<MenuManager::eText>(9));
+#endif
     return true;
 }
 
@@ -1403,14 +1508,20 @@ bool PlayerTest::attack(bool pressed)
     return punch();
 }
 
+#if !defined(__APPLE__)
 extern "C" long lrand48();
+#endif
 namespace {
 inline __attribute__((always_inline)) void playKilledReaction(int id)
 {
+#if defined(__APPLE__)
+    SoundManager::getInstance()->unknown316fc(id,false,0,true);
+#else
     SoundManager* sound=SoundManager::getInstance();
     sound->unknown140=true;
     sound->playEx(id,0,false,1.0f,0,true,1.0f,0);
     sound->unknown140=false;
+#endif
 }
 }
 void PlayerTest::onObjectKilled(LevelObject* object)
@@ -1465,7 +1576,12 @@ PlayerTest::~PlayerTest()
         }
     }
     s_player=0;
+#if defined(__APPLE__)
+    // The iPad keeps irr::core::array<LevelObject*>::~array() out of line (weak, 0x38838).
+    _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev(&photoTargets);
+#else
     if (__builtin_expect(photoTargets.free_when_destroyed, 1)) ::operator delete(photoTargets.data);
+#endif
 }
 
 
@@ -1476,6 +1592,10 @@ PlayerTest::~PlayerTest()
 extern "C" bool _ZN9Character15updateAnimationEf(Character*, float);
 
 extern "C" float atan2f(float, float);
+#if defined(__APPLE__)
+extern "C" double atan2(double, double);
+extern "C" int abs(int);
+#endif
 extern "C" float fabsf(float);
 extern "C" float cosf(float);
 extern "C" float sinf(float);
@@ -1512,12 +1632,24 @@ void PlayerTest::move(float direction, float magnitude)
         irr::core::vector3d<float> aim = (target->GetPosition() - character->GetPosition()).normalize();
         irr::core::vector3d<float> front = character->GetFront();
         irr::core::vector3d<float> right = character->GetRight();
+#if defined(__APPLE__)
+        // The iPad takes the double atan2 and subtracts in double.
+        const double frontAngle = atan2(front.Y, front.X);
+        const double aimAngle = atan2(aim.Y, aim.X);
+        sceneNode->setRotation(sceneNode->getRotation() * irr::core::quaternion(0.0f, 0.0f, frontAngle - aimAngle));
+#else
         float frontAngle = atan2f(front.Y, front.X);
         float aimAngle = atan2f(aim.Y, aim.X);
         sceneNode->setRotation(sceneNode->getRotation() * irr::core::quaternion(0.0f, 0.0f, frontAngle - aimAngle));
+#endif
         front = character->GetFront();
         right = character->GetRight();
+#if defined(__APPLE__)
+        // The iPad resolves abs() to the int overload.
+        const bool forward = abs(static_cast<int>(direction)) < 1.5707964f;
+#else
         const bool forward = fabsf(direction) < 1.5707964f;
+#endif
         if (magnitude <= walkLimit) {
             const unsigned int flags = flags240;
             // No-code frequency hint (canInterrupt is true, folded by DOM).
@@ -1828,11 +1960,16 @@ void PlayerTest::updateAnim(float elapsed)
     if (info->unknown0 == PhysicAttributes::MATERIAL_TYPE_CLIFF) {
         b2Vec2 push(info->vector48.X, info->vector48.Y);
         b2Body* body = collisionBody;
+#if defined(__APPLE__)
+        b2Vec2 velocity = body->linearVelocity;
+        body->linearVelocity = b2Vec2(velocity.x + 5.0f * push.x, velocity.y + 5.0f * push.y);
+#else
         const float velocityY = body->linearVelocity.y;
         const float velocityX = body->linearVelocity.x;
         b2Vec2 velocity(velocityX, velocityY);
         body->linearVelocity.y = velocity.y + push.y * 5.0f;
         body->linearVelocity.x = velocity.x + push.x * 5.0f;
+#endif
     }
 }
 
@@ -2026,6 +2163,40 @@ void PlayerTest::setAnim(int animation, bool loop, bool force, bool mirror, floa
     }
 }
 
+#if defined(__APPLE__)
+void PlayerTest::initDriving(bool value)
+{
+    CControlManager* controls = Application::GetInstance()->GetControlManager();
+    unknown377 = value;
+    if (ScriptManager::getInstance()->isInCinematic() && value)
+        return;
+
+    _SetTarget(0, true);
+    if (!unknown368) {
+        controls->unknown4ccfc(false);
+        unknown368 = unknown312;
+        if (ScriptManager::getInstance()->isInCinematic())
+            return;
+        CameraManager::getInstance()->goBehind(unknown368);
+        CameraManager::getInstance()->setTouchScreenInputs(false);
+        return;
+    }
+    {
+        controls->unknown4ccfc(true);
+        if (!ScriptManager::getInstance()->isInCinematic())
+            CameraManager::getInstance()->setTouchScreenInputs(true);
+
+        Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(this));
+        setAnim(character->getSpecificAnimation(165), true, false, false, 1.0f);
+        justStoleCar(static_cast<Vehicle*>(unknown312));
+
+        unknown368 = 0;
+        const unsigned int flags = flags240;
+        unknown312 = 0;
+        flags240 = flags & ~moveToTargetFlag;
+    }
+}
+#else
 void PlayerTest::initDriving(bool value)
 {
     unknown377 = value;
@@ -2055,6 +2226,7 @@ void PlayerTest::initDriving(bool value)
         flags240 = flags & ~moveToTargetFlag;
     }
 }
+#endif
 
 #include "../world/Map.h"
 #include "../core/Material.h"
@@ -2151,6 +2323,9 @@ void PlayerTest::switchContext(eContext next,bool save)
         SaveGame game;
         game.SampleAndSave(SaveGame::GetDefaultFilename());
     }
+#if defined(__APPLE__)
+    GS3DStuff::getSkyBox()->notifyMaterialChanged();
+#endif
 }
 
 #include "../vehicles/VehicleBodyShapes.h"
@@ -2165,6 +2340,9 @@ PlayerTest::PlayerTest(b2World* world)
     closestShop = 0;
     unknown324 = 0;
     attackState = 0;
+#if defined(__APPLE__)
+    unknown336 = 0.0f;
+#endif
     unknown340 = 0.0f;
     unknown344 = 0.0f;
     unknown348 = 0.0f;
@@ -2223,15 +2401,20 @@ PlayerTest::PlayerTest(b2World* world)
     physicAttributes = new PhysicAttributes(1, 0);
     _SetTarget(0, false);
     b2BodyDef bodyDef;
+#if !defined(__APPLE__)
     bodyDef.linearDamping = 0.0f;
     bodyDef.angularDamping = 0.0f;
     bodyDef.isBullet = false;
+#endif
     bodyDef.position.SetZero();
     bodyDef.allowSleep = true;
     collisionBody = world->CreateBody(&bodyDef);
     b2CircleDef shape;
     shape.radius = 0.5f;
     shape.density = 1.0f;
+#if defined(__APPLE__)
+    shape.restitution = 0.0f;
+#endif
     shape.friction = 0.3f;
     shape.filter.categoryBits = 2;
     shape.filter.maskBits = 0xffff;

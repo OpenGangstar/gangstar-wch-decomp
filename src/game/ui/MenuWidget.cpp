@@ -42,6 +42,10 @@ void MenuWidget::SetListener(MenuState* state)
     listener = state;
 }
 
+#if defined(__APPLE__)
+bool g_infosGotFocus = false;
+#endif
+
 namespace {
 struct MenuRenderFXStorage {
 #if defined(__APPLE__)

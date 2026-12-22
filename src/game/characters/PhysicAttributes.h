@@ -24,6 +24,10 @@ class PhysicAttributes {
             is_sorted = true;
             unknown16 = 1;
         }
+#if defined(__APPLE__)
+        // iPad keeps the array destructor weak and out of line (0x71a84).
+        ~PathArray() __attribute__((noinline)) { if (free_when_destroyed) ::operator delete(data); }
+#endif
     };
 public:
     static void LoadArrays(char*);
