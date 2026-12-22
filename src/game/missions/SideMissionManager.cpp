@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#include "../core/Sections.h"
 #include "SideMissionTimerText.h"
 #include "AmbulanceSideMission.h"
 #include "DeliverySideMission.h"
@@ -82,7 +83,7 @@ extern "C" {
 static void _GLOBAL__I__ZN18SideMissionManager22s_ambulanceSideMissionE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN18SideMissionManager22s_ambulanceSideMissionE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN18SideMissionManager22s_ambulanceSideMissionE;
 static void _GLOBAL__I__ZN18SideMissionManager22s_ambulanceSideMissionE()
 {
     __static_initialization_and_destruction_0(1, 65535);

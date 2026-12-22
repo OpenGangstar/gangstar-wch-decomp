@@ -8,6 +8,7 @@
  * functions of LevelObject.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../core/LocalStartupText.h"
 #include "LevelObject.h"
 #include "../core/CameraManager.h"
@@ -518,7 +519,7 @@ extern "C" {
 static void _GLOBAL__I__ZN11LevelObject12s_highlightsE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN11LevelObject12s_highlightsE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN11LevelObject12s_highlightsE;
 static void _GLOBAL__I__ZN11LevelObject12s_highlightsE()
 {
     __static_initialization_and_destruction_0(1, 65535);

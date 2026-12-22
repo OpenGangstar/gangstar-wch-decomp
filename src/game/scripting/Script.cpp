@@ -8,6 +8,7 @@
  * functions of Script.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "Script.h"
 #include "../missions/WantedLevelManagerSingleton.h"
 #include "../missions/Mission.h"
@@ -184,7 +185,7 @@ extern "C" {
 static void _GLOBAL__I__ZN6Script16s_driveBadPointsE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN6Script16s_driveBadPointsE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN6Script16s_driveBadPointsE;
 static void _GLOBAL__I__ZN6Script16s_driveBadPointsE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -1078,16 +1079,16 @@ extern "C" long lrand48();
 extern "C" void _ZN12EvNPCDespawnD1Ev(void*) __attribute__((weak));
 class GSBlockingTutorial;
 template<> GSBlockingTutorial* StateMachine::pushState<GSBlockingTutorial>() __attribute__((weak));
-static const char scriptCountdownFormat[] __attribute__((section(".rodata.script_execute_literal1"))) = "%d";
-static const char scriptTutorial[] __attribute__((section(".rodata.script_execute_literal2"))) = "Tutorial";
-static const char scriptCreditDance[] __attribute__((section(".rodata.script_execute_literal3"))) = "credit_dance";
-static const char scriptLiteral3[] __attribute__((section(".rodata.script_execute_literal4"))) = "Health penalty: %.02f)\n";
-static const char scriptLiteral4[] __attribute__((section(".rodata.script_execute_literal5"))) = "Run-over pedestrian penalty: %.02f)\n";
-static const char scriptLiteral5[] __attribute__((section(".rodata.script_execute_literal6"))) = "Wanted level penalty (gain): %.02f\n";
-static const char scriptLiteral6[] __attribute__((section(".rodata.script_execute_literal7"))) = "Jump penalty: %.02f\n";
-static const char scriptLiteral7[] __attribute__((section(".rodata.script_execute_literal8"))) = "Speed penalty: %.02f\n";
-static const char scriptLiteral8[] __attribute__((section(".rodata.script_execute_literal9"))) = "Wanted level penalty (OT): %.02f\n";
-static const char scriptLiteral9[] __attribute__((section(".rodata.script_execute_literal10"))) = "Drift penalty: %.02f\n";
+static const char scriptCountdownFormat[] WCH_SECTION(".rodata.script_execute_literal1") = "%d";
+static const char scriptTutorial[] WCH_SECTION(".rodata.script_execute_literal2") = "Tutorial";
+static const char scriptCreditDance[] WCH_SECTION(".rodata.script_execute_literal3") = "credit_dance";
+static const char scriptLiteral3[] WCH_SECTION(".rodata.script_execute_literal4") = "Health penalty: %.02f)\n";
+static const char scriptLiteral4[] WCH_SECTION(".rodata.script_execute_literal5") = "Run-over pedestrian penalty: %.02f)\n";
+static const char scriptLiteral5[] WCH_SECTION(".rodata.script_execute_literal6") = "Wanted level penalty (gain): %.02f\n";
+static const char scriptLiteral6[] WCH_SECTION(".rodata.script_execute_literal7") = "Jump penalty: %.02f\n";
+static const char scriptLiteral7[] WCH_SECTION(".rodata.script_execute_literal8") = "Speed penalty: %.02f\n";
+static const char scriptLiteral8[] WCH_SECTION(".rodata.script_execute_literal9") = "Wanted level penalty (OT): %.02f\n";
+static const char scriptLiteral9[] WCH_SECTION(".rodata.script_execute_literal10") = "Drift penalty: %.02f\n";
 
 
 // File-local layout views of fields the current headers keep private (offsets from those headers).

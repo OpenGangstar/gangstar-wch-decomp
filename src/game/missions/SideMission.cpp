@@ -1,3 +1,4 @@
+#include "../core/Sections.h"
 #include "AmbulanceSideMission.h"
 #include "DeliverySideMission.h"
 #include "../vehicles/TaxiSideMission.h"
@@ -88,7 +89,7 @@ extern "C" {
 static void _GLOBAL__I__ZN11SideMission13addCheckpointEiN3irr4core8vector3dIfEEfftRt() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN11SideMission13addCheckpointEiN3irr4core8vector3dIfEEfftRt;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN11SideMission13addCheckpointEiN3irr4core8vector3dIfEEfftRt;
 static void _GLOBAL__I__ZN11SideMission13addCheckpointEiN3irr4core8vector3dIfEEfftRt()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -262,7 +263,7 @@ void SideMission::disableCheckpoints(irr::core::array<Checkpoint*>& checkpoints)
     }
 }
 
-static const char sideMissionGoalFormat[] __attribute__((section(".rodata.side_mission_goal_format"))) = "%s %i/%i";
+static const char sideMissionGoalFormat[] WCH_SECTION(".rodata.side_mission_goal_format") = "%s %i/%i";
 
 void SideMission::update(int elapsed)
 {

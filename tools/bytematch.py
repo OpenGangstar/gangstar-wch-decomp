@@ -97,7 +97,8 @@ def section_items(data: list[dict]) -> list[dict]:
     return items
 
 
-def report(rows: list[dict], data_rows: list[dict] | None = None) -> dict:
+def report(rows: list[dict], data_rows: list[dict] | None = None,
+           data_verified: bool = True) -> dict:
     game = [r for r in rows if r["origin"] == "game"]
     if not game:
         raise ValueError("catalogue has no game functions")
@@ -120,8 +121,11 @@ def report(rows: list[dict], data_rows: list[dict] | None = None) -> dict:
     # elsewhere in the report.
     code_complete = {source for source, functions in sources.items()
                      if all(r["status"] == "matched" for r in functions)}
-    data_complete = {source for source in set(sources) | set(data_sources)
-                     if all(r["link"] == "linked" for r in data_sources.get(source, ()))}
+    # Without a data catalogue (data_verified False) no source's data is
+    # verified, so no unit can be complete.
+    data_complete = set() if not data_verified else {
+        source for source in set(sources) | set(data_sources)
+        if all(r["link"] == "linked" for r in data_sources.get(source, ()))}
     units = []
     for area, source in sorted(set(groups) | set(data_groups)):
         functions = groups.get((area, source), [])
@@ -243,9 +247,10 @@ def main() -> int:
         if not data:
             raise SystemExit(f"{args.data} is missing or empty")
     else:
-        # No data catalogue exists for other versions yet (docs/VERSIONS.md).
+        # No data catalogue exists for other versions yet (docs/VERSIONS.md):
+        # no unit can be complete until one does.
         data = []
-    result = report(functions, data)
+    result = report(functions, data, data_verified=version.primary)
     if not version.primary:
         add_unattributed(result, functions)
     validate(result)

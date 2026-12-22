@@ -8,6 +8,7 @@
  * functions of GS3DStuff.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "GS3DStuff.h"
 #include "../scripting/ScriptManager.h"
 #include "../meta/Race.h"
@@ -678,9 +679,9 @@ void GS3DStuff::AddRenderables(irr::scene::ISceneNode* node,
 }
 
 namespace {
-const char nodeTypeFormat[] __attribute__((section(".rodata.gs_node_type_format"))) = "Node->getType(): %c%c%c%c\n";
-const char leafTypeFormat[] __attribute__((section(".rodata.gs_leaf_type_format"))) = "LEAF: %c%c%c%c\n";
-const char indentation[] __attribute__((section(".rodata.gs_indent"))) = "  ";
+const char nodeTypeFormat[] WCH_SECTION(".rodata.gs_node_type_format") = "Node->getType(): %c%c%c%c\n";
+const char leafTypeFormat[] WCH_SECTION(".rodata.gs_leaf_type_format") = "LEAF: %c%c%c%c\n";
+const char indentation[] WCH_SECTION(".rodata.gs_indent") = "  ";
 
 }
 
@@ -1092,7 +1093,7 @@ bool GS3DStuff::getProperty(const void* properties, const char* name, char* outp
 }
 
 namespace GameFactoryProperties {
-const char billboard[] __attribute__((section(".rodata.game_factory_billboard"))) = "billboard";
+const char billboard[] WCH_SECTION(".rodata.game_factory_billboard") = "billboard";
 }
 
 
@@ -1162,8 +1163,8 @@ void GS3DStuff::resume(const StateMachine*)
     reinterpret_cast<ApplicationEventView*>(Application::GetInstance())->touchScreen->clear();
 }
 
-static const char eventFormat[] __attribute__((section(".rodata.gs_event_format"))) = "%i\n";
-static const char touchEventText[] __attribute__((section(".rodata.gs_touch_event"))) = "TOUCHSCREEN_PRESS";
+static const char eventFormat[] WCH_SECTION(".rodata.gs_event_format") = "%i\n";
+static const char touchEventText[] WCH_SECTION(".rodata.gs_touch_event") = "TOUCHSCREEN_PRESS";
 
 void GS3DStuff::onEvent(const IEvent* event, const EventManager*)
 {
@@ -1335,7 +1336,7 @@ extern "C" {
 static void _GLOBAL__I__ZN9GS3DStuff15s_bulletManagerE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN9GS3DStuff15s_bulletManagerE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN9GS3DStuff15s_bulletManagerE;
 static void _GLOBAL__I__ZN9GS3DStuff15s_bulletManagerE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -1362,8 +1363,8 @@ void GS3DStuff::SetCurrentOrientation(irr::video::E_ORTHO_ORIENTATION orientatio
     driver->setOrientation3D(static_cast<irr::video::E_ORTHO_ORIENTATION>(s_orientation));
 }
 
-static const char lodDistanceProperty[] __attribute__((section(".rodata.gs_lod_distance"))) = "lod";
-static const char lodMaximumProperty[] __attribute__((section(".rodata.gs_lod_maximum"))) = "lodmax";
+static const char lodDistanceProperty[] WCH_SECTION(".rodata.gs_lod_distance") = "lod";
+static const char lodMaximumProperty[] WCH_SECTION(".rodata.gs_lod_maximum") = "lodmax";
 
 LODSceneNode* GS3DStuff::parseSceneNodeForLOD(irr::scene::ISceneNode* node, LODSceneNode* lod)
 {
@@ -1705,7 +1706,7 @@ void GS3DStuff::loadPerformanceProfile(const char* name)
 }
 
 namespace {
-const char selectorPath[] __attribute__((section(".rodata.perf_selector"))) = "./PhonePerformanceSelector.array";
+const char selectorPath[] WCH_SECTION(".rodata.perf_selector") = "./PhonePerformanceSelector.array";
 }
 
 void GS3DStuff::setPerformanceType(const char* name)
@@ -1931,18 +1932,18 @@ static const int LoadingPercents[14] = {1,1,2,4,2,3,3,2,2,5,3,2,2,1};
 inline irr::core::quaternion::quaternion(irr::core::quaternion::uninitialized_t) {}
 
 namespace {
-static const char loadingProfile[] __attribute__((section(".rodata.gs_load_profile"))) = "./PhonePerformanceProfiles.gmap";
-static const char loadingSun[] __attribute__((section(".rodata.gs_load_sun"))) = "sun_dummy-node";
-static const char loadingHeightmap[] __attribute__((section(".rodata.gs_load_heightmap"))) = "./santa_monica_heightmap.bdae";
-static const char loadingNavigation[] __attribute__((section(".rodata.gs_load_navigation"))) = "./nav_mesh_arrays.bin";
-static const char loadingBackground[] __attribute__((section(".rodata.gs_load_background"))) = "./backgroundTex.tga";
-static const char loadingGlow[] __attribute__((section(".rodata.gs_load_glow"))) = "./add-glow.tga";
-static const char loadingMainMenu[] __attribute__((section(".rodata.gs_load_main_menu"))) = "MainMenu";
-static const char loadingMissions[] __attribute__((section(".rodata.gs_load_missions"))) = "./Missions.gmap";
-static const char loadingScripts[] __attribute__((section(".rodata.gs_load_scripts"))) = "./allscripts.gmap";
-static const char loadingHighlights[] __attribute__((section(".rodata.gs_load_highlights"))) = "./Highlights.array";
-static const char loadingBloodPuddle[] __attribute__((section(".rodata.gs_load_blood_puddle"))) = "./blood_puddle.bdae";
-static const char loadingBloodParticle[] __attribute__((section(".rodata.gs_load_blood_particle"))) = "./p_blood_00.bdae";
+static const char loadingProfile[] WCH_SECTION(".rodata.gs_load_profile") = "./PhonePerformanceProfiles.gmap";
+static const char loadingSun[] WCH_SECTION(".rodata.gs_load_sun") = "sun_dummy-node";
+static const char loadingHeightmap[] WCH_SECTION(".rodata.gs_load_heightmap") = "./santa_monica_heightmap.bdae";
+static const char loadingNavigation[] WCH_SECTION(".rodata.gs_load_navigation") = "./nav_mesh_arrays.bin";
+static const char loadingBackground[] WCH_SECTION(".rodata.gs_load_background") = "./backgroundTex.tga";
+static const char loadingGlow[] WCH_SECTION(".rodata.gs_load_glow") = "./add-glow.tga";
+static const char loadingMainMenu[] WCH_SECTION(".rodata.gs_load_main_menu") = "MainMenu";
+static const char loadingMissions[] WCH_SECTION(".rodata.gs_load_missions") = "./Missions.gmap";
+static const char loadingScripts[] WCH_SECTION(".rodata.gs_load_scripts") = "./allscripts.gmap";
+static const char loadingHighlights[] WCH_SECTION(".rodata.gs_load_highlights") = "./Highlights.array";
+static const char loadingBloodPuddle[] WCH_SECTION(".rodata.gs_load_blood_puddle") = "./blood_puddle.bdae";
+static const char loadingBloodParticle[] WCH_SECTION(".rodata.gs_load_blood_particle") = "./p_blood_00.bdae";
 struct LoadingApplicationFields { unsigned char prefix[88]; int targetFrameRate; };
 struct LoadingObjectFields { unsigned char prefix[16]; irr::scene::ISceneNode* sceneNode; };
 struct LoadingType15Fields { unsigned char prefix[88]; int value; };

@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#include "../core/Sections.h"
 #include "SlideControl.h"
 #include "../input/StickReleaseEvents.h"
 #include "../app/Application.h"
@@ -58,7 +59,7 @@ extern "C" {
 static void _GLOBAL__I__ZN12SlideControlC2EP7ASpriteiiNS_16SlideControlModeE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN12SlideControlC2EP7ASpriteiiNS_16SlideControlModeE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN12SlideControlC2EP7ASpriteiiNS_16SlideControlModeE;
 static void _GLOBAL__I__ZN12SlideControlC2EP7ASpriteiiNS_16SlideControlModeE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -222,7 +223,7 @@ void SlideControl::processTouchRelease()
 #include "../core/GameEventMethods.h"
 #include "../input/DirectionalStickEvents.h"
 #include "../core/NativeStdio.h"
-static const char invalidSlideTouch[] __attribute__((section(".rodata.slide_invalid_touch"))) =
+static const char invalidSlideTouch[] WCH_SECTION(".rodata.slide_invalid_touch") =
     "SlideControl::processTouch: received invalid touchID: %i\n";
 
 void SlideControl::processTouch(long touch)

@@ -8,6 +8,7 @@
  * functions of GSLoading.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "GSLoading.h"
 
 #include "../core/LocalStartupStorage.h"
@@ -67,7 +68,7 @@ extern "C" {
 static void _GLOBAL__I_m_background() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I_m_background;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I_m_background;
 static void _GLOBAL__I_m_background()
 {
     __static_initialization_and_destruction_0(1, 65535);

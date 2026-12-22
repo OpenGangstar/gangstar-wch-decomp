@@ -8,6 +8,7 @@
  * functions of wrapper.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "NativeStdio.h"
 #include "PathName.h"
 
@@ -72,7 +73,7 @@ extern "C" {
 static void _GLOBAL__I_mouseLButtHeld() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I_mouseLButtHeld;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I_mouseLButtHeld;
 static void _GLOBAL__I_mouseLButtHeld()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -88,7 +89,7 @@ void appResume()
 }
 
 extern "C" void nativeOpenBrowser(const char* url);
-static const char twitterUrl[] __attribute__((section(".rodata.wrapper_twitter_url"))) =
+static const char twitterUrl[] WCH_SECTION(".rodata.wrapper_twitter_url") =
     "http://ingameads.gameloft.com/redir/?from=GAN2&op=ANMP&game=GAN2&t=twitter";
 extern "C" void launchTwitter()
 {
@@ -221,7 +222,7 @@ char* _IRR_REAL_RES_PATH_;
 int _IRR_REAL_RES_SIZE_;
 extern int sWindowWidth, sWindowHeight;
 }
-static const char wrapperResourcePath[] __attribute__((section(".rodata.wrapper_resource_path"))) =
+static const char wrapperResourcePath[] WCH_SECTION(".rodata.wrapper_resource_path") =
     "/sdcard/gameloft/games/gangstar/";
 extern "C" void appInit(void)
 {

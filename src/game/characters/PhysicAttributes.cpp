@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"
 #include "PhysicAttributes.h"
@@ -393,7 +394,7 @@ extern "C" {
 static void _GLOBAL__I__ZN16PhysicAttributes11s_neighborsE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN16PhysicAttributes11s_neighborsE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN16PhysicAttributes11s_neighborsE;
 static void _GLOBAL__I__ZN16PhysicAttributes11s_neighborsE()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -586,7 +587,7 @@ void PhysicAttributes::Init(unsigned short region,unsigned short surface,const i
 #include "../core/NativeStdio.h"
 #include "../core/PathName.h"
 #include "../core/Debug_Log.h"
-void* operator new[](unsigned int);
+void* operator new[](__SIZE_TYPE__);
 static const char loadArraysMode[]="rb";
 static const char loadArraysError[]="ERROR-fopen=0: PhysicAttributes::LoadArrays-fullname='%s' \n";
 void PhysicAttributes::LoadArrays(char* filename)

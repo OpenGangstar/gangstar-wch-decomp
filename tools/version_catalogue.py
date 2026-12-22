@@ -18,6 +18,9 @@ its functions are found from the code itself:
 
 Pairs are made by evidence, never by guessing, and each row says how:
 
+``compile`` the Android function, compiled by the iPad compiler, builds this
+            function's bytes (config/versions/<key>/reuse.tsv); the row is
+            ``matched`` when it is EXACT;
 ``symbol``  the same mangled name is defined in both binaries;
 ``string``  the only function on each side that loads a given string literal,
             or the mutual best match of the literal sets two functions load;
@@ -485,6 +488,12 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
         by_name.setdefault(row["symbol"], address)
 
     pairing = Pairing(ours, theirs)
+    shared = compiled_pairs(version)
+    proposals = defaultdict(set)
+    for symbol, (address, _) in shared.items():
+        if address in ours and symbol in by_name:
+            proposals[address].add(by_name[symbol])
+    pairing.accept(proposals, "compile", check_size=False)
     pairing.by_symbol(names, by_name)
     ours_tables, theirs_tables = macho_vtables(image, ours), elf_vtables(elf, theirs)
     while True:
@@ -507,9 +516,11 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
             row = by_address[other]
             origin, area, source, symbol = row["origin"], row["area"], row["source_file"], row["symbol"]
             counterpart, how, attributed = f"0x{int(row['address'], 16):08x}", pairing.how[address], "pair"
+            match = shared.get(symbol)
+            status = "matched" if match and match == (address, "shared") else "pending"
         else:
             symbol = own_names.get(address) or f"func_{version.tag}_{address:08x}"
-            counterpart, how = "-", "-"
+            counterpart, how, status = "-", "-", "pending"
             if address in located:
                 origin, area, source = located[address]
                 attributed = "neighbours"
@@ -519,9 +530,24 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
                 origin = origin if attributed == "symbol" else "-"
                 area, source = "-", "-"
         stats[(origin, attributed)] += 1
-        table.append([f"0x{address:08x}", f"0x{function.size:x}", origin, area, source, "pending",
+        table.append([f"0x{address:08x}", f"0x{function.size:x}", origin, area, source, status,
                       counterpart, how, attributed, symbol, demangled.get(symbol, symbol)])
     return table, stats
+
+
+def compiled_pairs(version: versions.Version) -> dict[str, tuple[int, str]]:
+    """Android symbol -> (iPad address, reuse) for functions the iPad compiler placed.
+
+    ``reuse.tsv`` (tools/ipad_reuse.py) records which Android functions build
+    which iPad bytes. An EXACT build at a unique address is the strongest
+    pairing evidence there is, and the only one that marks a function matched.
+    """
+    path = version.config / "reuse.tsv"
+    result = {}
+    for row in read_tsv(path):
+        if row["reuse"] in ("shared", "refs") and row["address"] != "-":
+            result[row["symbol"]] = (int(row["address"], 16), row["reuse"])
+    return result
 
 
 def neighbour_files(ordered: list[int], forward: dict[int, int],

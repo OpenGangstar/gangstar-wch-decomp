@@ -9,6 +9,7 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"
 #include "../core/NativeStdio.h"
@@ -1296,7 +1297,7 @@ extern "C" {
 static void _GLOBAL__I__ZN10MenuWidgetC2EPKc() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN10MenuWidgetC2EPKc;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN10MenuWidgetC2EPKc;
 static void _GLOBAL__I__ZN10MenuWidgetC2EPKc()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -1328,7 +1329,7 @@ private:
 }
 
 namespace {
-const char shopWidgetName[] __attribute__((section(".rodata.widget_shop_name"))) = "widgetShop";
+const char shopWidgetName[] WCH_SECTION(".rodata.widget_shop_name") = "widgetShop";
 }
 
 Widgets::Shop::Shop()
@@ -1373,7 +1374,7 @@ void Widgets::Shop::OnEvent(RenderFX::Event& event)
 }
 
 namespace {
-const char shopItemIconFormat[] __attribute__((section(".rodata.shop_item_icon_format"))) = "widgetShop.btnItem%d.icon";
+const char shopItemIconFormat[] WCH_SECTION(".rodata.shop_item_icon_format") = "widgetShop.btnItem%d.icon";
 }
 
 void Widgets::Shop::SetItem(int index, int textId, int value, const char* frame, int flags)
@@ -1391,10 +1392,10 @@ void Widgets::Shop::SetItem(int index, int textId, int value, const char* frame,
 }
 
 namespace {
-const char shopButtonPath[] __attribute__((section(".rodata.shop_button_path"))) = "widgetShop.btnItem%d";
-const char shopNamePath[] __attribute__((section(".rodata.shop_name_path"))) = "widgetShop.btnItem%d.txtName";
-const char shopPricePath[] __attribute__((section(".rodata.shop_price_path"))) = "widgetShop.btnItem%d.txtPrice";
-const char shopAvailabilityPath[] __attribute__((section(".rodata.shop_availability_path"))) = "widgetShop.btnItem%d.txtAvailability";
+const char shopButtonPath[] WCH_SECTION(".rodata.shop_button_path") = "widgetShop.btnItem%d";
+const char shopNamePath[] WCH_SECTION(".rodata.shop_name_path") = "widgetShop.btnItem%d.txtName";
+const char shopPricePath[] WCH_SECTION(".rodata.shop_price_path") = "widgetShop.btnItem%d.txtPrice";
+const char shopAvailabilityPath[] WCH_SECTION(".rodata.shop_availability_path") = "widgetShop.btnItem%d.txtAvailability";
 }
 
 void Widgets::Shop::UpdateLocalization()

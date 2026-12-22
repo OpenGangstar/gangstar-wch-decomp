@@ -35,7 +35,7 @@
 #include "Achievements.h"
 #include "../core/NativeAllocator.h"
 
-void* operator new(unsigned int);
+void* operator new(__SIZE_TYPE__);
 extern "C" int puts(const char*);
 extern "C" void exit(int);
 namespace stlp_priv {

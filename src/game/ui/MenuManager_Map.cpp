@@ -8,6 +8,7 @@
  * functions of MenuManager_Map.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../hud/TargetMarkerSingleton.h"
 #include "../world/MapSingleton.h"
 #include "../missions/WantedLevelManagerSingleton.h"
@@ -67,7 +68,7 @@ extern "C" {
 static void _GLOBAL__I__ZN11MenuManager7initMapEv() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN11MenuManager7initMapEv;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN11MenuManager7initMapEv;
 static void _GLOBAL__I__ZN11MenuManager7initMapEv()
 {
     __static_initialization_and_destruction_0(1, 65535);

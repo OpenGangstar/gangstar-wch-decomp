@@ -11,6 +11,7 @@
 // Recovered translation-unit SDK and AI startup callbacks.
 // The button-name prefix is the retail string menufx.cpp defines.
 extern const char widgetButtonPrefix[] __attribute__((visibility("hidden")));
+#include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../missions/WantedLevelManagerSingleton.h"
 #include "../core/LocalStartupText.h"
@@ -1120,7 +1121,7 @@ void* _ZN12StateMachine11switchStateI9GSLoadingEEPT_v(void*) __attribute__((weak
 }
 
 namespace {
-const char confirmMenuName[] __attribute__((section(".rodata.main_menu_confirm"))) = "Confirm";
+const char confirmMenuName[] WCH_SECTION(".rodata.main_menu_confirm") = "Confirm";
 }
 void Menus::MainMenu::Update()
 {
@@ -1408,7 +1409,7 @@ extern "C" {
 static void _GLOBAL__I__ZN9MenuStateC2EPKc() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN9MenuStateC2EPKc;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN9MenuStateC2EPKc;
 static void _GLOBAL__I__ZN9MenuStateC2EPKc()
 {
     __static_initialization_and_destruction_0(1, 65535);
@@ -1504,9 +1505,9 @@ void Menus::Infos::Update()
 }
 
 namespace {
-const char updateStatisticsCommand[] __attribute__((section(".rodata.menu_update_statistics"))) = "UpdateStatistics";
-const char updateAchievementsCommand[] __attribute__((section(".rodata.menu_update_achievements"))) = "UpdateAchievements";
-const char updateAboutCommand[] __attribute__((section(".rodata.menu_update_about"))) = "UpdateAbout";
+const char updateStatisticsCommand[] WCH_SECTION(".rodata.menu_update_statistics") = "UpdateStatistics";
+const char updateAchievementsCommand[] WCH_SECTION(".rodata.menu_update_achievements") = "UpdateAchievements";
+const char updateAboutCommand[] WCH_SECTION(".rodata.menu_update_about") = "UpdateAbout";
 
 template<void (*Update)(void*, bool)>
 inline void updateInfoWidget(const char* command, const char* updateCommand, int index, bool& pending)

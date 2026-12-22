@@ -8,6 +8,7 @@
  * functions of CSoundDecoderADPCM.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "AdpcmState.h"
 #include "CSoundDecoderADPCM.h"
 #include "../core/NativeStdio.h"
@@ -15,7 +16,7 @@
 extern "C" short _ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState(int code, AdpcmState* state)
     __attribute__((weak));
 
-static const char readMode[] __attribute__((section(".rodata.adpcm_read_mode"))) = "rb";
+static const char readMode[] WCH_SECTION(".rodata.adpcm_read_mode") = "rb";
 
 inline int ISoundDecoder::GetNumSamplesPerDecode(int count) { return count; }
 inline int ISoundDecoder::GetSamplingRate() const { return -1; }

@@ -130,7 +130,7 @@ class CatalogueCheckTests(unittest.TestCase):
             "overlaps": [catalogue_row(0x1000), catalogue_row(0x1008, counterpart="0x1")],
             "also paired": [catalogue_row(0x1000), catalogue_row(0x1010)],
             "disagree": [catalogue_row(0x1000, paired_by="-")],
-            "no verification": [catalogue_row(0x1000, status="matched")],
+            "without an EXACT build": [catalogue_row(0x1000, status="matched")],
             "unattributed": [catalogue_row(0x1000, counterpart="-", paired_by="-",
                                            attributed_by="-")],
         }
@@ -144,7 +144,7 @@ class CatalogueCheckTests(unittest.TestCase):
             with self.subTest(version.key):
                 rows = read_tsv(version.functions)
                 self.assertEqual(versions.check_catalogue(rows, versions.read_header(
-                    version.functions)), [])
+                    version.functions), versions.verified_builds(version)), [])
 
 
 class RegistryTests(unittest.TestCase):
@@ -165,7 +165,7 @@ class VersionReportTests(unittest.TestCase):
         rows = [catalogue_row(0x1000), catalogue_row(0x1010, origin="-", area="-",
                                                      source_file="-", counterpart="-",
                                                      paired_by="-", attributed_by="-")]
-        result = report(rows, [])
+        result = report(rows, [], data_verified=False)
         add_unattributed(result, rows)
         validate(result)
         self.assertEqual(result["measures"]["total_functions"], 1)
@@ -177,7 +177,7 @@ class VersionReportTests(unittest.TestCase):
         for version in versions.OTHERS:
             with self.subTest(version.key):
                 rows = read_tsv(version.functions)
-                result = report(rows, [])
+                result = report(rows, [], data_verified=False)
                 add_unattributed(result, rows)
                 validate(result)
 
@@ -196,3 +196,38 @@ class IpadAssemblerTests(unittest.TestCase):
         self.assertEqual(out.splitlines(), ["\tldmfdgt\tsp!, {r4, r7, pc}", "\tstmiaeq\tr0, {r1, r2}",
                                             "\tldmfd\tsp!, {r4, pc}", "\tldrgt\tr0, [r1]",
                                             "\tldmgtfdx\tr0, {r1}"])
+
+
+class IpadAssemblerEncodingTests(unittest.TestCase):
+    """Every respelling encodes as the original (both assemblers needed)."""
+
+    def test_respelled_corpus_encodes_identically(self):
+        import os
+        import subprocess
+        import tempfile
+        from pathlib import Path
+
+        from tools.elf import ElfFile
+        from tools.ipad_asm import LLVM_MC, to_ual
+        from tools.project import ROOT
+
+        gnu_as = ROOT / "toolchain/android-ndk-r4b/build/prebuilt/windows/arm-eabi-4.2.1/bin/arm-eabi-as.exe"
+        if not (gnu_as.exists() and LLVM_MC.exists()):
+            self.skipTest("needs the NDK assembler and toolchain/ipad/llvm-mc.exe")
+        lines = (ROOT / "tests/data/ipad_pre_ual.s").read_text().splitlines()
+        with tempfile.TemporaryDirectory() as work:
+            work = Path(work)
+            (work / "a.s").write_text("\t.syntax divided\n\t.fpu vfp\n" + "\n".join(lines) + "\n")
+            (work / "b.s").write_text("\t.syntax unified\n" + to_ual("\n".join(lines) + "\n")[0])
+            env = dict(os.environ, PATH=str(ROOT / "toolchain/cygwin32/bin") + os.pathsep
+                       + os.environ["PATH"])
+            subprocess.run([str(gnu_as), "-march=armv7-a", "-mfpu=vfp", "-o", str(work / "a.o"),
+                            str(work / "a.s")], check=True, env=env)
+            subprocess.run([str(LLVM_MC), "-triple", "armv7-apple-ios", "-filetype=obj",
+                            str(work / "b.s"), "-o", str(work / "b.o")], check=True)
+            elf = ElfFile.load(str(work / "a.o"))
+            text = elf.section(".text")
+            expected = elf.data[text.sh_offset:text.sh_offset + text.sh_size]
+            obj = MachOFile.load(str(work / "b.o"))
+            section = obj.section("__TEXT", "__text")
+            self.assertEqual(obj.read(section.addr, section.size), expected)

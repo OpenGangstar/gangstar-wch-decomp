@@ -37,6 +37,7 @@ class Section:
     index: int
     reserved1: int = 0
     reserved2: int = 0
+    relocations: list[Relocation] = field(default_factory=list)
 
     @property
     def end(self) -> int:
@@ -48,6 +49,27 @@ class Section:
 
     def contains(self, address: int) -> bool:
         return self.addr <= address < self.end
+
+
+@dataclass
+class Relocation:
+    """One relocation entry of a section (object files only)."""
+
+    address: int        # offset in the section
+    type: int
+    pcrel: bool
+    length: int
+    extern: bool
+    symbolnum: int      # symbol index (extern) or section number (local)
+    scattered: bool = False
+    value: int = 0      # scattered: the address the entry refers to
+
+
+ARM_RELOC_VANILLA = 0
+ARM_RELOC_PAIR = 1
+ARM_RELOC_SECTDIFF = 2
+ARM_RELOC_LOCAL_SECTDIFF = 3
+ARM_RELOC_BR24 = 5
 
 
 @dataclass
@@ -126,9 +148,21 @@ class MachOFile:
             sectname = self.data[base:base + 16].rstrip(b"\0").decode("ascii")
             segname = self.data[base + 16:base + 32].rstrip(b"\0").decode("ascii")
             addr, size, fileoffset = struct.unpack_from("<3I", self.data, base + 32)
+            reloff, nreloc = struct.unpack_from("<2I", self.data, base + 48)
             reserved1, reserved2 = struct.unpack_from("<2I", self.data, base + 60)
-            self.sections.append(Section(segname, sectname, addr, size, fileoffset,
-                                         len(self.sections) + 1, reserved1, reserved2))
+            section = Section(segname, sectname, addr, size, fileoffset,
+                              len(self.sections) + 1, reserved1, reserved2)
+            for index in range(nreloc):
+                section.relocations.append(self._read_relocation(reloff + index * 8))
+            self.sections.append(section)
+
+    def _read_relocation(self, offset: int) -> Relocation:
+        word, info = struct.unpack_from("<2I", self.data, offset)
+        if word & 0x80000000:
+            return Relocation(word & 0xFFFFFF, (word >> 24) & 0xF, bool((word >> 30) & 1),
+                              (word >> 28) & 3, False, 0, True, info)
+        return Relocation(word, info >> 28, bool((info >> 24) & 1), (info >> 25) & 3,
+                          bool((info >> 27) & 1), info & 0xFFFFFF)
 
     def _read_symbols(self, symoff: int, nsyms: int, stroff: int, _strsize: int) -> None:
         for index in range(nsyms):
@@ -170,6 +204,20 @@ class MachOFile:
         offset = self.file_offset(address)
         end = self.data.find(b"\0", offset, offset + limit)
         return self.data[offset:end if end >= 0 else offset + limit]
+
+    def indirect_names(self, kinds: tuple[str, ...]) -> dict[int, str]:
+        """Address of each pointer or stub slot in the named sections -> its symbol."""
+        result = {}
+        for section in self.sections:
+            if section.name not in kinds:
+                continue
+            size = section.reserved2 or 4
+            for index in range(section.size // size):
+                symbol = self.indirect[section.reserved1 + index] if \
+                    section.reserved1 + index < len(self.indirect) else 0xFFFFFFFF
+                if symbol < len(self.symbols):
+                    result[section.addr + index * size] = self.symbols[symbol].name
+        return result
 
     def stubs(self) -> dict[int, str]:
         """Symbol stub address -> the imported name it calls."""

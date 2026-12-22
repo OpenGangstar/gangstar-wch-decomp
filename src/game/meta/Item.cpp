@@ -8,6 +8,7 @@
  * functions of Item.cpp here, in the order they appear in the library.
  */
 
+#include "../core/Sections.h"
 #include "../core/LocalStartupText.h"
 #include "Item.h"
 #include "Achievements.h"
@@ -107,10 +108,10 @@ void Item::WarmUp()
 }
 
 namespace ItemNodeNames {
-static const char collectibleGlow[] __attribute__((section(".rodata.item_collectible_glow"))) = "collectible_glow_dummy-node";
-static const char badgeGlow[] __attribute__((section(".rodata.item_badge_glow"))) = "badge_glow_dummy-node";
-static const char badgeScene[] __attribute__((section(".rodata.item_badge_scene"))) = "./badge_glow.bdae";
-static const char collectibleScene[] __attribute__((section(".rodata.item_collectible_scene"))) = "./collectible_glow.bdae";
+static const char collectibleGlow[] WCH_SECTION(".rodata.item_collectible_glow") = "collectible_glow_dummy-node";
+static const char badgeGlow[] WCH_SECTION(".rodata.item_badge_glow") = "badge_glow_dummy-node";
+static const char badgeScene[] WCH_SECTION(".rodata.item_badge_scene") = "./badge_glow.bdae";
+static const char collectibleScene[] WCH_SECTION(".rodata.item_collectible_scene") = "./collectible_glow.bdae";
 }
 struct ItemSceneParameters {
     irr::scene::ISceneNode* node;
@@ -528,7 +529,7 @@ extern "C" {
 static void _GLOBAL__I__ZN4Item16s_numHealthCrateE() __attribute__((used));
 // The unit's static constructor entry: the retail .init_array word
 // (docs/matches/static-constructors.md).
-static void (*wch_init_array_entry)() __attribute__((section(".init_array"), used)) = _GLOBAL__I__ZN4Item16s_numHealthCrateE;
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZN4Item16s_numHealthCrateE;
 static void _GLOBAL__I__ZN4Item16s_numHealthCrateE()
 {
     __static_initialization_and_destruction_0(1, 65535);
