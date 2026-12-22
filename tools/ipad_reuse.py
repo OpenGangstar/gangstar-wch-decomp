@@ -78,7 +78,7 @@ def sources() -> list[Path]:
     return sorted(ROOT / n for n in names if n.startswith("src/"))
 
 
-def investigate(work: Path) -> tuple[list[list[object]], Counter]:
+def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]], Counter]:
     rows: list[list[object]] = []
     stats: Counter = Counter()
     target = retail()
@@ -86,6 +86,8 @@ def investigate(work: Path) -> tuple[list[list[object]], Counter]:
                   if r["origin"] == "game"}
     seen: set[str] = set()
     for source in sources():
+        if only and source.relative_to(ROOT).as_posix() != only and source.name != only:
+            continue
         obj_path = compile_unit(source, work)
         relative = source.relative_to(ROOT).as_posix()
         if obj_path is None:
@@ -120,12 +122,19 @@ def main(argv: list[str] | None = None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--work", type=Path, default=ROOT / "build" / "ipad-reuse")
     parser.add_argument("--flags", help="experiment: replace the flags (the table is not written)")
+    parser.add_argument("--source", help="one source (path or file name): print each function's "
+                        "verdict; the table is not written")
     args = parser.parse_args(argv)
     if args.flags:
         FLAGS_OVERRIDE[:] = args.flags.split()
     if not CC1PLUS.exists():
         raise SystemExit("missing toolchain/ipad/cc1plus.exe: run tools/ipad_toolchain.sh")
-    rows, stats = investigate(args.work)
+    rows, stats = investigate(args.work, args.source)
+    if args.source:
+        for row in rows:
+            print(f"{row[3]:9} {row[4]:12} {row[2]:6} {row[0]}  {row[6] if row[6] != '-' else ''}")
+        print(dict(stats))
+        return 0
     if args.flags:
         print(f"experiment {args.flags}: {len(rows)} game functions compiled")
     else:
