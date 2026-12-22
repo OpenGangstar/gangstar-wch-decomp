@@ -31,8 +31,69 @@ void AnimatedButton::grayOut(bool gray)
         flags &= ~32u;
 }
 
-#if !defined(__APPLE__)
-// The iPad's setWeaponAnim(int, bool, bool) (0x55e6c) is not built yet.
+#if defined(__APPLE__)
+// Unnamed Weapon.cpp lookups (0x7f290, 0x7f2dc): the silver and gold skin
+// animation for a weapon animation id.
+extern "C" int unknown7f290(int animation);
+extern "C" int unknown7f2dc(int animation);
+
+namespace {
+// Read-only view of AnimObject's current animation id (+0x10).
+struct AnimObjectAnimationView {
+    void* vtable;
+    float x;
+    float y;
+    float z;
+    int animation;
+};
+}
+
+void AnimatedButton::setWeaponAnim(int weapon, bool silver, bool gold)
+{
+    // Case order matches the iPad's block order.
+    switch (weapon) {
+    case 0:
+        animationObject->SetAnim(15);
+        break;
+    case 1:
+        animationObject->SetAnim(16);
+        break;
+    case 2:
+        animationObject->SetAnim(23);
+        break;
+    case 5:
+        animationObject->SetAnim(17);
+        break;
+    case 3:
+        animationObject->SetAnim(18);
+        break;
+    case 7:
+        animationObject->SetAnim(19);
+        break;
+    case 8:
+        animationObject->SetAnim(20);
+        break;
+    case 4:
+        animationObject->SetAnim(21);
+        break;
+    case 6:
+        animationObject->SetAnim(22);
+        break;
+    case 10:
+        animationObject->SetAnim(24);
+        break;
+    case 9:
+        animationObject->SetAnim(63);
+        break;
+    }
+    if (silver)
+        animationObject->SetAnim(unknown7f290(
+            reinterpret_cast<AnimObjectAnimationView*>(animationObject)->animation));
+    if (gold)
+        animationObject->SetAnim(unknown7f2dc(
+            reinterpret_cast<AnimObjectAnimationView*>(animationObject)->animation));
+}
+#else
 void AnimatedButton::setWeaponAnim(int weapon)
 {
     switch (weapon) {

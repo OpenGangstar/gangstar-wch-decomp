@@ -588,10 +588,15 @@ CHudManager::CHudManager()
       steeringMode(ObservedSteering800000), throttleMode(ObservedThrottleC),
       resetElements(), defaultReceiver(0), locked(false)
 {
+#if defined(__APPLE__)
+    // iPad: one HUD sprite whatever the window width.
+    reviveSprite = new ASprite("./huds.bsprite");
+#else
     if (sWindowWidth > 800)
         reviveSprite = new ASprite(hudSpriteHigh);
     else
         reviveSprite = new ASprite(hudSpriteLow);
+#endif
     reviveSprite->MakeImage(0,0);
     reviveSprite->unknown33=false;
     analogStick=new AnalogStick(reviveSprite,0,1);

@@ -64,6 +64,10 @@ PREFIX = ROOT / "src" / "game" / "core" / "IPadPrefix.h"
 #: Units that define what the prefix declares inline: they build without its
 #: inline definitions (WCH_MEMORY_UNIT), as their own out-of-line copies.
 PREFIX_DEFINERS = {"Memory.cpp"}
+#: Extra flags for one unit. MenuState.cpp: retail calls strcpy and strcat
+#: where GCC would fold strcpy(p, "") and strcat(p, ".") inline
+#: (RenderFX::Event::GetCharacterPath, 0xcd420).
+UNIT_FLAGS = {"MenuState.cpp": ["-fno-builtin-strcpy", "-fno-builtin-strcat"]}
 #: Flags for an experiment (--flags); the committed table always uses FLAGS.
 FLAGS_OVERRIDE: list[str] = []
 #: Translation units that did not build, and why.
@@ -78,7 +82,7 @@ def compile_unit(source: Path, work: Path) -> Path | None:
     flags = FLAGS_OVERRIDE or FLAGS
     if source.name in DEFAULT_VISIBILITY:
         flags = [f for f in flags if f != "-fvisibility=hidden"]
-    flags = [*flags, "-include", str(PREFIX)]
+    flags = [*flags, *UNIT_FLAGS.get(source.name, ()), "-include", str(PREFIX)]
     if source.name in PREFIX_DEFINERS:
         flags.append("-DWCH_MEMORY_UNIT")
     run = subprocess.run([str(CC1PLUS), "-quiet", *flags, "-isystem", str(NDK_INCLUDE),
@@ -99,6 +103,59 @@ def sources() -> list[Path]:
     names = {json.loads(p.read_text(encoding="utf-8"))["source"]
              for p in repo_path("config", "matches").glob("*.json")}
     return sorted(ROOT / n for n in names if n.startswith("src/"))
+
+
+def paired_callees(units: list[tuple[str, ObjectFile]], candidates: dict[str, list],
+                   target, known: dict[str, int]) -> dict[str, int]:
+    """Callees placed through callers the catalogue already pairs.
+
+    ``solve`` places a function only by its own unique loose match, so a
+    caller whose shape many functions share (the menu destructors) never
+    places its callees. Here a caller counts when the catalogue names it
+    and its bytes check EXACT or REFS at that address; it reaches its
+    unknown callees at their retail addresses. A callee is placed when two
+    or more such callers agree on one function start that no other name
+    holds, and, where we compile the callee, its own bytes check EXACT or
+    REFS there too.
+    """
+    paired = {row["symbol"]: int(row["address"], 16)
+              for row in read_tsv(versions.get("ipad").functions)
+              if not row["symbol"].startswith("func_")}
+    held = set(known.values())
+    bodies: dict[str, tuple[ObjectFile, int]] = {}
+    votes: dict[str, dict[int, set[str]]] = {}
+    for _, obj in units:
+        for index, (_, name) in enumerate(obj.functions):
+            bodies.setdefault(name, (obj, index))
+            address = paired.get(name)
+            if address is None or name in known:
+                continue
+            for found, calls in candidates.get(name, ()):
+                # A callee the catalogue already names stays a candidate (it was
+                # named by this rule on an earlier run), but only where it is.
+                unknown = [(c, t) for c, t in calls
+                           if c not in known and paired.get(c, t) == t]
+                if found != address or not unknown:
+                    continue
+                if check_function(obj, index, target, address).verdict not in ("EXACT", "REFS"):
+                    continue
+                for callee, where in unknown:
+                    votes.setdefault(callee, {}).setdefault(where, set()).add(name)
+    located: dict[str, int] = {}
+    for callee, targets in sorted(votes.items()):
+        if len(targets) != 1:
+            continue
+        (where, callers), = targets.items()
+        if len(callers) < 2 or where not in target.sizes or where in held \
+                or paired.get(callee, where) != where:
+            continue
+        if callee in bodies:
+            obj, index = bodies[callee]
+            if check_function(obj, index, target, where).verdict not in ("EXACT", "REFS"):
+                continue
+        located[callee] = where
+    taken = list(located.values())
+    return {n: a for n, a in located.items() if taken.count(a) == 1}
 
 
 def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]], Counter]:
@@ -133,6 +190,7 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     imports = {n: a for n, a in target.stubs.items() if n not in defined}
     placed, callees = solve(candidates, trusted, imports, target.sizes)
     located = callee_names(placed, callees, candidates)
+    located.update(paired_callees(units, candidates, target, {**trusted, **placed, **located}))
     solved = {**placed, **located}
     target.place(solved)
     seen: set[str] = set()

@@ -107,6 +107,41 @@ def bl_target(address: int, word: int) -> int | None:
     return None
 
 
+def branch_starts(lo: int, hi: int, word, starts: dict[int, str]) -> set[int]:
+    """Starts reached only by a ``b`` from another function.
+
+    A function that nothing calls with ``BL`` or points to, whose code
+    follows a leaf without a prologue, hides inside its predecessor: a C2
+    structor that only its C1 tail-calls, for example. A ``b`` whose target
+    lies inside a different function, past that function's start and right
+    after a terminator, is a tail call to a function of its own. Repeats
+    until no new start appears, since each start can expose another.
+    """
+    found: set[int] = set()
+    known = sorted(starts)
+    while True:
+        new: set[int] = set()
+        for address in range(lo, hi, 4):
+            current = word(address)
+            if current >> 24 != 0xEA:
+                continue
+            imm = current & 0xFFFFFF
+            if imm & 0x800000:
+                imm -= 1 << 24
+            target = address + 8 + imm * 4
+            if not lo + 4 <= target < hi or target in starts or target in found:
+                continue
+            index = bisect.bisect_right(known, target) - 1
+            if index < 0 or known[index] <= address < (known[index + 1] if index + 1 < len(known) else hi):
+                continue                                   # same function
+            if is_terminator(word(target - 4)):
+                new.add(target)
+        if not new:
+            return found
+        found |= new
+        known = sorted(set(known) | new)
+
+
 def macho_functions(image: MachOFile) -> tuple[dict[int, Function], dict[int, str]]:
     text = image.section("__TEXT", "__text")
     lo, hi = text.addr, text.end
@@ -137,6 +172,7 @@ def macho_functions(image: MachOFile) -> tuple[dict[int, Function], dict[int, st
             if is_terminator(previous) or previous >> 28 != 0xE:
                 starts.setdefault(address, "")
 
+    starts.update(dict.fromkeys(branch_starts(lo, hi, word, starts), ""))
     ordered = sorted(starts)
     functions = {a: Function(a, (ordered[i + 1] if i + 1 < len(ordered) else hi) - a)
                  for i, a in enumerate(ordered)}

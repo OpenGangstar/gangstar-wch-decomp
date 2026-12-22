@@ -250,7 +250,12 @@ void PlayerTest::addPhotoTarget(LevelObject* target)
 
 #if defined(__APPLE__)
 // The iPad keeps irr::core::array<LevelObject*>::clear() out of line (weak, 0x38808).
-extern "C" void _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev(irr::core::array<LevelObject*>*);
+// The general array template has no destructor; this is Irrlicht's ~array() body under its mangled name (weak, 0x38838).
+extern "C" __attribute__((weak, noinline)) void _ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev(irr::core::array<LevelObject*>* self)
+{
+    if (self->free_when_destroyed)
+        ::operator delete(self->data);
+}
 void PlayerTest::clearPhotoTargets()
 {
     photoTargets.clear();
@@ -647,7 +652,42 @@ public:
     void clear() { ::operator delete(data); }
 #endif
     void push_back(NPC* const& value) __attribute__((weak));
+#if defined(__APPLE__)
+    void reallocate(unsigned int new_size) __attribute__((weak));
+#endif
 };
+#if defined(__APPLE__)
+// iPad 1.0.0: the same fork bodies as Array.h's generic ones (reallocate 0x386cc, push_back 0x38788).
+inline void array<NPC*, irrAllocator<NPC*> >::reallocate(unsigned int new_size)
+{
+    int granularity = (int)unknown16;
+    if (granularity > 1 && (int)new_size % granularity != 0)
+        new_size = ((int)new_size / granularity) * granularity + granularity;
+    if (allocated == new_size)
+        return;
+    NPC** old_data = data;
+    data = static_cast<NPC**>(::operator new(new_size * sizeof(NPC*), irr::DefaultMemHint));
+    allocated = new_size;
+    int end = used < new_size ? used : new_size;
+    for (int i = 0; i < end; ++i)
+        arrayConstruct(&data[i], old_data[i]);
+    if (used > allocated)
+        used = allocated;
+    ::operator delete(old_data);
+}
+
+inline void array<NPC*, irrAllocator<NPC*> >::push_back(NPC* const& element)
+{
+    if (used + 1 > allocated) {
+        NPC* e(element);
+        reallocate(used * 2 + 1);
+        arrayConstruct(&data[used++], e);
+    } else {
+        arrayConstruct(&data[used++], element);
+    }
+    is_sorted = false;
+}
+#endif
 } }
 extern "C" bool _ZN3NPC12isTargetableEv(NPC*) __attribute__((weak));
 LevelObject* PlayerTest::getAttackableTarget(LevelObject* source, Weapon* weapon, LevelObject* fallback)
@@ -758,6 +798,104 @@ void PlayerTest::switchAnim()
     Character* character = reinterpret_cast<Character*>(&static_cast<SavePositionInterface&>(*this));
     if (_ZN9Character21switchCombatAnimationEv(character))
         return;
+#if defined(__APPLE__)
+    // iPad 1.0.0 block order follows this case order; sounds go through unknown316fc.
+    switch (currentAnimation) {
+    case 190: case 193: case 198: case 204: case 207: case 212:
+        static_cast<SavePositionInterface*>(this)->setAnimation(character->getSpecificAnimation(165), 1.0f, true, false, false);
+        if (combatMode || targetLocked)
+            character->ready(1.0f);
+        break;
+    case 54: case 58: case 63: case 96:
+        if (combatMode)
+            character->ready(1.0f);
+        else
+            static_cast<SavePositionInterface*>(this)->setAnimation(character->getSpecificAnimation(165), 1.0f, true, false, false);
+        break;
+    case 22: case 23:
+        if (static_cast<Vehicle*>(unknown312)->getDriver()) {
+            unknown372 = 12;
+            break;
+        }
+    case 26: case 28:
+        unknown372 = 3;
+        break;
+    case 9: case 10: case 11: case 12:
+        if (unknown312) {
+            bool left = static_cast<Vehicle*>(unknown312)->isLeftDoor(reinterpret_cast<irr::scene::ISceneNode*>(unknown324));
+            if (!static_cast<Vehicle*>(unknown312)->isDoorClosed(left))
+                static_cast<Vehicle*>(unknown312)->closeDoor(left);
+            setAnim(getCarAnimName(static_cast<Vehicle*>(unknown312)->getCloseDoorAnim(), left), false, false, false, 1.0f);
+            animationSpeed = static_cast<Vehicle*>(unknown312)->doorAnimationScale;
+            if (!ScriptManager::getInstance()->isInCinematic()) {
+                left = !left;
+                if (static_cast<Vehicle*>(unknown312)->isDoorOpened(left))
+                    static_cast<Vehicle*>(unknown312)->closeDoor(left);
+            }
+        }
+        break;
+    case 1: case 2: case 3: case 4:
+        if (hasDriverEjectFlag(this)) {
+            switch (lrand48() % 3) {
+            case 0:
+                SoundManager::getInstance()->unknown316fc(89, false, 0, true);
+                break;
+            case 1:
+                SoundManager::getInstance()->unknown316fc(81, false, 0, true);
+                break;
+            case 2:
+                SoundManager::getInstance()->unknown316fc(70, false, 0, true);
+                break;
+            }
+            static_cast<Vehicle*>(unknown312)->openDoorFromInside(true);
+            Vehicle* car = static_cast<Vehicle*>(unknown312);
+            car->getDriver()->setAnimation(car->getLeftEjectAnimation(), 1.0f, false, true, false);
+            flags240 &= ~0x80000u;
+            unknown372 = 13;
+        } else {
+            unknown372 = 5;
+            static_cast<SavePositionInterface*>(this)->setAnimation(static_cast<Vehicle*>(unknown312)->getSeatedAnimation(), 1.0f, false, false, false);
+        }
+        break;
+    case 13: case 15: {
+        unknown372 = 7;
+        irr::core::quaternion rotation;
+        const irr::core::vector3d<float>& up = irr::core::vector3d<float>(0, 0, 1);
+        const irr::core::matrix4& matrix = sceneNode->getAbsoluteTransformation();
+        rotation.rotationFromTo(up, irr::core::vector3d<float>(matrix[8], matrix[9], matrix[10]));
+        static_cast<SavePositionInterface*>(this)->SetRotation(rotation * static_cast<SavePositionInterface*>(this)->GetRotation());
+        static_cast<SavePositionInterface*>(this)->setAnimation(character->getSpecificAnimation(165), 1.0f, true, false, false);
+        break;
+    }
+    case 14: case 16: {
+        unknown372 = 7;
+        irr::core::quaternion rotation;
+        const irr::core::vector3d<float>& up = irr::core::vector3d<float>(0, 0, 1);
+        const irr::core::matrix4& matrix = sceneNode->getAbsoluteTransformation();
+        rotation.rotationFromTo(up, irr::core::vector3d<float>(matrix[8], matrix[9], matrix[10]));
+        static_cast<SavePositionInterface*>(this)->SetRotation(rotation * static_cast<SavePositionInterface*>(this)->GetRotation());
+        static_cast<SavePositionInterface*>(this)->setAnimation(character->getSpecificAnimation(165), 1.0f, true, false, false);
+        break;
+    }
+    case 7: case 8: {
+        irr::core::quaternion rotation;
+        const irr::core::vector3d<float>& up = irr::core::vector3d<float>(0, 0, 1);
+        const irr::core::matrix4& matrix = sceneNode->getAbsoluteTransformation();
+        rotation.rotationFromTo(up, irr::core::vector3d<float>(matrix[8], matrix[9], matrix[10]));
+        static_cast<SavePositionInterface*>(this)->SetRotation(rotation * static_cast<SavePositionInterface*>(this)->GetRotation());
+        unknown372 = 11;
+        static_cast<SavePositionInterface*>(this)->setAnimation(-1, 1.0f, false, false, false);
+        break;
+    }
+    case 30: case 31: case 32: case 33:
+        unknown372 = 16;
+        static_cast<SavePositionInterface*>(this)->setAnimation(-1, 1.0f, false, false, false);
+        break;
+    case 17: case 18: case 19: case 20: case 21:
+        static_cast<SavePositionInterface*>(this)->setAnimation(-1, 1.0f, false, false, false);
+        break;
+    }
+#else
     switch (currentAnimation) {
     case 1: case 2: case 3: case 4:
         if (hasDriverEjectFlag(this)) {
@@ -863,6 +1001,7 @@ void PlayerTest::switchAnim()
             character->ready(1.0f);
         break;
     }
+#endif
     flags240 &= ~0x200u;
 }
 

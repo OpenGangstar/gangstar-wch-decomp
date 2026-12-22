@@ -1280,19 +1280,12 @@ struct MenuManagerFieldView {
 };
 #define WCH_VIEW(Class, object) reinterpret_cast<Class##FieldView*>(object)
 #if defined(__APPLE__)
+// iPad: the category is read through an accessor call, which keeps the && short-circuit.
+static inline unsigned int wchNpcCategory(NPC* npc) { return WCH_VIEW(NPC,npc)->category428; }
+#endif
+#if defined(__APPLE__)
 extern "C" int rand();
-// iPad 0x5c82c: the chase-flag setter is a weak out-of-line function (first emitted by this unit);
-// it is a Vehicle member whose name is unknown, so it is spelled here as a free inline with the same ABI.
-inline void scriptSetVehicleChase(Vehicle* car, bool on) __attribute__((noinline));
-inline void scriptSetVehicleChase(Vehicle* car, bool on)
-{
-    if (on) {
-        const unsigned int savedFlags = WCH_VIEW(Vehicle,car)->flags344 | 0x400800;
-        WCH_VIEW(Vehicle,car)->flags344 = savedFlags;
-        WCH_VIEW(Vehicle,car)->flags344 = savedFlags | (!(rand() & 1) ? 0x200000 : 0x100000);
-    } else
-        WCH_VIEW(Vehicle,car)->flags344 &= ~0x400000;
-}
+// iPad 0x5c82c: the chase-flag setter is Vehicle::setChasing, weak and out of line.
 #endif
 // Script action bits beyond the two the header names (macros: no storage is emitted).
 #define Flag2 static_cast<Script::eScriptAction>(2)
@@ -1409,15 +1402,16 @@ if(!source) {
  source=ScriptManager::findObject(cmd->argument,false);
  if(!ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
   source->enable();int type=LevelObject::s_type[source->getObjectType()];
-  if(type==5) {NPC* npc=static_cast<NPC*>(source);if(WCH_VIEW(NPC,npc)->category428!=0xffffffffu && WCH_VIEW(NPC,npc)->category428!=6)AIManager::getInstance()->addAI(static_cast<NPC*>(source),static_cast<gameloft::ai::StateID>(0));}
+  if(type==5) {NPC* npc=static_cast<NPC*>(source);if(wchNpcCategory(npc)!=0xffffffffu && wchNpcCategory(npc)!=6)AIManager::getInstance()->addAI(static_cast<NPC*>(source),static_cast<gameloft::ai::StateID>(0));}
   else if(type==3) {if(WCH_VIEW(Vehicle,static_cast<Vehicle*>(source))->unknown240!=-1)AIManager::getInstance()->addAI(static_cast<Vehicle*>(source),static_cast<gameloft::ai::StateID>(0));}
   else if(type==13)static_cast<Shop*>(source)->trigger(false);
   setScriptObjectAction(source,ActiveObject);
  }
 }
 if(ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
- if(static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getState()==0) return false;
- if(ScriptManager::getInstance()->isInCinematic()) return false;
+ // iPad: the blocked flag is tested in its own block, which jump threading copies to the end with the enable test (retail block order).
+ bool blocked=false;if(static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getState()==0) blocked=true; else if(ScriptManager::getInstance()->isInCinematic()) blocked=true;
+ if(blocked) return false;
  if(source->isEnabled() && LevelObject::s_type[source->getObjectType()]!=13) {source->disable();ScriptManager::displayOnMinimap(source,false,true);unsetScriptObjectAction(source,MinimapObject);unsetScriptObjectAction(source,ActiveObject);}
  ScriptManager::moveObject(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())),source);ScriptManager::getInstance()->unknown100=-1;return true;
 }
@@ -1445,7 +1439,7 @@ if(LevelObject::s_type[source->getObjectType()]==13) {
      car->showHighlight(-1);ScriptManager::displayOnMinimap(reinterpret_cast<LevelObject*&>(unknown72),false,true);unsetScriptObjectAction(reinterpret_cast<LevelObject*&>(unknown72),Flag2);unsetScriptObjectAction(reinterpret_cast<LevelObject*&>(unknown72),MinimapObject);
      if(!source->isEnabled()) {
       source->enable();int type=LevelObject::s_type[source->getObjectType()];
-      if(type==5) {NPC* npc=static_cast<NPC*>(source);if(WCH_VIEW(NPC,npc)->category428!=0xffffffffu && WCH_VIEW(NPC,npc)->category428!=6)AIManager::getInstance()->addAI(static_cast<NPC*>(source),static_cast<gameloft::ai::StateID>(0));}
+      if(type==5) {NPC* npc=static_cast<NPC*>(source);if(wchNpcCategory(npc)!=0xffffffffu && wchNpcCategory(npc)!=6)AIManager::getInstance()->addAI(static_cast<NPC*>(source),static_cast<gameloft::ai::StateID>(0));}
       else if(type==3 && WCH_VIEW(Vehicle,static_cast<Vehicle*>(source))->unknown240!=-1)AIManager::getInstance()->addAI(static_cast<Vehicle*>(source),static_cast<gameloft::ai::StateID>(0));
      }
      goto met69;
@@ -1543,7 +1537,8 @@ executeSubScript(cmd.argument,argument); return true;
     case 90: {
         const Structs::TagForKill& cmd=*reinterpret_cast<const Structs::TagForKill*>(command);
 LevelObject* object=ScriptManager::findObject(cmd.argument,false);int type=LevelObject::s_type[object->getObjectType()];
-switch(type) {case 5: static_cast<NPC*>(object)->tagForKill(true); break; case 3: static_cast<Vehicle*>(object)->tagForKill(true); break; default: return true;}
+// iPad: the tagged flag is tested in its own block, which jump threading copies to the end with the tail (retail block order).
+bool tagged=false;switch(type) {case 5: static_cast<NPC*>(object)->tagForKill(true); tagged=true; goto tagCheck90; case 3: static_cast<Vehicle*>(object)->tagForKill(true); tagged=true; default: tagCheck90: if(!tagged) return true;}
 ++ScriptManager::getInstance()->taggedCount;setScriptObjectAction(object,Flag32);return true;
     }
     case 94: {
@@ -1849,7 +1844,7 @@ AIManager::getInstance()->removeAI(c37);AIManager::getInstance()->addAI(c37b,sta
 PlayerTest* player=PlayerTest::GetPlayer();
 if(static_cast<SavePositionInterface&>(*player).isInVehicle()) WCH_VIEW(Vehicle,car)->aiTarget=player->getVehicle();
 else WCH_VIEW(Vehicle,car)->aiTarget=reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(player));
-scriptSetVehicleChase(car,true);
+car->setChasing(true);
 if(WCH_VIEW(Vehicle,car)->aiTarget) {WCH_VIEW(Vehicle,car)->unknown776=WCH_VIEW(Vehicle,car)->unknown188;WCH_VIEW(Vehicle,car)->flags344|=0x1000;}return true;
     }
     case 39: {

@@ -461,9 +461,19 @@ bool LevelObject::canSeeLevelObject(LevelObject* other, irr::core::vector3d<floa
              (shape->GetFilterData().groupIndex != unknown24->getIndex() + 1 || shape->GetFilterData().maskBits == 0)) ||
             shape->IsSensor()) continue;
         PhysicsBodyData* data = static_cast<PhysicsBodyData*>(shape->GetBody()->GetUserData());
+#if defined(__APPLE__)
+        // iPad 1.0.0: the nested test keeps the null test after the driver test.
+        if (other->LevelObject::getSpawnType() == 3) {
+            if (data->owner == static_cast<Vehicle*>(other)->getDriver()) continue;
+        }
+        if (data) {
+            if (data->owner == this || data->owner == other) continue;
+        }
+#else
         if (other->LevelObject::getSpawnType() == 3 &&
             data->owner == static_cast<Vehicle*>(other)->getDriver()) continue;
         if (data && (data->owner == this || data->owner == other)) continue;
+#endif
         if (shape->TestSegment(shape->GetBody()->GetXForm(), &fraction, &normal, segment, 1.0f)) {
             if (data->node != 0 || data->lowerHeight == data->upperHeight) break;
             float height = GetPosition().Z + (other->GetPosition().Z - GetPosition().Z) * fraction;

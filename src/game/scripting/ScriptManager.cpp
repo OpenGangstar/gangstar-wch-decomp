@@ -1888,6 +1888,62 @@ int ScriptManager::getAvailableMissionScripts(std::vector<Script*>& output) cons
     return output.size();
 }
 
+#if defined(__APPLE__)
+// iPad 0xa3190: an unnamed AchievementManager helper that clears the per-mission statistics.
+extern "C" void unknowna3190(AchievementManager*);
+void ScriptManager::resetGame(bool skipAutomaticScripts, int scriptId)
+{
+    missionIdle();
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
+        const int type = LevelObject::s_type[object->getObjectType()];
+        switch (type) {
+        case 13:
+            static_cast<Shop*>(object)->lock();
+            break;
+        case 6:
+            displayOnMinimap(object, false, true);
+            object->sceneNode->setVisible(false);
+            break;
+        }
+    }
+
+    PlayerTest* player = PlayerTest::GetPlayer();
+    player->health = player->getMaxHealth();
+    player->setCash(0);
+    player->switchWeapon(true);
+    player->setArmor(0, PlayerTest::AnyContext);
+    WantedLevelManager* wanted = WantedLevelManager::getInstance();
+    wanted->unknown8 = 0;
+    wanted->_processWantedLevel();
+    WantedLevelManager::s_bTutoWantedLevel = false;
+    Application::GetInstance()->GetWeaponManager()->lockAllWeapons();
+    GSFailure::s_bCutsceneDie = false;
+    GSFailure::s_bCutsceneBusted = false;
+    GSFailure::s_bCutsceneMissionFailed = false;
+    AchievementManager* achievements = AchievementManager::s_achievementManager;
+    achievements->resetNumMissionStat();
+    unknowna3190(achievements);
+    Checkpoint::s_bTutoCallContact = false;
+    CControlManager::s_cameraTutorial = false;
+    CControlManager::s_sniperTutorial = false;
+
+    unknown92 = 0;
+    for (int id = 0; id < scriptCount; ++id) {
+        Script* script = findScript(id);
+        if (!script)
+            continue;
+        script->rewind();
+        script->setState(Script::State0, PlayerTest::AnyContext);
+        if (id == scriptId) {
+            script->setState(Script::State2, PlayerTest::AnyContext);
+        } else if (!skipAutomaticScripts && script->peekCommand(0)->opcode == 4 && scriptId == -1) {
+            script->setState(Script::State2, PlayerTest::AnyContext);
+            ++unknown92;
+        }
+    }
+}
+
+#else
 void ScriptManager::resetGame(bool skipAutomaticScripts, int scriptId)
 {
     missionIdle();
@@ -1937,6 +1993,7 @@ void ScriptManager::resetGame(bool skipAutomaticScripts, int scriptId)
         }
     }
 }
+#endif
 
 void ScriptManager::moveObject(LevelObject* object, LevelObject* target)
 {

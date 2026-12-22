@@ -5,7 +5,7 @@ from tools import versions
 from tools.bytematch import add_unattributed, report, validate
 from tools.macho import MachOError, MachOFile
 from tools.project import read_tsv
-from tools.version_catalogue import (Function, Pairing, bl_target, is_prologue,
+from tools.version_catalogue import (Function, Pairing, bl_target, branch_starts, is_prologue,
                                      is_terminator, neighbour_files)
 
 
@@ -57,6 +57,17 @@ class ArmTests(unittest.TestCase):
         self.assertEqual(bl_target(0x1000, 0xEB000002), 0x1000 + 8 + 8)
         self.assertEqual(bl_target(0x1000, 0xEBFFFFFE), 0x1000)
         self.assertIsNone(bl_target(0x1000, 0xEA000000))
+
+    def test_tail_called_function_after_a_leaf_is_a_start(self):
+        def b(source: int, target: int) -> int:
+            return 0xEA000000 | (((target - source - 8) >> 2) & 0xFFFFFF)
+        # 0x00 leaf "ldr r0,[r0,#4]; bx lr", 0x08 hidden C2 (mov r0,#0; bx lr),
+        # 0x10 C1 that tail-calls the C2, 0x14 a loop branching back inside itself.
+        words = [0xE5900004, 0xE12FFF1E, 0xE3A00000, 0xE12FFF1E,
+                 b(0x10, 0x08), 0xE3A00001, b(0x18, 0x14), 0xE12FFF1E]
+        word = lambda address: words[address // 4]  # noqa: E731
+        starts = {0x00: "", 0x10: ""}
+        self.assertEqual(branch_starts(0, len(words) * 4, word, starts), {0x08})
 
 
 def functions(*sizes, start=0x1000):

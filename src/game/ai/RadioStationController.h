@@ -24,6 +24,12 @@ public:
     int selectRandomJingle(int station);
 
 private:
+#if defined(__APPLE__)
+#define WCH_RADIO_QUEUE_HELPERS 1
+    void resetSongs(int station);
+    void resetJingles(int station);
+    void resetAds();
+#endif
     struct StationQueue {
         int* songs;
         int songsRemaining;

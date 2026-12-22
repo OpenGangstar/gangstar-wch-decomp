@@ -60,8 +60,57 @@ public:
 #if defined(__APPLE__)
     // iPad keeps Irrlicht's operator*= weak and out of line (0x7bb74).
     __attribute__((noinline)) quaternion& operator*=(const quaternion& other) { return (*this = other * (*this)); }
+    // Glitch/Irrlicht value helpers used by the iPad's weak slerp (0x4bef4).
+    quaternion(float x, float y, float z, float w) : X(x), Y(y), Z(z), W(w) {}
+    quaternion operator*(float s) const { return quaternion(s*X, s*Y, s*Z, s*W); }
+    quaternion operator+(const quaternion& b) const { return quaternion(X+b.X, Y+b.Y, Z+b.Z, W+b.W); }
+    quaternion& operator*=(float s) { X*=s; Y*=s; Z*=s; W*=s; return *this; }
+    float dotProduct(const quaternion& q2) const { return (X * q2.X) + (Y * q2.Y) + (Z * q2.Z) + (W * q2.W); }
+    quaternion& set(float x, float y, float z, float w) { X = x; Y = y; Z = z; W = w; return *this; }
+    inline quaternion& slerp(quaternion q1, quaternion q2, float time) __attribute__((noinline));
 #endif
 };
+#if defined(__APPLE__)
+} }
+extern "C" float acosf(float);
+extern "C" float sinf(float);
+namespace irr { namespace core {
+// iPad keeps irrMath's reciprocal weak and out of line (0x255d0).
+inline float reciprocal(const float f) __attribute__((noinline));
+inline float reciprocal(const float f) { return 1.f / f; }
+// Glitch slerp (iPad 0x4bef4): Irrlicht 1.5 shape, the linear branch renormalises.
+inline quaternion& quaternion::slerp(quaternion q1, quaternion q2, float time)
+{
+    float angle = q1.dotProduct(q2);
+    if (angle < 0.0f)
+    {
+        q1 *= -1.0f;
+        angle *= -1.0f;
+    }
+    if ((angle + 1.0f) > 0.05f)
+    {
+        if ((1.0f - angle) >= 0.05f) // spherical interpolation
+        {
+            const float theta = acosf(angle);
+            const float invsintheta = reciprocal(sinf(theta));
+            const float scale = sinf(theta * (1.0f-time)) * invsintheta;
+            const float invscale = sinf(theta * time) * invsintheta;
+            return (*this = (q1*scale) + (q2*invscale));
+        }
+        else // linear interpolation
+        {
+            const float scale = 1.0f - time;
+            *this = (q1*scale) + (q2*time);
+            normalize();
+            return *this;
+        }
+    }
+    q2.set(-q1.Y, q1.X, -q1.W, q1.Z);
+    const float scale = sinf(3.14159265359f * (0.5f - time));
+    const float invscale = sinf(3.14159265359f * time);
+    return (*this = (q1*scale) + (q2*invscale));
+}
+#endif
 #if defined(__APPLE__)
 // Glitch fork's trace-based matrix to quaternion conversion (native expression order).
 inline quaternion& quaternion::operator=(const CMatrix4<float>& m)

@@ -72,6 +72,22 @@ public:
     void rotateYZBy(double degrees, const vector3d<T>& center) __attribute__((weak));
 };
 #if defined(__APPLE__)
+} }
+extern "C" double cos(double);
+extern "C" double sin(double);
+namespace irr { namespace core {
+// iPad emits Irrlicht 1.4.2's rotateXYBy weak and out of line (0x4b9ec).
+template<class T> void vector3d<T>::rotateXYBy(double degrees, const vector3d<T>& center)
+{
+    degrees *= 0.017453292519943295;
+    T cs = (T)cos(degrees);
+    T sn = (T)sin(degrees);
+    X -= center.X;
+    Y -= center.Y;
+    *this = vector3d<T>(X*cs - Y*sn, X*sn + Y*cs, Z);
+    X += center.X;
+    Y += center.Y;
+}
 template<class T> vector3d<T> crossProductOf(const vector3d<T>& other, const vector3d<T>& self)
 {
     return vector3d<T>(-other.Y * self.Z + other.Z * self.Y,

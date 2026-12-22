@@ -859,6 +859,31 @@ Menus::Confirm::Confirm(const char* name)
     widgetIds.append(&widgetId, 1);
 }
 
+#if defined(__APPLE__)
+namespace Menus {
+// iPad: out-of-line weak helper (0xcd340) removing the first element equal to value.
+inline __attribute__((noinline)) bool removeWidgetId(gameswf::array<int>* ids, const int& value)
+{
+    for (int i = 0; i < ids->size; ++i) {
+        if (ids->elements[i] == value) {
+            ids->remove(i);
+            return true;
+        }
+    }
+    return false;
+}
+}
+
+Menus::ConfirmPayment::ConfirmPayment(const char* name)
+    : Confirm(name)
+{
+    gameswf::array<int>* ids = &widgetIds;
+    const int confirmId = 21;
+    removeWidgetId(ids, confirmId);
+    const int widgetId = 28;
+    ids->append(&widgetId, 1);
+}
+#else
 Menus::ConfirmPayment::ConfirmPayment(const char* name)
     : Confirm(name)
 {
@@ -875,6 +900,7 @@ Menus::ConfirmPayment::ConfirmPayment(const char* name)
     const int widgetId = 28;
     ids->append(&widgetId, 1);
 }
+#endif
 
 void MenuFX::State::Show()
 {
@@ -2611,6 +2637,9 @@ public:
     int GetSelectedItem() const;
     void Reset();
     void SetItem(int index, int textId, int value, const char* frame, int flags);
+#if defined(__APPLE__)
+    void SetItem(int index, int textId, int value, const char* frame, bool owned, int flags);
+#endif
     virtual void OnEvent(RenderFX::Event& event);
     virtual void UpdateLocalization();
 
@@ -2745,14 +2774,13 @@ struct WeaponShopEntry {
     union { int code; unsigned short category; };
     int textId;
     const char* frame;
-    bool contextRestricted;
 #if defined(__APPLE__)
-    // The iPad's 24-byte entries add flags; +0x15 marks an entry unlocked for the shop.
-    bool unknown17;
-    bool unknown18;
-    bool unknown19;
-    bool unknown20;
+    // The iPad's 24-byte entries add the selected frame; +0x15 marks an entry unlocked for the shop.
+    const char* selectedFrame;
+    bool contextRestricted;
     bool available;
+#else
+    bool contextRestricted;
 #endif
 };
 extern "C" { extern WeaponShopEntry _ZN11MenuManager16s_WeaponShopDataE[]; }
@@ -2805,6 +2833,89 @@ int Menus::ServiceWeaponShop::UpdateAvailability()
 }
 #endif
 
+#if defined(__APPLE__)
+// Unnamed WeaponManager.cpp query (0x80b0c): whether the weapon, or its silver or gold skin, is owned.
+extern "C" bool unknown80b0c(WeaponManager* weapons, int weapon, bool silver, bool gold);
+
+void Menus::ServiceWeaponShop::Refresh()
+{
+    // Declaration order fixes the iPad's stack slot order.
+    int count;
+    int score;
+    Widgets::Shop* shop;
+    WeaponManager* weapons;
+    PlayerTest* player;
+    Widgets::Arrows* arrows;
+    MenuManager* manager = MenuManager::getInstance();
+    const MenuWidgetTable& table = *reinterpret_cast<const MenuWidgetTable*>(manager);
+    shop = static_cast<Widgets::Shop*>(3 < table.count ? table.widgets[3] : 0);
+    arrows = static_cast<Widgets::Arrows*>(18 < table.count ? table.widgets[18] : 0);
+    weapons = Application::GetInstance()->GetWeaponManager();
+    void* menu = getWidgetByIndex(1);
+    if (!MenuManager::getInstance()->isInGameMenu())
+        _ZN7Widgets6IGMenu11HideButtonsEv(menu);
+    shop->Reset();
+    shop->SetAvailabilityText(weapons->getWeaponLimitedTo(PlayerTest::AnyContext) == -1 ? 0x1039 : 0x1048);
+    player = PlayerTest::GetPlayer();
+    count = MenuManager::s_WeaponShopDataCount;
+    for (int i = 0; i != 8; ++i) {
+        const int index = GetEntryIndex(arrows->GetCurrentPage() * 8 + i);
+        if (index < 0 || index >= count)
+            break;
+        WeaponShopEntry& entry = _ZN11MenuManager16s_WeaponShopDataE[index];
+        const int price = static_cast<int>(entry.price * scale);
+        const int type = entry.code & 0xffff;
+        const int value = entry.code >> 16;
+        int flags;
+        if (weapons->getWeaponLimitedTo(PlayerTest::AnyContext) == -1 && (inGame || !entry.contextRestricted))
+            flags = 6 | (player->contextWord == 0 && (player->isRichAsCroesus() || price <= player->cash));
+        else
+            flags = 4;
+        bool owned;
+        if (type == 165) {
+            owned = unknown80b0c(weapons, value, false, false);
+        } else if (type == 198 || type == 199) {
+            int required = type == 199 && value == 1 ? 30000 : 0;
+            if (type == 199 && value == 5)
+                required = 40000;
+            if (type == 199 && value == 3)
+                required = 50000;
+            if (value == 1 && type == 198)
+                required = 60000;
+            if (value == 5 && type == 198)
+                required = 70000;
+            if (value == 3 && type == 198)
+                required = 80000;
+            score = AchievementManager::s_achievementManager->getStatFromID(8)->getValue();
+            if ((inGame || !entry.contextRestricted) && (player->isRichAsCroesus() || required <= score))
+                flags |= 1;
+            else
+                flags &= ~1;
+            owned = unknown80b0c(weapons, value, type == 198, type == 199);
+        } else {
+            owned = false;
+        }
+        if (type == 75) {
+            switch (value) {
+            case 2:
+                if (player->getMaxHealth() == player->getHealth()) {
+                    flags &= ~1;
+                    owned = true;
+                }
+                break;
+            case 1:
+                if (player->getContextArmor() == 200) {
+                    flags &= ~1;
+                    owned = true;
+                }
+                break;
+            }
+        }
+        shop->SetItem(i, entry.textId, price, (flags & 1) ? entry.selectedFrame : entry.frame, owned, flags);
+    }
+    UpdateLocalization();
+}
+#else
 void Menus::ServiceWeaponShop::Refresh()
 {
     int count;
@@ -2856,6 +2967,7 @@ void Menus::ServiceWeaponShop::Refresh()
     }
     UpdateLocalization();
 }
+#endif
 
 #include "../missions/MissionData.h"
 namespace Widgets {
@@ -3404,6 +3516,38 @@ bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
 
 extern "C" char* strcat(char* destination, const char* source);
 #include "../rendering/RetailSwfString.h"
+#if defined(__APPLE__)
+namespace gameswf {
+class weak_proxy;
+// iPad: weak_ptr<character>::check_proxy is a weak out-of-line copy here (0xcd150).
+template <class T>
+class weak_ptr {
+public:
+    inline void check_proxy() const __attribute__((noinline));
+
+    mutable smart_ptr<weak_proxy> m_proxy;
+    mutable T* m_ptr;
+};
+
+template <class T>
+inline void weak_ptr<T>::check_proxy() const
+{
+    if (m_ptr) {
+        if (!reinterpret_cast<const bool*>(m_proxy.get())[4]) {
+            m_proxy.set_ref(0);
+            m_ptr = 0;
+        }
+    }
+}
+}
+namespace {
+struct PathCharacter {
+    unsigned char unknown0[0x70];
+    gameswf::weak_ptr<gameswf::character> parentProxy;
+    gameswf::tu_string name;
+};
+}
+#else
 extern "C" void _ZNK7gameswf8weak_ptrINS_9characterEE11check_proxyEv(const void*)
     __attribute__((long_call));
 namespace {
@@ -3414,6 +3558,7 @@ struct PathCharacter {
     gameswf::tu_string name;
 };
 }
+#endif
 inline PathCharacter* pathCharacter(gameswf::character* ch)
 {
     return reinterpret_cast<PathCharacter*>(ch);
@@ -3427,8 +3572,13 @@ extern "C" const char* _ZN8RenderFX5Event16GetCharacterPathEv(RenderFX::Event* e
         while (ch) {
             if (pathCharacter(ch)->name.c_str()[0])
                 names[count++] = pathCharacter(ch)->name.c_str();
+#if defined(__APPLE__)
+            pathCharacter(ch)->parentProxy.check_proxy();
+            ch = pathCharacter(ch)->parentProxy.m_ptr;
+#else
             _ZNK7gameswf8weak_ptrINS_9characterEE11check_proxyEv(&pathCharacter(ch)->parentProxy);
             ch = pathCharacter(ch)->parent;
+#endif
         }
         char* path = event->characterPath;
         strcpy(path, "");

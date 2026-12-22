@@ -14,6 +14,19 @@
 #include "../core/Randomizer.h"
 #include "../persistence/DataStream.h"
 
+#if defined(__APPLE__) && defined(WCH_RADIO_QUEUE_HELPERS)
+int RadioStationController::selectRandomAd()
+{
+    if (!adsRemaining)
+        resetAds();
+    int index = irr::os::Randomizer::rand() % adsRemaining;
+    int ad = availableAds[index];
+    --adsRemaining;
+    for (int i = index; i < adsRemaining; ++i)
+        availableAds[i] = availableAds[i + 1];
+    return ad;
+}
+#else
 int RadioStationController::selectRandomAd()
 {
     if (!adsRemaining) {
@@ -28,6 +41,7 @@ int RadioStationController::selectRandomAd()
         availableAds[i] = availableAds[i + 1];
     return ad;
 }
+#endif
 
 RadioStationController::~RadioStationController()
 {
@@ -108,6 +122,88 @@ static void _GLOBAL__I__ZN22RadioStationControllerC2Ev()
 
 #include "../world/ResStream.h"
 
+#if defined(__APPLE__) && defined(WCH_RADIO_QUEUE_HELPERS)
+RadioStationController::RadioStationController()
+{
+    unknown0 = 0;
+    ResStream stationResource("./RadioStation.gmap", 1);
+    DataStream stationData(stationResource, DataStream::BigEndian);
+    stationCount = stationData.ReadInt();
+    stations = new Structs::RadioStation*[stationCount];
+    queues = new StationQueue*[stationCount];
+    for (int i = 0; i < stationCount; ++i) {
+        int size = stationData.ReadInt();
+        int end = stationData.DataStream::Tell() + size;
+        Structs::RadioStation* station = new Structs::RadioStation();
+        station->Read(stationData);
+        if (stationData.DataStream::Tell() != end)
+            stationData.DataStream::Seek(end, 0);
+        stations[i] = station;
+        queues[i] = new StationQueue();
+        queues[i]->songs = new int[stations[i]->songCount];
+        queues[i]->jingles = new int[stations[i]->jingleCount];
+        resetSongs(i);
+        resetJingles(i);
+    }
+    stationData.Stream::Close();
+    stationResource.BufferStream::Close();
+
+    ResStream adResource("./RadioAds.array", 1);
+    DataStream adData(adResource, DataStream::BigEndian);
+    adsRemaining = adCount = adData.ReadInt();
+    ads = new int[adCount];
+    availableAds = new int[adCount];
+    for (int i = 0; i < adCount; ++i)
+        availableAds[i] = ads[i] = adData.ReadInt();
+    adData.Stream::Close();
+    adResource.BufferStream::Close();
+}
+
+int RadioStationController::selectRandomJingle(int station)
+{
+    if (!queues[station]->jinglesRemaining)
+        resetJingles(station);
+    int index=irr::os::Randomizer::rand()%queues[station]->jinglesRemaining;
+    int jingle=queues[station]->jingles[index];
+    --queues[station]->jinglesRemaining;
+    for (int i=index; i<queues[station]->jinglesRemaining; ++i)
+        queues[station]->jingles[i]=queues[station]->jingles[i+1];
+    return jingle;
+}
+
+int RadioStationController::selectRandomSong(int station)
+{
+    if (!queues[station]->songsRemaining)
+        resetSongs(station);
+    int index=irr::os::Randomizer::rand()%queues[station]->songsRemaining;
+    int song=queues[station]->songs[index];
+    --queues[station]->songsRemaining;
+    for (int i=index; i<queues[station]->songsRemaining; ++i)
+        queues[station]->songs[i]=queues[station]->songs[i+1];
+    return song;
+}
+
+void RadioStationController::resetSongs(int station)
+{
+    for (int i = 0; i < stations[station]->songCount; ++i)
+        queues[station]->songs[i] = stations[station]->songs[i];
+    queues[station]->songsRemaining = stations[station]->songCount;
+}
+
+void RadioStationController::resetJingles(int station)
+{
+    for (int i = 0; i < stations[station]->jingleCount; ++i)
+        queues[station]->jingles[i] = stations[station]->jingles[i];
+    queues[station]->jinglesRemaining = stations[station]->jingleCount;
+}
+
+void RadioStationController::resetAds()
+{
+    for (int i = 0; i < adCount; ++i)
+        availableAds[i] = ads[i];
+    adsRemaining = adCount;
+}
+#else
 RadioStationController::RadioStationController()
 {
     unknown0 = 0;
@@ -187,3 +283,4 @@ int RadioStationController::selectRandomSong(int station)
         queues[station]->songs[i]=queues[station]->songs[i+1];
     return song;
 }
+#endif

@@ -114,8 +114,13 @@ void MissionConditionStayBetween::onEvent(const IEvent* event, const EventManage
 {
     if (event->getEventID() == 16) {
         const EvNPC* npcEvent = static_cast<const EvNPC*>(event);
+#if defined(__APPLE__)
+        if (npcEvent->getState() == 9 && (npcEvent->getNPC() == target || npcEvent->getNPC() == other))
+            targetEventReceived = true;
+#else
         if (npcEvent->getState() == 9 && npcEvent->getNPC() == target)
             targetEventReceived = true;
+#endif
     }
 }
 
@@ -155,7 +160,11 @@ bool MissionConditionStayBetween::evaluate(int)
 
     const irr::core::vector3d<float> sourcePosition = source->GetPosition();
     const irr::core::vector3d<float> targetPosition = target->GetPosition();
+#if defined(__APPLE__)
+    const float distance = sourcePosition.getDistanceFrom(targetPosition);
+#else
     const float distance = (sourcePosition - targetPosition).getLength();
+#endif
     if (distance > maxDistance || distance < minDistance)
         return false;
 
