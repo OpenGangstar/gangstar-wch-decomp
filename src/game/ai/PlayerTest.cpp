@@ -221,8 +221,14 @@ void PlayerTest::setCash(int value)
 int PlayerTest::getAmbientSound() const
 {
     switch (contextWord) {
+#if defined(__APPLE__)
+    // iPad 1.0.0: this case order gives the retail block order.
+    case Context1: return 100;
+    case Context0: return 101;
+#else
     case Context0: return 101;
     case Context1: return 100;
+#endif
     default: return -1;
     }
 }
@@ -550,9 +556,11 @@ static void _GLOBAL__I__ZN10PlayerTest10switchAnimEv()
 }
 }
 
+#if !defined(__APPLE__)
 inline EvNPCVehicle::~EvNPCVehicle()
 {
 }
+#endif
 
 void PlayerTest::stopMoving(bool fast)
 {
@@ -1033,11 +1041,15 @@ extern "C" void _ZN10PlayerTest20updateCarInteractionEv(PlayerTest* self)
 void PlayerTest::stopDriving(playertest::PlayerCarState::ePlayerCarState state, bool left)
 {
     vehicleVisibleInCinematic = false;
+#if defined(__APPLE__)
+    SoundManager::getInstance()->unknown316fc(PlayerTest::GetPlayer()->getAmbientSound(), true, 0, true);
+#else
     SoundManager* sound = SoundManager::getInstance();
     int ambient = PlayerTest::GetPlayer()->getAmbientSound();
     sound->unknown140 = true;
     sound->playEx(ambient, 0, true, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
     if (ScriptManager::getInstance()->areBlockingCommandsSkipped())
         reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(this))->resetCollisions();
     else

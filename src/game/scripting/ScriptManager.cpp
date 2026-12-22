@@ -3046,8 +3046,18 @@ extern "C" void _ZN13ScriptManager8setStateENS_5StateE(ScriptManager* self, int 
 extern "C" { bool _ZN13ScriptManager7debugOnE = true; }
 int ScriptManager::s_fadeIntensity = -999;
 int ScriptManager::s_fadeTime = -999;
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+PlayerTest* ScriptManager::s_playerTest = 0;
+#else
 PlayerTest* ScriptManager::s_playerTest;
+#endif
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+LevelObject* ScriptManager::s_me = 0;
+#else
 LevelObject* ScriptManager::s_me;
+#endif
 int ScriptManager::s_failure;
 int ScriptManager::s_failureTime;
 int ScriptManager::s_raceTimer;

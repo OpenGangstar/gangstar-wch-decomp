@@ -123,10 +123,15 @@ void Mission::message(int id)
     if (currentMessage != id) {
         setTextToPrint(id);
         if (id != -1) {
+#if defined(__APPLE__)
+            // iPad: sound 216 through the out-of-line play helper.
+            SoundManager::getInstance()->unknown316fc(216, false, 0, true);
+#else
             SoundManager* sound = SoundManager::getInstance();
             sound->unknown140 = true;
             sound->playEx(224, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
     }
     unknown12 = unknown8 = (id != -1) ? 3000 : 0;

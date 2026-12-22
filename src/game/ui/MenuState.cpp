@@ -688,9 +688,13 @@ void Menus::Tutorial::Show()
 {
     MenuState::Show();
     SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+    sound->unknown316fc(213, false, 0, true);
+#else
     sound->unknown140 = true;
     sound->playEx(213, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
 }
 
 Menus::InfoStatistics::~InfoStatistics()
@@ -942,7 +946,7 @@ inline void configureFourButtonMenu(MenuManager* manager)
     _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 2, third, true);
     _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 3, fourth, true);
     _ZN7Widgets6IGMenu12SetTitleTextEi(menu, title);
-    _ZN7Widgets6IGMenu17SetBackButtonTextEi(menu, 0x1027);
+    _ZN7Widgets6IGMenu17SetBackButtonTextEi(menu, PLATFORM_TEXT_ID(0x1027, 0x1025));
     _ZN7Widgets6IGMenu9GoToFrameEPKc(menu, showFifthSlot ? infosMenuFrame : fourButtonMenuFrame);
     _ZN7Widgets8BlackBox8SetStateENS0_6eStateE(getWidgetByIndex(manager, 27), 0);
 }
@@ -953,19 +957,19 @@ void Menus::Infos::GotFocus()
     InGameMenu::GotFocus();
     MenuManager* manager = MenuManager::getInstance();
     static_cast<MenuState*>(manager->getState(mapName))->GetDepth();
-    configureFourButtonMenu<0x105e, 0x105f, 0x1060, 0x100e, 0x1037, true>(manager);
+    configureFourButtonMenu<PLATFORM_TEXT_ID(0x105e, 0x105d), PLATFORM_TEXT_ID(0x105f, 0x105e), PLATFORM_TEXT_ID(0x1060, 0x105f), PLATFORM_TEXT_ID(0x100e, 0x100f), PLATFORM_TEXT_ID(0x1037, 0x1035), true>(manager);
 }
 
 void Menus::Options::GotFocus()
 {
     InGameMenu::GotFocus();
-    configureFourButtonMenu<0x1011, 0x100d, 0x1000, 0x1017, 0x1036, false>(MenuManager::getInstance());
+    configureFourButtonMenu<PLATFORM_TEXT_ID(0x1011, 0x1012), 0x100d, 0x1000, PLATFORM_TEXT_ID(0x1017, 0x1018), PLATFORM_TEXT_ID(0x1036, 0x1034), false>(MenuManager::getInstance());
 }
 
 void Menus::Services::GotFocus()
 {
     InGameMenu::GotFocus();
-    configureFourButtonMenu<0x103d, 0x1039, 0x103a, 0x103c, 0x1035, false>(MenuManager::getInstance());
+    configureFourButtonMenu<PLATFORM_TEXT_ID(0x103d, 0x103b), PLATFORM_TEXT_ID(0x1039, 0x1037), PLATFORM_TEXT_ID(0x103a, 0x1038), PLATFORM_TEXT_ID(0x103c, 0x103a), PLATFORM_TEXT_ID(0x1035, 0x1033), false>(MenuManager::getInstance());
 }
 
 namespace {
@@ -1091,7 +1095,7 @@ void Menus::InGameCarRental::GotFocus()
     ServiceCarRental::GotFocus();
     void* menu = getWidgetByIndex(1);
     _ZN7Widgets6IGMenu11HideButtonsEv(menu);
-    _ZN7Widgets6IGMenu12SetTitleTextEi(menu, 0x103a);
+    _ZN7Widgets6IGMenu12SetTitleTextEi(menu, PLATFORM_TEXT_ID(0x103a, 0x1038));
 }
 
 void Menus::InGameWeaponShop::GotFocus()
@@ -1172,7 +1176,7 @@ void Menus::MainMenu::GotFocus()
     menu->SetListener(this);
     _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 0, 0x1025, FileStream::Exist(SaveGame::GetDefaultFilename()), true);
     _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 1, 0x1022, true, true);
-    _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 2, 0x102e, true, true);
+    _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 2, PLATFORM_TEXT_ID(0x102e, 0x102c), true, true);
     _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 3, 0x101d, true, true);
 }
 
@@ -1196,15 +1200,23 @@ void Menus::MainMenu::Update()
         if (confirmation->Confirmed()) {
             unknown104 = false;
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(214, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             _ZN12StateMachine11switchStateI9GSLoadingEEPT_v(_ZN12StateMachine11getInstanceEv());
         } else {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(219, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(219, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
     }
     if (unknown106) {
@@ -1212,16 +1224,24 @@ void Menus::MainMenu::Update()
         Confirm* confirmation = static_cast<Confirm*>(MenuManager::getInstance()->getState(confirmMenuName));
         if (confirmation->Confirmed()) {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(214, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             _ZN11Application4QuitEv(Application::GetInstance());
             nativeExit();
         } else {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(219, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(219, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
     } else if (paused) {
         paused = false;
@@ -1335,6 +1355,15 @@ bool Menus::Tutorial::Notify(const MenuWidget* widget, int event)
         return true;
 
     MenuManager* manager = MenuManager::getInstance();
+#if defined(__APPLE__)
+    // Positive test: retail places the handled path first, the false return last.
+    if (getWidgetByIndex(manager, 23) == widget && event == 1) {
+        _ZN11MenuManager3popEb(manager, true);
+        SoundManager::getInstance()->unknown316fc(210, false, 0, true);
+        return true;
+    }
+    return false;
+#else
     if (getWidgetByIndex(manager, 23) != widget || event != 1)
         return false;
 
@@ -1344,10 +1373,23 @@ bool Menus::Tutorial::Notify(const MenuWidget* widget, int event)
     sound->playEx(210, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
     return true;
+#endif
 }
 
 bool Menus::BlockingTutorial::Notify(const MenuWidget* widget, int event)
 {
+#if defined(__APPLE__)
+    if (Tutorial::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    // Positive test: retail places the handled path first, the false return last.
+    if (getWidgetByIndex(manager, 24) == widget && event == 1) {
+        _ZN11MenuManager3popEb(manager, true);
+        SoundManager::getInstance()->unknown316fc(210, false, 0, true);
+        return true;
+    }
+    return false;
+#else
     if (Tutorial::Notify(widget, event))
         return true;
 
@@ -1361,6 +1403,7 @@ bool Menus::BlockingTutorial::Notify(const MenuWidget* widget, int event)
     sound->playEx(210, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
     return true;
+#endif
 }
 
 bool Menus::Confirm::Confirmed() const
@@ -1566,9 +1609,13 @@ void Menus::Infos::Update()
             launchTwitter();
         } else {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(219, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(219, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
     }
 }
@@ -1620,12 +1667,12 @@ void Menus::Map::GotFocus()
     unknown105 = true;
     MenuManager* manager = MenuManager::getInstance();
     void* menu = getWidgetByIndex(manager, 1);
-    _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 0, 0x102d, true);
-    _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 1, 0x102e, true);
-    _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 2, 0x102f, true);
+    _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 0, PLATFORM_TEXT_ID(0x102d, 0x102b), true);
+    _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 1, PLATFORM_TEXT_ID(0x102e, 0x102c), true);
+    _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 2, PLATFORM_TEXT_ID(0x102f, 0x102d), true);
     _ZN7Widgets6IGMenu13SetButtonInfoENS0_7eButtonEib(menu, 3, 0x1009, true);
-    _ZN7Widgets6IGMenu12SetTitleTextEi(menu, 0x1051);
-    _ZN7Widgets6IGMenu17SetBackButtonTextEi(menu, 0x1026);
+    _ZN7Widgets6IGMenu12SetTitleTextEi(menu, PLATFORM_TEXT_ID(0x1051, 0x104f));
+    _ZN7Widgets6IGMenu17SetBackButtonTextEi(menu, PLATFORM_TEXT_ID(0x1026, 0x1024));
     _ZN7Widgets6IGMenu9GoToFrameEPKc(menu, fourButtonMenuFrame);
 
     void* objective = getWidgetByIndex(manager, 2);
@@ -1666,9 +1713,13 @@ void Menus::Map::Update()
             return;
         } else {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(219, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(219, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
     }
     if (static_cast<int>(manager->consumedCursors()) <= 0) {
@@ -1720,14 +1771,32 @@ void Menus::Achievement::Show()
 {
     MenuState::Show();
     SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+    sound->unknown316fc(217, false, 0, true);
+#else
     sound->unknown140 = true;
     sound->playEx(217, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
     displayTime = 5000;
 }
 
 bool Menus::InGameMenu::Notify(const MenuWidget* widget, int event)
 {
+#if defined(__APPLE__)
+    MenuManager* manager = MenuManager::getInstance();
+    const MenuWidget* menu = static_cast<const MenuWidget*>(getWidgetByIndex(manager, 1));
+    // Nested positive tests: retail places the handled path first.
+    if (widget == menu) {
+        if (event == 1) {
+            if (manager->isInGameMenu() < GetDepth())
+                SoundManager::getInstance()->unknown316fc(219, false, 0, true);
+            _ZN11MenuManager3popEb(manager, false);
+            return true;
+        }
+    }
+    return false;
+#else
     MenuManager* manager = MenuManager::getInstance();
     const MenuWidget* menu = static_cast<const MenuWidget*>(getWidgetByIndex(manager, 1));
     if (!(widget == menu && event == 1))
@@ -1741,6 +1810,7 @@ bool Menus::InGameMenu::Notify(const MenuWidget* widget, int event)
     }
     _ZN11MenuManager3popEb(manager, false);
     return true;
+#endif
 }
 
 namespace Widgets {
@@ -2040,7 +2110,7 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
                 selections[3] = PlayerTest::GetPlayer()->isRichAsCroesus();
                 break;
             }
-            _ZN7Widgets11GameSetting10SetValueIdEi(setting, selections[id] ? 0x1029 : 0x102a);
+            _ZN7Widgets11GameSetting10SetValueIdEi(setting, selections[id] ? PLATFORM_TEXT_ID(0x1029, 0x1027) : PLATFORM_TEXT_ID(0x102a, 0x1028));
             break;
         case 1:
             _ZN7Widgets11GameSetting13HideSelectionEv(setting);
@@ -2128,7 +2198,7 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
     }
     switch (_ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].type) {
     case 0:
-        _ZN7Widgets11GameSetting10SetValueIdEi(setting, selections[id] ? 0x1029 : 0x102a);
+        _ZN7Widgets11GameSetting10SetValueIdEi(setting, selections[id] ? PLATFORM_TEXT_ID(0x1029, 0x1027) : PLATFORM_TEXT_ID(0x102a, 0x1028));
         switch (id) {
         case 0:
             if (selections[0])
@@ -2182,9 +2252,13 @@ bool Menus::Services::Notify(const MenuWidget* widget, int event)
     const Widgets::IGMenu* menu = static_cast<const Widgets::IGMenu*>(manager->getWidgetByIndex(1));
     if (widget == menu && event == 2) {
         SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+        sound->unknown316fc(222, false, 0, true);
+#else
         sound->unknown140 = true;
         sound->playEx(222, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
         switch (menu->GetLastPressedButton()) {
         case 0: _ZN11MenuManager8switchToEPKcb(manager, serviceMissionsName, false); break;
         case 1: _ZN11MenuManager8switchToEPKcb(manager, servicesWeaponShopName, false); break;
@@ -2252,9 +2326,13 @@ bool Menus::Infos::Notify(const MenuWidget* widget, int event)
         return false;
 
     SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+    sound->unknown316fc(222, false, 0, true);
+#else
     sound->unknown140 = true;
     sound->playEx(222, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
 
     switch (menu->GetLastPressedButton()) {
     case 0:
@@ -2275,7 +2353,7 @@ bool Menus::Infos::Notify(const MenuWidget* widget, int event)
             unknown104 = true;
             Dialog* confirmation = static_cast<Dialog*>(manager->getState(confirmMenuName));
             confirmation->SetMessage(static_cast<const Mission*>(ScriptManager::getInstance()->getMission())->getState() == 4
-                ? 0x1021 : 0x1020);
+                ? PLATFORM_TEXT_ID(0x1021, 0x101f) : PLATFORM_TEXT_ID(0x1020, 0x101e));
             manager->push(confirmMenuName, false);
         } else {
             launchTwitter();
@@ -2365,7 +2443,7 @@ bool Menus::ServiceCarRental::Notify(const MenuWidget* widget, int event)
     if (widget == shop && event == 1) {
         int selected = shop->GetSelectedItem();
         selectedVehicle = arrows->GetCurrentPage() * 4 + selected;
-        static_cast<Dialog*>(manager->getState(confirmMenuName))->SetMessage(0x1020);
+        static_cast<Dialog*>(manager->getState(confirmMenuName))->SetMessage(PLATFORM_TEXT_ID(0x1020, 0x101e));
         manager->push(confirmMenuName, false);
         return true;
     }
@@ -2388,7 +2466,7 @@ bool Menus::ServiceWeaponShop::Notify(const MenuWidget* widget, int event)
     if (widget == shop && event == 1) {
         const int selected = shop->GetSelectedItem();
         selectedWeapon = arrows->GetCurrentPage() * 4 + selected;
-        static_cast<Dialog*>(manager->getState(confirmMenuName))->SetMessage(0x1024);
+        static_cast<Dialog*>(manager->getState(confirmMenuName))->SetMessage(PLATFORM_TEXT_ID(0x1024, 0x1022));
         manager->push(confirmMenuName, false);
         return true;
     }
@@ -2570,7 +2648,7 @@ bool Menus::Map::Notify(const MenuWidget* widget, int event)
         unknown104 = true;
         Dialog* confirmation = static_cast<Dialog*>(manager->getState(confirmMenuName));
         confirmation->SetMessage(static_cast<const Mission*>(ScriptManager::getInstance()->getMission())->getState() == 4
-            ? 0x1021 : 0x1020);
+            ? PLATFORM_TEXT_ID(0x1021, 0x101f) : PLATFORM_TEXT_ID(0x1020, 0x101e));
         manager->push(confirmMenuName, false);
         break;
     }
@@ -2687,16 +2765,24 @@ void Menus::ServiceCarRental::Update()
                     widget->UpdateLocalization();
                 }
                 SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+                sound->unknown316fc(147, false, 0, true);
+#else
                 sound->unknown140 = true;
                 sound->playEx(147, 0, false, 1.0f, 0, true, 1.0f, 0);
                 sound->unknown140 = false;
+#endif
                 MenuManager::getInstance()->popTo(mapName, false, true);
             }
         } else {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(219, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(219, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
         selectedVehicle = -1;
     }
@@ -2739,16 +2825,24 @@ void Menus::ServiceWeaponShop::Update()
                     widget->UpdateLocalization();
                 }
                 SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+                sound->unknown316fc(143, false, 0, true);
+#else
                 sound->unknown140 = true;
                 sound->playEx(143, 0, false, 1.0f, 0, true, 1.0f, 0);
                 sound->unknown140 = false;
+#endif
                 Refresh();
             }
         } else {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(219, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(219, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
         selectedWeapon = -1;
     }
@@ -2776,9 +2870,13 @@ bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
         switch (menu->GetPressedButton()) {
         case 0: {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(214, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             unknown104 = true;
             _ZN12StateMachine11switchStateI9GSLoadingEEPT_v(_ZN12StateMachine11getInstanceEv());
             break;
@@ -2790,9 +2888,13 @@ bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
                 manager->push(confirmMenuName, false);
             } else {
                 SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+                sound->unknown316fc(214, false, 0, true);
+#else
                 sound->unknown140 = true;
                 sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
                 sound->unknown140 = false;
+#endif
                 _ZN12StateMachine11switchStateI9GSLoadingEEPT_v(_ZN12StateMachine11getInstanceEv());
             }
             break;
@@ -2804,18 +2906,26 @@ bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
             static_cast<Menus::Dialog*>(manager->getState(confirmMenuName))->SetMessage(0x101e);
             manager->push(confirmMenuName, false);
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(214, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             break;
         }
         }
         return true;
     case 2: {
         SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+        sound->unknown316fc(214, false, 0, true);
+#else
         sound->unknown140 = true;
         sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
         break;
     }
     case 3:
@@ -2823,9 +2933,13 @@ bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
         break;
     case 4: {
         SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+        sound->unknown316fc(214, false, 0, true);
+#else
         sound->unknown140 = true;
         sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
         _ZN11MenuManager10clearFocusEv(manager);
         nativeOpenBrowser(mainMenuPromotionUrl);
         break;

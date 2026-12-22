@@ -198,8 +198,12 @@ struct FollowCameraOwnerView {
 static inline __attribute__((always_inline))
 float followCameraGroundHeight(const Character* character)
 {
+#if defined(__APPLE__)
+    return character->groundHeight();
+#else
     return character->GetPosition().Z -
         reinterpret_cast<const FollowCameraOwnerView*>(character)->height;
+#endif
 }
 
 void FollowCamera::update(float)

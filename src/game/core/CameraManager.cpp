@@ -45,7 +45,12 @@ extern "C" int __android_log_print(int priority, const char* tag, const char* fo
 
 static const char touchReleaseLogText[] = "CameraManager::processTouchRelease()";
 
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+CameraManager* CameraManager::s_cm = 0;
+#else
 CameraManager* CameraManager::s_cm;
+#endif
 
 static const float radiansPerDegree = 3.14159265358979323846f / 180.0f;
 

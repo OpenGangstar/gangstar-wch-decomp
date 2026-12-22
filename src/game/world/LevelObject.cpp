@@ -572,9 +572,15 @@ bool LevelObject::canGoToPoint(const irr::core::vector3d<float>& target,
     b2World* world = PhysicAttributes::s_world;
     float radius;
     int category = LevelObject::getSpawnType();
+#if defined(__APPLE__)
+    if (category == 3) radius = 1.5f;
+    else if (category == 8 || category == 5) radius = 0.5f;
+    else radius = 0.0f;
+#else
     if (category == 3) radius = 1.5f;
     else if (category == 5 || category == 8) radius = 0.5f;
     else radius = 0.0f;
+#endif
     b2Shape* shapes[100] = {0};
     b2AABB bounds;
     if (GetPosition().X > target.X) {
@@ -944,12 +950,27 @@ bool LevelObject::CastRay(const irr::core::vector3d<float>& start,
 
 // Static members. Retail initializes only the first element of each table;
 // setup() fills all 256 entries at run time.
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+int* LevelObject::s_highlights = 0;
+#else
 int* LevelObject::s_highlights;
+#endif
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+int* LevelObject::s_highlightsIcons = 0;
+#else
 int* LevelObject::s_highlightsIcons;
+#endif
 #if defined(__APPLE__)
 signed char LevelObject::s_type[256] = { -1 };
 #else
 int LevelObject::s_type[256] = { -1 };
 #endif
 unsigned char LevelObject::s_nodePoolID[256] = { 0xff };
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+unsigned char LevelObject::s_nodePoolMinimumSize[256] = {0};
+#else
 unsigned char LevelObject::s_nodePoolMinimumSize[256];
+#endif

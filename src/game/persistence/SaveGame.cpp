@@ -92,6 +92,14 @@ const char* SaveGame::GetDefaultFilename()
 SaveGame::~SaveGame() {}
 SaveGame::SaveGame() {}
 
+#if defined(__APPLE__)
+// iPad: the flag takes the comparison result in one store.
+#define WCH_SET_FLAG_IF_POSITIVE(flag, value) flag = (value) > 0
+#else
+#define WCH_SET_FLAG_IF_POSITIVE(flag, value) \
+    do { flag = false; if ((value) > 0) flag = true; } while (0)
+#endif
+
 bool SaveGame::LoadAndApply(const char* name)
 {
     FileStream file(name, 1);
@@ -168,8 +176,7 @@ bool SaveGame::LoadAndApply(const char* name)
                 BlockInt block;
                 result = ReadBlock(block);
                 if (result && GSLoading::isGameLoaded()) {
-                    Checkpoint::s_bTutoCallContact = false;
-                    if (block.value > 0) Checkpoint::s_bTutoCallContact = true;
+                    WCH_SET_FLAG_IF_POSITIVE(Checkpoint::s_bTutoCallContact, block.value);
                 }
                 break;
             }
@@ -177,8 +184,7 @@ bool SaveGame::LoadAndApply(const char* name)
                 BlockInt block;
                 result = ReadBlock(block);
                 if (result && GSLoading::isGameLoaded()) {
-                    WantedLevelManager::s_bTutoWantedLevel = false;
-                    if (block.value > 0) WantedLevelManager::s_bTutoWantedLevel = true;
+                    WCH_SET_FLAG_IF_POSITIVE(WantedLevelManager::s_bTutoWantedLevel, block.value);
                 }
                 break;
             }
@@ -195,8 +201,7 @@ bool SaveGame::LoadAndApply(const char* name)
                 BlockInt block;
                 result = ReadBlock(block);
                 if (result && GSLoading::isGameLoaded()) {
-                    GSFailure::s_bCutsceneDie = false;
-                    if (block.value > 0) GSFailure::s_bCutsceneDie = true;
+                    WCH_SET_FLAG_IF_POSITIVE(GSFailure::s_bCutsceneDie, block.value);
                 }
                 break;
             }
@@ -204,8 +209,7 @@ bool SaveGame::LoadAndApply(const char* name)
                 BlockInt block;
                 result = ReadBlock(block);
                 if (result && GSLoading::isGameLoaded()) {
-                    GSFailure::s_bCutsceneBusted = false;
-                    if (block.value > 0) GSFailure::s_bCutsceneBusted = true;
+                    WCH_SET_FLAG_IF_POSITIVE(GSFailure::s_bCutsceneBusted, block.value);
                 }
                 break;
             }
@@ -213,8 +217,7 @@ bool SaveGame::LoadAndApply(const char* name)
                 BlockInt block;
                 result = ReadBlock(block);
                 if (result && GSLoading::isGameLoaded()) {
-                    GSFailure::s_bCutsceneMissionFailed = false;
-                    if (block.value > 0) GSFailure::s_bCutsceneMissionFailed = true;
+                    WCH_SET_FLAG_IF_POSITIVE(GSFailure::s_bCutsceneMissionFailed, block.value);
                 }
                 break;
             }
@@ -266,8 +269,7 @@ bool SaveGame::LoadAndApply(const char* name)
                 BlockInt block;
                 result = ReadBlock(block);
                 if (result && GSLoading::isGameLoaded()) {
-                    CControlManager::s_cameraTutorial = false;
-                    if (block.value > 0) CControlManager::s_cameraTutorial = true;
+                    WCH_SET_FLAG_IF_POSITIVE(CControlManager::s_cameraTutorial, block.value);
                 }
                 break;
             }
@@ -275,8 +277,7 @@ bool SaveGame::LoadAndApply(const char* name)
                 BlockInt block;
                 result = ReadBlock(block);
                 if (result && GSLoading::isGameLoaded()) {
-                    CControlManager::s_sniperTutorial = false;
-                    if (block.value > 0) CControlManager::s_sniperTutorial = true;
+                    WCH_SET_FLAG_IF_POSITIVE(CControlManager::s_sniperTutorial, block.value);
                 }
                 break;
             }

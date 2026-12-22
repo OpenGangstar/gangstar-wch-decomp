@@ -4402,3 +4402,7 @@ Root independently accepted ONLY the nextCommand trial size annotation change in
 | GangstariPadUS | wave 3: UI bodies: MenuState, MenuWidget, Shop, menufx | see docs/IPAD.md | ipad3-B | COMPLETED | integrated; 1,141 matched after the wave | worktree _scratch/claude/ip3-B |
 | GangstariPadUS | wave 3: gameplay: Vehicle, Character, WeaponManager, PlayerTest | see docs/IPAD.md | ipad3-C | COMPLETED | integrated; 1,141 matched after the wave | worktree _scratch/claude/ip3-C |
 | GangstariPadUS | wave 3: world: CHudManager, ScriptManager, Item, GameObjectManager, missions | see docs/IPAD.md | ipad3-D | COMPLETED | integrated; 1,141 matched after the wave | worktree _scratch/claude/ip3-D |
+| GangstariPadUS | wave 4: vehicles: Vehicle, CarSounds, PhysicAttributes, CopVehicleController | see docs/IPAD.md | ipad4-A | COMPLETED | integrated; 1,506 matched after the wave | worktree _scratch/claude/ip4-A |
+| GangstariPadUS | wave 4: menus: MenuManager, MenuState, MenuWidget, Shop, GS menus | see docs/IPAD.md | ipad4-B | COMPLETED | integrated; 1,506 matched after the wave | worktree _scratch/claude/ip4-B |
+| GangstariPadUS | wave 4: characters and AI: Character, PlayerTest, Weapon, WeaponManager, CopController | see docs/IPAD.md | ipad4-C | COMPLETED | integrated; 1,506 matched after the wave | worktree _scratch/claude/ip4-C |
+| GangstariPadUS | wave 4: world: Script, GameObjectManager, Mission, AnalogStick, SpawnPoint | see docs/IPAD.md | ipad4-D | COMPLETED | integrated; 1,506 matched after the wave | worktree _scratch/claude/ip4-D |

@@ -266,7 +266,12 @@ void Shop::Update(int elapsed)
 
     if (GetMetatype() == 32) {
         PlayerTest* player = PlayerTest::GetPlayer();
+#if defined(__APPLE__)
+        // The iPad calls the out-of-line Character::isInVehicle (0x2f5f8).
+        if (static_cast<SavePositionInterface&>(*player).isInVehicle()) {
+#else
         if ((player->flags240 & 0x400u) && static_cast<SavePositionInterface*>(player)->getVehicle()) {
+#endif
             Vehicle* car = static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle();
             if (car) {
                 const int distanceSquared = static_cast<int>(car->GetPosition().getDistanceFromSQ(GetPosition()));

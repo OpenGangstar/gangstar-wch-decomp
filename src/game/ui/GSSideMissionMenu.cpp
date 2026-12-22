@@ -144,16 +144,24 @@ void GSSideMissionMenu::update(StateMachine*)
             MenuManager::getInstance()->getState(sideMissionConfirmName));
         if (!_ZNK5Menus7Confirm9ConfirmedEv(confirm)) {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(219, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(219, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             SideMissionManager::stop(true);
             StateMachine::getInstance()->popState();
         } else {
             SoundManager* sound = SoundManager::getInstance();
+#if defined(__APPLE__)
+            sound->unknown316fc(214, false, 0, true);
+#else
             sound->unknown140 = true;
             sound->playEx(214, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             StateMachine::getInstance()->popState();
             SideMissionManager::confirm();
         }

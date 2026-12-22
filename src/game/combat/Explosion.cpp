@@ -23,7 +23,12 @@
 
 void operator delete(void*) throw();
 
+#if defined(__APPLE__)
+// The iPad defines it zero-initialised: retail keeps it in __data.
+irr::scene::ISceneNode* Explosion::s_explosion = 0;
+#else
 irr::scene::ISceneNode* Explosion::s_explosion;
+#endif
 float Explosion::s_cameraShakeTimer;
 
 void ExplosionAnimCallback(irr::scene::ITimelineController*, void* data)

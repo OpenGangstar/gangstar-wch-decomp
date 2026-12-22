@@ -14,14 +14,23 @@ public:
 #endif
     Vehicle* vehicle;
     Vehicle* getTarget() const { return vehicle; }
+#if defined(__APPLE__)
+    // On the iPad every user emits the (empty) destructor and the vtable.
+    virtual ~EvVehicleDeactivated() {}
+#else
     virtual ~EvVehicleDeactivated() __attribute__((used));
+#endif
 };
 
 class EvVehicleDestroyed : public IEvent {
 public:
     EvVehicleDestroyed() {}
     explicit EvVehicleDestroyed(Vehicle* value) : IEvent(20), vehicle(value) {}
+#if defined(__APPLE__)
+    virtual ~EvVehicleDestroyed() {}
+#else
     virtual ~EvVehicleDestroyed() __attribute__((used));
+#endif
     Vehicle* getTarget() const { return vehicle; }
 private:
     Vehicle* vehicle;

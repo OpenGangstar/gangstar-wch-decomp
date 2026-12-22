@@ -124,9 +124,18 @@ const SpawnPoint::Center& SpawnPoint::GetInnerSpawnCenter() const
         s_innerCenterCar, s_innerCenterParkedCar, s_innerCenterCiv);
 }
 
+#if defined(__APPLE__)
+// iPad metatype ids (one more metatype before each).
+#define WCH_COP_METATYPE 49
+#define WCH_SWAT_METATYPE 163
+#else
+#define WCH_COP_METATYPE 48
+#define WCH_SWAT_METATYPE 161
+#endif
+
 static inline __attribute__((always_inline)) bool isCopMetatype(LevelObject* object)
 {
-    return object->GetMetatype() == 48 || object->GetMetatype() == 161 || object->GetMetatype() == 38;
+    return object->GetMetatype() == WCH_COP_METATYPE || object->GetMetatype() == WCH_SWAT_METATYPE || object->GetMetatype() == 38;
 }
 
 void SpawnPoint::releaseSpawnObject(LevelObject* object)
@@ -152,15 +161,31 @@ void SpawnPoint::CreateAllSpawnInstances()
         unsigned char count = s_metatypesCount[group];
         for (int i = 0; i < count; ++i) {
             int metatype = s_spawnMetatypes[group][i];
-            int needed = (metatype == 48 || metatype == 161 || metatype == 38) ? 3 : 1;
+            int needed = (metatype == WCH_COP_METATYPE || metatype == WCH_SWAT_METATYPE || metatype == 38) ? 3 : 1;
             if (counts[metatype] < needed)
                 counts[metatype] = needed;
         }
     }
-    counts[161] = 3;
+    counts[WCH_SWAT_METATYPE] = 3;
     int slot = 0;
     for (int metatype = 0; metatype < SpawnPoolSize; ++metatype) {
         int count = counts[metatype];
+#if defined(__APPLE__)
+        // iPad: guarded do-while (retail tests the count once, then at the
+        // bottom with !=); the slot advances by the whole count afterwards.
+        if (count > 0) {
+            int i = 0;
+            do {
+                s_spawnPool[slot + i] = manager->CreateGameObjectFromMetatype(metatype);
+                s_spawnPool[slot + i]->GetMetatype();
+                LevelObject* object = s_spawnPool[slot + i];
+                delete[] object->unknown28;
+                object->unknown28 = 0;
+                s_spawnPool[slot + i]->clean();
+            } while (++i != count);
+            slot += count;
+        }
+#else
         for (int i = 0; i < count; ++i) {
             s_spawnPool[slot] = manager->CreateGameObjectFromMetatype(metatype);
             s_spawnPool[slot]->GetMetatype();
@@ -170,6 +195,7 @@ void SpawnPoint::CreateAllSpawnInstances()
             s_spawnPool[slot]->clean();
             ++slot;
         }
+#endif
     }
     while (s_spawnPoints.head) {
         SpawnPointList::Node* next = s_spawnPoints.head->next;
@@ -208,11 +234,11 @@ void SpawnPoint::spawn()
             PlayerTest* player = PlayerTest::GetPlayer();
             int type = s_metatypesSpawnCst[spawnGroup]->type;
             if (type == 5)
-                metatype = player->contextWord == 0 ? 48 : 161;
+                metatype = player->contextWord == 0 ? WCH_COP_METATYPE : WCH_SWAT_METATYPE;
             else if (type == 3)
                 metatype = 38;
         }
-    } else if (metatype == 48 || metatype == 38 || metatype == 161) {
+    } else if (metatype == WCH_COP_METATYPE || metatype == 38 || metatype == WCH_SWAT_METATYPE) {
         return;
     }
 

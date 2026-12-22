@@ -102,7 +102,13 @@ public:
 #if defined(__APPLE__)
     // iPad 1.0.0: an inline predicate that -Os keeps out of line (weak copy
     // at 0x2f5f8). The Android build writes the same test at each use.
-    bool isInVehicle() const { return (movementFlags & 0x400u) && getVehicle(); }
+    // Testing bit 10 by sign keeps the retail tst/moveq #0 (a mask test
+    // lets GCC reuse the ands result).
+    bool isInVehicle() const { return static_cast<int>(movementFlags << 21) < 0 && getVehicle(); }
+    // iPad 1.0.0: an inline height helper that -Os keeps out of line (weak
+    // copy at 0x62298, among FollowCamera's weak functions; also called by
+    // Character::punch). The retail name is unknown.
+    float groundHeight() const { return GetPosition().Z - unknown156; }
     // iPad 1.0.0: one more virtual precedes setAnimation(int, float, ...).
     // Character's entry returns 0 (0x54ec4), PlayerTest's returns 1
     // (0x3856c). The retail name is unknown; this name claims no symbol.
