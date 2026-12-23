@@ -1150,8 +1150,8 @@ vehicles, physics and world, follows.
   `string::subString` in `Weapon.cpp` and `GSFailure::draw2d` must be
   checked again whenever a shared header changes.
 
-`Item::drop` (0x970e4) stays open on purpose: retail writes through a null
-pointer there, and the project does not use undefined behaviour to match.
+`Item::drop` (0x970e4) stayed open at this point: retail writes through a null
+pointer there. It was matched after wave 16 (see its result below).
 
 | | Before | After |
 | --- | ---: | ---: |
@@ -1285,14 +1285,16 @@ They follow its constants, and the decoder reaches them through
 Retail's own source for `OptionControls::Notify` probably lacked a return
 statement. That is undefined behaviour, so it is not used here.
 
-**Result.** 4,071 of 4,072 functions (653,188 of 653,492 bytes, 99.95%) match,
-and all 235,924 stored data bytes match and are linked. Linked code: 648,680
-bytes (99.26%); the rest is `Item.cpp`, held back by its one open function.
-Android is unchanged: 5,700 OK.
+**Result.** All 4,072 functions (653,492 bytes, 100%) and all 235,924 stored
+data bytes match and are linked. Android is unchanged: 5,700 OK.
 
-**Still open: `Item::drop` 0x970e4** (304 bytes). For type 70 retail stores 0
-through a null pointer, a deliberate crash. That is undefined behaviour, which
-the project does not use to match. The rest of the function is written.
+**The last function: `Item::drop` 0x970e4** (304 bytes). For type 70 retail
+stores 0 through a null pointer, a deliberate crash. That is undefined
+behaviour, which the project otherwise does not use to match. The maintainer
+allowed this one exception, for the iPad only: Android's `Item::drop` has no
+such store. The new case label moved the declaration numbers and flipped a
+compare in `array<Item*>::reallocate` (0x97700); three unused enumerators
+before the function restore it.
 
 ## Phase 5: source layout (done)
 
@@ -1313,11 +1315,10 @@ bytes and cost no other verdict, and each is documented there. Every
 integration runs the full Android gate, so the shared source keeps every
 Android match.
 
-## Phases still to do
+## Phases 6 and 7: code and data (done)
 
-6. **Code matching** to 100% of the iPad's game functions (4,071 of 4,072
-   after the sixteenth wave; only `Item::drop` is open). Unattributed functions are attributed as matching
-   proves which file they belong to.
+6. **Code matching** to 100% of the iPad's game functions: done (4,072 of
+   4,072).
 7. **Data matching and linking** to 100% of the iPad's game data: done
    (235,924 stored bytes matched and linked). The tooling is done;
    rows match as the functions that reference them verify.

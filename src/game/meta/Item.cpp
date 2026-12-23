@@ -399,12 +399,20 @@ void Item::Update(int elapsed)
     }
 }
 
+#if defined(__APPLE__)
+// No-code DECL_UID pad (3 enumerators; 1 to 7 declarations work): keeps the
+// compare order in array<Item*>::reallocate (0x97700) as in retail.
+enum { ITEM_DROP_UID_PAD_0, ITEM_DROP_UID_PAD_1, ITEM_DROP_UID_PAD_2 };
+#endif
+
 void Item::drop(int type, irr::core::vector3d<float> position, int amount)
 {
 #if defined(__APPLE__)
-    // Retail also stores 0 through a null pointer for type 70 (0x97104), a
-    // deliberate crash that is not reproduced here.
+    // Retail crashes on purpose for type 70 by storing 0 through a null
+    // pointer (0x97104). This is undefined behaviour, allowed here as the one
+    // exception because the iPad's bytes contain it. Android has no such case.
     switch (type) {
+    case 70: *(int*)0 = 0; break;
     case 125: type = 126; break;
     case 8: case 42: type = 9; break;
     case 43: case 157: type = 158; break;

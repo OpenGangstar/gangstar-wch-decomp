@@ -2235,7 +2235,7 @@ _ZN8Factions19setFactionAsNeutralEi	src/game/meta/Factions.cpp	24	unplaced	-	-	n
 _ZN8Factions20setFactionAsFriendlyEi	src/game/meta/Factions.cpp	24	unplaced	-	-	no catalogued function of this name
 _ZN8Factions4initEv	src/game/meta/Factions.cpp	52	shared	0x000d5534	solve	data verified in place; +0x30: __common:0x1f8 -> retail __common:0x4f1dcc
 _GLOBAL__I__ZN4Item16s_numHealthCrateE	src/game/meta/Item.cpp	12	shared	0x000138b0	solve	-
-_ZL41__static_initialization_and_destruction_0ii@Item	src/game/meta/Item.cpp	616	shared	0x00013648	solve	data verified in place; +0x264: __tcf_6@Item at 0x43046c: __common:0x2558 -> retail __common:0x4f1bd8; +0x260: __common:0x2558 -> retail __common:0x4f1bd8; +0x25c: __bss:0x258c -> reta
+_ZL41__static_initialization_and_destruction_0ii@Item	src/game/meta/Item.cpp	616	shared	0x00013648	solve	data verified in place; +0x264: __tcf_6@Item at 0x43046c: __common:0x2574 -> retail __common:0x4f1bd8; +0x260: __common:0x2574 -> retail __common:0x4f1bd8; +0x25c: __bss:0x25a8 -> reta
 _ZN3irr4core12arrayDestroyIP4ItemEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	src/game/meta/Item.cpp	32	shared	0x000976e0	name	-
 _ZN3irr4core5arrayIP4ItemNS0_12irrAllocatorIS3_EEE10reallocateEj	src/game/meta/Item.cpp	188	shared	0x00097700	name	-
 _ZN3irr4core5arrayIP4ItemNS0_12irrAllocatorIS3_EEE5clearEv	src/game/meta/Item.cpp	48	shared	0x0009783c	name	-
@@ -2243,18 +2243,18 @@ _ZN3irr4core5arrayIP4ItemNS0_12irrAllocatorIS3_EEE9push_backERKS3_	src/game/meta
 _ZN4Item11SetPositionERKN3irr4core8vector3dIfEE	src/game/meta/Item.cpp	36	shared	0x00096d20	solve	-
 _ZN4Item13dropSceneNodeEv	src/game/meta/Item.cpp	64	shared	0x00096e5c	solve	-
 _ZN4Item13grabSceneNodeEiPPPv	src/game/meta/Item.cpp	316	shared	0x00096e9c	solve	-
-_ZN4Item14setupSceneNodeEiPN3irr5scene10ISceneNodeEiPPv	src/game/meta/Item.cpp	208	shared	0x00096d8c	solve	data verified in place; +0xcc: __bss:0x258c -> retail __bss:0x4f6ebc; +0xc4: pointer to _ZN11LevelObject21s_nodePoolMinimumSizeE -> retail @4ee464; +0xc0: __bss:0x258c -> retail __bss:
+_ZN4Item14setupSceneNodeEiPN3irr5scene10ISceneNodeEiPPv	src/game/meta/Item.cpp	208	shared	0x00096d8c	solve	data verified in place; +0xcc: __bss:0x25a8 -> retail __bss:0x4f6ebc; +0xc4: pointer to _ZN11LevelObject21s_nodePoolMinimumSizeE -> retail @4ee464; +0xc0: __bss:0x25a8 -> retail __bss:
 _ZN4Item15playPickupSoundEv	src/game/meta/Item.cpp	184	shared	0x00096c68	solve	-
-_ZN4Item20removeAllPlacedItemsEv	src/game/meta/Item.cpp	96	shared	0x00097084	solve	data verified in place; +0x5c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x58: __common:0x2558 -> retail __common:0x4f1bd8
-_ZN4Item24resetAchievementCountersEv	src/game/meta/Item.cpp	36	shared	0x0009676c	name	data verified in place; +0x20: __data:0x1ce4 -> retail __data:0x4eeda4; +0x1c: __data:0x1ce0 -> retail __data:0x4eeda0
+_ZN4Item20removeAllPlacedItemsEv	src/game/meta/Item.cpp	96	shared	0x00097084	solve	data verified in place; +0x5c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254; +0x58: __common:0x2574 -> retail __common:0x4f1bd8
+_ZN4Item24resetAchievementCountersEv	src/game/meta/Item.cpp	36	shared	0x0009676c	name	data verified in place; +0x20: __data:0x1d00 -> retail __data:0x4eeda4; +0x1c: __data:0x1cfc -> retail __data:0x4eeda0
 _ZN4Item3addEv	src/game/meta/Item.cpp	468	shared	0x00096a94	solve	data verified in place; +0x1d0: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail @4f1c20; +0x1cc: pointer to _ZN18AchievementManager20s_achievementManagerE -> retail
-_ZN4Item4LoadERKN7Structs4ItemE	src/game/meta/Item.cpp	204	shared	0x00097334	solve	data verified in place; +0xc8: __data:0x1ce4 -> retail __data:0x4eeda4; +0xc4: __data:0x1ce0 -> retail __data:0x4eeda0
-_ZN4Item4dropEiN3irr4core8vector3dIfEEi	src/game/meta/Item.cpp	276	differs	0x000970e4	pair	size 276 against 304
+_ZN4Item4LoadERKN7Structs4ItemE	src/game/meta/Item.cpp	204	shared	0x00097334	solve	data verified in place; +0xc8: __data:0x1d00 -> retail __data:0x4eeda4; +0xc4: __data:0x1cfc -> retail __data:0x4eeda0
+_ZN4Item4dropEiN3irr4core8vector3dIfEEi	src/game/meta/Item.cpp	304	shared	0x000970e4	solve	data verified in place; +0x12c: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x128: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
 _ZN4Item4hideEv	src/game/meta/Item.cpp	128	shared	0x00097214	solve	data verified in place; +0x7c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
 _ZN4Item4lockEv	src/game/meta/Item.cpp	92	shared	0x00097294	solve	data verified in place; +0x58: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
 _ZN4Item4showEv	src/game/meta/Item.cpp	160	shared	0x00097400	solve	data verified in place; +0x9c: pointer to _ZN17GameObjectManager5s_gomE -> retail @4ee254
 _ZN4Item5debugEPN3irr5video12IVideoDriverE	src/game/meta/Item.cpp	4	unplaced	-	-	no catalogued function of this name
-_ZN4Item5placeEiN3irr4core8vector3dIfEE	src/game/meta/Item.cpp	288	shared	0x000975c0	solve	data verified in place; +0x11c: __common:0x2558 -> retail __common:0x4f1bd8; +0x118: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x114: pointer to _ZN17GameObjectManager5s_
+_ZN4Item5placeEiN3irr4core8vector3dIfEE	src/game/meta/Item.cpp	288	shared	0x000975c0	solve	data verified in place; +0x11c: __common:0x2574 -> retail __common:0x4f1bd8; +0x118: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x114: pointer to _ZN17GameObjectManager5s_
 _ZN4Item6UpdateEi	src/game/meta/Item.cpp	288	shared	0x000974a0	solve	-
 _ZN4Item6WarmUpEv	src/game/meta/Item.cpp	72	shared	0x00096d44	solve	data verified in place; +0x44: pointer to _ZN11LevelObject12s_nodePoolIDE -> retail @4ee364
 _ZN4Item6pickupEv	src/game/meta/Item.cpp	68	shared	0x000972f0	solve	-
@@ -2264,15 +2264,15 @@ _ZN4Item7animateEbbb	src/game/meta/Item.cpp	116	shared	0x000967b0	solve	-
 _ZN4Item8isUsableEv	src/game/meta/Item.cpp	196	shared	0x000969d0	solve	-
 _ZN4Item9addWeaponEi	src/game/meta/Item.cpp	352	shared	0x00096824	solve	-
 _ZN4ItemC1Ei	src/game/meta/Item.cpp	4	shared	0x00097080	solve	-
-_ZN4ItemC2Ei	src/game/meta/Item.cpp	80	shared	0x00097030	solve	data verified in place; +0x4c: __const:0x1cf4 -> retail __const:0x4b5c30
-_ZN4ItemD0Ev	src/game/meta/Item.cpp	48	shared	0x00096fd8	solve	data verified in place; +0x2c: __const:0x1cf4 -> retail __const:0x4b5c30
+_ZN4ItemC2Ei	src/game/meta/Item.cpp	80	shared	0x00097030	solve	data verified in place; +0x4c: __const:0x1d10 -> retail __const:0x4b5c30
+_ZN4ItemD0Ev	src/game/meta/Item.cpp	48	shared	0x00096fd8	solve	data verified in place; +0x2c: __const:0x1d10 -> retail __const:0x4b5c30
 _ZN4ItemD1Ev	src/game/meta/Item.cpp	4	shared	0x0009702c	solve	-
-_ZN4ItemD2Ev	src/game/meta/Item.cpp	36	shared	0x00097008	solve	data verified in place; +0x20: __const:0x1cf4 -> retail __const:0x4b5c30
+_ZN4ItemD2Ev	src/game/meta/Item.cpp	36	shared	0x00097008	solve	data verified in place; +0x20: __const:0x1d10 -> retail __const:0x4b5c30
 _ZNK4Item5getIdEv	src/game/meta/Item.cpp	8	shared	0x000967a8	solve	-
 _ZNK4Item8unlockedEv	src/game/meta/Item.cpp	24	shared	0x00096790	solve	-
-__tcf_4@Item	src/game/meta/Item.cpp	64	shared	0x00430488	solve	data verified in place; +0x3c: __bss:0x256c -> retail __bss:0x4f6e40
-__tcf_5@Item	src/game/meta/Item.cpp	32	shared	0x004304c8	solve	data verified in place; +0x1c: __bss:0x258c -> retail __bss:0x4f6ebc; +0x18: __const_coal:0x1df8 -> retail __const:0x4b491c
-__tcf_6@Item	src/game/meta/Item.cpp	28	shared	0x0043046c	solve	data verified in place; +0x18: __common:0x2558 -> retail __common:0x4f1bd8
+__tcf_4@Item	src/game/meta/Item.cpp	64	shared	0x00430488	solve	data verified in place; +0x3c: __bss:0x2588 -> retail __bss:0x4f6e40
+__tcf_5@Item	src/game/meta/Item.cpp	32	shared	0x004304c8	solve	data verified in place; +0x1c: __bss:0x25a8 -> retail __bss:0x4f6ebc; +0x18: __const_coal:0x1e14 -> retail __const:0x4b491c
+__tcf_6@Item	src/game/meta/Item.cpp	28	shared	0x0043046c	solve	data verified in place; +0x18: __common:0x2574 -> retail __common:0x4f1bd8
 _GLOBAL__I__ZN4RaceC2Ev	src/game/meta/Race.cpp	12	shared	0x00016b28	solve	-
 _ZL41__static_initialization_and_destruction_0ii@Race	src/game/meta/Race.cpp	496	shared	0x00016938	solve	data verified in place; +0x1ec: __const:0xfb8 -> retail __const:0x484970; +0x1e8: __bss:0x10f8 -> retail __bss:0x4f830c; +0x1e4: __const:0xf10 -> retail __const:0x4848c8
 _ZN4Race11addOpponentEP7VehiclePK4Pathf	src/game/meta/Race.cpp	184	shared	0x000a8e48	solve	-
