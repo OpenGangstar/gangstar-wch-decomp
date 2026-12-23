@@ -1116,6 +1116,17 @@ pointer there, and the project does not use undefined behaviour to match.
 | Game functions matched | 2,546 of 3,171 (251,636 bytes, 49.25%) | 3,163 of 3,428 (392,232 bytes, 73.54%) |
 | Game data matched | 16,544 of 39,500 bytes (41.88%) | 23,912 of 39,995 bytes (59.79%) |
 
+## Twelfth matching wave (2026-12-23)
+
+**Data owners.** A data word counts as a pointer to a function only when it
+holds that function's start. Integers that fell inside a function had given
+21 library rows to the game: Irrlicht's built-in GUI font (8,268 bytes at
+0x4ef3e4, a bitmap only engine code reads) to `CHudManager.cpp`, and
+FreeType's module records, whose version numbers are 0x10000 and 0x20000, to
+`Application.cpp`. They are excluded as library data now, as on Android. The
+game's data is 31,146 bytes instead of 39,995; the 23,912 matched bytes are
+the same, now 76.77%.
+
 ## Phase 5: source layout (done)
 
 The iPad builds from the shared source, following rac1-decomp's rule for
@@ -1141,5 +1152,5 @@ Android match.
    after the eleventh wave). Unattributed functions are attributed as matching
    proves which file they belong to.
 7. **Data matching and linking** to 100% of the iPad's game data (23,912 of
-   39,995 stored bytes matched after the eleventh wave). The tooling is done;
+   31,146 stored bytes matched). The tooling is done;
    rows match as the functions that reference them verify.

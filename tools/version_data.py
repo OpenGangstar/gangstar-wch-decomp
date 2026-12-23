@@ -971,8 +971,11 @@ def collect(version: versions.Version, work: Path | None,
                                       for s in platform.values()):
             continue
         if text.contains(value):
+            # A pointer into the code holds a function's start; an integer
+            # (pixels of a bitmap, say) can equal any other code address.
             function = functions.at(value)
-            if function is not None and source is not None:
+            if function is not None and source is not None \
+                    and int(function["address"], 16) == value:
                 pointed[source].append(function)
             continue
         target = row_index(value)
