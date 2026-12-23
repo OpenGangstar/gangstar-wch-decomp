@@ -100,6 +100,10 @@ static void _GLOBAL__I__ZN11SideMission13addCheckpointEiN3irr4core8vector3dIfEEf
 }
 }
 
+// The order of the definitions below decides when each inline singleton is
+// emitted, and so the order of the iPad unit's two guard slots (0x4eedd0;
+// docs/IPAD.md, "Guard slots"). It is not the order in the Android library.
+
 int SideMission::getTimer()
 {
     return timer;
@@ -131,9 +135,107 @@ void SideMission::init()
     passenger = 0;
 }
 
+#if defined(__APPLE__)
+#include "SideMissionEnableCheckpoints.h"
+#endif
+
+Checkpoint* SideMission::addCheckpoint(int metatype, irr::core::vector3d<float> origin,
+    float minDistance, float maxDistance, unsigned short material, unsigned short& surface)
+{
+    const irr::core::vector3d<float> destination =
+        PhysicAttributes::GetRandomDestination(material, surface, origin, minDistance, maxDistance);
+    Checkpoint* checkpoint = static_cast<Checkpoint*>(
+        GameObjectManager::s_gom->CreateGameObjectFromMetatype(metatype));
+    checkpoint->SetPosition(destination);
+    checkpoint->enable();
+    ScriptManager::displayOnMinimap(checkpoint, true, true);
+    return checkpoint;
+}
+
 bool SideMission::inProgress()
 {
     return activeState != 0;
+}
+
+void SideMission::removeNPC()
+{
+#if defined(__APPLE__)
+    PlayerTest::GetPlayer()->_SetTarget(0, false); // iPad: first clears the target
+#endif
+    GameObjectManager::s_gom->RemoveAndDestroy(passenger);
+    passenger = 0;
+}
+
+void SideMission::getCheckpoints(int metatype, irr::core::array<Checkpoint*>& checkpoints)
+{
+    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(2); object; object = object->next) {
+        if (LevelObject::s_type[object->getObjectType()] == 6 && object->GetMetatype() == metatype)
+            checkpoints.push_back(static_cast<Checkpoint*>(object));
+    }
+}
+
+void SideMission::getRange(float& minimum, float& maximum, int level,
+                           int baseMin, int baseMax, int finalMin, int finalMax)
+{
+    minimum = (baseMin + level * ((finalMin - baseMin) / 10)) * 100;
+    maximum = (baseMax + level * ((finalMax - baseMax) / 10)) * 100;
+}
+
+float SideMission::calculateMoney(irr::core::vector3d<float> start,
+    irr::core::vector3d<float> destination, int baseRate, int multiplier)
+{
+#if defined(__APPLE__)
+    const float distance = start.getDistanceFrom(destination); // iPad calls the weak helper
+#else
+    const float distance = (start - destination).getLength();
+#endif
+    return baseRate * (distance / 100000.0f) * multiplier;
+}
+
+int SideMission::calculateTime(irr::core::vector3d<float> from,
+    irr::core::vector3d<float> to, int timePerKilometer, int level)
+{
+    const float distance = from.getDistanceFrom(to) / 100000.0f;
+    const float time = timePerKilometer * distance;
+    const float levelFactor = (level * -2.5f + 100.0f) * 0.01f;
+    const int seconds = static_cast<int>(time * levelFactor);
+    return seconds >= 30 ? seconds * 1000 : 30000;
+}
+
+bool SideMission::isInCheckpointRange(irr::core::vector3d<float> position, Checkpoint* checkpoint)
+{
+    const float distance = position.getDistanceFrom(checkpoint->GetPosition());
+    return distance <= checkpoint->getRadius();
+}
+
+void SideMission::disableCheckpoints(irr::core::array<Checkpoint*>& checkpoints)
+{
+    for (int i = 0; static_cast<unsigned int>(i) < checkpoints.used; ++i) {
+        ScriptManager::displayOnMinimap(checkpoints.data[i], false, true);
+        checkpoints.data[i]->disable();
+    }
+}
+
+void SideMission::removeCheckpoint(Checkpoint*& checkpoint)
+{
+    if (checkpoint) {
+        ScriptManager::displayOnMinimap(checkpoint, false, true);
+        checkpoint->disable();
+        GameObjectManager::s_gom->RemoveAndDestroy(checkpoint);
+    }
+    checkpoint = 0;
+}
+
+void SideMission::fadeInFadeOut()
+{
+    StateMachine::getInstance()->pushState<GSFade>();
+}
+
+void SideMission::addNPC(int metatype, int behavior, irr::core::vector3d<float> position,
+    unsigned short region, unsigned short surface)
+{
+    passenger = GameObjectManager::s_gom->spawnNPC(metatype, behavior, position, region, surface);
+    passenger->unknown4 &= ~0x80u;
 }
 
 void SideMission::stop(bool showMessage)
@@ -173,70 +275,6 @@ void SideMission::stop(bool showMessage)
     MenuManager::getInstance()->setText(MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
 }
 
-void SideMission::getRange(float& minimum, float& maximum, int level,
-                           int baseMin, int baseMax, int finalMin, int finalMax)
-{
-    minimum = (baseMin + level * ((finalMin - baseMin) / 10)) * 100;
-    maximum = (baseMax + level * ((finalMax - baseMax) / 10)) * 100;
-}
-
-float SideMission::calculateMoney(irr::core::vector3d<float> start,
-    irr::core::vector3d<float> destination, int baseRate, int multiplier)
-{
-#if defined(__APPLE__)
-    const float distance = start.getDistanceFrom(destination); // iPad calls the weak helper
-#else
-    const float distance = (start - destination).getLength();
-#endif
-    return baseRate * (distance / 100000.0f) * multiplier;
-}
-
-int SideMission::calculateTime(irr::core::vector3d<float> from,
-    irr::core::vector3d<float> to, int timePerKilometer, int level)
-{
-    const float distance = from.getDistanceFrom(to) / 100000.0f;
-    const float time = timePerKilometer * distance;
-    const float levelFactor = (level * -2.5f + 100.0f) * 0.01f;
-    const int seconds = static_cast<int>(time * levelFactor);
-    return seconds >= 30 ? seconds * 1000 : 30000;
-}
-
-bool SideMission::isInCheckpointRange(irr::core::vector3d<float> position, Checkpoint* checkpoint)
-{
-    const float distance = position.getDistanceFrom(checkpoint->GetPosition());
-    return distance <= checkpoint->getRadius();
-}
-
-void SideMission::removeCheckpoint(Checkpoint*& checkpoint)
-{
-    if (checkpoint) {
-        ScriptManager::displayOnMinimap(checkpoint, false, true);
-        checkpoint->disable();
-        GameObjectManager::s_gom->RemoveAndDestroy(checkpoint);
-    }
-    checkpoint = 0;
-}
-
-void SideMission::addNPC(int metatype, int behavior, irr::core::vector3d<float> position,
-    unsigned short region, unsigned short surface)
-{
-    passenger = GameObjectManager::s_gom->spawnNPC(metatype, behavior, position, region, surface);
-    passenger->unknown4 &= ~0x80u;
-}
-
-Checkpoint* SideMission::addCheckpoint(int metatype, irr::core::vector3d<float> origin,
-    float minDistance, float maxDistance, unsigned short material, unsigned short& surface)
-{
-    const irr::core::vector3d<float> destination =
-        PhysicAttributes::GetRandomDestination(material, surface, origin, minDistance, maxDistance);
-    Checkpoint* checkpoint = static_cast<Checkpoint*>(
-        GameObjectManager::s_gom->CreateGameObjectFromMetatype(metatype));
-    checkpoint->SetPosition(destination);
-    checkpoint->enable();
-    ScriptManager::displayOnMinimap(checkpoint, true, true);
-    return checkpoint;
-}
-
 void SideMission::start()
 {
     stopReason = 0;
@@ -255,39 +293,9 @@ bool SideMission::checkPassenger()
 }
 #endif
 
-void SideMission::removeNPC()
-{
-#if defined(__APPLE__)
-    PlayerTest::GetPlayer()->_SetTarget(0, false); // iPad: first clears the target
-#endif
-    GameObjectManager::s_gom->RemoveAndDestroy(passenger);
-    passenger = 0;
-}
-
-void SideMission::fadeInFadeOut()
-{
-    StateMachine::getInstance()->pushState<GSFade>();
-}
-
 bool SideMission::finished()
 {
     return stopReason == 1 || stopReason == 2;
-}
-
-void SideMission::getCheckpoints(int metatype, irr::core::array<Checkpoint*>& checkpoints)
-{
-    for (LevelObject* object = GameObjectManager::s_gom->GetFirst(2); object; object = object->next) {
-        if (LevelObject::s_type[object->getObjectType()] == 6 && object->GetMetatype() == metatype)
-            checkpoints.push_back(static_cast<Checkpoint*>(object));
-    }
-}
-
-void SideMission::disableCheckpoints(irr::core::array<Checkpoint*>& checkpoints)
-{
-    for (int i = 0; static_cast<unsigned int>(i) < checkpoints.used; ++i) {
-        ScriptManager::displayOnMinimap(checkpoints.data[i], false, true);
-        checkpoints.data[i]->disable();
-    }
 }
 
 static const char sideMissionGoalFormat[] WCH_SECTION(".rodata.side_mission_goal_format") = "%s %i/%i";
@@ -385,33 +393,7 @@ bool SideMission::isInCheckpointsRange(irr::core::vector3d<float> position,
     }
     return false;
 }
-Checkpoint* SideMission::enableCheckpoints(irr::core::array<Checkpoint*>& checkpoints,
-    irr::core::vector3d<float> position)
-{
-#if defined(__APPLE__)
-    int nearest = 0;
-    float best = position.getDistanceFromSQ(checkpoints.data[0]->GetPosition()); // iPad: weak helper
-#else
-    int nearest = 0;
-    float best = (position - checkpoints.data[0]->GetPosition()).getLengthSQ();
+
+#if !defined(__APPLE__)
+#include "SideMissionEnableCheckpoints.h"
 #endif
-    checkpoints[0]->enable();
-    ScriptManager::displayOnMinimap(checkpoints[0], true, true);
-#if defined(__APPLE__)
-    for (int i = 0; i < checkpoints.size(); ++i) { // iPad: implicit unsigned compare, operator[]
-        checkpoints[i]->enable();
-        ScriptManager::displayOnMinimap(checkpoints[i], true, true);
-        float distance = position.getDistanceFromSQ(checkpoints[i]->GetPosition());
-#else
-    for (int i = 0; static_cast<unsigned int>(i) < checkpoints.size(); ++i) {
-        checkpoints.data[i]->enable();
-        ScriptManager::displayOnMinimap(checkpoints.data[i], true, true);
-        float distance = position.getDistanceFromSQ(checkpoints.data[i]->GetPosition());
-#endif
-        if (distance < best) {
-            best = distance;
-            nearest = i;
-        }
-    }
-    return checkpoints.data[nearest];
-}

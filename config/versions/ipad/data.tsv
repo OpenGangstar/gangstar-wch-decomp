@@ -28505,8 +28505,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004eedc9	0x1	__DATA,__data	object	1	GSFailure.cpp	game	app	-	matched	linked	GSFailure.cpp	-	-	-
 0x004eedca	0x2	__DATA,__data	object	2	GSFailure.cpp	game	app	-	matched	linked	GSFailure.cpp	-	-	-
 0x004eedcc	0x4	__DATA,__data	object	4	GSFailure.cpp	game	app	-	matched	linked	GSFailure.cpp	-	-	-
-0x004eedd0	0x4	__DATA,__data	object	8	GSFailure.cpp	game	app	-	pending	unlinked	-	-	-	-
-0x004eedd4	0x4	__DATA,__data	object	4	GSFailure.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004eedd0	0x4	__DATA,__data	object	8	SideMission.cpp	game	missions	-	matched	linked	SideMission.cpp	-	-	-
+0x004eedd4	0x4	__DATA,__data	object	4	SideMission.cpp	game	missions	-	matched	linked	SideMission.cpp	-	-	-
 0x004eedd8	0x4	__DATA,__data	object	8	SideMissionManager.cpp	game	missions	-	matched	linked	SideMissionManager.cpp	-	-	-
 0x004eeddc	0x4	__DATA,__data	object	4	TaxiSideMission.cpp	game	vehicles	-	matched	linked	TaxiSideMission.cpp	-	-	-
 0x004eede0	0x4	__DATA,__data	object	8	GSSideMissionMenu.cpp	game	ui	-	matched	linked	GSSideMissionMenu.cpp	-	-	-

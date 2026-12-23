@@ -1409,7 +1409,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0003eb3c	0x4	game	world	WorldDescriptor.cpp	matched	0x00322afd	compile	pair	_ZN15WorldDescriptorC1EPKc	WorldDescriptor::WorldDescriptor(char const*)
 0x0003eb40	0x5c	game	world	WorldDescriptor.cpp	matched	0x00322ac1	compile	pair	_ZN7Structs15WorldDescriptor4ReadER10DataStream	Structs::WorldDescriptor::Read(DataStream&)
 0x0003eb9c	0x50	game	vehicles	Vehicle.cpp	matched	-	-	compile	_ZN7Vehicle12unknown3eb9cEb	_ZN7Vehicle12unknown3eb9cEb
-0x0003ebec	0x13c	game	vehicles	Vehicle.cpp	pending	0x00307bcd	compile	pair	_ZN7Vehicle18_adjustEnginePitchEj	Vehicle::_adjustEnginePitch(unsigned int)
+0x0003ebec	0x13c	game	vehicles	Vehicle.cpp	matched	0x00307bcd	compile	pair	_ZN7Vehicle18_adjustEnginePitchEj	Vehicle::_adjustEnginePitch(unsigned int)
 0x0003ed28	0x18	game	vehicles	Vehicle.cpp	matched	0x00307d31	compile	pair	_ZN7Vehicle10accelerateEf	Vehicle::accelerate(float)
 0x0003ed40	0x18	game	vehicles	Vehicle.cpp	matched	0x00307d49	compile	pair	_ZN7Vehicle5brakeEf	Vehicle::brake(float)
 0x0003ed58	0x18	game	vehicles	Vehicle.cpp	matched	0x00307d61	compile	pair	_ZN7Vehicle4turnEbf	Vehicle::turn(bool, float)
@@ -1500,7 +1500,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00042480	0x88	game	vehicles	Vehicle.cpp	matched	0x00309ead	compile	pair	_ZN7Vehicle4StopEv	Vehicle::Stop()
 0x00042508	0xe0	game	vehicles	Vehicle.cpp	matched	0x00310dcd	compile	pair	_ZN7Vehicle5cleanEv	Vehicle::clean()
 0x000425e8	0x54	game	vehicles	Vehicle.cpp	matched	0x0030b649	compile	pair	_ZN7Vehicle11SetRotationERKN3irr4core10quaternionE	Vehicle::SetRotation(irr::core::quaternion const&)
-0x0004263c	0x1fc	game	vehicles	Vehicle.cpp	pending	0x0030a731	symbol	pair	_ZNK7Vehicle11isDoorClearEbP6b2Body	Vehicle::isDoorClear(bool, b2Body*) const
+0x0004263c	0x1fc	game	vehicles	Vehicle.cpp	matched	0x0030a731	compile	pair	_ZNK7Vehicle11isDoorClearEbP6b2Body	Vehicle::isDoorClear(bool, b2Body*) const
 0x00042838	0x304	game	vehicles	Vehicle.cpp	matched	0x00311251	compile	pair	_ZN7VehicleD0Ev	Vehicle::~Vehicle()
 0x00042b3c	0x20	game	vehicles	Vehicle.cpp	matched	-	-	compile	__tcf_0@Vehicle	__tcf_0@Vehicle
 0x00042b5c	0x90	game	vehicles	Vehicle.cpp	matched	0x0030b22d	compile	pair	_ZN7Vehicle19getNearestDoorDummyEN3irr4core8vector3dIfEE	Vehicle::getNearestDoorDummy(irr::core::vector3d<float>)

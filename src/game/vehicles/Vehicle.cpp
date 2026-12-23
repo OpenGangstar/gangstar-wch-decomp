@@ -997,30 +997,45 @@ float Vehicle::_adjustEnginePitch(unsigned int speed)
 {
     using namespace gameloft::vehicle::gear_profiles;
     float range;
-    float progress;
-    float speedValue;
+    // Each number is held in a union: the tree passes do not split a union into
+    // scalars or forward a whole-union copy, so each one stays in one register
+    // and is set where it is written, as in retail.
+    union __attribute__((may_alias)) Value { float f; unsigned int bits; };
+    Value progress, span, whole, edge;
+    float speedValue, above;
     const GearProfile& profile = profiles[gearProfile];
-    unsigned int lower, span;
+    unsigned int lower;
     if (gear == profile.gearCount) {
-        lower = profile.shiftSpeeds[gear - 2];
-        span = lower - profile.shiftSpeeds[gear - 3];
-        if (speed > lower + span) {
-            progress = 1.0f;
-            range = static_cast<float>(span);
+        // Read through a whole-union copy: gives the later sum its operand order.
+        edge = reinterpret_cast<const Value&>(profile.shiftSpeeds[gear - 2]);
+        lower = edge.bits;
+        span = reinterpret_cast<const Value&>(profile.shiftSpeeds[gear - 3]);
+        span.bits = lower - span.bits;
+        whole = span;  // keeps the width in span's register for the test below
+        if (speed > whole.bits + lower) {
+            range = static_cast<float>(whole.bits);
+            progress.f = 1.0f;
             speedValue = static_cast<float>(speed);
             goto clamp;
         }
     } else if (gear == 1 || gear == static_cast<unsigned int>(-1)) {
         // iPad converts the speed once, before the first-gear division.
         speedValue = static_cast<float>(speed);
-        progress = gearProgress = speedValue / (range = static_cast<float>(profile.shiftSpeeds[0]));
+        progress.f = speedValue / (range = static_cast<float>(profile.shiftSpeeds[0]));
+        // Stored as bits: no copy of the quotient into a second register.
+        reinterpret_cast<Value&>(gearProgress).bits = progress.bits;
         goto clamp;
     } else {
         lower = profile.shiftSpeeds[gear - 2];
-        span = profile.shiftSpeeds[gear - 1] - lower;
+        span = reinterpret_cast<const Value&>(profile.shiftSpeeds[gear - 1]);
+        span.bits = span.bits - lower;
     }
-    gearProgress = static_cast<float>(speed - lower) / (range = static_cast<float>(span));
-    progress = 1.0f;
+    progress.f = 1.0f;
+    above = static_cast<float>(speed - lower);
+    // Overwritten below; the second use converts the numerator before the range.
+    reinterpret_cast<Value&>(gearProgress).f = above;
+    range = static_cast<float>(span.bits);
+    gearProgress = above / range;
     speedValue = static_cast<float>(speed);
 clamp:
     if (gearProgress > 1.0f)
@@ -1031,7 +1046,7 @@ clamp:
     enginePitchSpeed = speedValue - __aeabi_fmul(range, 1.0f - gearProgress) * enginePitchFalloff;
     if (enginePitchSpeed < 0.0f)
         enginePitchSpeed = 0.0f;
-    return 1.0f - progress;
+    return 1.0f - progress.f;
 }
 #else
 float Vehicle::_adjustEnginePitch(unsigned int speed)
@@ -7404,8 +7419,15 @@ extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle* self, bool le
             return true;
         // The named flag places the body test out of line, as retail does.
         if (({ const bool ignored = (shapes[i]->GetFilterData().categoryBits == 0 && (shapes[i]->GetFilterData().groupIndex != self->getPhysicAttributes()->getIndex() + 1 || shapes[i]->GetFilterData().maskBits == 0)) || shapes[i]->IsSensor(); ignored; })) continue;
-        if (body) { if (shapes[i]->GetBody() == body || shapes[i]->GetBody() == view->collisionBody) continue; } else if (shapes[i]->GetBody() == view->collisionBody) continue;
-        if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, first, 1.0f) || shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, second, 1.0f)) return false;
+        // The segment tests are written in both branches, as retail's register
+        // choice shows; the compiler merges the two copies again.
+        if (body) {
+            if (shapes[i]->GetBody() == body || shapes[i]->GetBody() == view->collisionBody) continue;
+            if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, first, 1.0f) || shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, second, 1.0f)) return false;
+        } else {
+            if (shapes[i]->GetBody() == view->collisionBody) continue;
+            if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, first, 1.0f) || shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, second, 1.0f)) return false;
+        }
     }
     return true;
 }
