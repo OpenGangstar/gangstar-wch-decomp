@@ -26,6 +26,13 @@
 #include "../combat/WeaponManager.h"
 #include "../hud/CHudManager.h"
 #include "../core/CameraManager.h"
+#if defined(__APPLE__)
+#include "../core/LibstdcxxContainers.h"
+// iPad: the object actions are a std::map of Apple's libstdc++; Script.h keeps
+// the layout view that the other units share.
+typedef std::map<LevelObject*, int> ScriptActionMap;
+static inline ScriptActionMap& scriptActionMap(ScriptActionTree& tree) { return reinterpret_cast<ScriptActionMap&>(tree); }
+#endif
 
 Script::Script(int capacity)
     : commandCapacity(capacity), commandCount(0), commandIndex(0),
@@ -211,9 +218,10 @@ static void _GLOBAL__I__ZN6Script16s_driveBadPointsE()
 }
 
 #if defined(__APPLE__)
-extern "C" void eraseScriptActionNodes(
-    ScriptActionTree*, stlp_priv::_Rb_tree_node_base*)
-    __asm__("__ZN9stlp_priv8_Rb_treeIP11LevelObjectSt4lessIS2_ESt4pairIKS2_iENS_10_Select1stIS7_EENS_11_MapTraitsTIS7_EESaIS7_EE8_M_eraseEPNS_18_Rb_tree_node_baseE");
+static inline void eraseScriptActionNodes(ScriptActionTree* tree, stlp_priv::_Rb_tree_node_base*)
+{
+    reinterpret_cast<ScriptActionMap*>(tree)->~ScriptActionMap(); // ~_Rb_tree: _M_erase(_M_begin())
+}
 #else
 extern "C" void eraseScriptActionNodes(
     ScriptActionTree*, stlp_priv::_Rb_tree_node_base*)
@@ -255,7 +263,11 @@ Script::~Script()
 
 void Script::clearScriptObjectAction()
 {
+#if defined(__APPLE__)
+    scriptActionMap(objectActions).clear();
+#else
     objectActions.clear();
+#endif
 }
 
 #if defined(__APPLE__)
@@ -266,8 +278,13 @@ extern "C" stlp_priv::_Rb_tree_node_base* incrementScriptAction(stlp_priv::_Rb_t
     __asm__("_ZN9stlp_priv10_Rb_globalIbE12_M_incrementEPNS_18_Rb_tree_node_baseE")
     __attribute__((weak));
 #endif
+#if defined(__APPLE__)
+extern "C" void scriptManagerSetState(ScriptManager*, int)
+    __asm__("__ZN13ScriptManager8setStateENS_5StateE");
+#else
 extern "C" void scriptManagerSetState(ScriptManager*, int)
     __asm__("_ZN13ScriptManager8setStateENS_5StateE");
+#endif
 extern "C" float _ZN6Script16s_driveBadPointsE;
 #define scriptDriveBadPoints _ZN6Script16s_driveBadPointsE
 
@@ -387,12 +404,7 @@ void Script::rewind()
         ScriptManager::getInstance()->taggedCount = 0;
     }
 #if defined(__APPLE__)
-    // iPad: the map clear is written inline here, without the empty-map test.
-    eraseScriptActionNodes(&objectActions, objectActions.root);
-    objectActions.left = WCH_SCRIPT_ACTION_HEADER(objectActions);
-    objectActions.root = 0;
-    objectActions.right = WCH_SCRIPT_ACTION_HEADER(objectActions);
-    objectActions.count = 0;
+    scriptActionMap(objectActions).clear();
 #else
     clearScriptObjectAction();
 #endif
@@ -409,7 +421,11 @@ void Script::rewind()
 
 void Script::setScriptObjectAction(LevelObject* object, eScriptAction action)
 {
+#if defined(__APPLE__)
+    scriptActionMap(objectActions)[object] |= action;
+#else
     objectActions[object] |= action;
+#endif
 }
 
 struct ScriptActionNode : stlp_priv::_Rb_tree_node_base {
@@ -422,57 +438,7 @@ extern "C" unsigned int eraseUniqueScriptAction(
     __asm__("_ZN9stlp_priv8_Rb_treeIP11LevelObjectSt4lessIS2_ESt4pairIKS2_iENS_10_Select1stIS7_EENS_11_MapTraitsTIS7_EESaIS7_EE12erase_uniqueERS6_")
     __attribute__((weak));
 
-#if defined(__APPLE__)
-// libstdc++ helpers: std::less, _S_key, _S_left, _S_right, _M_lower_bound.
-struct ScriptActionLess {
-    bool operator()(LevelObject* const& x, LevelObject* const& y) const { return x < y; }
-};
-static inline LevelObject* const& scriptActionKey(stlp_priv::_Rb_tree_node_base* x)
-{
-    return static_cast<ScriptActionNode*>(x)->first;
-}
-static inline stlp_priv::_Rb_tree_node_base* scriptActionLeft(stlp_priv::_Rb_tree_node_base* x)
-{
-    return x->_M_left;
-}
-static inline stlp_priv::_Rb_tree_node_base* scriptActionRight(stlp_priv::_Rb_tree_node_base* x)
-{
-    return x->_M_right;
-}
-static inline stlp_priv::_Rb_tree_node_base* lowerBoundScriptAction(
-    stlp_priv::_Rb_tree_node_base* x, stlp_priv::_Rb_tree_node_base* y, LevelObject* const& key)
-{
-    while (x != 0)
-        if (!ScriptActionLess()(scriptActionKey(x), key))
-            y = x, x = scriptActionLeft(x);
-        else
-            x = scriptActionRight(x);
-    return y;
-}
-
-// iPad: libstdc++ map::find stays out of line (0x5c590).
-__attribute__((noinline)) inline stlp_priv::_Rb_tree_node_base* findScriptAction(
-    const ScriptActionTree& tree, LevelObject* const& key)
-{
-    struct Iterator {
-        stlp_priv::_Rb_tree_node_base* node;
-        explicit Iterator(stlp_priv::_Rb_tree_node_base* x) : node(x) {}
-        bool operator==(const Iterator& other) const { return node == other.node; }
-    };
-    // _Link_type: the derived node pointer.
-    ScriptActionNode* x = static_cast<ScriptActionNode*>(tree.root);
-    ScriptActionNode* y = static_cast<ScriptActionNode*>(
-        reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(const_cast<unsigned char*>(&tree.headerColor)));
-    while (x != 0)
-        if (!ScriptActionLess()(x->first, key))
-            y = x, x = static_cast<ScriptActionNode*>(x->_M_left);
-        else
-            x = static_cast<ScriptActionNode*>(x->_M_right);
-    Iterator j(y);
-    const Iterator end(reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(const_cast<unsigned char*>(&tree.headerColor)));
-    return ((j == end) || ScriptActionLess()(key, scriptActionKey(j.node))) ? end.node : j.node;
-}
-#else
+#if !defined(__APPLE__)
 static inline stlp_priv::_Rb_tree_node_base* findScriptAction(
     const ScriptActionTree& tree, LevelObject* const& key)
 {
@@ -499,6 +465,18 @@ struct ScriptActionIterator {
     bool operator!=(const ScriptActionIterator& other) const { return _M_node != other._M_node; }
 };
 
+#if defined(__APPLE__)
+void Script::unsetScriptObjectAction(LevelObject* object, eScriptAction action)
+{
+    ScriptActionMap& actions = scriptActionMap(objectActions);
+    ScriptActionMap::iterator it = actions.find(object);
+    if (it != actions.end()) {
+        actions[object] &= ~action;
+        if (actions[object] == 0)
+            actions.erase(object);
+    }
+}
+#else
 void Script::unsetScriptObjectAction(LevelObject* object, eScriptAction action)
 {
     ScriptActionIterator it(findScriptAction(objectActions, object));
@@ -508,6 +486,7 @@ void Script::unsetScriptObjectAction(LevelObject* object, eScriptAction action)
             eraseUniqueScriptAction(&objectActions, object);
     }
 }
+#endif
 
 void Script::setState(State newState, PlayerTest::eContext newContext)
 {
@@ -1482,21 +1461,20 @@ bool done;
 if(LevelObject::s_type[source->getObjectType()]==13) {
  static_cast<Shop*>(source)->unlock();setScriptObjectAction(source,Flag16);
  done=static_cast<Shop*>(source)->triggered() || ScriptManager::getInstance()->areBlockingCommandsSkipped();
- goto tail69;
-}
-{
+} else {
  const int metatype=source->GetMetatype();
  const bool inside=distance<static_cast<Checkpoint*>(source)->getRadius();
  bool requirements;int message;bool showMarker;
  switch(metatype) {
  case 23:
-  requirements=static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).isInVehicle();
+  {
+  const bool inVehicle=static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).isInVehicle();
   if(command->opcode==110) {
-   if(!reinterpret_cast<LevelObject*&>(unknown72))reinterpret_cast<LevelObject*&>(unknown72)=ScriptManager::findObject(reinterpret_cast<const Structs::WaitCheckpointCar*>(command)->argument2,false);
-   LevelObject* const car=reinterpret_cast<LevelObject*&>(unknown72);
+   if(!unknown72)unknown72=reinterpret_cast<int>(ScriptManager::findObject(reinterpret_cast<const Structs::WaitCheckpointCar*>(command)->argument2,false));
+   LevelObject* const car=static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72));
    if(car) {
-    if(requirements && playerObject==car) {
-     car->showHighlight(-1);ScriptManager::displayOnMinimap(reinterpret_cast<LevelObject*&>(unknown72),false,true);unsetScriptObjectAction(reinterpret_cast<LevelObject*&>(unknown72),Flag2);unsetScriptObjectAction(reinterpret_cast<LevelObject*&>(unknown72),MinimapObject);
+    if(inVehicle && playerObject==car) {
+     car->showHighlight(-1);ScriptManager::displayOnMinimap(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),false,true);unsetScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),Flag2);unsetScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),MinimapObject);
      if(!source->isEnabled()) {
       source->enable();int type=LevelObject::s_type[source->getObjectType()];
       if(type==5) {NPC* npc=static_cast<NPC*>(source);if(wchNpcCategory(npc)!=0xffffffffu && wchNpcCategory(npc)!=6)AIManager::getInstance()->addAI(static_cast<NPC*>(source),static_cast<gameloft::ai::StateID>(0));}
@@ -1504,22 +1482,24 @@ if(LevelObject::s_type[source->getObjectType()]==13) {
      }
      goto met69;
     }
-    car->showHighlight(1);ScriptManager::displayOnMinimap(reinterpret_cast<LevelObject*&>(unknown72),true,true);setScriptObjectAction(reinterpret_cast<LevelObject*&>(unknown72),Flag2);setScriptObjectAction(reinterpret_cast<LevelObject*&>(unknown72),MinimapObject);
+    car->showHighlight(1);ScriptManager::displayOnMinimap(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),true,true);setScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),Flag2);setScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),MinimapObject);
     if(source->isEnabled())source->disable();
     goto unmet69;
    }
   }
-  if(requirements) goto req69;
+  requirements=inVehicle;
+  if(__builtin_expect(inVehicle,1)) goto req69;
+  }
  unmet69:
   requirements=false;
   if(inside) message=0x3023;
   else {
-   message=-1;
    if(command->opcode==110 && !ScriptManager::s_playerTest->getVehicle() && static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=0x3060) {
     ScriptManager::getInstance()->unknown100=static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText();ScriptManager::getInstance()->missionObjective(0x3060,inside);
    }
+   message=-1;
   }
-  goto skip69;
+  break;
  met69:
   requirements=true;
  req69:
@@ -1529,23 +1509,22 @@ if(LevelObject::s_type[source->getObjectType()]==13) {
   message=-1;
   break;
  case 34:
-  requirements=!static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).isInVehicle();
-  message=(!requirements && inside)?0x3024:-1;
-  if(!requirements) goto skip69;
+  {
+  const bool driving=static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).isInVehicle();
+  requirements=!driving;
+  message=-1;
+  if(driving && inside) message=0x3024;
+  }
   break;
  default:
   requirements=true;message=-1;break;
  }
- if(inside) done=true;
- else {
- skip69:
-  done=ScriptManager::getInstance()->areBlockingCommandsSkipped();
- }
+ done=(requirements && inside) || ScriptManager::getInstance()->areBlockingCommandsSkipped();
  if(!ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
   if(done) {
-   const int minimum=WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown88;const int maximum=WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown92;const int wanted=WantedLevelManager::getInstance()->unknown8;
-   if((maximum==-1 || maximum>=wanted) && (minimum==-1 || minimum<=wanted)) {ScriptManager::displayOnMinimap(source,false,true);goto stop69;}
-   if(wanted<minimum) message=0x3022; else if(wanted>maximum) message=0x3021;
+   const int maximum=WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown92;const int minimum=WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown88;const int wanted=WantedLevelManager::getInstance()->unknown8;
+   if((maximum!=-1 && maximum<wanted) || (minimum!=-1 && minimum>wanted)) {if(minimum>wanted) message=0x3022; else if(maximum<wanted) message=0x3021;}
+   else {ScriptManager::displayOnMinimap(source,false,true);goto stop69;}
   }
   showMarker=true;
  } else {
@@ -1561,18 +1540,20 @@ if(LevelObject::s_type[source->getObjectType()]==13) {
  stop69:
  if(WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown96) ScriptManager::s_playerTest->Stop();
  if(LevelObject::s_type[source->getObjectType()]!=13) {source->disable();unsetScriptObjectAction(source,ActiveObject);}
- ScriptManager::getInstance()->message(-1);
- goto tail69;
+ goto stopped69;
  fail69:
  if(message!=-1)ScriptManager::getInstance()->message(message);
- return false;
+ done=false;
+ goto return69;
+ stopped69:
+ ScriptManager::getInstance()->message(-1);
 }
-tail69:
-if(!done) return false;
+if(!done) goto return69;
 ScriptManager::getInstance()->unknown100=-1;ScriptManager::s_playerTest->unknown368=0;ScriptManager::s_playerTest->unknown312=0;ScriptManager::s_playerTest->flags240&=~0x1000;
-if(ScriptManager::s_playerTest->unknown372<5) {ScriptManager::s_playerTest->unknown372=0;return true;}
-if(ScriptManager::s_playerTest->unknown372!=5) ScriptManager::s_playerTest->stopDriving(playertest::PlayerCarState::MovingOut,true);
-return true;
+if(ScriptManager::s_playerTest->unknown372<5) ScriptManager::s_playerTest->unknown372=0;
+else if(ScriptManager::s_playerTest->unknown372!=5) ScriptManager::s_playerTest->stopDriving(playertest::PlayerCarState::MovingOut,true);
+return69:
+return done;
     }
     case 111: {
         const Structs::DestroyCar& cmd=*reinterpret_cast<const Structs::DestroyCar*>(command);
@@ -1792,7 +1773,7 @@ Vehicle* car=ScriptManager::s_playerTest->getVehicle();
 // Positive test first: the else block's label gets two uses, so cse1 does not follow the jump and the
 // s_playerTest GOT entry is reloaded (offset PRE'd and spilled), as retail does.
 if (car && car->isEnabled())
- CameraManager::getInstance()->enterMode(2,ScriptManager::s_playerTest->getVehicle(),0.1f,0);
+ CameraManager::getInstance()->enterMode(2,ScriptManager::s_playerTest->getVehicle(),0.2f,0);
 else CameraManager::getInstance()->enterMode(0,reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(ScriptManager::s_playerTest)),cmd.argument/1000.0f,0);
 CameraManager::getInstance()->setTouchScreenInputs(true); return true;
     }
@@ -2184,7 +2165,7 @@ if(!ScriptManager::getInstance()->areBlockingCommandsSkipped() && ScriptManager:
 }
 SoundManager* sound=SoundManager::getInstance();sound->unknown316fc(224,false,0,true);
 static_cast<Race*>(ScriptManager::getInstance()->getRace())->setPlayerPath(static_cast<Path*>(source));static_cast<Race*>(ScriptManager::getInstance()->getRace())->go();
-MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),0x30f7,0);Application::GetInstance()->GetHudManager()->show();ScriptManager::s_raceTimer=2000;return true;
+MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(12),0x3106,0);Application::GetInstance()->GetHudManager()->show();ScriptManager::s_raceTimer=2000;return true;
     }
     case 108: {
         const Structs::AddRacer& cmd=*reinterpret_cast<const Structs::AddRacer*>(command);

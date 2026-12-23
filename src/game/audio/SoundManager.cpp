@@ -74,10 +74,13 @@ void alcSuspendContext(void* context);
 void alDistanceModel(int model);
 unsigned int sleep(unsigned int seconds);
 }
+#include "IPodPlayer.h"
 // iPad 0xd4b70: constructor of the 12-byte object kept at +0x48 (class unknown).
 extern "C" void unknownd4b70(void* object);
-extern "C" void unknownd49c0(void* object);
 #include "../app/Application.h"
+
+// iPad 0x72698 (name unknown): empty.
+void SoundManager::unknown72698() {}
 
 // iPad 0x726c0 (name unknown): the end of an audio interruption.
 void SoundManager::_endInterruption()
@@ -176,7 +179,7 @@ void SoundManager::init()
     *reinterpret_cast<ALSourcesPool**>(&unknown28[4]) = sources;
     CSound::InitStaticParameters(sources);
     flags |= 2;
-    void* object = operator new(12);
+    IPodPlayer* object = static_cast<IPodPlayer*>(operator new(sizeof(IPodPlayer)));
     unknownd4b70(object);
     ipadUnknown72 = object;
 }
@@ -193,6 +196,40 @@ void SoundManager::init()
 // recovered yet: on Apple it stays an external call.
 void SoundManager::unInit() {}
 #endif
+#if defined(__APPLE__)
+extern "C" {
+int puts(const char*);
+void alListener3f(int parameter, float x, float y, float z);
+void alListenerfv(int parameter, const float* values);
+}
+
+void SoundManager::useIPodRadio()
+{
+    if (unknownd4934(ipadUnknown72))
+        flags |= 32;
+    else
+        puts("SoundManager::useIPodRadio::Attempt to use iPod on unsupported firmware");
+}
+void SoundManager::useBuiltInRadio()
+{
+    unknownd49f8(ipadUnknown72);
+    flags &= ~32u;
+}
+bool SoundManager::canUseIPod() const { return unknownd4928(ipadUnknown72); }
+void SoundManager::initIPod() { unknownd4a0c(ipadUnknown72); }
+int SoundManager::getPlaylistCount() const { return unknownd4954(ipadUnknown72); }
+void SoundManager::getPlaylistName(int index, char* name) const { unknownd4940(ipadUnknown72, index, name); }
+void SoundManager::setPlaylist(int index) { unknownd4a20(ipadUnknown72, index); }
+void SoundManager::setListenerPos(const irr::core::vector3d<float>& position,
+                                  const irr::core::vector3d<float>& direction,
+                                  const irr::core::vector3d<float>& up)
+{
+    const irr::core::vector3d<float> converted = convertVisual3DToSound3D(position);
+    alListener3f(0x1004, converted.X, converted.Y, converted.Z);
+    const float orientation[6] = { direction.X, direction.Y, direction.Z, up.X, up.Y, up.Z };
+    alListenerfv(0x100f, orientation);
+}
+#else
 void SoundManager::useIPodRadio() {}
 void SoundManager::useBuiltInRadio() { flags &= ~32u; }
 bool SoundManager::canUseIPod() const { return false; }
@@ -207,6 +244,7 @@ void SoundManager::setPlaylist(int) {}
 void SoundManager::setListenerPos(const irr::core::vector3d<float>&,
                                   const irr::core::vector3d<float>&,
                                   const irr::core::vector3d<float>&) {}
+#endif
 int SoundManager::_getSoundId(int resourceId) { return resourceId - resourceIdBase; }
 int SoundManager::_getResId(int soundId) { return soundId + resourceIdBase; }
 int SoundManager::_getSoundType(int soundId) { return soundEntries[soundId].type; }
@@ -305,9 +343,6 @@ void SoundManager::stopAllMusic()
 }
 
 #if defined(__APPLE__)
-// iPad 0xd49a4: the stop member of the object at +0x48 (class unknown).
-extern "C" void unknownd49a4(void* object);
-
 // iPad 0x73bac: stops the low-fps music, every sound and the iPod radio.
 // (Android's stopAllMusic has the same body; which name 0x73bac carries is unproven.)
 void SoundManager::stopAllSounds()
@@ -809,7 +844,6 @@ void SoundManager::setSfxVolume(float volume)
 
 #if defined(__APPLE__)
 // iPad 0xd4968: the volume member of the object at +0x48 (class unknown).
-extern "C" void unknownd4968(void* object, float volume);
 extern "C" int puts(const char*);
 
 void SoundManager::setMusicVolume(float volume)
@@ -903,7 +937,6 @@ extern bool bIsInCutscene;
 
 #if defined(__APPLE__)
 // iPad 0xd49c0: the pause counterpart of unknownd49dc on the object at +0x48.
-extern "C" void unknownd49c0(void* object);
 
 void SoundManager::beginCutscene()
 {
@@ -1190,6 +1223,47 @@ struct SoundReadyFlagView { unsigned char unknown0[9]; bool unknown9; };
 // SoundManager.h does not declare _getReadySound; adding the declaration
 // changes Menus::ServiceMissions::GotFocus, so the method is defined through
 // its mangled name.
+#if defined(__APPLE__)
+extern "C" int _ZN12SoundManager14_getReadySoundEi(SoundManager* self, int id)
+{
+    int attempts = 3;
+    // Loop and later code address the tables through different expressions, so retail's repeated reads stay.
+    for (;;) {
+        ++reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel;
+        if (reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel > 3)
+            reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel = 0;
+        CSound* slot = (*reinterpret_cast<CSound***>(reinterpret_cast<char*>(self->soundSlots) + id * 4))[reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel];
+        if (!slot || reinterpret_cast<SoundReadyFlagView*>(slot)->unknown9)
+            break;
+        if (!--attempts)
+            return -1;
+    }
+    const int channel = self->soundEntries[id].channel;
+    CSound* ready = self->soundSlots[id][channel];
+    if (ready) {
+        ready->Stop(0);
+        if (self->soundEntries[id].type & 2)
+            return channel;
+        if (self->soundEntries[id].type & 1)
+            return channel;
+        delete self->soundSlots[id][channel];
+        self->soundSlots[id][channel] = 0;
+    }
+    int type = self->_getSoundType(id);
+    CSound* sound;
+    if (type & 1)
+        sound = (*reinterpret_cast<CStaticSoundsPool**>(&self->unknown4[4]))->GetStaticSound(self->soundEntries[id].data);
+    else if (type & 2) {
+        CSoundData* data = self->_getSoundData(id);
+        if (!data)
+            return -1;
+        sound = (*reinterpret_cast<CStreamingPool**>(&self->unknown4[0]))->GetStreamingSound(data);
+    } else
+        sound = 0;
+    self->soundSlots[id][channel] = sound;
+    return channel;
+}
+#else
 extern "C" int _ZN12SoundManager14_getReadySoundEi(SoundManager* self, int id)
 {
     int attempts = 3;
@@ -1229,10 +1303,77 @@ readySound:
     self->soundSlots[id][channel] = sound;
     return channel;
 }
+#endif
 
 namespace {
 struct SoundSlotTableView { CSound** row[1]; };
 }
+#if defined(__APPLE__)
+void SoundManager::update(double elapsed)
+{
+    if (flags & 2) {
+        ipadUnknown4 = static_cast<int>(ipadUnknown4 + elapsed);
+        if (ipadUnknown4 > 500) {
+            ipadUnknown4 = 0;
+            canUseIPod();
+        }
+        unsigned int otherAudioPlaying;
+        unsigned int size = 4;
+        AudioSessionGetProperty('othr', &size, &otherAudioPlaying);
+        if (!otherAudioPlaying)
+            flags |= 1024;
+        unknown141[0] = true;
+        if (lowFpsSound) {
+            if ((flags & 256) && lowFpsSound->GetStatus() == 0)
+                lowFpsSound->Pause();
+            else if (!(flags & 256) && lowFpsSound->GetStatus() == 1)
+                lowFpsSound->Resume();
+            else if (lowFpsSound->GetStatus() != 4)
+                lowFpsSound->Update(static_cast<int>(elapsed));
+        }
+        bool radioStarted = false;
+        for (int i = 0; i < soundCount; ++i) {
+            if ((flags & 1) && !(flags & 160) && radioTrack == i && !radioStarted && !(flags & 256) &&
+                (soundEntries[i].channel == -1 || !soundSlots[i][soundEntries[i].channel] ||
+                 soundSlots[i][soundEntries[i].channel]->GetStatus() == 4 ||
+                 soundSlots[i][soundEntries[radioTrack].channel]->GetStatus() == 1) && !(flags & 16)) {
+                if (soundEntries[radioTrack].channel == -1 || !soundSlots[i][soundEntries[radioTrack].channel] ||
+                    soundSlots[i][soundEntries[radioTrack].channel]->GetStatus() == 4) {
+                    radioTrack = _getRadioTrack(radioStation);
+                    unknown141[0] = false;
+                    unknown316fc(radioTrack, false, 0, true);
+                    unknown141[0] = true;
+                    radioStarted = true;
+                } else if (soundSlots[i][soundEntries[radioTrack].channel]->GetStatus() == 1) {
+                    resume(radioTrack);
+                }
+            } else {
+                for(int j=0;j<4;++j) {
+                    if(soundSlots[i][j]) {
+                        soundSlots[i][j]->Update(static_cast<int>(elapsed));
+                        if(soundSlots[i][j]->GetStatus()==4) {
+                            int type=_getSoundType(i);
+                            if(type&2) {
+                                CSoundData* data=soundSlots[i][j]->GetSoundData();
+                                soundDataPool->ReleaseSoundData(data);
+                                (*reinterpret_cast<CStreamingPool**>(&unknown4[0]))->ReleaseStreamingSound(reinterpret_cast<StreamingSound*>(soundSlots[i][j]));
+                                soundSlots[i][j]=0;
+                            } else if(type&1) {
+                                (*reinterpret_cast<CStaticSoundsPool**>(&unknown4[4]))->ReleaseStaticSound(reinterpret_cast<StaticSound*>(soundSlots[i][j]));
+                                soundSlots[i][j]=0;
+                            } else {
+                                delete soundSlots[i][j];
+                                soundSlots[i][j]=0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        unknown141[0] = false;
+    }
+}
+#else
 void SoundManager::update(double elapsed)
 {
     if(flags&2u) {
@@ -1279,6 +1420,7 @@ void SoundManager::update(double elapsed)
         unknown141[0]=false;
     }
 }
+#endif
 
 #if defined(__APPLE__)
 // iPad 0xd4c48: destructor of the object at +0x48 (class unknown).

@@ -481,8 +481,7 @@ extern "C" bool __attribute__((noinline)) _ZNK3irr4core8aabbox3dIfE18intersectsW
         line.start.getDistanceFrom(line.end) * 0.5f);
 }
 
-struct ObjectSceneNodeView;
-bool unknown2f598(const ObjectSceneNodeView& object); // PlayerTest.cpp: has a visible scene node
+extern "C" bool _ZN9GS3DStuff15isObjectVisibleEPK11LevelObject(const LevelObject* object);
 struct PaddedBox {
     PaddedBox() {}
     PaddedBox(const IrrVector& lower, const IrrVector& upper) : lower(lower), upper(upper) {}
@@ -498,7 +497,7 @@ LevelObject* CameraManager::getClickedTarget(irr::core::line3d<float> ray, bool 
             object = clickFields(object).next;
             continue;
         }
-        if (!object->isEnabled() || !unknown2f598(*reinterpret_cast<const ObjectSceneNodeView*>(object)) ||
+        if (!object->isEnabled() || !_ZN9GS3DStuff15isObjectVisibleEPK11LevelObject(object) ||
             !object->isVisibleOnScreen() || !(clickFields(object).flags & 4) || object->isDead()) {
             object = clickFields(object).next;
             continue;

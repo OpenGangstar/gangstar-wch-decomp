@@ -354,6 +354,80 @@ SpawnPoint::SpawnPoint(int) : materialId(0) {}
 #endif
 
 #include "../core/CameraManager.h"
+#if defined(__APPLE__)
+// iPad 0x4f1a2c: the 16-byte performance profile; its second word selects the spawn density.
+struct SpawnPerformanceProfile { int level; int density; unsigned char unknown8[8]; };
+extern "C" SpawnPerformanceProfile unknown4f1a2c;
+// Spawn distances in percent for each density.
+static const int s_spawnDensityPercent[5] = { 100, 80, 60, 40, 20 };
+
+namespace irr { namespace core {
+template<class Scalar, class T>
+vector3d<T> operator*(Scalar scalar, const vector3d<T>& vector) __attribute__((weak, noinline));
+template<class Scalar, class T>
+vector3d<T> operator*(Scalar scalar, const vector3d<T>& vector)
+{
+    return vector3d<T>(scalar * vector.X, scalar * vector.Y, scalar * vector.Z);
+}
+} }
+
+void SpawnPoint::UpdateSpawnCenters()
+{
+    irr::scene::ICameraSceneNode* camera = CameraManager::getInstance()->getCamera();
+    const irr::core::vector3d<float>& eye = camera->getPosition();
+    const irr::core::vector3d<float> position(eye.X, eye.Y, eye.Z);
+    irr::core::vector3d<float> direction = camera->getTarget() - position;
+    direction.normalize();
+    Vehicle* vehicle = PlayerTest::GetPlayer()->getVehicle();
+    irr::core::vector3d<float> offset;
+    if (vehicle) {
+        if (vehicle->GetSpeed() >= 100.0f)
+            offset = direction * 1000.0f;
+    }
+    const float densityScale = s_spawnDensityPercent[unknown4f1a2c.density] / 100.0f;
+    irr::core::vector3d<float> center = position + densityScale * (direction * 4500.0f) + offset;
+    s_innerCenterCar.x = center.X;
+    s_innerCenterCar.y = center.Y;
+    s_innerCenterCar.z = center.Z;
+    center = position + densityScale * (direction * 6000.0f) + offset;
+    s_outterCenterCar.x = center.X;
+    s_outterCenterCar.y = center.Y;
+    s_outterCenterCar.z = center.Z;
+    center = position + densityScale * (direction * 2200.0f) + offset;
+    s_innerCenterParkedCar.x = center.X;
+    s_innerCenterParkedCar.y = center.Y;
+    s_innerCenterParkedCar.z = center.Z;
+    irr::core::vector3d<float> moved = position + densityScale * (direction * 4500.0f);
+    // Added by component: the order of these sums sets the operand order of retail's vadds.
+    center.Y = moved.Y + offset.Y;
+    center.Z = moved.Z + offset.Z;
+    center.X = moved.X + offset.X;
+    s_outterCenterParkedCar.x = center.X;
+    s_outterCenterParkedCar.y = center.Y;
+    s_outterCenterParkedCar.z = center.Z;
+    center = position + densityScale * (direction * 2500.0f);
+    s_innerCenterCiv.x = center.X;
+    s_innerCenterCiv.y = center.Y;
+    s_innerCenterCiv.z = center.Z;
+    center = position + densityScale * (direction * 3500.0f);
+    s_outterCenterCiv.x = center.X;
+    s_outterCenterCiv.y = center.Y;
+    s_outterCenterCiv.z = center.Z;
+    PlayerTest* player = PlayerTest::GetPlayer();
+    Vehicle* current = player->getVehicle();
+    float height;
+    if (current)
+        height = current->GetPosition().Z;
+    else
+        height = player->GetPosition().Z;
+    s_innerCenterCar.z = height;
+    s_outterCenterCar.z = height;
+    s_innerCenterParkedCar.z = height;
+    s_outterCenterParkedCar.z = height;
+    s_innerCenterCiv.z = height;
+    s_outterCenterCiv.z = height;
+}
+#else
 void SpawnPoint::UpdateSpawnCenters()
 {
     irr::scene::ICameraSceneNode* camera = CameraManager::getInstance()->getCamera();
@@ -392,6 +466,7 @@ void SpawnPoint::UpdateSpawnCenters()
     s_innerCenterCiv.z = height;
     s_outterCenterCiv.z = height;
 }
+#endif
 
 void SpawnPoint::Update(int elapsed)
 {
@@ -597,6 +672,68 @@ struct SpawnGameObjectManagerCountView {
     int* typeCounts;
 };
 
+#if defined(__APPLE__)
+extern "C" int abs(int);
+extern "C" bool unknown4ee140;
+#include "../app/Application.h"
+#include "../core/VideoDriver.h"
+#include "../core/IrrlichtDevice.h"
+
+// iPad 0x7d120 (name unknown): the direction the point faces.
+irr::core::vector3d<float> SpawnPoint::unknown7d120() const
+{
+    return rotation * irr::core::vector3d<float>(0.0f, -1.0f, 0.0f);
+}
+
+bool SpawnPoint::canSpawn() const
+{
+    const SpawnConstants* constants = s_metatypesSpawnCst[spawnGroup];
+    const int* counts = reinterpret_cast<SpawnGameObjectManagerCountView*>(GameObjectManager::s_gom)->typeCounts;
+    if (counts[constants->type] >= constants->unknown4)
+        return false;
+    if (counts[3] + counts[11] + counts[5] + counts[16] > 20)
+        return false;
+    irr::core::vector3d<float> origin(position);
+    const irr::core::vector3d<float>& inner = reinterpret_cast<const irr::core::vector3d<float>&>(GetInnerSpawnCenter());
+    if (abs(static_cast<int>(inner.Z - origin.Z)) >= 300.0f && !unknown4ee140)
+        return false;
+    const float outerDistance = reinterpret_cast<const irr::core::vector3d<float>&>(GetOutterSpawnCenter()).getDistanceFromSQ(origin);
+    const float densityScale = s_spawnDensityPercent[unknown4f1a2c.density] / 100.0f;
+    constants = s_metatypesSpawnCst[spawnGroup];
+    const int maximumDistance = constants->unknown32;
+    if (!(inner.getDistanceFromSQ(origin) >= constants->unknown24 * densityScale))
+        return false;
+    const float maximum = maximumDistance * densityScale;
+    if (!(outerDistance <= maximum))
+        return false;
+    // The hint keeps the two type tests separate, as in retail.
+    if (constants->type == 11 || __builtin_expect(constants->type == 3, 1)) {
+        if (hasCloseNeighbors())
+            return false;
+        if (s_metatypesSpawnCst[spawnGroup]->type == 3) {
+            int lanes = (PhysicAttributes::s_neighborsWrongWay[materialId][static_cast<unsigned short>(static_cast<unsigned int>(triangleId) / 3)] >> 6) & 3;
+            if (!lanes)
+                lanes = 1;
+            const float distance = lanes * 20.0f;
+            PlayerTest* player = PlayerTest::GetPlayer();
+            LevelObject* target;
+            if (player->getVehicle())
+                target = player->getVehicle();
+            else
+                target = player;
+            irr::core::vector3d<float> direction = unknown7d120().normalize() * distance;
+            irr::core::vector3d<float> velocity = target->GetFront().normalize() * target->GetSpeed();
+            irr::core::vector3d<float> relative = direction - velocity;
+            const float alignment = relative.dotProduct(position - target->GetPosition());
+            return alignment <= 0.0f;
+        }
+    }
+    // iPad limits the primitives drawn in a frame.
+    irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+    typedef int (*PrimitiveCountDrawn)(irr::video::IVideoDriver*, int mode); // virtual slot 63
+    return (*reinterpret_cast<PrimitiveCountDrawn* const*>(driver))[63](driver, 0) <= 8500;
+}
+#else
 static inline irr::core::vector3d<float> spawnFacing(const irr::core::quaternion& rotation)
 {
     return rotation * irr::core::vector3d<float>(0.0f, -1.0f, 0.0f);
@@ -658,3 +795,4 @@ bool SpawnPoint::canSpawn() const
     }
     return false;
 }
+#endif

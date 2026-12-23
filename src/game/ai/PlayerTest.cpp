@@ -2476,12 +2476,6 @@ bool __attribute__((noinline)) unknown38530(const CharacterStateView& character)
         return !(character.flags & 0x2000u);
     return false;
 }
-// 0x2f598: the object has a scene node and it is visible.
-struct ObjectSceneNodeView { unsigned char pad0[0x10]; irr::scene::ISceneNode* sceneNode; };
-bool __attribute__((noinline)) unknown2f598(const ObjectSceneNodeView& object)
-{
-    return object.sceneNode && object.sceneNode->isVisible();
-}
 
 // iPad 1.0.0 (0x375a0): the gotos keep the retail block order. Two instructions
 // still differ, at +0x16c (the flag is loaded in r0 instead of r1).
@@ -2561,7 +2555,7 @@ afterWanted:
             if (target->isDead()) {
                 onObjectKilled(target);
                 _SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
-            } else if (!unknown2f598(*reinterpret_cast<const ObjectSceneNodeView*>(target))) {
+            } else if (!GS3DStuff::isObjectVisible(target)) {
                 _SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
             } else if (!(flags240 & 0xfeu)) {
                 lockUpdatePending = orientTowards(GetPosition() - target->GetPosition());

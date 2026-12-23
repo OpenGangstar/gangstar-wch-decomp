@@ -29,7 +29,11 @@ typedef char StateStackExtent[sizeof(StateStackPrefix) == 12 ? 1 : -1];
 #if !defined(__APPLE__)
 typedef char StatePointerCopyTagExtent[sizeof(StatePointerCopyTag) == 1 ? 1 : -1];
 #endif
+#if !defined(__APPLE__)
 typedef char GS3DStuffAllocationExtent[sizeof(GS3DStuff) == 28 ? 1 : -1];
+#else
+typedef char GS3DStuffAllocationExtent[sizeof(GS3DStuff) == 40 ? 1 : -1];
+#endif
 
 bool StateBase::s_musicPlaying;
 

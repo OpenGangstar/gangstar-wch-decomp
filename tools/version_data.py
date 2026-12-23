@@ -885,6 +885,7 @@ def finish(rows: list[Row]) -> None:
     for row in rows:
         if row.origin != "game" or row.kind == "padding":
             row.status = row.link = "excluded"
+            row.evidence = []       # library data a game object also emits
         else:
             row.link = "linked" if is_linked(row) else "unlinked"
 

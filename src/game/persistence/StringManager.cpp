@@ -102,9 +102,10 @@ void StringManager::unloadPackSheet(unsigned int pack, unsigned int sheet)
 #if defined(__APPLE__)
         // iPad: the strings are walked with a post-incremented pointer.
         char** cursor = static_cast<char**>(packSheets[pack][sheet]);
-        for (char* string = *cursor++; string; string = *cursor++) {
-            delete string;
-            cursor[-1] = 0;
+        char** entry;
+        while (entry = cursor++, *entry) {
+            delete *entry;
+            *entry = 0;
         }
         char** strings;
 #else
@@ -186,6 +187,104 @@ extern "C" void _ZN12StreamReader6readAsItEEvP11IStreamBasePT_(IStreamBase*, uns
 extern "C" int _ZN11MenuManager19getCharAutoLineFeedEv();
 extern "C" char* strcat(char* destination, const char* source);
 
+#if defined(__APPLE__)
+// Reverses the bytes of a two-byte value (0x2677c).
+extern "C" void unknown2677c(unsigned short* value);
+
+static inline void swapIfBigEndian(unsigned short& value)
+{
+    // Volatile: retail stores and reloads the byte-order probe.
+    volatile int endian = 1;
+    if (*reinterpret_cast<volatile char*>(&endian) == 0)
+        unknown2677c(&value);
+}
+
+int StringManager::loadPackSheet(unsigned int pack, unsigned int sheet)
+{
+    IFileStream* stream = 0;
+    Application* application = Application::GetInstance();
+    char path[100];
+    sprintf(path, "./%s.%s", _ZN13StringManager6SHEETSE[sheet], _ZN13StringManager9LANGUAGESE[pack]);
+    stream = application->GetFileSystem()->openResource(path);
+    if (!stream)
+        return 0;
+    unsigned short count;
+    unsigned short length;
+    char source[1024];
+    char destination[1024];
+    _ZN12StreamReader6readAsItEEvP11IStreamBasePT_(stream, &count);
+    swapIfBigEndian(count);
+    char** strings = new char*[count + 1];
+    memset(strings, 0, (count + 1) * sizeof(char*));
+    for (unsigned short i = 0; i < count; ++i) {
+        _ZN12StreamReader6readAsItEEvP11IStreamBasePT_(stream, &length);
+        swapIfBigEndian(length);
+        memset(source, 0, sizeof(source));
+        memset(destination, 0, sizeof(destination));
+        StreamReader::readStringEx(stream, source, length);
+        char* last = source;
+        int size = 0;
+        char* found = strchrs(source, "\\?!;|");
+        while (found) {
+            const int length = found - last;
+            memcpy(destination + size, last, length);
+            size += length;
+            destination[size] = 0;
+            int character;
+            switch (*found) {
+            case '\\':
+                character = *++found;
+                switch (character) {
+                case '0':
+                    memcpy(destination + size, "<font color=\"#FFFF33\">", 22);
+                    size += 22;
+                    break;
+                case '1':
+                    memcpy(destination + size, "</font>", 7);
+                    size += 7;
+                    break;
+                case '\\':
+                    goto storeCharacter;
+                }
+                break;
+            case '|':
+                destination[size++] = _ZN11MenuManager19getCharAutoLineFeedEv();
+                break;
+            case '?':
+            case '!':
+            case ';':
+                if (size != 0) {
+                    const int previous = size - 1;
+                    if (destination[previous] == ' ') {
+                        memcpy(destination + previous, "&nbsp;", 6);
+                        size += 5;
+                    }
+                }
+                // Volatile keeps this read apart from the first one, as in retail.
+                character = *reinterpret_cast<const volatile unsigned char*>(found);
+storeCharacter:
+                destination[size++] = character;
+                break;
+            }
+            char* const next = found + 1;
+            found = strchrs(next, "\\?!;|");
+            last = next;
+        }
+        destination[size] = 0;
+        strcat(destination + size, last);
+        const int textLength = strlen(destination);
+        strings[i] = const_cast<char*>("");
+        if (length != 0) {
+            strings[i] = new char[textLength + 1];
+            strcpy(strings[i], destination);
+        }
+    }
+    strings[count] = 0;
+    packSheets[pack][sheet] = strings;
+    application->GetFileSystem()->closeFile(stream);
+    return 1;
+}
+#else
 int StringManager::loadPackSheet(unsigned int pack, unsigned int sheet)
 {
     static const char fontOpenText[] = "<font color=\"#FFFF33\">";
@@ -302,6 +401,7 @@ int StringManager::loadPackSheet(unsigned int pack, unsigned int sheet)
     application->GetFileSystem()->closeFile(stream);
     return 1;
 }
+#endif
 
 #if defined(__APPLE__)
 const char* StringManager::getString(int id) const
@@ -407,6 +507,88 @@ static const char amountSpaceSuffix[] = " $";
 extern "C" char* strcat(char*, const char*);
 void strRev(char*) __attribute__((noinline));
 
+#if defined(__APPLE__)
+// iPad: no currency prediction hints, and the digit groups are written by a
+// do-while loop.
+static const char* s_amountNbsp = amountReversedNbsp;
+// strcat under another name: retail calls it even for literals.
+extern "C" char* appendText(char* destination, const char* source) __asm__("_strcat");
+const char* StringManager::formatAmount(int amount, bool html, bool currency) const
+{
+    static int nbspSize = strlen(s_amountNbsp);
+    static char szBuffer[64];
+    memset(szBuffer, 0, sizeof(szBuffer));
+    char* output = szBuffer;
+    if (!amount)
+        *output++ = '0';
+    else {
+        int remaining = amount;
+        int digits = 0;
+        do {
+            const int quotient = remaining / 10;
+            ++digits;
+            *output++ = remaining - quotient * 10 + '0';
+            const bool more = quotient != 0;
+            if ((digits == 3) & more) {
+                switch (currentPack) {
+                case 0:
+                    *output++ = ',';
+                    break;
+                case 2:
+                case 5:
+                    *output++ = '.';
+                    break;
+                case 4:
+                    if (html) {
+                        appendText(output, s_amountNbsp);
+                        output += nbspSize;
+                    } else
+                        *output++ = ' ';
+                    break;
+                case 1:
+                case 3:
+                    if (amount > 9999) {
+                        if (html) {
+                            appendText(output, s_amountNbsp);
+                            output += nbspSize;
+                        } else
+                            *output++ = ' ';
+                    }
+                    break;
+                }
+                digits = 0;
+            }
+            remaining = quotient;
+            if (!more)
+                break;
+        } while (true);
+    }
+    if (currency) {
+        if (currentPack == 0 || __builtin_expect(currentPack == 3, 1)) {
+            output[0] = '$';
+            output[1] = 0;
+            strRev(szBuffer);
+        } else {
+            *output = 0;
+            strRev(szBuffer);
+        }
+        switch (currentPack) {
+        case 4:
+            appendText(szBuffer, "$");
+            break;
+        case 1:
+        case 2:
+        case 5:
+            appendText(szBuffer, html ? "&nbsp;$" : " $");
+            break;
+        }
+    } else {
+        *output = 0;
+        strRev(szBuffer);
+    }
+    return szBuffer;
+}
+#else
 const char* StringManager::formatAmount(int amount, bool html, bool currency) const
 {
     static const char* nbsp = amountReversedNbsp;
@@ -494,6 +676,8 @@ const char* StringManager::formatAmount(int amount, bool html, bool currency) co
     }
     return szBuffer;
 }
+
+#endif
 
 // "menu", "global" and "init" are shared with MenuManager's identical
 // literals, which the linker merged into one copy each.

@@ -613,14 +613,14 @@ address	symbol	evidence
 0x00056894	_ZN10HudElement19processTouchReleaseEv	wave 11 C: _ZTV10Background slot +0x34; _ZTV10HitWarning slot +0x34; body EXACT
 0x00056898	_ZN10HudElement6updateEd	wave 11 C: _ZTV10HudElement slot +0x10; _ZTV11RetroEffect slot +0x10; body EXACT
 0x00057eb4	_ZNK6Script9getParentEv	wave 11 C: called by _ZN13ScriptManager20rewindRunningScriptsEv at +0x84; body EXACT
-0x0005c590	_Z16findScriptActionRK16ScriptActionTreeRKP11LevelObject	wave 11 C: called by _ZN6Script23unsetScriptObjectActionEP11LevelObjectNS_13eScriptActionE at +0x1c; body DIFFERS
+0x0005c590	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE4findERS3_	compiled bytes identical (Script.cpp)
 0x0005c5ec	_ZN20ScriptActionTreeImplC2ERKNS_13NodeAllocatorERKNS_10KeyCompareE	wave 11 C: called by _ZN6ScriptC2Ei at +0x20; body REFS
 0x0005c878	_ZN12StateMachine9pushStateI18GSBlockingTutorialEEPT_v	wave 11 C: called by _ZN18WantedLevelManager19_processWantedLevelEv at +0x88; body EXACT
-0x0005cb74	ZN9stlp_priv8_Rb_treeIP11LevelObjectSt4lessIS2_ESt4pairIKS2_iENS_10_Select1stIS7_EENS_11_MapTraitsTIS7_EESaIS7_EE12erase_uniqueERS6_	wave 11 C: called by _ZN6Script23unsetScriptObjectActionEP11LevelObjectNS_13eScriptActionE at +0x68; body NOBODY
+0x0005cb74	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE5eraseERS3_	compiled bytes identical (Script.cpp)
 0x0005ccf4	_ZN13ScriptManager15getFailureCauseEv	wave 11 C: called by _ZN9GSFailure6draw2dEPK12StateMachine at +0x108; called by _ZN9GSFailure6draw2dEPK12StateMachine at +0x118
 0x0005cd04	_ZNK13ScriptManager22getCinematicsHudSpriteEv	wave 11 C: called by _ZN9GSFailure4ctorEPK12StateMachine at +0x44; body EXACT
 0x0005cd0c	_ZNK13ScriptManager7getRaceEv	wave 11 C: called by _ZN6Script6rewindEv at +0x2c; body EXACT
-0x0005d508	ZN13ScriptManager8setStateENS_5StateE	wave 11 C: called by _ZN6Script6rewindEv at +0x1fc; body NOBODY
+0x0005d508	_ZN13ScriptManager8setStateENS_5StateE	compiled bytes identical, data references pending (ScriptManager.cpp)
 0x00060694	_ZN13ScriptManager12cleanCommandEPN7Structs13ScriptCommandE	wave 11 C: called by _ZN6ScriptD2Ev at +0x24; body DIFFERS
 0x00060ba4	_ZNSt6vectorIP6ScriptSaIS1_EE9push_backERKS1_	wave 11 C: called by _ZNK13ScriptManager26getAvailableMissionScriptsERSt6vectorIP6ScriptSaIS2_EE at +0x88; body DIFFERS
 0x000622d8	_ZN10LockCameraD2Ev	wave 11 C: base destructor called from LockCameraD1 at 0x622fc
@@ -814,3 +814,250 @@ address	symbol	evidence
 0x003e25d0	_ZN8RenderFXD2Ev	wave 11 C: called by _ZN8RenderFXD1Ev at +0x0; body DIFFERS
 0x003e3364	_ZN6MenuFXC2Ev	wave 11 C: called by _ZN11MenuManager5setupEb at +0x228; body DIFFERS
 0x002cce74	_ZTv0_n16_N3irr5scene10ISceneNode8onDeleteEv	coordinator: slot +0x150 of the CustomSkinnedMeshSceneNode vtable; adjusts this by the vtable word at -0x10
+0x000029e0	unknown29e0	callee of matched bodies in GS3DStuff.cpp
+0x0001f0c4	_ZN11Application19GetMaterialRendererEv	compiled bytes identical, data references pending (Application.cpp)
+0x0001f11c	_ZNK11Application12unknown1f11cERfS0_	compiled bytes identical (Application.cpp)
+0x0001f184	_ZN11Application5PauseEv	compiled bytes identical, data references pending (Application.cpp)
+0x0001f404	_ZN11Application7_UpdateEi	compiled bytes identical, data references pending (Application.cpp)
+0x0001f530	_ZN11Application5_DrawEv	identified by structure, bytes still differ (Application.cpp)
+0x0001f7e4	_ZN11Application20InitIPhoneFileSystemEv	compiled bytes identical (Application.cpp)
+0x0001f808	_ZN11Application12unknown1f808Ev	compiled bytes identical (Application.cpp)
+0x0001f834	_ZN11Application12unknown1f834Ev	compiled bytes identical (Application.cpp)
+0x0001f890	_ZN11Application12unknown1f890Ev	compiled bytes identical (Application.cpp)
+0x0001f910	_ZN11Application12unknown1f910EPN3irr14IrrlichtDeviceE	compiled bytes identical, data references pending (Application.cpp)
+0x0001f9c8	_ZN11Application10InitIPhoneEPN3irr14IrrlichtDeviceEffff	compiled bytes identical (Application.cpp)
+0x0001fa58	_ZN11Application4QuitEv	compiled bytes identical, data references pending (Application.cpp)
+0x0001fbd4	_ZN11ApplicationC2Ev	compiled bytes identical, data references pending (Application.cpp); replaces the catalogue name _ZN11ApplicationC1Ev
+0x0001fd60	_ZN11Application7OnEventERKN3irr6SEventE	compiled bytes identical, data references pending (Application.cpp)
+0x0001ff60	_ZN11Application6ResumeEv	compiled bytes identical, data references pending (Application.cpp)
+0x000200ac	_ZN11Application12unknown200acEv	compiled bytes identical, data references pending (Application.cpp)
+0x000202f4	_ZN11Application6UpdateEv	compiled bytes identical, data references pending (Application.cpp)
+0x0002041c	_ZN11ApplicationD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020490	_ZN11ApplicationD2Ev	compiled bytes identical, data references pending (Application.cpp)
+0x000204fc	_ZN11ApplicationD1Ev	compiled bytes identical (Application.cpp)
+0x000205c0	_ZN10EvKeyboardC2Eiwbbbb	compiled bytes identical, data references pending (Application.cpp)
+0x0002060c	_ZN10EvKeyboardC1Eiwbbbb	compiled bytes identical (Application.cpp)
+0x0002066c	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAC1EPN3irr5video15CCommonGLDriverE	identified by structure, bytes still differ (Application.cpp)
+0x00020710	_Z10SafeDeleteI17AccelerometerBaseEvRPT_	compiled bytes identical (Application.cpp)
+0x0002073c	_Z10SafeDeleteI15TouchScreenBaseEvRPT_	compiled bytes identical (Application.cpp)
+0x00020768	_Z10SafeDeleteI14FileSystemBaseEvRPT_	compiled bytes identical (Application.cpp)
+0x00020794	_Z10SafeDeleteI11CHudManagerEvRPT_	compiled bytes identical (Application.cpp)
+0x000207c0	_Z10SafeDeleteI13WeaponManagerEvRPT_	compiled bytes identical (Application.cpp)
+0x000207ec	_Z10SafeDeleteI13StringManagerEvRPT_	compiled bytes identical (Application.cpp)
+0x00020818	_Z10SafeDeleteI12EventManagerEvRPT_	compiled bytes identical (Application.cpp)
+0x00020844	_Z10SafeDeleteI42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAEvRPT_	compiled bytes identical (Application.cpp)
+0x0002087c	_ZNSt8_Rb_treeIPvSt4pairIKS0_PKcESt10_Select1stIS5_ESt4lessIS0_ESaIS5_EE13_Rb_tree_implC2ERKSA_RKS9_	compiled bytes identical, data references pending (Application.cpp)
+0x000208bc	_ZNSt8_Rb_treeIPvSt4pairIKS0_PKcESt10_Select1stIS5_ESt4lessIS0_ESaIS5_EE8_M_eraseEPSt13_Rb_tree_nodeIS5_E	compiled bytes identical (Application.cpp)
+0x000208f8	_ZNSt10_List_baseIPN3irr14IEventReceiverESaIS2_EE8_M_clearEv	compiled bytes identical (Application.cpp)
+0x00020950	_ZNSt10_List_baseIP10IUpdatableSaIS1_EE8_M_clearEv	compiled bytes identical (Application.cpp)
+0x0002097c	_ZN12EvMouseWheelD1Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020994	_ZN13EvMouseButtonD1Ev	compiled bytes identical, data references pending (Application.cpp)
+0x000209ac	_ZN10EvKeyboardD1Ev	compiled bytes identical, data references pending (Application.cpp)
+0x000209e8	_ZN3irr14IEventReceiverD1Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020f0c	_Z10SafeDeleteI12Unknownb8468EvRPT_	compiled bytes identical (Application.cpp)
+0x00020f40	_ZN12EvMouseWheelD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020f64	_ZN13EvMouseButtonD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020f88	_ZN10EvKeyboardD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020fac	_ZN3irr14IEventReceiverD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x000255e4	_ZNK3irr4core8CMatrix4IfE13getTransposedERS2_	compiled bytes identical (ASprite.cpp)
+0x00025670	_ZN3irr4core8CMatrix4IfE20setbyproduct_nocheckERKS2_S4_	compiled bytes identical (ASprite.cpp)
+0x00025f38	_ZN3irr4core8CMatrix4IfEmLERKS2_	compiled bytes identical (ASprite.cpp); replaces the catalogue name _ZN3irr2io11CAttributes12setAttributeEiRKNS_4core8CMatrix4IfEE
+0x0002677c	unknown2677c	callee of matched bodies in StringManager.cpp
+0x000271e4	_ZN16FileSystemIPhoneC1Ev	callee of matched bodies in Application.cpp
+0x00028ac0	_ZN17TouchScreenIPhoneC1Effff	compiled bytes identical, data references pending (TouchScreenIPhone.cpp)
+0x00028dec	unknown28dec	callee of matched bodies in Application.cpp
+0x00028e9c	_ZN12EventManagerC1Ev	callee of matched bodies in Application.cpp
+0x00029b7c	_ZN9GS3DStuff15getSceneOctTreeEv	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x00029b8c	__tcf_5	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x00029ba8	__tcf_4	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a4e8	__tcf_3	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a504	_ZN9GS3DStuff12unknown2a504Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a61c	_ZN9GS3DStuff12unknown2a61cEv	compiled bytes identical (GS3DStuff.cpp)
+0x0002a688	_ZN9GS3DStuff12unknown2a688Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a724	_ZN9GS3DStuff12unknown2a724Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a880	__tcf_1	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a988	_ZN9GS3DStuff4ctorEPK12StateMachine	compiled bytes identical (GS3DStuff.cpp); replaces the catalogue name _ZN9GS3DStuff18SetMaterialTextureEPN3irr5scene10ISceneNodeEPNS0_5video8ITextureE
+0x0002ab5c	_ZN9GS3DStuff12unknown2ab5cEv	compiled bytes identical (GS3DStuff.cpp)
+0x0002bf9c	__tcf_0	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002edb8	_ZN9GS3DStuff12unknown2edb8Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002f598	_ZN9GS3DStuff15isObjectVisibleEPK11LevelObject	compiled bytes identical (ScriptManager.cpp)
+0x0002f5b8	_Z19setPlayingFarValuesv	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002f66c	_ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE	compiled bytes identical (GS3DStuff.cpp)
+0x0002f6b0	_Z10SafeDeleteI12b2PolygonDefEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x0002f708	_Z10SafeDeleteI10SpawnPointEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x0002f7b8	_Z10SafeDeleteI8TrailMgrEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x0002f7e4	_Z10SafeDeleteI10PlayerTestEvRPT_	compiled bytes identical (ScriptManager.cpp)
+0x0002f810	_ZNKSt6vectorIP7VehicleSaIS1_EE4sizeEv	compiled bytes identical (GS3DStuff.cpp)
+0x0002f820	_ZNKSt6vectorIP4ItemSaIS1_EE4sizeEv	compiled bytes identical (GS3DStuff.cpp)
+0x0002f830	_ZN3irr4core8aabbox3dIfE16addInternalPointEfff	compiled bytes identical (GS3DStuff.cpp)
+0x0002f95c	_ZN3irr4core17arrayBinarySearchIPNS_5scene10ISceneNodeEEEiRKNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEERKS6_ii	compiled bytes identical (GS3DStuff.cpp)
+0x0002f9b0	_ZN3irr4core17arrayBinarySearchIP16CollisionBodyDefEEiRKNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEERKS5_ii	compiled bytes identical (GS3DStuff.cpp)
+0x0002fa04	_ZN3irr4core8heapsinkIPNS_5scene10ISceneNodeEEEvPT_ii	compiled bytes identical (GS3DStuff.cpp)
+0x0002fa64	_ZN3irr4core8heapsortIPNS_5scene10ISceneNodeEEEvPT_i	compiled bytes identical (GS3DStuff.cpp)
+0x0002faec	_ZN3irr4core8heapsinkIP16CollisionBodyDefEEvPT_ii	compiled bytes identical (GS3DStuff.cpp)
+0x0002fb4c	_ZN3irr4core8heapsortIP16CollisionBodyDefEEvPT_i	compiled bytes identical (GS3DStuff.cpp)
+0x0002fbd4	_ZN3irr4core5arrayIP6b2BodyNS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x0002fc90	_ZN3irr4core5arrayIP6b2BodyNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x0002fd10	_ZN12UpdateVectorI4ItemED1Ev	compiled bytes identical (GS3DStuff.cpp)
+0x0002fd2c	_ZN12UpdateVectorI7VehicleED1Ev	compiled bytes identical (GS3DStuff.cpp)
+0x0002fd48	_ZN3irr4core5arrayIP12b2PolygonDefNS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x0002fe04	_ZN3irr4core5arrayIP12b2PolygonDefNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x0002fe84	_ZN3irr4core5arrayIP9b2BodyDefNS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x0002ff40	_ZN3irr4core5arrayIP9b2BodyDefNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x000300fc	_ZN3irr4core5arrayIP10SpawnPointNS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x000301b8	_ZN3irr4core5arrayIP10SpawnPointNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x00030238	_ZN3irr4core5arrayIP16CollisionBodyDefNS0_12irrAllocatorIS3_EEE10reallocateEj	identified by structure, bytes still differ (GS3DStuff.cpp)
+0x000302f4	_ZN3irr4core5arrayIP16CollisionBodyDefNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x00030374	_ZN3irr4core12arrayDestroyIP12b2PolygonDefEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x00030394	_ZN3irr4core12arrayDestroyIP9b2BodyDefEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x000303b4	_ZN3irr4core12arrayDestroyIP6b2BodyEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x000303d4	_ZN3irr4core11arrayAssignIP16CollisionBodyDefEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEERKS8_	compiled bytes identical (GS3DStuff.cpp)
+0x00030478	_ZN3irr4core11arrayAssignIPNS_5scene10ISceneNodeEEEvRNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEERKS9_	compiled bytes identical (GS3DStuff.cpp)
+0x0003051c	_ZN3irr4core12arrayDestroyIP10SpawnPointEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x0003053c	_ZN3irr4core12arrayDestroyIPNS_5scene10ISceneNodeEEEvRNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x0003055c	_ZN3irr4core12arrayDestroyIP16CollisionBodyDefEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x0003057c	_Z10SafeDeleteIN3irr4core5arrayIP10SpawnPointNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000305b0	_Z10SafeDeleteIN3irr4core5arrayIPNS0_5scene10ISceneNodeENS1_12irrAllocatorIS5_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000305e4	_Z10SafeDeleteIN3irr4core5arrayIP16CollisionBodyDefNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x00030618	_ZN3irr4core5arrayIPNS_5scene10ISceneNodeENS0_12irrAllocatorIS4_EEE5clearEv	compiled bytes identical (GS3DStuff.cpp)
+0x00030648	_ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEE5clearEv	compiled bytes identical (GS3DStuff.cpp)
+0x00030678	_ZN3irr4core12arrayDestroyIPN11OctTreeAABB8RootNodeEEEvRNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x00030698	_Z10SafeDeleteIN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS1_12irrAllocatorIS5_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000306cc	_ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x00030788	_ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEEC1Ej	compiled bytes identical (GS3DStuff.cpp)
+0x000307b8	_ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEE9push_backERKS4_	compiled bytes identical (GS3DStuff.cpp)
+0x00030838	_Z10SafeDeleteIN3irr4core5arrayIP12b2PolygonDefNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x0003086c	_Z10SafeDeleteIN3irr4core5arrayIP9b2BodyDefNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000308a0	_Z10SafeDeleteIN3irr4core5arrayIP6b2BodyNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000309e4	_ZN11OctTreeAABB8RootNodeD2Ev	compiled bytes identical (GS3DStuff.cpp)
+0x00030a1c	_Z10SafeDeleteIN11OctTreeAABB8RootNodeEEvRPT_	compiled bytes identical (GS3DStuff.cpp); replaces the catalogue name _Z10SafeDeleteIN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS1_12irrAllocatorIS5_EEEEEvRPT_
+0x00030acc	_ZN11OctTreeAABBD2Ev	compiled bytes identical (GS3DStuff.cpp)
+0x00030b18	_Z10SafeDeleteI11OctTreeAABBEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x00030b4c	_ZN12CGameFactoryD1Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x00030c44	_ZN11OctTreeAABB20CountRenderableNodesEPN3irr5scene10ISceneNodeE	compiled bytes identical (GS3DStuff.cpp)
+0x00030cf8	_ZNSt6vectorIP4ItemSaIS1_EE11_M_allocateEmPKv	compiled bytes identical (GS3DStuff.cpp)
+0x00030d18	_ZNSt6vectorIP7VehicleSaIS1_EE11_M_allocateEmPKv	compiled bytes identical (GS3DStuff.cpp)
+0x0003109c	unknown3109c	callee of matched bodies in GS3DStuff.cpp
+0x000310cc	_ZSt11__ipad_copyIP4ItemEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x000310f8	_ZSt25__ipad_uninitialized_copyIP4ItemEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x00031108	_ZSt11__ipad_copyIP7VehicleEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x00031134	_ZSt25__ipad_uninitialized_copyIP7VehicleEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x00031144	_ZSt20__ipad_copy_backwardIP4ItemEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x00031174	_ZNSt6vectorIP4ItemSaIS1_EE13_M_insert_auxEPS1_RKS1_	compiled bytes identical (GS3DStuff.cpp)
+0x00031274	_ZNSt6vectorIP4ItemSaIS1_EE9push_backERKS1_	compiled bytes identical (GS3DStuff.cpp)
+0x000312b0	_ZSt20__ipad_copy_backwardIP7VehicleEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x000312e0	_ZNSt6vectorIP7VehicleSaIS1_EE13_M_insert_auxEPS1_RKS1_	compiled bytes identical (GS3DStuff.cpp)
+0x000313e0	_ZNSt6vectorIP7VehicleSaIS1_EE9push_backERKS1_	compiled bytes identical (GS3DStuff.cpp)
+0x0003150c	_ZN12CGameFactory10createNodeERKN3irr7collada16CColladaDatabaseEPNS1_5SNodeE	compiled bytes identical (GS3DStuff.cpp)
+0x00031750	_ZNK3irr4core8CMatrix4IfE18getRotationDegreesEv	callee of matched bodies in GS3DStuff.cpp
+0x00031a48	_ZN12CGameFactoryD0Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x00031a6c	_ZNK3irr4core8aabbox3dIfE12isFullInsideERKS2_	compiled bytes identical (GS3DStuff.cpp)
+0x00031d94	_ZNK3irr4core8vector3dIfE6equalsERKS2_f	compiled bytes identical (GS3DStuff.cpp)
+0x00031fa0	_ZN3irr4core17arrayBinarySearchIPNS_5scene10ISceneNodeEEEiRNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEERKS6_	compiled bytes identical (GS3DStuff.cpp)
+0x00031ff8	_ZN3irr4core17arrayBinarySearchIP16CollisionBodyDefEEiRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEERKS5_	compiled bytes identical (GS3DStuff.cpp)
+0x000320d4	_ZN11OctTreeAABB14BuildRootNodesEPN3irr5scene10ISceneNodeEPNS0_4core5arrayIPNS_8RootNodeENS4_12irrAllocatorIS7_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x000323ec	_ZN11OctTreeAABB20BuildSpawnPointNodesEPN3irr4core5arrayIPNS_8RootNodeENS1_12irrAllocatorIS4_EEEE	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x000324bc	_ZNK3irr4core8aabbox3dIfE8getEdgesEPNS0_8vector3dIfEE	compiled bytes identical (GS3DStuff.cpp)
+0x0003258c	_ZN11OctTreeAABB15OctTreeAABBNodeC2ERiiPN3irr4core5arrayIPNS_8RootNodeENS3_12irrAllocatorIS6_EEEEjNS3_8aabbox3dIfEE	compiled bytes identical (GS3DStuff.cpp)
+0x00032888	_ZN11OctTreeAABBC2EPN3irr5scene10ISceneNodeEj	identified by structure, bytes still differ (GS3DStuff.cpp)
+0x00038530	_Z12unknown38530RK18CharacterStateView	coordinator: compiled bytes identical (PlayerTest.cpp); placeholder name
+0x00045ef4	_ZN7Vehicle12UpdatePhysicEf	identified by structure, bytes still differ (Vehicle.cpp)
+0x00047bc4	_ZN7Vehicle4stepEv	identified by structure, bytes still differ (Vehicle.cpp)
+0x00056dd8	_ZN13VirtualButtonC1EP7ASpriteiN9EvVButton10ButtonType4TypeEb	compiled bytes identical, data references pending (VirtualButton.cpp); replaces the catalogue name _ZN12BufferStreamC1EiiPvb
+0x0005c62c	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE11lower_boundERS3_	compiled bytes identical (Script.cpp)
+0x0005c660	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE11upper_boundERS3_	compiled bytes identical (Script.cpp)
+0x0005c694	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE11equal_rangeERS3_	compiled bytes identical (Script.cpp)
+0x0005c6dc	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE8_M_eraseEPSt13_Rb_tree_nodeIS4_E	compiled bytes identical (Script.cpp); replaces the catalogue name _ZN9stlp_priv8_Rb_treeIP11LevelObjectSt4lessIS2_ESt4pairIKS2_iENS_10_Select1stIS7_EENS_11_MapTraitsTIS7_EESaIS7_EE8_M_eraseEPNS_18_Rb_tree_node_baseE
+0x0005c718	_ZN9__gnu_cxx13new_allocatorISt13_Rb_tree_nodeISt4pairIKP11LevelObjectiEEE8allocateEmPKv	compiled bytes identical (Script.cpp)
+0x0005c748	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE14_M_create_nodeERKS4_	compiled bytes identical (Script.cpp)
+0x0005c778	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE9_M_insertEPSt18_Rb_tree_node_baseSC_RKS4_	identified by structure, bytes still differ (Script.cpp)
+0x0005c7fc	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE5eraseESt17_Rb_tree_iteratorIS4_E	compiled bytes identical (Script.cpp)
+0x0005c8a8	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE16_M_insert_uniqueERKS4_	compiled bytes identical (Script.cpp)
+0x0005c968	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE16_M_insert_uniqueESt17_Rb_tree_iteratorIS4_ERKS4_	compiled bytes identical (Script.cpp)
+0x0005ca8c	_ZNSt3mapIP11LevelObjectiSt4lessIS1_ESaISt4pairIKS1_iEEEixERS5_	compiled bytes identical (Script.cpp); replaces the catalogue name _ZNSt3mapIP11LevelObjectiSt4lessIS1_ESaISt4pairIKS1_iEEEixIS1_EERiRKT_
+0x0005caf8	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE5eraseESt17_Rb_tree_iteratorIS4_ESC_	compiled bytes identical (Script.cpp)
+0x0005cdf0	_ZN13ScriptManager10moveObjectEP11LevelObjectS1_	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x0005d8fc	_ZN13ScriptManagerD2Ev	compiled bytes identical (ScriptManager.cpp)
+0x0005ddb4	_ZN13ScriptManager6unloadEv	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x0005e9fc	_ZN13ScriptManager11loadCommandER10DataStream	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x0006016c	_ZN13ScriptManager10loadScriptEPKcb	compiled bytes identical (ScriptManager.cpp)
+0x0006030c	_ZN13ScriptManager8tearDownEv	compiled bytes identical (ScriptManager.cpp)
+0x000603f4	_ZN13ScriptManager4drawEv	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x00060a18	_ZSt11__ipad_copyIP6ScriptEPT_S3_S3_S3_	compiled bytes identical (ScriptManager.cpp)
+0x00060a44	_ZSt25__ipad_uninitialized_copyIP6ScriptEPT_S3_S3_S3_	compiled bytes identical (ScriptManager.cpp)
+0x00060a54	_ZSt20__ipad_copy_backwardIP6ScriptEPT_S3_S3_S3_	compiled bytes identical (ScriptManager.cpp)
+0x00060a84	_ZNSt6vectorIP6ScriptSaIS1_EE11_M_allocateEmPKv	compiled bytes identical (ScriptManager.cpp)
+0x00060aa4	_ZNSt6vectorIP6ScriptSaIS1_EE13_M_insert_auxEPS1_RKS1_	compiled bytes identical (ScriptManager.cpp)
+0x00060be0	_ZN7Structs21WaitIfNotPhotographed4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060c18	_ZN7Structs10WaitEscape4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060c50	_ZN7Structs18VehicleChasePlayer4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060ccc	_ZN7Structs13IPadSpyTarget4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060d1c	_ZN7Structs12ShowTutorial4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060e08	_ZN7Structs10ProtectNPC4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060e40	_ZN7Structs10ProtectCar4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060e78	_ZN7Structs9PlaceItem4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060eb0	_ZN7Structs17PhotographQuickly4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060ee8	_ZN7Structs9NPCWeapon4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060f20	_ZN7Structs6MoveTo4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060f58	_ZN7Structs10IPadTintIn4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060f90	_ZN7Structs6Enable4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x0006100c	_ZN7Structs11CarSetSpeed4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00061044	_ZN7Structs10CarSetPath4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x0006107c	_ZN7Structs10CarDriveTo4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x000610b4	_ZN7Structs6CamSet4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x000611a0	_ZN7Structs10ActorRunTo4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x000611d8	_ZN7Structs12ActorRunPath4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00061210	_ZN7Structs10ActorGetIn4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00061248	_ZN7Structs11ActorFollow4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00061280	_ZN7Structs11ActorAttack4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00064c78	unknown64c78	callee of matched bodies in Application.cpp
+0x000657f0	_ZN7MiniMap27deregisterAllForMapTrackingEv	callee of matched bodies in GS3DStuff.cpp
+0x00072698	_ZN12SoundManager12unknown72698Ev	compiled bytes identical (SoundManager.cpp)
+0x00072ad8	_ZN12SoundManager18_beginInterruptionEv	identified by structure, bytes still differ (SoundManager.cpp)
+0x00072b3c	_ZL25soundInterruptionListenerPvj	compiled bytes identical (SoundManager.cpp)
+0x00073114	_ZNK12SoundManager15getPlaylistNameEiPc	compiled bytes identical (SoundManager.cpp)
+0x00073128	_ZNK12SoundManager16getPlaylistCountEv	compiled bytes identical (SoundManager.cpp)
+0x0007d120	_ZNK10SpawnPoint12unknown7d120Ev	compiled bytes identical (SpawnPoint.cpp)
+0x0008f568	_ZN11MenuManager8tearDownEv	identified by structure, bytes still differ (MenuManager.cpp)
+0x0008f7c4	_ZN11MenuManager6updateEP12StateMachine	identified by structure, bytes still differ (MenuManager.cpp)
+0x000938e4	_ZN18BulletTraceManagerC1Ev	identified by structure, bytes still differ (BulletTraceManager.cpp)
+0x0009676c	_ZN4Item24resetAchievementCountersEv	compiled bytes identical, data references pending (Item.cpp)
+0x0009b904	_ZN16SceneNodeManager5setupEv	compiled bytes identical (SceneNodeManager.cpp)
+0x0009ce38	_ZN19CCustomSceneManager15toggleCullBatchEv	callee of matched bodies in GS3DStuff.cpp
+0x0009ce48	_ZN19CCustomSceneManager12setBatchRootEPN3irr5scene10ISceneNodeE	callee of matched bodies in GS3DStuff.cpp
+0x0009ce50	_ZN19CCustomSceneManager21getRenderableNodeListEv	callee of matched bodies in GS3DStuff.cpp
+0x0009d144	_ZN19CCustomSceneManager12compileBatchEv	callee of matched bodies in GS3DStuff.cpp
+0x000a2d0c	_ZN12UnknownA2d40D1Ev	callee of matched bodies in Application.cpp
+0x000a2d40	_ZN12UnknownA2d40C1Ev	callee of matched bodies in Application.cpp
+0x000a5b08	unknowna5b08	callee of matched bodies in GS3DStuff.cpp
+0x000a7c9c	_ZN8TrailMgrC1Ev	callee of matched bodies in GS3DStuff.cpp
+0x000b8468	_ZN12Unknownb8468C1Ev	callee of matched bodies in Application.cpp
+0x000b846c	_ZN12Unknownb8468D1Ev	callee of matched bodies in Application.cpp
+0x000c7f40	_ZN6Revive6updateEi	identified by structure, bytes still differ (Revive.cpp)
+0x000d4928	unknownd4928	compiled bytes identical (SoundManager.cpp)
+0x000d4934	unknownd4934	compiled bytes identical (SoundManager.cpp)
+0x000d4940	unknownd4940	compiled bytes identical (SoundManager.cpp)
+0x000d4954	unknownd4954	compiled bytes identical (SoundManager.cpp)
+0x000d4968	unknownd4968	compiled bytes identical (SoundManager.cpp)
+0x000d497c	unknownd497c	compiled bytes identical (SoundManager.cpp)
+0x000d4990	unknownd4990	compiled bytes identical (SoundManager.cpp)
+0x000d49f8	unknownd49f8	compiled bytes identical (SoundManager.cpp)
+0x000d4a0c	unknownd4a0c	compiled bytes identical (SoundManager.cpp)
+0x000d4a20	unknownd4a20	compiled bytes identical (SoundManager.cpp)
+0x000d4b70	unknownd4b70	callee of matched bodies in SoundManager.cpp
+0x000d4c4c	unknownd4c4c	callee of matched bodies in SoundManager.cpp
+0x000d4c50	unknownd4c50	callee of matched bodies in SoundManager.cpp
+0x000d4d40	unknownd4d40	callee of matched bodies in SoundManager.cpp
+0x000d4d74	unknownd4d74	callee of matched bodies in SoundManager.cpp
+0x000d4da0	unknownd4da0	callee of matched bodies in SoundManager.cpp
+0x000d4dcc	unknownd4dcc	callee of matched bodies in SoundManager.cpp
+0x000d4df8	unknownd4df8	callee of matched bodies in SoundManager.cpp
+0x000d4e24	unknownd4e24	callee of matched bodies in SoundManager.cpp
+0x000d4e50	unknownd4e50	callee of matched bodies in SoundManager.cpp
+0x000d4eb8	unknownd4eb8	callee of matched bodies in SoundManager.cpp
+0x000d5010	unknownd5010	callee of matched bodies in SoundManager.cpp
+0x00103b80	_ZN3irr5scene13CSceneManager15collectAllNodesEv	callee of matched bodies in GS3DStuff.cpp
+0x002ccebc	_ZN3irr5scene10ISceneNode9SetOptionENS0_13E_OPTION_FLAGEb	callee of matched bodies in GS3DStuff.cpp
+0x002cd62c	_ZN3irr5scene10ISceneNode21getSceneNodesFromTypeENS0_16ESCENE_NODE_TYPEERNS_4core5arrayIPS1_NS3_12irrAllocatorIS5_EEEE	callee of matched bodies in GS3DStuff.cpp
+0x003430ac	_ZN7b2World4StepEfi	callee of matched bodies in GS3DStuff.cpp
+0x00306f24	_ZN3irr7collada10CSceneNodeC1ERKNS0_16CColladaDatabaseEPNS0_5SNodeE	coordinator: called by CGameFactory::createNode and CCarFactory::createNode at +0x7c, both otherwise exact
