@@ -12346,7 +12346,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0037d8c4	0xac	gameswf	-	gameswf_font.cpp	pending	-	-	neighbours	func_I_0037d8c4	func_I_0037d8c4
 0x0037d970	0x18	gameswf	-	gameswf_font.cpp	pending	-	-	neighbours	func_I_0037d970	func_I_0037d970
 0x0037d988	0x160	gameswf	-	gameswf_font.cpp	pending	-	-	neighbours	func_I_0037d988	func_I_0037d988
-0x0037dae8	0x4	gameswf	-	gameswf_font.cpp	pending	-	-	neighbours	func_I_0037dae8	func_I_0037dae8
+0x0037dae8	0x4	gameswf	-	gameswf_font.cpp	pending	0x003b1db5	symbol	pair	_ZN7gameswf4fontC2EPNS_6playerE	gameswf::font::font(gameswf::player*)
 0x0037daec	0x130	gameswf	-	gameswf_font.cpp	pending	-	-	neighbours	func_I_0037daec	func_I_0037daec
 0x0037dc1c	0x15c	gameswf	-	gameswf_font.cpp	pending	-	-	neighbours	func_I_0037dc1c	func_I_0037dc1c
 0x0037dd78	0x124	gameswf	-	gameswf_font.cpp	pending	-	-	neighbours	func_I_0037dd78	func_I_0037dd78
@@ -12368,7 +12368,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00381e54	0x3c4	gameswf	-	gameswf_freetype.cpp	pending	-	-	neighbours	func_I_00381e54	func_I_00381e54
 0x00382218	0x4	gameswf	-	gameswf_freetype.cpp	pending	-	-	neighbours	func_I_00382218	func_I_00382218
 0x0038221c	0x1a88	gameswf	-	gameswf_freetype.cpp	pending	-	-	neighbours	func_I_0038221c	func_I_0038221c
-0x00383ca4	0x5b4	gameswf	-	gameswf_freetype.cpp	pending	-	-	neighbours	func_I_00383ca4	func_I_00383ca4
+0x00383ca4	0x5b4	gameswf	-	gameswf_freetype.cpp	pending	0x003b3491	symbol	pair	_ZN7gameswf19glyph_texture_cache16get_glyph_regionEtPviRNS0_11filter_infoERNS_4rectE	gameswf::glyph_texture_cache::get_glyph_region(unsigned short, void*, int, gameswf::glyph_texture_cache::filter_info&, gameswf::rect&)
 0x00384258	0x20c	gameswf	-	gameswf_freetype.cpp	pending	-	-	neighbours	func_I_00384258	func_I_00384258
 0x00384464	0x7ec	gameswf	-	gameswf_freetype.cpp	pending	0x003b3881	string	pair	_ZN7gameswf14glyph_provider15get_face_entityERKNS_9tu_stringEbb	gameswf::glyph_provider::get_face_entity(gameswf::tu_string const&, bool, bool)
 0x00384c50	0xd68	gameswf	-	gameswf_freetype.cpp	pending	-	-	neighbours	func_I_00384c50	func_I_00384c50
@@ -12419,7 +12419,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003891a0	0x6c	gameswf	-	gameswf_impl.cpp	pending	0x003b5689	order	pair	_ZN7gameswf27set_background_color_loaderEPNS_6streamEiPNS_20movie_definition_subE	gameswf::set_background_color_loader(gameswf::stream*, int, gameswf::movie_definition_sub*)
 0x0038920c	0x440	gameswf	-	gameswf_impl.cpp	pending	0x003b57e9	call	pair	_ZN7gameswf25ensure_loaders_registeredEv	gameswf::ensure_loaders_registered()
 0x0038964c	0x44	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_0038964c	func_I_0038964c
-0x00389690	0x50	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00389690	func_I_00389690
+0x00389690	0x50	gameswf	-	gameswf_impl.cpp	pending	0x003b6089	symbol	pair	_ZN7gameswf11ref_countedD2Ev	gameswf::ref_counted::~ref_counted()
 0x003896e0	0x68	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_003896e0	func_I_003896e0
 0x00389748	0x50	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00389748	func_I_00389748
 0x00389798	0xe8	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00389798	func_I_00389798
@@ -13208,7 +13208,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003db978	0x14	gameswf	-	gameswf_value.cpp	pending	0x003e022d	call	pair	_ZNK7gameswf8as_value9to_objectEv	gameswf::as_value::to_object() const
 0x003db98c	0x14	gameswf	-	gameswf_value.cpp	pending	0x003e023d	order	pair	_ZNK7gameswf8as_value11to_propertyEv	gameswf::as_value::to_property() const
 0x003db9a0	0x1c	gameswf	-	gameswf_value.cpp	pending	0x003e04c1	symbol	pair	_ZN7gameswf8as_valueC1Ev	gameswf::as_value::as_value()
-0x003db9bc	0x38	gameswf	-	gameswf_value.cpp	pending	0x003e02a1	order	pair	_ZN7gameswf8as_valueC2EPNS_9as_objectE	gameswf::as_value::as_value(gameswf::as_object*)
+0x003db9bc	0x38	gameswf	-	gameswf_value.cpp	pending	0x003e02a1	symbol	pair	_ZN7gameswf8as_valueC2EPNS_9as_objectE	gameswf::as_value::as_value(gameswf::as_object*)
 0x003db9f4	0x30	gameswf	-	gameswf_value.cpp	pending	0x003e02c5	order	pair	_ZN7gameswf8as_value19set_property_targetEPNS_9as_objectE	gameswf::as_value::set_property_target(gameswf::as_object*)
 0x003dba24	0x54	gameswf	-	gameswf_value.cpp	pending	0x003e02e5	symbol	pair	_ZN7gameswf8as_value9drop_refsEv	gameswf::as_value::drop_refs()
 0x003dba78	0x64	gameswf	-	gameswf_value.cpp	pending	0x003e03c5	symbol	pair	_ZN7gameswf8as_valueC2EPKc	gameswf::as_value::as_value(char const*)
@@ -13306,10 +13306,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003e0558	0x30	game	rendering	menufx.cpp	matched	0x003ee291	compile	pair	_ZN8RenderFX11SetPositionEPKcii	RenderFX::SetPosition(char const*, int, int)
 0x003e0588	0x2c	game	rendering	menufx.cpp	matched	0x003ee2ad	compile	pair	_ZN8RenderFX10SetVisibleEPKcb	RenderFX::SetVisible(char const*, bool)
 0x003e05b4	0x60	game	core	menufx.cpp	matched	0x003eca0d	compile	pair	_Z19CanHandleMouseEventPN7gameswf9characterE	CanHandleMouseEvent(gameswf::character*)
-0x003e0614	0x318	game	rendering	menufx.cpp	pending	0x003ed9ed	symbol	pair	_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPN7gameswf6filterE	RenderFX::PreloadGlyphs(unsigned short*, int, char const*, int, bool, bool, gameswf::filter*)
-0x003e092c	0x18c	game	rendering	menufx.cpp	pending	0x003edbd9	symbol	pair	_ZN8RenderFX13PreloadGlyphsEPKcS1_ibbPN7gameswf6filterE	RenderFX::PreloadGlyphs(char const*, char const*, int, bool, bool, gameswf::filter*)
+0x003e0614	0x318	game	rendering	menufx.cpp	matched	0x003ed9ed	compile	pair	_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPN7gameswf6filterE	RenderFX::PreloadGlyphs(unsigned short*, int, char const*, int, bool, bool, gameswf::filter*)
+0x003e092c	0x18c	game	rendering	menufx.cpp	matched	0x003edbd9	compile	pair	_ZN8RenderFX13PreloadGlyphsEPKcS1_ibbPN7gameswf6filterE	RenderFX::PreloadGlyphs(char const*, char const*, int, bool, bool, gameswf::filter*)
 0x003e0ab8	0x180	game	rendering	menufx.cpp	matched	0x003edc7d	compile	pair	_ZN8RenderFX13PreloadGlyphsEv	RenderFX::PreloadGlyphs()
-0x003e0c38	0x268	game	rendering	menufx.cpp	pending	0x003eefad	compile	pair	_ZN8RenderFX16InvokeASCallbackEPN7gameswf9characterEPKc	RenderFX::InvokeASCallback(gameswf::character*, char const*)
+0x003e0c38	0x268	game	rendering	menufx.cpp	matched	0x003eefad	compile	pair	_ZN8RenderFX16InvokeASCallbackEPN7gameswf9characterEPKc	RenderFX::InvokeASCallback(gameswf::character*, char const*)
 0x003e0ea0	0x28	game	rendering	menufx.cpp	matched	0x003ef11d	compile	pair	_ZN8RenderFX16InvokeASCallbackEPKcS1_	RenderFX::InvokeASCallback(char const*, char const*)
 0x003e0ec8	0x148	game	rendering	menufx.cpp	matched	0x003ef139	compile	pair	_ZN8RenderFX9SendEventERNS_5EventE	RenderFX::SendEvent(RenderFX::Event&)
 0x003e1010	0xa4	game	rendering	menufx.cpp	matched	0x003eebd1	compile	pair	_ZN8RenderFX7SetTextEPN7gameswf9characterEPKcb	RenderFX::SetText(gameswf::character*, char const*, bool)
@@ -13405,7 +13405,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003e62b0	0xe8	gameswf	-	gameswf_bitmapfont.cpp	pending	-	-	neighbours	func_I_003e62b0	func_I_003e62b0
 0x003e6398	0xb30	gameswf	-	gameswf_bitmapfont.cpp	pending	-	-	neighbours	func_I_003e6398	func_I_003e6398
 0x003e6ec8	0x1480	gameswf	-	gameswf_bitmapfont.cpp	pending	-	-	neighbours	func_I_003e6ec8	func_I_003e6ec8
-0x003e8348	0x560	gameswf	-	gameswf_bitmapfont.cpp	pending	-	-	neighbours	func_I_003e8348	func_I_003e8348
+0x003e8348	0x560	gameswf	-	gameswf_bitmapfont.cpp	pending	0x003a6e39	symbol	pair	_ZN7gameswf26bitmap_glyph_texture_cache16get_glyph_regionEtPviRNS_4rectE	gameswf::bitmap_glyph_texture_cache::get_glyph_region(unsigned short, void*, int, gameswf::rect&)
 0x003e88a8	0x2fc	gameswf	-	gameswf_bitmapfont.cpp	pending	-	-	neighbours	func_I_003e88a8	func_I_003e88a8
 0x003e8ba4	0x4	gameswf	-	gameswf_bitmapfont.cpp	pending	-	-	neighbours	func_I_003e8ba4	func_I_003e8ba4
 0x003e8ba8	0x324	gameswf	-	gameswf_bitmapfont.cpp	pending	-	-	neighbours	func_I_003e8ba8	func_I_003e8ba8

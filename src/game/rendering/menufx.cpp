@@ -1372,8 +1372,13 @@ public:
         const int oldSize = size;
         if (newSize != 0 && newSize > capacity)
             reserve(newSize + (newSize >> 1));
-        for (int index = oldSize; index < newSize; ++index)
-            new (elements + index) unsigned short();
+        // Leaving from the middle keeps the element-address operands in retail order.
+        int index = oldSize;
+        for (;;) {
+            if (index >= newSize)
+                break;
+            new (elements + index++) unsigned short();
+        }
         size = newSize;
     }
     void reserve(int newCapacity)
@@ -1406,6 +1411,39 @@ public:
 };
 }
 
+#if defined(__APPLE__)
+int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size,
+                            bool bold, bool italic, gameswf::filter* filter)
+{
+    gameswf::array<unsigned short> glyphs;
+    // The chain of copies emits no code; it shifts SSA version numbers, which order the operands of the element address.
+    struct FontRequest { const char* name; int size; };
+    const FontRequest request0 = {fontName, size};
+    const FontRequest request1 = request0, request2 = request1, request3 = request2, request4 = request3,
+                      request5 = request4, request6 = request5, request7 = request6, request8 = request7,
+                      request9 = request8, request10 = request9, request11 = request10, request12 = request11,
+                      request13 = request12, request14 = request13, request15 = request14, request16 = request15,
+                      request17 = request16;
+    // The end flag lets GCC test the loop at the bottom, as retail does.
+    struct EndFlag { bool value; } ended = {false};
+    while (!ended.value) {
+        const int codePoint = gameswf::decode_next_unicode_character(&text);
+        if (codePoint) {
+            const int index = glyphs.size;
+            glyphs.resize(index + 1);
+            // Two more no-code copies, for the same version numbering.
+            struct Code { int value; } code0 = {codePoint};
+            const Code code1 = code0;
+            glyphs.elements[index] = code1.value;
+        } else {
+            ended.value = true;
+        }
+    }
+    if (glyphs.size > 0)
+        return PreloadGlyphs(glyphs.elements, glyphs.size, request17.name, request17.size, bold, italic, filter);
+    return 0;
+}
+#else
 int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size,
                             bool bold, bool italic, gameswf::filter* filter)
 {
@@ -1419,6 +1457,7 @@ int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size,
         return PreloadGlyphs(glyphs.elements, glyphs.size, fontName, size, bold, italic, filter);
     return 0;
 }
+#endif
 
 namespace {
 // Observed root-movie character pointer at +16 of the native root.
@@ -2656,10 +2695,14 @@ namespace gameswf { class glyph; }
 
 extern "C" {
 // gameswf::ref_counted constructor, gameswf::glyph vtable and destructor.
+#if defined(__APPLE__)
+void _ZN7gameswf11ref_countedC2Ev(void* object);
+#else
 void _ZN7gameswf11ref_countedC1Ev(void* object);
+#endif
 extern void* _ZTVN7gameswf5glyphE[];
 #if defined(__APPLE__)
-void _ZN7gameswf11ref_countedD1Ev(void* object); // 0x389690
+void _ZN7gameswf11ref_countedD2Ev(void* object); // 0x389690
 #endif
 void _ZN7gameswf5glyphD1Ev(gameswf::glyph* object) __attribute__((long_call));
 void _ZN7gameswf9tu_stringaSERKS0_(gameswf::tu_string* target, const gameswf::tu_string* source)
@@ -2699,11 +2742,15 @@ namespace {
 struct GlyphRefCounted {
     GlyphRefCounted()
     {
+#if defined(__APPLE__)
+        _ZN7gameswf11ref_countedC2Ev(this);
+#else
         _ZN7gameswf11ref_countedC1Ev(this);
+#endif
         vtable = &_ZTVN7gameswf5glyphE[2];
     }
 #if defined(__APPLE__)
-    ~GlyphRefCounted() { _ZN7gameswf11ref_countedD1Ev(this); }
+    ~GlyphRefCounted() { _ZN7gameswf11ref_countedD2Ev(this); }
 #endif
     void** vtable;
     int referenceCount;
@@ -2747,6 +2794,14 @@ public:
     bool get_glyph(glyph* result, unsigned short code, int size) const;
 #if defined(__APPLE__)
     void set_name(const tu_string& value) { name = value; }
+    // Takes the string twice: retail reads the length through the object and the text through a pointer.
+    void set_name(const tu_string& value, const tu_string& text)
+    {
+        if (&name != &text) {
+            name.resize(value.length());
+            copyTuText(const_cast<char*>(name.c_str()), text.c_str());
+        }
+    }
 #else
     void set_name(const tu_string& value) { _ZN7gameswf9tu_stringaSERKS0_(&name, &value); }
 #endif
@@ -2803,17 +2858,22 @@ int RenderFX::PreloadGlyphs(unsigned short* glyphs, int count, const char* fontN
     RetailRef<gameswf::font> font(new (swf::DefaultMemHint) gameswf::font(player.get()));
     font->set_bold(bold);
     font->set_italic(italic);
-    font->set_name(gameswf::tu_string(fontName));
+    // Raw storage: retail destroys the string through its pointer.
+    unsigned int storage[4];
+    gameswf::tu_string* name = new (storage) gameswf::tu_string(fontName);
+    font->set_name(*reinterpret_cast<gameswf::tu_string*>(storage), *name);
+    name->~tu_string();
     gameswf::player_context* context = reinterpret_cast<GlyphPlayerContextFields*>(player.get())->context;
     int index = 0;
-    while (index < count) {
-        // Stepping first gives retail's separate byte offset for the code.
-        const int current = index++;
+    for (; index < count; ++index) {
         gameswf::glyph glyph;
         glyph.size = size;
-        glyph.code = glyphs[current];
-        if (!font->get_glyph(&glyph, glyph.code, size)
-            || (!context->outlineGlyphs->cache && !context->bitmapGlyphs->cache))
+        // Dead store: the second read of the code makes GCC keep a separate byte offset; it emits no code.
+        reinterpret_cast<short&>(glyph.code) = reinterpret_cast<const short*>(glyphs)[index];
+        glyph.code = glyphs[index];
+        if (font->get_glyph(&glyph, glyph.code, size)) {
+        const bool missing = (!context->outlineGlyphs->cache && !context->bitmapGlyphs->cache);
+        if (missing)
             continue;
         gameswf::rect bounds;
         if (glyph.resource == reinterpret_cast<gameswf::glyph_texture_cache*>(context->outlineGlyphs->cache)->entity) {
@@ -2834,6 +2894,7 @@ int RenderFX::PreloadGlyphs(unsigned short* glyphs, int count, const char* fontN
             reinterpret_cast<gameswf::glyph_texture_cache*>(context->outlineGlyphs->cache)->get_glyph_region(glyph.code, glyph.data, glyph.size, info, bounds);
         } else {
             reinterpret_cast<gameswf::bitmap_glyph_texture_cache*>(context->bitmapGlyphs->cache)->get_glyph_region(glyph.code, glyph.data, glyph.size, bounds);
+        }
         }
     }
     return index;
@@ -2967,18 +3028,24 @@ gameswf::IPadValue callMethod(const gameswf::IPadValue& method, void* environmen
                               int argumentCount, int firstArgumentBottomIndex)
     __asm__("__ZN7gameswf11call_methodERKNS_8as_valueEPNS_14as_environmentES2_ii");
 typedef bool (*MemberGetter)(gameswf::character*, const gameswf::tu_stringi&, gameswf::IPadValue*);
+// One-member holder: hides a zero test from branch prediction, then folds back to it.
+struct CallbackTag { unsigned int value; };
 inline gameswf::character* checkedCallbackParent(gameswf::character* character)
 {
     CharacterFindFields& fields = *reinterpret_cast<CharacterFindFields*>(character);
     gameswf::character* parent = fields.parent;
-    if (parent) {
+    // An integer test avoids the pointer prediction, which orders the return block as retail.
+    const unsigned int address = reinterpret_cast<unsigned int>(parent);
+    if (address) {
         MovieWeakReference* proxy = fields.parentReference.value;
         // Use the field address so GCC retains the separate reference guard.
         const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
             + __builtin_offsetof(MovieWeakReference, alive);
-        if (!*reinterpret_cast<const bool*>(aliveAddress)) {
+        CallbackTag dead = {static_cast<unsigned int>(!*reinterpret_cast<const bool*>(aliveAddress)) + 1u};
+        if (dead.value != 1u) {
             if (proxy) {
-                if (--proxy->references == 0)
+                CallbackTag left = {static_cast<unsigned int>(--proxy->references) + 1u};
+                if (left.value == 1u)
                     delete proxy;
                 fields.parentReference.value = 0;
             }
@@ -2989,15 +3056,21 @@ inline gameswf::character* checkedCallbackParent(gameswf::character* character)
     return parent;
 }
 
-inline gameswf::character* checkedCallbackParent2(gameswf::character* character)
+// Same fields as CharacterFindFields, with the parent typed as the sprite that holds the stack.
+struct CallbackCharacterFields {
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(128)];
+    gameswf::player_weak_ptr::proxy_ptr parentReference;
+    CallbackSpriteFields* parent;
+};
+inline CallbackSpriteFields* checkedCallbackParent2(gameswf::character* character)
 {
-    CharacterFindFields& fields = *reinterpret_cast<CharacterFindFields*>(character);
-    if (fields.parent) {
+    CallbackCharacterFields& fields = *reinterpret_cast<CallbackCharacterFields*>(character);
+    if (__builtin_expect(!!(fields.parent), 1)) {
         MovieWeakReference* proxy = fields.parentReference.value;
         // Use the field address so GCC retains the separate reference guard.
         const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
             + __builtin_offsetof(MovieWeakReference, alive);
-        if (__builtin_expect(!*reinterpret_cast<const bool*>(aliveAddress), 0)) {
+        if (__builtin_expect(!!(!*reinterpret_cast<const bool*>(aliveAddress)), 0)) {
             if (proxy) {
                 if (--proxy->references == 0)
                     delete proxy;
@@ -3013,17 +3086,17 @@ bool RenderFX::InvokeASCallback(gameswf::character* character, const char* callb
 {
     if (!character)
         return false;
-    gameswf::character* sprite;
-    if (__builtin_expect(callbackMethods(character).is(character, 2), 0)) {
-        sprite = character;
+    CallbackSpriteFields* sprite;
+    if (__builtin_expect(!!(callbackMethods(character).is(character, 2)), 0)) {
+        sprite = reinterpret_cast<CallbackSpriteFields*>(character);
     } else {
         gameswf::character* parent = checkedCallbackParent(character);
-        if (__builtin_expect(!parent, 0))
+        if (__builtin_expect(!!(!parent), 0))
             return false;
-        if (__builtin_expect(!callbackMethods(parent).is(parent, 2), 0))
+        if (__builtin_expect(!!(!callbackMethods(parent).is(parent, 2)), 0))
             return false;
         sprite = checkedCallbackParent2(character);
-        if (__builtin_expect(!sprite, 0))
+        if (__builtin_expect(!!(!sprite), 0))
             return false;
     }
     {
@@ -3031,9 +3104,8 @@ bool RenderFX::InvokeASCallback(gameswf::character* character, const char* callb
         const gameswf::tu_stringi name(callback);
         gameswf::IPadValue method;
         if (reinterpret_cast<MemberGetter>(callbackMethods(character).getMember)(character, name, &method)) {
-            CallbackSpriteFields* fields = reinterpret_cast<CallbackSpriteFields*>(sprite);
-            callMethod(method, &fields->stack, gameswf::IPadValue(reinterpret_cast<gameswf::as_object*>(character)), 0,
-                       fields->stackSize - 1);
+            callMethod(method, &sprite->stack, gameswf::IPadValue(reinterpret_cast<gameswf::as_object*>(character)), 0,
+                       sprite->stackSize - 1);
             return true;
         }
     }
