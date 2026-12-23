@@ -26,6 +26,9 @@
 #include "../audio/SoundManager.h"
 #include "../core/NativeStrings.h"
 #include "../hud/MenuManager.h"
+#if defined(__APPLE__)
+#include "../hud/CHudManager.h"
+#endif
 
 extern "C" {
 void _ZN8RenderFX10FormatTextEPKcS1_z(RenderFX* fx, const char* name, const char* format, ...);
@@ -504,13 +507,39 @@ public:
 class BackgroundMainMenu : public MenuWidget {
 public:
     BackgroundMainMenu();
+#if defined(__APPLE__)
+    // iPad: "widgetSplash" (vtable 0x4b9b7c) with an empty Show and slot 7.
+    virtual void Show();
+    virtual void unknownSlot7();
+#endif
 };
 
 class BackgroundInGame : public MenuWidget {
 public:
     BackgroundInGame();
     virtual void Show();
+#if defined(__APPLE__)
+    // iPad: "widgetBGIngame" (vtable 0x4b9ba4); slot 7 hides the widget.
+    virtual void unknownSlot7();
+#endif
 };
+
+#if defined(__APPLE__)
+// iPad-only reset/ok buttons of the controls screen (vtable 0x4b9bcc).
+class ControlsButtons : public MenuWidget {
+public:
+    ControlsButtons();
+    virtual void Show();
+    virtual void OnEvent(RenderFX::Event&);
+    virtual void UpdateLocalization();
+    virtual void unknownSlot7();
+    static bool s_okPressed;
+private:
+    int unknown20;
+    int unknown24;
+    int unknown28;
+};
+#endif
 }
 
 void Widgets::IGMenu::SetTitleText(int id)
@@ -1414,10 +1443,85 @@ void Widgets::BlockingTutorial::Show()
     renderFX->SetVisible(blockingTutorialCloseButton, false);
 }
 
+#if defined(__APPLE__)
+static const char widgetSplashName[] = "widgetSplash";
+
+Widgets::BackgroundMainMenu::BackgroundMainMenu()
+    : MenuWidget(widgetSplashName)
+{
+}
+
+void Widgets::BackgroundMainMenu::Show()
+{
+}
+
+void Widgets::BackgroundMainMenu::unknownSlot7()
+{
+}
+
+static const char widgetControlsBtnsName[] = "widgetControlsBtns";
+
+Widgets::ControlsButtons::ControlsButtons()
+    : MenuWidget(widgetControlsBtnsName), unknown28(-1)
+{
+}
+
+void Widgets::ControlsButtons::unknownSlot7()
+{
+    MenuWidget::Hide(true);
+}
+
+void Widgets::ControlsButtons::Show()
+{
+    MenuWidget::Show();
+    unknown24 = -1;
+    renderFX->SetVisible(widgetControlsBtnsName, true);
+    renderFX->TraceHierarchy(renderFX->Find(widgetControlsBtnsName), 0, 0);
+    UpdateLocalization();
+}
+
+static const char controlsBtnsResetText[] = "widgetControlsBtns.btnControlsReset.text";
+static const char controlsBtnsOkText[] = "widgetControlsBtns.btnControlsOk.text";
+
+void Widgets::ControlsButtons::UpdateLocalization()
+{
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, controlsBtnsResetText,
+                               _ZNK13StringManager9getStringEi(strings, 0x1084), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, controlsBtnsOkText,
+                               _ZNK13StringManager9getStringEi(strings, 0x1085), true);
+}
+
+static const char controlsBtnsResetButton[] = "btnControlsReset";
+static const char controlsBtnsOkButton[] = "btnControlsOk";
+
+void Widgets::ControlsButtons::OnEvent(RenderFX::Event& event)
+{
+    // Labels keep retail's block order: the shared consume block follows the reset call.
+    const char* name;
+    if (event.type == 4)
+        goto consume;
+    if (event.type != 6)
+        return;
+    name = event.characterName;
+    if (strcmp(controlsBtnsResetButton, name) != 0)
+        goto checkOk;
+    Application::GetInstance()->GetHudManager()->unknown4fe8c();
+consume:
+    event.consumed = true;
+    return;
+checkOk:
+    if (strcmp(controlsBtnsOkButton, name) == 0) {
+        s_okPressed = true;
+        event.consumed = true;
+    }
+}
+#else
 Widgets::BackgroundMainMenu::BackgroundMainMenu()
     : MenuWidget(widgetBGMainName)
 {
 }
+#endif
 
 static const char widgetMissionName[] = "widgetMission";
 
@@ -1456,10 +1560,25 @@ Widgets::Title::Title()
 
 static const char widgetBGName[] = "widgetBG";
 
+#if defined(__APPLE__)
+static const char widgetBGIngameName[] = "widgetBGIngame";
+
+void Widgets::BackgroundInGame::unknownSlot7()
+{
+    MenuWidget::Hide(true);
+}
+
+Widgets::BackgroundInGame::BackgroundInGame()
+    : MenuWidget(widgetBGIngameName)
+{
+    MenuWidget::Hide(true);
+}
+#else
 Widgets::BackgroundInGame::BackgroundInGame()
     : MenuWidget(widgetBGName)
 {
 }
+#endif
 
 void Widgets::Mission::SetScript(const Script* value)
 {
@@ -1577,7 +1696,9 @@ void Widgets::Title::Show()
 
 void Widgets::BackgroundInGame::Show()
 {
+#if !defined(__APPLE__)
     MenuWidget::Show();
+#endif
 }
 
 void operator delete(void*) throw();

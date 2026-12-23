@@ -18,6 +18,7 @@ struct MenuCheatZone {
 
 class MenuWidget;
 class StateMachine;
+namespace gameswf { class character; }
 
 // The menus walk every widget slot; the iPad has one more widget.
 #if defined(__APPLE__)
@@ -86,7 +87,12 @@ public:
     struct WeaponShopData {
         int price;
         union { int code; unsigned short category; };
+#if defined(__APPLE__)
+        // The iPad's shop record is 24 bytes (getKeepWeaponsWhenBustedCost stride).
+        unsigned char unknown8[16];
+#else
         unsigned char unknown8[12];
+#endif
     };
     static int s_WeaponShopDataCount;
     static WeaponShopData s_WeaponShopData[];
@@ -160,8 +166,8 @@ private:
     unsigned int consumedCursorCount;
     int unknown416;
 #if defined(__APPLE__)
-    // iPad-only bytes +0x1b0..+0x1d8; the constructor leaves them alone.
-    unsigned char ipadUnknown1b0[40];
+    // iPad-only "texts1.txt%d" characters +0x1b0..+0x1d8 (setup); the constructor leaves them alone.
+    gameswf::character* textCharacters[10];
 #endif
     struct WidgetStorage {
         MenuWidget** elements;

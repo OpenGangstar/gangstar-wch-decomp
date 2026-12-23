@@ -34,17 +34,35 @@ static const char ammoNumberFormat[] WCH_SECTION(".rodata.ammo_number_format") =
 
 void Ammo::drawNumber(int value, const int* digits, int& x, int y, int spacing) const
 {
-    char number[5];
+#if defined(__APPLE__)
+#define AMMO_NUMBER_SIZE 12 // iPad buffer holds any int
+#else
+#define AMMO_NUMBER_SIZE 5
+#endif
+    char number[AMMO_NUMBER_SIZE];
     sprintf(number, ammoNumberFormat, value);
     int length = 0;
-    while (number[length] && length < 5) ++length;
+    while (number[length] && length < AMMO_NUMBER_SIZE) ++length;
     for (int i = length-1; i >= 0; --i) {
+#if defined(__APPLE__)
+        // iPad: frame width read without a named temporary (register order)
+        x -= spacing + sprite->GetFrameWidth(digits[number[i]-'0']);
+#else
         int frame = digits[number[i]-'0'];
         x -= spacing + sprite->GetFrameWidth(frame);
+#endif
         sprite->PaintFrame(digits[number[i]-'0'], x, y, 0);
     }
+
 }
 
+#if defined(__APPLE__)
+#define AMMO_RIGHT 980 // iPad 1024x768 screen
+#define AMMO_TOP 115
+#else
+#define AMMO_RIGHT 470
+#define AMMO_TOP 55
+#endif
 void Ammo::draw2d() const
 {
     if (weapon && (flags & 1)) {
@@ -54,13 +72,13 @@ void Ammo::draw2d() const
         int ammoType = weapon->getAmmoType();
         if (ammoType > -1 && ammoType != 6) {
             int total = application->GetWeaponManager()->getAmmo(ammoType, static_cast<PlayerTest::eContext>(-1));
-            int x = 470;
+            int x = AMMO_RIGHT;
             int clip = weapon->getClip();
-            drawNumber(total, largeDigits, x, 55, -7);
+            drawNumber(total, largeDigits, x, AMMO_TOP, -7);
             x = x + 9 - sprite->GetFrameWidth(separatorFrame);
-            sprite->PaintFrame(separatorFrame, x, 55, 0);
+            sprite->PaintFrame(separatorFrame, x, AMMO_TOP, 0);
             x -= 3;
-            drawNumber(clip, smallDigits, x, 55, -4);
+            drawNumber(clip, smallDigits, x, AMMO_TOP, -4);
         }
     }
 }

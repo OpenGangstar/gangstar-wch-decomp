@@ -23,7 +23,13 @@ public:
     void ChangeAnim(int animation);
     void Restart();
     void UpdateFrame();
+#if defined(__APPLE__)
+    void UpdateFrame(float elapsed);
+#endif
     bool IsAnimOver();
+#if defined(__APPLE__)
+    bool IsAnimOver(float elapsed);
+#endif
 
 private:
     float x;

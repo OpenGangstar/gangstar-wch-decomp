@@ -60,6 +60,34 @@ Trail::~Trail()
 
 bool Trail::Update(irr::core::vector3d<float>& left, irr::core::vector3d<float>& right, bool force)
 {
+#if defined(__APPLE__)
+    // iPad: the refresh-only arm is written last (retail block order); each
+    // path has its own plain AddPoint call (merged again by cross-jumping).
+    if (activePointCount > 1) {
+        const irr::core::vector3d<float> delta(left.X - lastAddedPoint.X, left.Y - lastAddedPoint.Y, 0.0f);
+        if (force || delta.getLengthSQ() > trailScaleSquared) {
+            if (unknown76) {
+                AddPoint(lastAddedPoint, right, true);
+                AddPoint(left, right, true);
+                AddPoint(left, right, false);
+                unknown76 = false;
+                return true;
+            }
+            AddPoint(left, right, false);
+            return true;
+        } else {
+            goto refresh;
+        }
+    }
+    AddPoint(left, right, false);
+    return true;
+refresh:
+    points[0].remainingLife = trailLifetime;
+    points[0].left = left;
+    points[0].right = right;
+    BuildPoint(0, false);
+    return false;
+#else
     if (activePointCount > 1) {
         const irr::core::vector3d<float> delta(left.X - lastAddedPoint.X, left.Y - lastAddedPoint.Y, 0.0f);
         if (!force && !(delta.getLengthSQ() > trailScaleSquared)) {
@@ -79,6 +107,7 @@ bool Trail::Update(irr::core::vector3d<float>& left, irr::core::vector3d<float>&
     }
     AddPoint(left, right, false);
     return true;
+#endif
 }
 
 void Trail::ModifyLife(float scale)

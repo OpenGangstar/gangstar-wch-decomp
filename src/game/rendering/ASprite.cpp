@@ -474,6 +474,31 @@ int ASprite::GetAFrame(int animation, int time)
 #endif
 
 
+#if defined(__APPLE__)
+// iPad reads the animation fields as unaligned halfwords (byte loads) and
+// sums the frame times in float.
+struct ASpriteUnalignedShort { short value; } __attribute__((packed));
+struct ASpriteUnalignedUShort { unsigned short value; } __attribute__((packed));
+
+float ASprite::GetAnimDuration(int animation)
+{
+    const ASpriteData* blob = reinterpret_cast<const ASpriteData*>(data);
+    const ASpriteData::Anim* animations = reinterpret_cast<const ASpriteData::Anim*>(
+        reinterpret_cast<const unsigned char*>(blob) + blob->animations);
+    const ASpriteData::Anim* entry = animations + animation;
+    Application::GetInstance();
+    float total = 0.0f;
+    const int count = reinterpret_cast<const ASpriteUnalignedShort*>(&entry->count)->value;
+    for (int i = 0; i < count; ++i) {
+        const ASpriteData* frameBlob = reinterpret_cast<const ASpriteData*>(data);
+        const char* frames = reinterpret_cast<const char*>(frameBlob);
+        frames += frameBlob->animationFrames;
+        const int frame = i + reinterpret_cast<const ASpriteUnalignedShort*>(&entry->firstFrame)->value;
+        total += reinterpret_cast<const ASpriteUnalignedUShort*>(frames + frame * 9 + 2)->value;
+    }
+    return total;
+}
+#else
 int ASprite::GetAnimDuration(int animation)
 {
     const ASpriteData* blob = reinterpret_cast<const ASpriteData*>(data);
@@ -490,6 +515,7 @@ int ASprite::GetAnimDuration(int animation)
     }
     return total;
 }
+#endif
 
 int ASprite::GetAnimIdx(const char* name)
 {

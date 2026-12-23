@@ -762,8 +762,16 @@ void Character::checkForWeaponReload()
     if (!weapon)
         return;
     const int type = weapon->getWeaponType();
+#if defined(__APPLE__)
+    // iPad: two separate early returns keep the type test in line
+    if (type == 0)
+        return;
+    if (weapon->getClip() > 0)
+        return;
+#else
     if (type == 0 || weapon->getClip() > 0)
         return;
+#endif
 
     if (s_type[getObjectType()] != 8) {
         weapon->reload(true);

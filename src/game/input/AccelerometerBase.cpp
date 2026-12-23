@@ -95,23 +95,31 @@ struct Float {
 extern "C" float atan2f(float, float);
 extern "C" float fabsf(float);
 
+// The iPad's angles go through the double atan2.
+#if defined(__APPLE__)
+extern "C" double atan2(double, double);
+#define ACCEL_ATAN2(y, x) static_cast<float>(atan2(y, x))
+#else
+#define ACCEL_ATAN2(y, x) atan2f(y, x)
+#endif
+
 void AccelerometerBase::_calcAngles()
 {
     angleX = curX;
     if (fabsf(x) < Float::EPSILON)
         curX = angleX > 0.0f ? Float::HALF_PI : -Float::HALF_PI;
     else
-        curX = atan2f(y, x);
+        curX = ACCEL_ATAN2(y, x);
     angleY = curY;
     if (fabsf(y) < Float::EPSILON)
         curY = angleY > 0.0f ? Float::HALF_PI : -Float::HALF_PI;
     else
-        curY = atan2f(z, y);
+        curY = ACCEL_ATAN2(z, y);
     angleZ = curX;
     if (fabsf(z) < Float::EPSILON)
         curZ = angleZ > 0.0f ? Float::HALF_PI : -Float::HALF_PI;
     else
-        curZ = atan2f(x, z);
+        curZ = ACCEL_ATAN2(x, z);
 }
 
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));

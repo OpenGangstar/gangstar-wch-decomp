@@ -102,7 +102,9 @@ inline __attribute__((always_inline)) void CDrivingControlHandler::updateDriving
     (events->*operation)(11, this);
     (events->*operation)(14, this);
     (events->*operation)(13, this);
-    (events->*operation)(0, this);
+#if !defined(__APPLE__)
+    (events->*operation)(0, this); // keyboard: not on the iPad
+#endif
     (events->*operation)(6, this);
 }
 
@@ -136,7 +138,9 @@ void CDrivingControlHandler::init()
     unknown24[4] = 0.0f;
     unknown24[5] = 0.0f;
     unknown17 = true;
+#if !defined(__APPLE__)
     unknown20 = -1;
+#endif
 }
 
 CDrivingControlHandler::CDrivingControlHandler(CControlManager* manager) : controlManager(manager)
@@ -150,7 +154,9 @@ CDrivingControlHandler::CDrivingControlHandler(CControlManager* manager) : contr
     unknown24[3] = 0.0f;
     unknown24[4] = 0.0f;
     unknown24[5] = 0.0f;
+#if !defined(__APPLE__)
     unknown20 = -1;
+#endif
 }
 
 void CDrivingControlHandler::handleAttackReleased()
@@ -372,6 +378,7 @@ void CDrivingControlHandler::onEvent(const IEvent* event, const EventManager*)
                 PlayerTest::GetPlayer()->sceneNode->setVisible(true);
                 break;
             }
+#if !defined(__APPLE__) // debug camera keys use the Android-only word at +20
             case 131:
                 if (--unknown20 < 0)
                     unknown20 = 4;
@@ -442,6 +449,7 @@ void CDrivingControlHandler::onEvent(const IEvent* event, const EventManager*)
                     break;
                 }
                 break;
+#endif
             }
         } else {
             switch (keyboard->key) {

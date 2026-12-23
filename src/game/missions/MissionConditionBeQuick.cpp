@@ -31,6 +31,21 @@ inline __attribute__((used)) IMissionCondition::~IMissionCondition();
 
 bool MissionConditionBeQuick::evaluate(int elapsed)
 {
+#if defined(__APPLE__)
+    // iPad keeps the expired case last: the running case is written first
+    if (duration > 0) {
+        if (!ScriptManager::getInstance()->isInCinematic()) {
+            char text[8];
+            showMissionTimer(text, duration);
+            duration -= elapsed;
+        } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+            MenuManager::getInstance()->setText(MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
+        }
+        return true;
+    }
+    MenuManager::getInstance()->setText(MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
+    return false;
+#else
     if (duration <= 0) {
         MenuManager::getInstance()->setText(MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
         return false;
@@ -44,6 +59,7 @@ bool MissionConditionBeQuick::evaluate(int elapsed)
         MenuManager::getInstance()->setText(MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
     }
     return true;
+#endif
 }
 
 // Recovered translation-unit SDK and AI startup callbacks.

@@ -5,12 +5,45 @@
 namespace Structs { struct SpawnPoint; }
 class SpawnPoint;
 class LevelObject;
+#if defined(__APPLE__)
+#include "../core/MemHint.h"
+// iPad keeps Irrlicht 1.4.2's list<SpawnPoint*>::push_back out of line (0x7d050).
+namespace irr { namespace core {
+template<class T> class list {
+public:
+    struct Node {
+        Node() : next(0), previous(0) {}
+        Node* next;
+        Node* previous;
+        T value;
+    };
+    void push_back(const T& element) __attribute__((noinline));
+    Node* head;
+    Node* tail;
+    unsigned int count;
+};
+template<class T> void list<T>::push_back(const T& element)
+{
+    Node* node = new (irr::DefaultMemHint) Node;
+    node->value = element;
+    ++count;
+    if (head == 0)
+        head = node;
+    node->previous = tail;
+    if (tail != 0)
+        tail->next = node;
+    tail = node;
+}
+} }
+typedef irr::core::list<SpawnPoint*> SpawnPointList;
+#else
 struct SpawnPointList {
     struct Node { Node* next; Node* previous; SpawnPoint* value; };
     Node* head;
     Node* tail;
     unsigned int count;
 };
+#endif
 // Separate polymorphic type: the dispatcher does not return a LevelObject.
 // The constructor and dispatcher establish a 40-byte allocation extent.
 class SpawnPoint {

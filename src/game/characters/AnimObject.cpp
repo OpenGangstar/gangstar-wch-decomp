@@ -107,6 +107,27 @@ float PlayPolicy_Loop(float start, float end, float next)
     return wrapped + FSelect(wrapped, 0.0f, duration);
 }
 
+#if defined(__APPLE__)
+// iPad: the frame advance scales with the elapsed time (ms / 50)
+void AnimObject::UpdateFrame(float elapsed)
+{
+    if (!sprite || animation < 0)
+        return;
+    float duration = static_cast<float>(sprite->GetAnimDuration(animation));
+    float next = elapsed / 50.0f * speed + frame;
+    if (frameLimit)
+        frame = PlayPolicy_Loop(0.0f, duration, next);
+    else
+        frame = PlayPolicy_Onetime(0.0f, duration, next);
+    if (duration <= frame)
+        frame = duration - 1.0f;
+    else if (frame < 0.0f)
+        frame = 0.0f;
+}
+
+void AnimObject::Update(int elapsed) { UpdateFrame(static_cast<float>(elapsed)); }
+#endif
+
 void AnimObject::UpdateFrame()
 {
     if (!sprite || animation < 0)
@@ -123,12 +144,31 @@ void AnimObject::UpdateFrame()
         frame = 0.0f;
 }
 
+#if !defined(__APPLE__)
 void AnimObject::Update(int) { UpdateFrame(); }
+#endif
 
 static inline bool IsPlayingBackward(float value)
 {
     return value < 0.0f;
 }
+
+#if defined(__APPLE__)
+// iPad: the end test scales with the elapsed time, like UpdateFrame
+bool AnimObject::IsAnimOver(float elapsed)
+{
+    float end = sprite->GetAnimDuration(animation);
+    if (end <= 1.0f)
+        return false;
+    float next = elapsed / 50.0f * speed + frame;
+    bool backward = IsPlayingBackward(speed);
+    if (backward && next <= 0.0f)
+        return true;
+    if (speed > 0.0f)
+        return next >= end;
+    return false;
+}
+#endif
 
 bool AnimObject::IsAnimOver()
 {

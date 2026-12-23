@@ -27,6 +27,9 @@
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"
 #include "../ai/StateMachine.h"
+#if defined(__APPLE__)
+extern "C" int printf(const char*, ...);
+#endif
 
 void operator delete(void*) throw();
 extern "C" {
@@ -172,6 +175,9 @@ void COnFootControlHandler::handleStickMove(EvStickMove* event)
 
 void COnFootControlHandler::handleAttackReleased()
 {
+#if defined(__APPLE__)
+    printf("released\n"); // iPad debug trace (puts)
+#endif
     unknown16 = 0;
     controlManager->combatTimestamp = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
     const int weaponType = static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getWeapon()->getWeaponType();
@@ -188,6 +194,9 @@ void COnFootControlHandler::handleAttackReleased()
 
 void COnFootControlHandler::handleAttackHeld()
 {
+#if defined(__APPLE__)
+    printf("held\n"); // iPad debug trace (puts)
+#endif
     Application* application = Application::GetInstance();
     unknown16 = 2;
     if (static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getWeapon()->getWeaponType() == 0)
@@ -208,8 +217,22 @@ void COnFootControlHandler::handleAttackHeld()
 
 void COnFootControlHandler::handleAttackPressed()
 {
+#if defined(__APPLE__)
+    printf("pressed\n"); // iPad debug trace (puts)
+#endif
     Application* application = Application::GetInstance();
     unknown16 = 1;
+#if defined(__APPLE__)
+    // iPad: the melee case is written first
+    if (application->GetWeaponManager()->getCurrentWeapon()->getWeaponType() == 0) {
+        if ((PlayerTest::GetPlayer()->flags240 & 0x10000000u) && !controlManager->unknown44)
+            controlManager->unknown28[3] = 1;
+    } else {
+        controlManager->unknown28[0] = 0;
+        controlManager->unknown46 = false;
+        controlManager->unknown28[1] = controlManager->combatTimestamp;
+    }
+#else
     if (application->GetWeaponManager()->getCurrentWeapon()->getWeaponType() != 0) {
         controlManager->unknown28[0] = 0;
         controlManager->unknown46 = false;
@@ -217,6 +240,7 @@ void COnFootControlHandler::handleAttackPressed()
     } else if ((PlayerTest::GetPlayer()->flags240 & 0x10000000u) && !controlManager->unknown44) {
         controlManager->unknown28[3] = 1;
     }
+#endif
 
     controlManager->combatTimestamp = application->GetDevice()->getTimer()->getRealTime();
     handleStickReleased(true);

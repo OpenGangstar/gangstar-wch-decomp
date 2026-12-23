@@ -539,6 +539,26 @@ void Mission::update(int elapsed)
         }
         break;
     case 2:
+#if defined(__APPLE__)
+        // iPad: the intro animation runs on elapsed time; one shared clear tail
+        if (introAnimation.animation != -1 && !introAnimation.IsAnimOver(static_cast<float>(elapsed)))
+            introAnimation.Update(elapsed);
+        if (screenPressed() || blockingSkipped() // skipRequested() spelled out
+            || unknown12 <= 0 || unknown8 <= 0) {
+            unknown12 = unknown8 = 1000;
+            state = 3;
+            unknown16 = 0;
+            if (blockingSkipped()) {
+                state = 4;
+                unknown12 = unknown8 = 0;
+                CameraManager::getInstance()->setTouchScreenInputs(true);
+                if (unknown240 && !ScriptManager::getInstance()->isInCinematic())
+                    Application::GetInstance()->GetHudManager()->show();
+            }
+            setTextToPrint(-1);
+            Application::GetInstance()->GetHudManager()->message172->clearMessage(false);
+        }
+#else
         if (introAnimation.animation != -1 && __builtin_expect(!introAnimation.IsAnimOver(), 0))
             introAnimation.Update(elapsed);
         if (skipRequested()
@@ -559,6 +579,7 @@ void Mission::update(int elapsed)
                 Application::GetInstance()->GetHudManager()->message172->clearMessage(false);
             }
         }
+#endif
         break;
     case 3:
         if (unknown8 <= 0 || blockingSkipped()) {

@@ -83,6 +83,24 @@ SniperControlHandler::~SniperControlHandler()
     SniperControlHandler::deactivate();
 }
 
+#if defined(__APPLE__)
+// iPad: no keyboard event (id 0) is attached.
+void SniperControlHandler::deactivate()
+{
+    EventManager* events = Application::GetInstance()->GetEventManager();
+    events->detach(7, this);
+    events->detach(8, this);
+    events->detach(13, this);
+}
+
+void SniperControlHandler::activate()
+{
+    EventManager* events = Application::GetInstance()->GetEventManager();
+    events->attach(7, this);
+    events->attach(8, this);
+    events->attach(13, this);
+}
+#else
 void SniperControlHandler::deactivate()
 {
     updateOnFootEvents<&EventManager::detach>();
@@ -92,6 +110,7 @@ void SniperControlHandler::activate()
 {
     updateOnFootEvents<&EventManager::attach>();
 }
+#endif
 
 void SniperControlHandler::releaseKeyboardKeys()
 {
@@ -103,7 +122,9 @@ void SniperControlHandler::handleStickReleased(bool) {}
 
 inline __attribute__((always_inline)) void SniperControlHandler::resetInput()
 {
+#if !defined(__APPLE__)
     unknown12 = 0;
+#endif
 }
 
 void SniperControlHandler::init()
@@ -130,7 +151,9 @@ void SniperControlHandler::handleAttackReleased()
 
 void SniperControlHandler::handleAttackHeld()
 {
+#if !defined(__APPLE__)
     unknown12 = 2;
+#endif
     CControlManager* manager = controlManager;
     manager->combatTimestamp = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
     PlayerTest::GetPlayer()->attack(false);
@@ -138,13 +161,44 @@ void SniperControlHandler::handleAttackHeld()
 
 void SniperControlHandler::handleAttackPressed()
 {
+#if !defined(__APPLE__)
     unknown12 = 1;
+#endif
     CControlManager* manager = controlManager;
     manager->combatTimestamp = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
     PlayerTest::GetPlayer()->attack(false);
     controlManager->enterCombat();
 }
 
+#if defined(__APPLE__)
+// iPad: only the virtual buttons (event 13) are handled.
+void SniperControlHandler::onEvent(const IEvent* event, const EventManager*)
+{
+    if (controlManager->isLocked())
+        return;
+
+    switch (event->getEventID()) {
+    case 13: {
+        const EvVirtualButton* button = static_cast<const EvVirtualButton*>(event);
+        switch (button->getButtonType()) {
+        case 0:
+            switch (button->getAction()) {
+            case EvVirtualButton::Pressed: handleAttackPressed(); break;
+            case EvVirtualButton::Held: handleAttackHeld(); break;
+            case EvVirtualButton::Released: handleAttackReleased(); break;
+            default: break;
+            }
+            break;
+        case 10:
+            if (button->getAction() == EvVirtualButton::Released)
+                handleExitSightReleased();
+            break;
+        }
+        break;
+    }
+    }
+}
+#else
 void SniperControlHandler::onEvent(const IEvent* event, const EventManager*)
 {
     if (controlManager->isLocked())
@@ -176,6 +230,7 @@ void SniperControlHandler::onEvent(const IEvent* event, const EventManager*)
     }
     }
 }
+#endif
 
 
 #include "../characters/Character.h"
@@ -202,6 +257,7 @@ static inline FPSCamera* sniperCamera()
     return reinterpret_cast<SniperCameraFields*>(CameraManager::getInstance())->fpsCamera;
 }
 
+#if !defined(__APPLE__)
 void SniperControlHandler::onKeyboardEvent(const IEvent* event)
 {
     const SniperKeyboardEvent* keyboard = reinterpret_cast<const SniperKeyboardEvent*>(event);
@@ -267,3 +323,4 @@ void SniperControlHandler::onKeyboardEvent(const IEvent* event)
         }
     }
 }
+#endif

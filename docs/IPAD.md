@@ -898,6 +898,60 @@ same tables.
   `SpawnPoint`, `FileSystemWin32`, `CustomSkyBoxSceneNode`, most of
   `MenuManager.cpp` and `menufx.cpp`.
 
+## Ninth matching wave (2026-12-23)
+
+The same four areas, now with every unmatched row of each file in scope.
+
+**Names.** Workers listed 221 more names, each with its evidence;
+`names.tsv` now holds 305. Names a worker invented or only guessed are left
+out. Pass 1 gave 2,050 functions; once the catalogue took the names,
+2,087.
+
+**New iPad code** (all under `__APPLE__`):
+- input: the 12-byte `SniperControlHandler` and 44-byte
+  `CDrivingControlHandler` layouts (fixing the `CControlManager`
+  constructor), the on-foot attack handlers;
+- `Ammo`, `MissionConditionBeQuick`, `Race`, `AnimObject::Update`,
+  `UpdateFrame` and `IsAnimOver(float)`, with `ASprite::GetAnimDuration`
+  returning `float` on the iPad;
+- menus: the iPad-only widgets `widgetSplash`, `widgetControlsBtns` and
+  `widgetBGIngame`, `MenuManager::setup`, the 24-byte
+  `MenuManager::WeaponShopData`, the libstdc++ menu texture vector,
+  `AccelerometerBase` (double `atan2`), `GSFailure`;
+- `SpawnPoint`, `GS3DStuff` state and unload helpers, `Application` update
+  and drawing registration with its libstdc++ lists, `SoundManager`
+  cutscene and low-FPS music members;
+- `Vehicle` repair-state setters, Irrlicht 1.4.2's
+  `CMatrix4::transformBoxEx`, `LODSceneNode::computeLODLevel`,
+  `TrailMgr::Init`.
+
+**Tool change.** `size_t` mangles as `unsigned long` on the iPad and
+`unsigned int` on Android: `ipad_check.py` gives the catalogue's
+`operator new(size_t, MemHint)` and `new[]` names their iPad spelling too.
+
+| | After wave 8 | After wave 9 |
+| --- | ---: | ---: |
+| Game functions matched | 1,932 of 3,004 (34.19%) | 2,087 of 3,038 (187,376 bytes, 37.21%) |
+| Data matched | 12,218 of 39,304 bytes (31.09%) | 12,760 of 39,404 bytes (32.38%) |
+
+The Android gate gives 5,700 OK. Passes 2 and 3 of the pipeline give the
+same tables.
+
+**Still open:**
+- placeholders: `unknownd49dc` and `unknownd49c0` (iPod resume and pause on
+  the radio object), `unknown9d458`, `unknown73bac` (sound helper used by
+  `GSFailure`); `ControlsButtons::s_okPressed` is declared but its
+  defining unit is unknown;
+- iPad layouts: `Cash` (192 bytes; the only difference in the `Revive`
+  constructor), `SceneNodeManager` (about 30 libstdc++ instances);
+- the `FileSystemWin32` rows are the Objective-C `FileSystemIPhone`, and
+  `CSound` is a full OpenAL implementation on the iPad;
+- the `vcmp`/`vcmpe` gap (`AnimObject::IsAnimOver`,
+  `checkPickableProximity`) and libstdc++ `list::merge` operand order;
+- not started: `ScriptManager`, `Script`, `StreamingSound`,
+  `StringManager`, `RadioStationController`; large `Vehicle`,
+  `CHudManager` and `MenuState` bodies.
+
 ## Phase 5: source layout (done)
 
 The iPad builds from the shared source, following rac1-decomp's rule for
@@ -919,9 +973,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (1,932 of 3,004
-   after the eighth wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (2,087 of 3,038
+   after the ninth wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (12,218 of
-   39,304 stored bytes matched after the eighth wave). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (12,760 of
+   39,404 stored bytes matched after the ninth wave). The tooling is done;
    rows match as the functions that reference them verify.

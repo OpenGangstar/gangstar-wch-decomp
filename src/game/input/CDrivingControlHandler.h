@@ -32,7 +32,10 @@ private:
     CControlManager* controlManager;
     bool unknown16;
     bool unknown17;
+#if !defined(__APPLE__)
+    // Android only: the iPad build has no debug camera word (44 bytes).
     int unknown20;
+#endif
     float unknown24[6];
 };
 

@@ -60,7 +60,11 @@ public:
     int GetModuleFromAFrame(int frame, int module) const;
     int GetFrameHeight(int frame) __attribute__((weak));
     int GetFrameWidth(int frame) __attribute__((weak));
+#if defined(__APPLE__)
+    float GetAnimDuration(int animation);
+#else
     int GetAnimDuration(int animation);
+#endif
     const SpriteBounds& GetAnimFrameBoundingRect(int animation, int frame) const;
     int GetAFrame(int animation, int frame);
     void PaintAFrame(int animation, int frame, int x, int y, int flags) const;
