@@ -22,15 +22,15 @@ public:
     void Load(const Structs::Rocket&);
     void launch(irr::core::vector3d<float> direction);
 #if defined(__APPLE__)
-    // iPad 1.0.0 (0x94ea0): weapon type 9's launch; not yet recovered.
+    // iPad 1.0.0 (0x94ea0): weapon type 9's launch.
     void unknown94ea0(irr::core::vector3d<float> direction);
 #endif
     void explode(bool drawEffect);
 private:
 #if defined(__APPLE__)
     // iPad 1.0.0: one more word before body (0x4c in the iPad's constructor
-    // at 0x946d8 and destructor at 0x9461c).
-    int unknownPrefix72;
+    // at 0x946d8 and destructor at 0x9461c): the smoke unknown94ea0 adds.
+    irr::scene::ISceneNode* smokeNode;
 #endif
     b2Body* body;
     Weapon* weapon;

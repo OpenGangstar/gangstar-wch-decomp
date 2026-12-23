@@ -140,3 +140,8 @@ CSoundDecoderPCM::CSoundDecoderPCM(__sFILE* input, RiffHeader* riff, FormatHeade
 }
 
 CSoundDecoderPCM::~CSoundDecoderPCM() {}
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_CSoundDecoderPCM
+#include "../core/IPadSdkStartupUnit.h"
+#endif

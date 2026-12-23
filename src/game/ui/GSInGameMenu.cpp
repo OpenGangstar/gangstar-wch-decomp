@@ -34,7 +34,7 @@ extern "C" {
 static void __tcf_4()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -52,7 +52,7 @@ GSInGameMenu::GSInGameMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -100,12 +100,6 @@ bool GSInGameMenu::s_skipFadeIn = false;
 // Set by Widgets::Controls::OnEvent when the controls page is accepted.
 bool GSInGameMenu::s_unknown4eef45 = false;
 bool GSInGameMenu::s_unknown4eef46 = false;
-extern "C" {
-// Widgets::ControlsButtons::s_okPressed (0x4eef50). Its unit is the iPad-only
-// controls state at 0xd6260-0xd642c, which has no source yet; this is the
-// nearest defining unit before it in __data.
-bool _ZN7Widgets15ControlsButtons11s_okPressedE = false;
-}
 #endif
 
 void GSInGameMenu::skipFadeIn()

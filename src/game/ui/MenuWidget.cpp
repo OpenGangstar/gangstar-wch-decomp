@@ -50,7 +50,8 @@ void MenuWidget::SetListener(MenuState* state)
 }
 
 #if defined(__APPLE__)
-bool g_infosGotFocus = false;
+// 0x4ee141: defined beside 0x4ee140 in TouchScreenIPhone.cpp; retail reads it through a pointer here.
+extern bool g_infosGotFocus;
 #endif
 
 namespace {
@@ -800,17 +801,16 @@ void Widgets::IGMenu::HideButtons()
 }
 
 #if defined(__APPLE__)
-extern "C" bool unknown4ee141; // GS3DStuff.cpp
 static const char igMenuBackButton[] = "widgetMapMenu.btnBack";
 static const char igMenuTwitterButton[] = "widgetMapMenu.groupBoutons.btntwitter";
 // iPad (0xcf40c): four buttons per page; page 1 also shows the twitter button
-// when the __data flag 0x4ee141 is set.
+// when the flag at 0x4ee141 is set.
 void Widgets::IGMenu::ShowButtons()
 {
     char name[64];
     const bool mapPage = ipadUnknown74 == 0;
     const bool menuPage = ipadUnknown74 == 1;
-    const bool twitter = ipadUnknown74 == 1 && unknown4ee141;
+    const bool twitter = ipadUnknown74 == 1 && g_infosGotFocus;
     for (int button = 0; button < 4; ++button) {
         sprintf(name, igMenuMapButtonFormat, button);
         renderFX->SetVisible(name, mapPage);
@@ -1724,7 +1724,7 @@ extern "C" {
 static void __tcf_3()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -1732,7 +1732,7 @@ static void __tcf_3()
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;

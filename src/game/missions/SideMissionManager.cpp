@@ -49,7 +49,7 @@ extern "C" {
 static void __tcf_4()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -57,7 +57,7 @@ static void __tcf_4()
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -137,10 +137,14 @@ void SideMissionManager::update(unsigned int elapsed)
     case 1:
         s_nextMissionTimer -= elapsed;
         if (isMissionAvailable()) {
+#if defined(__APPLE__)
+            SoundManager::getInstance()->unknown316fc(116, false, 0, true);
+#else
             SoundManager* sound = SoundManager::getInstance();
             sound->unknown140 = true;
             sound->playEx(116, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             Application::GetInstance()->GetHudManager()->toggleRadioCB(true);
             s_currentMission->init();
             s_step = 2;

@@ -198,3 +198,8 @@ int DataStream::Swap32(int value)
          | ((value & 0x0000ff00) << 8) | ((value & 255) << 24);
 }
 #endif
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_DataStream
+#include "../core/IPadSdkStartupUnit.h"
+#endif

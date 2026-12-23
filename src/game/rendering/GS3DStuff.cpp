@@ -9,6 +9,14 @@
  */
 
 #if defined(__APPLE__)
+// Unused: keeps the iPad compiler's declaration numbers, which decide operand order.
+class StartupDeclarationPad0;
+class StartupDeclarationPad1;
+class StartupDeclarationPad2;
+class StartupDeclarationPad3;
+#endif
+
+#if defined(__APPLE__)
 #include "../core/IPadBox2D.h" // operand order of array<b2Body*>::reallocate (0x2fbd4)
 #endif
 #include "../core/Sections.h"
@@ -1751,7 +1759,14 @@ struct ApplicationEventView {
     EventManager* eventManager;
 };
 
+#if defined(__APPLE__)
+GS3DStuff::GS3DStuff() : unknownFlag20(false), drawable(false), unknown24(0), lensFlare1(0), lensFlare2(0)
+{
+    unknown28 = false;
+}
+#else
 GS3DStuff::GS3DStuff() : unknownFlag20(false), drawable(false), unknown24(0) {}
+#endif
 GS3DStuff::~GS3DStuff()
 {
     reinterpret_cast<ApplicationEventView*>(Application::GetInstance())->eventManager->detach(4, this);
@@ -1969,7 +1984,7 @@ static void __tcf_10() __attribute__((used));
 static void __tcf_9()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -1985,7 +2000,7 @@ void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const ch
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -3724,8 +3739,11 @@ bool unknown4ee238 = false;
 void unknown29e0();
 void _ZN13ScriptManager8setStateENS_5StateE(ScriptManager* self, int state);
 void unknown28dec(EventManager* manager);
-StateBase* unknown3109c(StateMachine* machine);
-void unknowna5b08(int elapsed);
+// StateMachine::pushState<Unknown4b9fc4>() (GSIGControlsMenuPush.cpp) and
+// SideMissionManager::update, by symbol: the number of declarations here
+// decides other functions' code.
+StateBase* _ZN12StateMachine9pushStateI13Unknown4b9fc4EEPT_v(StateMachine* machine);
+void _ZN18SideMissionManager6updateEj(int elapsed);
 }
 
 // The static vectors' destructor is a weak out-of-line call in retail.
@@ -3884,7 +3902,7 @@ void GS3DStuff::update(StateMachine* state)
 
     if (_ZN12GSInGameMenu15s_unknown4eef45E) {
         _ZN12GSInGameMenu15s_unknown4eef45E = false;
-        unknown3109c(state);
+        _ZN12StateMachine9pushStateI13Unknown4b9fc4EEPT_v(state);
         unknown28dec(Application::GetInstance()->GetEventManager());
         return;
     }
@@ -3928,7 +3946,7 @@ void GS3DStuff::update(StateMachine* state)
     if (static_cast<SavePositionInterface&>(*playerTest).isInVehicle()) {
         int type = playerTest->getVehicle()->GetMetatype();
         if (type == 5 || type == 39 || type == 155)
-            unknowna5b08(elapsed);
+            _ZN18SideMissionManager6updateEj(elapsed);
     }
     UpdateApplicationView* app = reinterpret_cast<UpdateApplicationView*>(application);
     int frameDelta = UpdateMath::clamp(static_cast<int>(elapsed), 0, 250);

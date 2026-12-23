@@ -59,7 +59,7 @@ extern "C" {
 static void __tcf_5()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -67,7 +67,7 @@ static void __tcf_5()
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -137,6 +137,13 @@ Revive::Revive(bool busted)
 
 template<> GSBustedMenu* StateMachine::pushState<GSBustedMenu>() __attribute__((weak));
 
+#if defined(__APPLE__)
+// iPad 1.0.0: the animation-over checks look ahead by the frame's time.
+#define REVIVE_IS_ANIM_OVER(animation) (animation)->IsAnimOver(static_cast<float>(elapsed))
+#else
+#define REVIVE_IS_ANIM_OVER(animation) (animation)->IsAnimOver()
+#endif
+
 bool Revive::update(int elapsed)
 {
     if (cashAnimationTime > 0)
@@ -163,7 +170,11 @@ bool Revive::update(int elapsed)
             Script* deathScript = scripts->findScript(91);
             Application::GetInstance()->GetWeaponManager()->lockAllWeapons();
             Application::GetInstance()->GetHudManager()->switchWeapon();
+#if defined(__APPLE__)
+            PlayerTest::GetPlayer()->setArmor(0, -1);
+#else
             PlayerTest::GetPlayer()->setContextArmor(0);
+#endif
             if (deathScript->getState() == Script::State2)
                 return false;
         }
@@ -175,20 +186,24 @@ bool Revive::update(int elapsed)
     }
     case 3: {
         const int remaining = cash->GetCash();
-        if (cashLost->animation == 12 && !cashLost->IsAnimOver()) {
-            if (cashRemaining->animation == 13 && !cashRemaining->IsAnimOver())
+        if (cashLost->animation == 12 && !REVIVE_IS_ANIM_OVER(cashLost)) {
+            if (cashRemaining->animation == 13 && !REVIVE_IS_ANIM_OVER(cashRemaining))
                 cashRemaining->Update(elapsed);
             cashLost->Update(elapsed);
-            if (cashLost->IsAnimOver()) {
+            if (REVIVE_IS_ANIM_OVER(cashLost)) {
+#if defined(__APPLE__)
+                const int text = busted ? 0x3065 : 0x3062;
+#else
                 const int text = busted ? 0x305e : 0x305b;
+#endif
                 cashAnimationTime = 2000;
                 static_cast<Message*>(Application::GetInstance()->GetHudManager()->message172)
                     ->setMessage(text, cashAnimationTime, static_cast<MenuManager::eText>(9));
                 cash->show();
             }
-        } else if (cashLost->animation == 14 && !cashLost->IsAnimOver()) {
+        } else if (cashLost->animation == 14 && !REVIVE_IS_ANIM_OVER(cashLost)) {
             cashLost->Update(elapsed);
-            if (cashLost->IsAnimOver())
+            if (REVIVE_IS_ANIM_OVER(cashLost))
                 goto finish;
         } else if (cashAnimationTime <= 0) {
             MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(9),
@@ -217,6 +232,10 @@ finish:
     }
 
     Application::GetInstance()->GetWeaponManager()->lockAllWeapons();
+#if defined(__APPLE__)
+    PlayerTest::GetPlayer()->setArmor(0, -1);
+#else
     PlayerTest::GetPlayer()->setContextArmor(0);
+#endif
     return true;
 }

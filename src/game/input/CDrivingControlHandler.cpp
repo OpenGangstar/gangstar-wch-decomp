@@ -19,6 +19,7 @@
 #include "../ai/StateMachine.h"
 #include "../scripting/ScriptManager.h"
 #include "../audio/SoundManager.h"
+#include "../audio/SoundManagerStopRadio.h"
 #include "../meta/Race.h"
 #include "../ui/VirtualButtonEvent.h"
 #include "../ui/GSInGameMenu.h"
@@ -52,7 +53,7 @@ extern "C" {
 static void __tcf_4()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -60,7 +61,7 @@ static void __tcf_4()
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -258,15 +259,16 @@ void CDrivingControlHandler::onEvent(const IEvent* event, const EventManager*)
             const float g1 = y * 0.3f + 0.7f * unknown24[1];
             const float g2 = z * 0.3f + 0.7f * unknown24[2];
             const float g0 = x * 0.3f + 0.7f * unknown24[0];
+            // unknown24[4] is stored twice: GCC drops the first store after it has fixed the
+            // order of the subtractions, which gives retail's schedule.
             const float d1 = y - g1;
-            const float d0 = x - g0;
-            const float d2 = z - g2;
+            unknown24[3] = x - g0;
             unknown24[0] = g0;
-            unknown24[1] = g1;
-            unknown24[2] = g2;
-            unknown24[3] = d0;
             unknown24[4] = d1;
-            unknown24[5] = d2;
+            unknown24[2] = g2;
+            unknown24[5] = z - g2;
+            unknown24[1] = g1;
+            unknown24[4] = d1;
             float angle = atan2(g0, sqrt(g1 * g1 + g2 * g2));
             if (GS3DStuff::s_orientation == 1)
                 angle = -angle;

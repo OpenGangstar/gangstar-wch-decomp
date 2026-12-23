@@ -49,3 +49,8 @@ int Stream::Peek(void* destination, int size)
     Seek(position, 0);
     return count;
 }
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_Stream
+#include "../core/IPadSdkStartupUnit.h"
+#endif

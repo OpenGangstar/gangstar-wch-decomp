@@ -87,15 +87,19 @@ extern "C" {
 static void __tcf_4()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
 
+#include "../core/IPadSdkStartup.h"
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_4)
+#else
+    if (initialize == 1) if (priority == 65535) {
         new (gameloft::ai::civ_passive) gameloft::ai::LocalTransitionList(gameloft::ai::civPassive_trans, 75);
         new (gameloft::ai::npc_scripted) gameloft::ai::LocalTransitionList(gameloft::ai::scriptedNpc_trans, 12);
         new (gameloft::ai::civ_agressive) gameloft::ai::LocalTransitionList(gameloft::ai::civAggressive_trans, 57);
@@ -115,6 +119,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_4), &__dso_handle);
         new (irr::ps::vHalf) irr::ps::LocalVector3(0.5f, 0.5f, 0.5f);
     }
+#endif
 }
 
 extern "C" {

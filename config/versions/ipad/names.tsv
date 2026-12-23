@@ -862,23 +862,18 @@ address	symbol	evidence
 0x000255e4	_ZNK3irr4core8CMatrix4IfE13getTransposedERS2_	compiled bytes identical (ASprite.cpp)
 0x00025670	_ZN3irr4core8CMatrix4IfE20setbyproduct_nocheckERKS2_S4_	compiled bytes identical (ASprite.cpp)
 0x00025f38	_ZN3irr4core8CMatrix4IfEmLERKS2_	compiled bytes identical (ASprite.cpp); replaces the catalogue name _ZN3irr2io11CAttributes12setAttributeEiRKNS_4core8CMatrix4IfEE
-0x0002677c	unknown2677c	callee of matched bodies in StringManager.cpp
+0x0002677c	_Z9swapBytesItEvPT_	byte swap called by StringManager and by the ASpriteData Swap methods at every two-byte field; helper name is ours
 0x000271e4	_ZN16FileSystemIPhoneC1Ev	callee of matched bodies in Application.cpp
 0x00028ac0	_ZN17TouchScreenIPhoneC1Effff	compiled bytes identical, data references pending (TouchScreenIPhone.cpp)
 0x00028dec	unknown28dec	callee of matched bodies in Application.cpp
 0x00028e9c	_ZN12EventManagerC1Ev	callee of matched bodies in Application.cpp
 0x00029b7c	_ZN9GS3DStuff15getSceneOctTreeEv	compiled bytes identical, data references pending (GS3DStuff.cpp)
-0x00029b8c	__tcf_5	compiled bytes identical, data references pending (GS3DStuff.cpp)
-0x00029ba8	__tcf_4	compiled bytes identical, data references pending (GS3DStuff.cpp)
-0x0002a4e8	__tcf_3	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002a504	_ZN9GS3DStuff12unknown2a504Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002a61c	_ZN9GS3DStuff12unknown2a61cEv	compiled bytes identical (GS3DStuff.cpp)
 0x0002a688	_ZN9GS3DStuff12unknown2a688Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002a724	_ZN9GS3DStuff12unknown2a724Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
-0x0002a880	__tcf_1	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002a988	_ZN9GS3DStuff4ctorEPK12StateMachine	compiled bytes identical (GS3DStuff.cpp); replaces the catalogue name _ZN9GS3DStuff18SetMaterialTextureEPN3irr5scene10ISceneNodeEPNS0_5video8ITextureE
 0x0002ab5c	_ZN9GS3DStuff12unknown2ab5cEv	compiled bytes identical (GS3DStuff.cpp)
-0x0002bf9c	__tcf_0	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002edb8	_ZN9GS3DStuff12unknown2edb8Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002f598	_ZN9GS3DStuff15isObjectVisibleEPK11LevelObject	compiled bytes identical (ScriptManager.cpp)
 0x0002f5b8	_Z19setPlayingFarValuesv	compiled bytes identical, data references pending (GS3DStuff.cpp)
@@ -937,7 +932,7 @@ address	symbol	evidence
 0x00030c44	_ZN11OctTreeAABB20CountRenderableNodesEPN3irr5scene10ISceneNodeE	compiled bytes identical (GS3DStuff.cpp)
 0x00030cf8	_ZNSt6vectorIP4ItemSaIS1_EE11_M_allocateEmPKv	compiled bytes identical (GS3DStuff.cpp)
 0x00030d18	_ZNSt6vectorIP7VehicleSaIS1_EE11_M_allocateEmPKv	compiled bytes identical (GS3DStuff.cpp)
-0x0003109c	unknown3109c	callee of matched bodies in GS3DStuff.cpp
+0x0003109c	_ZN12StateMachine9pushStateI13Unknown4b9fc4EEPT_v	compiled bytes identical (GSIGControlsMenuPush.cpp); placeholder class or method name
 0x000310cc	_ZSt11__ipad_copyIP4ItemEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
 0x000310f8	_ZSt25__ipad_uninitialized_copyIP4ItemEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
 0x00031108	_ZSt11__ipad_copyIP7VehicleEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
@@ -1029,7 +1024,7 @@ address	symbol	evidence
 0x0009d144	_ZN19CCustomSceneManager12compileBatchEv	callee of matched bodies in GS3DStuff.cpp
 0x000a2d0c	_ZN12UnknownA2d40D1Ev	callee of matched bodies in Application.cpp
 0x000a2d40	_ZN12UnknownA2d40C1Ev	callee of matched bodies in Application.cpp
-0x000a5b08	unknowna5b08	callee of matched bodies in GS3DStuff.cpp
+0x000a5b08	_ZN18SideMissionManager6updateEj	compiled bytes identical, data references pending (SideMissionManager.cpp)
 0x000a7c9c	_ZN8TrailMgrC1Ev	callee of matched bodies in GS3DStuff.cpp
 0x000b8468	_ZN12Unknownb8468C1Ev	callee of matched bodies in Application.cpp
 0x000b846c	_ZN12Unknownb8468D1Ev	callee of matched bodies in Application.cpp
@@ -1598,3 +1593,103 @@ address	symbol	evidence
 0x0031ba68	_ZNK3irr5video17IMaterialRenderer19getRenderCapabilityEv	slot of 3 engine vtable(s) (0x4b8a34, 0x4b8a94) in the shared class layout
 0x000c6128	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD0Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
 0x000c61ac	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD1Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
+0x00058514	_ZN6Script14executeCommandEPKN7Structs13ScriptCommandEii	15888 bytes equal, only data references open; Script.cpp
+0x0008a064	_ZN18CSoundDecoderADPCM6DecodeEPsib	248 bytes exact; CSoundDecoderADPCM.cpp
+0x0008a32c	_ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState	168 bytes equal; both tables reached through non-lazy pointers; AdpcmDecoder.cpp
+0x0007ab08	_ZN9Character11runToTargetEi	316 bytes exact; the Android runToTarget body with iPad offsets; Character.cpp
+0x000c5fa4	_ZNK42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13isTransparentEv	8 bytes exact; placed by solving
+0x000c5fac	_ZNK42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA22getVertexAttributeMaskEv	8 bytes exact; placed by solving
+0x000c5fb4	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA15onUnsetMaterialEv	24 bytes exact; passes 0x2100 to 0xc6028
+0x000c5fcc	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13onSetMaterialERKN3irr5video9SMaterialES4_bPNS1_25IMaterialRendererServicesE	92 bytes exact; passes 0x2101 to 0xc6028
+0x000c6028	_ZN3irr5video15CCommonGLDriver12unknownc6028Ei	76 bytes exact; retail name unknown, placeholder; called by 0xc5fb4 and 0xc5fcc
+0x000c6110	_ZN3irr5video17IMaterialRendererD2Ev	24 bytes exact; called by 0xc6228, 0xc6144 and 0xc61c8
+0x000c6228	_ZN3irr5video25CCommonGLMaterialRendererD2Ev	40 bytes exact; called by 0xc626c and 0xc62f0
+0x0046fd18	_ZN12AdpcmDecoder16cAdpcmIndexTableE	16 bytes equal; pointer 0x4b0a90 used by 0x8a32c; weak linkage inferred
+0x0046fd28	_ZN12AdpcmDecoder19cAdpcmStepSizeTableE	178 bytes equal; pointer 0x4b0a94 used by 0x8a32c; weak linkage inferred
+0x00388ae8	_ZN7gameswf11ref_countedC2Ev	stores vtable 0x4e674c (gameswf functions only) and clears the two fields at +4 and +8; add_ref at 0x388b0c, right after it, counts at +4; not GameObjectList, whose vtable is 0x4b1f20
+0x00332d38	func_I_00332d38	library class without a known name, vtable 0x4e434c (15 slots); listed so that nothing pairs it with GSGameloftLogo
+0x00332e04	func_I_00332e04	deleting destructor of vtable 0x4e434c; frees through the import stub 0x4afbfc, not the game's 0xe238; not GSGameloftLogo
+0x0008c064	_ZN11PersistenceC2Ev	base constructor called at +0xc by the otherwise identical SaveGame and Preferences constructors; compiled bytes identical apart from the vtable
+0x00395060	func_I_00395060	library allocation callback: frees through 0x394e10 and returns 0; not irr_free, which would call the game's IrrFree
+0x00025fbc	_ZN11ASpriteData6AFrame4SwapEv	compiled bytes identical (ASpriteData.cpp)
+0x0002604c	_ZN11ASpriteData7FModule4SwapEv	compiled bytes identical (ASpriteData.cpp)
+0x000260dc	_ZN11ASpriteData4Anim4SwapEv	compiled bytes identical (ASpriteData.cpp)
+0x00026154	_ZN11ASpriteData5Frame4SwapEv	compiled bytes identical (ASpriteData.cpp)
+0x00026244	_ZN11ASpriteData6Module4SwapEv	compiled bytes identical (ASpriteData.cpp)
+0x000262f0	_ZN11ASpriteData5Image4SwapEv	compiled bytes identical (ASpriteData.cpp)
+0x00028df8	_ZN12EventManagerC2Ev	compiled bytes identical, data references pending (EventManager.cpp)
+0x00053214	_ZN3NPC12attackTargetEv	compiled bytes identical, data references pending (NPC.cpp)
+0x00053bc4	_ZN3NPC7_detectEv	compiled bytes identical, data references pending (NPC.cpp)
+0x00053fc8	_ZN3NPC10isUnderCarEv	compiled bytes identical (NPC.cpp)
+0x00056e5c	_ZN5Wheel7setHandEb	compiled bytes identical (Wheel.cpp)
+0x00056e60	_ZN5Wheel12unknown56820Ev	compiled bytes identical (Wheel.cpp); placeholder class or method name
+0x00056ec0	_ZNK5Wheel12unknown56ec0Ev	compiled bytes identical, data references pending (Wheel.cpp); placeholder class or method name
+0x00057354	_ZN5Wheel12unknown56554Eff	compiled bytes identical (Wheel.cpp); placeholder class or method name
+0x000573b4	_ZN5Wheel12unknown564c8Ev	compiled bytes identical (Wheel.cpp); placeholder class or method name
+0x00057404	_ZThn4_NK5Wheel6draw2dEv	compiled bytes identical (Wheel.cpp)
+0x0005740c	_ZNK5Wheel6draw2dEv	compiled bytes identical, data references pending (Wheel.cpp)
+0x000578e4	_ZThn4_N5WheelD1Ev	compiled bytes identical (Wheel.cpp)
+0x000578ec	_ZN5WheelD1Ev	compiled bytes identical (Wheel.cpp)
+0x0005795c	_ZN3irr4core8CMatrix4IfE18setRotationRadiansERKNS0_8vector3dIfEE	compiled bytes identical (Wheel.cpp)
+0x00057ab8	_ZNK3irr4core8CMatrix4IfEmlERKS2_	compiled bytes identical (Wheel.cpp)
+0x0006a084	_ZN3irr4core5arrayIN12LODSceneNode9SLODLevelENS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (LODSceneNode.cpp)
+0x0006a14c	_ZN3irr4core5arrayIN12LODSceneNode9SLODLevelENS0_12irrAllocatorIS3_EEE6insertERKS3_j	compiled bytes identical (LODSceneNode.cpp)
+0x00087ad0	_ZN5Radio6updateEd	compiled bytes identical (Radio.cpp); Android class, iPad-only signature
+0x00087b14	_ZThn8_N12Unknown87ccc19processTouchReleaseEv	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00087b1c	_ZN12Unknown87ccc19processTouchReleaseEv	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00087b7c	_ZN12Unknown87ccc4showEv	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00087c14	_ZN12Unknown87cccC2EP7ASpriteiiii	compiled bytes identical, data references pending (RadioVolume.cpp); placeholder class or method name
+0x00087d88	_ZThn4_NK12Unknown87ccc6draw2dEv	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00087d90	_ZNK12Unknown87ccc6draw2dEv	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00087e04	_ZThn8_N12Unknown87ccc12processTouchEl	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00087e0c	_ZN12Unknown87ccc12processTouchEl	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00087f3c	_ZThn8_N5Radio12processTouchEl	compiled bytes identical (Radio.cpp)
+0x00087f44	_ZN5Radio12processTouchEl	compiled bytes identical (Radio.cpp)
+0x0008807c	_ZThn4_NK5Radio6draw2dEv	compiled bytes identical (Radio.cpp)
+0x00088084	_ZNK5Radio6draw2dEv	compiled bytes identical (Radio.cpp)
+0x0008823c	_ZN12Unknown87ccc4hideEv	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x000882a8	_ZN12Unknown87cccD2Ev	compiled bytes identical, data references pending (RadioVolume.cpp); placeholder class or method name
+0x00088318	_ZThn4_N12Unknown87cccD1Ev	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00088320	_ZN12Unknown87cccD1Ev	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00088330	_ZN5RadioD2Ev	compiled bytes identical, data references pending (Radio.cpp); Android class, iPad-only signature
+0x000883a0	_ZThn4_N5RadioD1Ev	compiled bytes identical (Radio.cpp)
+0x000883a8	_ZN5RadioD1Ev	compiled bytes identical (Radio.cpp)
+0x000883b8	_Z12unknown883b8P12SoundManagerfb	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x0008841c	_ZN12SoundManager18changeRadioStationEi	compiled bytes identical (Radio.cpp)
+0x000884a4	_ZN12SoundManager16lastRadioStationEv	compiled bytes identical (Radio.cpp)
+0x000884e8	_ZN12SoundManager16nextRadioStationEv	compiled bytes identical (Radio.cpp)
+0x00088530	_ZN5Radio4showEv	compiled bytes identical (Radio.cpp)
+0x00088580	_ZThn4_N12Unknown87cccD0Ev	compiled bytes identical (RadioVolume.cpp); placeholder class or method name
+0x00088588	_ZN12Unknown87cccD0Ev	compiled bytes identical, data references pending (RadioVolume.cpp); placeholder class or method name
+0x00088600	_ZThn4_N5RadioD0Ev	compiled bytes identical (Radio.cpp)
+0x00088608	_ZN5RadioD0Ev	compiled bytes identical, data references pending (Radio.cpp)
+0x000a2cb8	_ZN12UnknownA2d40D0Ev	compiled bytes identical, data references pending (SoundThread.cpp); placeholder class or method name
+0x000a2ce8	_ZN12UnknownA2d40D2Ev	compiled bytes identical, data references pending (SoundThread.cpp); placeholder class or method name
+0x000a2d10	_ZN12UnknownA2d40C2Ev	compiled bytes identical, data references pending (SoundThread.cpp); placeholder class or method name
+0x000a2d44	_ZN12UnknownA2d44C2Ev	compiled bytes identical, data references pending (IPadThread.cpp); placeholder class or method name
+0x000a2dac	_ZN12UnknownA2d44D2Ev	compiled bytes identical, data references pending (IPadThread.cpp); placeholder class or method name
+0x000a2dd8	_ZN12UnknownA2d44D1Ev	compiled bytes identical (IPadThread.cpp); placeholder class or method name
+0x000a2ddc	_ZN12UnknownA2d44D0Ev	compiled bytes identical, data references pending (IPadThread.cpp); placeholder class or method name
+0x000d5efc	_ZNK17CCustomFileSystem15getAbsolutePathERKN3irr4core6stringIcNS1_12irrAllocatorIcEEEE	compiled bytes identical (CCustomFileSystem.cpp)
+0x000d61c8	_ZNK16DestTargetMarker11GetPositionEv	compiled bytes identical (DestTargetMarker.cpp); string DestTargetMarker names the class, member from its vtable slot
+0x000d61e4	_ZN16DestTargetMarkerC2Ev	compiled bytes identical, data references pending (DestTargetMarker.cpp); string DestTargetMarker names the class, member from its vtable slot
+0x000d6264	_ZN16DestTargetMarkerD1Ev	compiled bytes identical, data references pending (DestTargetMarker.cpp); string DestTargetMarker names the class, member from its vtable slot
+0x000d62b8	_ZN13Unknown4b9fc4C2Ev	compiled bytes identical, data references pending (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d62e4	_ZN13Unknown4b9fc4C1Ev	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d62e8	_ZN13Unknown4b9fc44drawEPK12StateMachine	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d62ec	_ZN13Unknown4b9fc46draw2dEPK12StateMachine	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d62f0	_ZThn4_N13Unknown4b9fc47onEventEPK6IEventPK12EventManager	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d62f8	_ZN13Unknown4b9fc47onEventEPK6IEventPK12EventManager	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d62fc	_ZN13Unknown4b9fc4D2Ev	compiled bytes identical, data references pending (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d6328	_ZThn4_N13Unknown4b9fc4D1Ev	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d6330	_ZN13Unknown4b9fc4D1Ev	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d6334	_ZN13Unknown4b9fc46updateEP12StateMachine	compiled bytes identical, data references pending (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d6384	_ZN13Unknown4b9fc44dtorEPK12StateMachine	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d63a0	_ZN13Unknown4b9fc44ctorEPK12StateMachine	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d63ec	_ZThn4_N13Unknown4b9fc4D0Ev	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d63f4	_ZN13Unknown4b9fc4D0Ev	compiled bytes identical, data references pending (GSIGControlsMenu.cpp); placeholder class or method name
+0x000d6288	_ZN16DestTargetMarkerD0Ev	deleting destructor slot of the vtable stored by 0xd61e4; ends where the controls state constructor 0xd62b8 starts
+0x00026690	_Z9swapBytesIiEvPT_	byte swap called by the ASpriteData Swap methods at every int field; helper name is ours
+0x000266dc	_Z9swapBytesIjEvPT_	byte swap called by the ASpriteData Swap methods at every unsigned field; helper name is ours
+0x00029ad8	_ZN9GS3DStuffC2Ev	target of the C1 thunk 0x29b20; stores the GS3DStuff vtable 0x4b1bfc
+0x000267d0	_Z9swapBytesIhEvPT_	empty one-byte swap called by AFrame::Swap and FModule::Swap; helper name is ours

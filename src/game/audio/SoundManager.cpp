@@ -451,6 +451,8 @@ void SoundManager::playRadio(int station)
 }
 #endif
 
+// iPad: these four are weak inlines (SoundManagerStopRadio.h and Radio.cpp).
+#if !defined(__APPLE__)
 void SoundManager::stopRadio()
 {
     if (flags & 1) {
@@ -490,6 +492,7 @@ void SoundManager::nextRadioStation()
         changeRadioStation(station);
     }
 }
+#endif
 
 #if defined(__APPLE__)
 bool SoundManager::isSoundPlaying(int resourceId)
@@ -1075,10 +1078,14 @@ int __aeabi_atexit(void*, void (*)(void*), void*);
 void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const char*) __attribute__((weak));
 }
 
+#include "../core/IPadSdkStartup.h"
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_2)
+#else
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -1088,6 +1095,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_2), &__dso_handle);
         new (irr::ps::vHalf) irr::ps::LocalVector3(0.5f, 0.5f, 0.5f);
     }
+#endif
 }
 
 extern "C" {
@@ -1105,7 +1113,7 @@ extern "C" {
 static void __tcf_2()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -1124,7 +1132,12 @@ extern "C" void* memset(void*, int, unsigned int);
 #include "StreamingSound.h"
 extern "C" int strncmp(const char*,const char*,unsigned int);
 extern "C" int strcmp(const char*,const char*);
+#if defined(__APPLE__)
+// Only this return type is GCC's builtin, whose purity changes the schedule around the call.
+extern "C" char* strrchr(const char*,int);
+#else
 extern "C" const char* strrchr(const char*,int);
+#endif
 static const char memorySoundPrefix[] WCH_SECTION(".rodata.memorySoundPrefix")="mem_";
 static const char musicSoundPrefix[] WCH_SECTION(".rodata.musicSoundPrefix")="m_";
 static const char swavSuffix[] WCH_SECTION(".rodata.swavSuffix")="_swav";

@@ -19,6 +19,30 @@ ASpriteData::ASpriteData()
 {
 }
 
+#if defined(__APPLE__)
+// iPad: the byte exchange is a weak template function of its own per type
+// (int 0x26690, unsigned int 0x266dc, short 0x26728, unsigned short 0x2677c,
+// unsigned char 0x267d0); only the endian test is inlined.
+template<class T> __attribute__((noinline)) inline void swapBytes(T* value)
+{
+    unsigned char* first = reinterpret_cast<unsigned char*>(value);
+    unsigned char* last = first + sizeof(T) - 1;
+    while (first < last) {
+        *first ^= *last;
+        *last ^= *first;
+        *first ^= *last;
+        ++first;
+        --last;
+    }
+}
+
+template<class T> inline void swapOnBigEndian(T& value)
+{
+    int endian = 1;
+    if (*reinterpret_cast<unsigned char*>(&endian) == 0)
+        swapBytes(&value);
+}
+#else
 template<class T> inline void swapOnBigEndian(T& value)
 {
     int endian = 1;
@@ -34,7 +58,18 @@ template<class T> inline void swapOnBigEndian(T& value)
         }
     }
 }
+#endif
 
+#if defined(__APPLE__)
+void ASpriteData::AFrame::Swap()
+{
+    swapOnBigEndian(unknown0);
+    swapOnBigEndian(unknown2);
+    swapOnBigEndian(reinterpret_cast<short&>(unknown4));
+    swapOnBigEndian(reinterpret_cast<short&>(unknown6));
+    swapOnBigEndian(flags);
+}
+#else
 void ASpriteData::AFrame::Swap()
 {
     swapOnBigEndian(unknown0);
@@ -42,14 +77,40 @@ void ASpriteData::AFrame::Swap()
     swapOnBigEndian(unknown4);
     swapOnBigEndian(unknown6);
 }
+#endif
 
+#if defined(__APPLE__)
+void ASpriteData::FModule::Swap()
+{
+    swapOnBigEndian(module);
+    swapOnBigEndian(x);
+    swapOnBigEndian(y);
+    swapOnBigEndian(unknown6);
+    swapOnBigEndian(flags);
+}
+#else
 void ASpriteData::FModule::Swap()
 {
     swapOnBigEndian(module);
     swapOnBigEndian(x);
     swapOnBigEndian(y);
 }
+#endif
 
+#if defined(__APPLE__)
+void ASpriteData::Module::Swap()
+{
+    // iPad: a module of another kind holds an unaligned word after the kind.
+    if (kind != 0) {
+        swapOnBigEndian(*reinterpret_cast<int*>(&unknown1));
+    } else {
+        swapOnBigEndian(unknown2);
+        swapOnBigEndian(unknown4);
+    }
+    swapOnBigEndian(width);
+    swapOnBigEndian(height);
+}
+#else
 void ASpriteData::Module::Swap()
 {
     if (kind == 0) {
@@ -59,6 +120,7 @@ void ASpriteData::Module::Swap()
     swapOnBigEndian(width);
     swapOnBigEndian(height);
 }
+#endif
 
 
 namespace { struct Palette { unsigned int colorCount, colors; }; }
@@ -149,6 +211,15 @@ void ASpriteData::Debug()
 }
 
 
+#if defined(__APPLE__)
+void ASpriteData::Anim::Swap()
+{
+    swapOnBigEndian(count);
+    swapOnBigEndian(firstFrame);
+    swapOnBigEndian(reinterpret_cast<int&>(unknown4));
+    swapOnBigEndian(reinterpret_cast<int&>(nameOffset));
+}
+#else
 void ASpriteData::Anim::Swap()
 {
     swapOnBigEndian(count);
@@ -156,7 +227,17 @@ void ASpriteData::Anim::Swap()
     swapOnBigEndian(unknown4);
     swapOnBigEndian(nameOffset);
 }
+#endif
 
+#if defined(__APPLE__)
+void ASpriteData::Image::Swap()
+{
+    swapOnBigEndian(unknown0);
+    swapOnBigEndian(unknown4);
+    swapOnBigEndian(unknown8);
+    swapOnBigEndian(reinterpret_cast<int&>(unknown12));
+}
+#else
 void ASpriteData::Image::Swap()
 {
     swapOnBigEndian(unknown0);
@@ -164,6 +245,7 @@ void ASpriteData::Image::Swap()
     swapOnBigEndian(unknown8);
     swapOnBigEndian(unknown12);
 }
+#endif
 
 void ASpriteData::Frame::Swap()
 {
@@ -175,7 +257,11 @@ void ASpriteData::Frame::Swap()
     swapOnBigEndian(bounds.bottom);
     swapOnBigEndian(firstModule);
     swapOnBigEndian(unknown22);
+#if defined(__APPLE__)
+    swapOnBigEndian(reinterpret_cast<int&>(nameOffset));
+#else
     swapOnBigEndian(nameOffset);
+#endif
 }
 
 
@@ -187,6 +273,23 @@ bool ASpriteData::__rect::isIntersecting(int x,int y)
 }
 
 
+// iPad: the offsets are swapped as signed words.
+#if defined(__APPLE__)
+#define SWAP_OFFSET(value) swapOnBigEndian(reinterpret_cast<int&>(value))
+#else
+#define SWAP_OFFSET(value) swapOnBigEndian(value)
+#endif
+
+#if defined(__APPLE__)
+template<class T> inline T* recordAt(void* base, unsigned int offset, int index)
+{
+    return reinterpret_cast<T*>(reinterpret_cast<unsigned char*>(base) + offset) + index;
+}
+#define RECORD(type, offset) recordAt<type>(this, offset, i)
+#else
+#define RECORD(type, offset) (&reinterpret_cast<type*>(reinterpret_cast<char*>(this) + offset)[i])
+#endif
+
 void ASpriteData::Swap()
 {
     if (imageCount > 65534) {
@@ -197,31 +300,35 @@ void ASpriteData::Swap()
         swapOnBigEndian(frameModuleCount);
         swapOnBigEndian(animationCount);
         swapOnBigEndian(animationFrameCount);
-        swapOnBigEndian(images);
-        swapOnBigEndian(modules);
-        swapOnBigEndian(rectangles);
-        swapOnBigEndian(frames);
-        swapOnBigEndian(frameModules);
-        swapOnBigEndian(animations);
-        swapOnBigEndian(animationFrames);
+        SWAP_OFFSET(images);
+        SWAP_OFFSET(modules);
+        SWAP_OFFSET(rectangles);
+        SWAP_OFFSET(frames);
+        SWAP_OFFSET(frameModules);
+        SWAP_OFFSET(animations);
+        SWAP_OFFSET(animationFrames);
         for (int i = 0; i < imageCount; ++i)
-            reinterpret_cast<Image*>(reinterpret_cast<char*>(this) + images)[i].Swap();
+            RECORD(Image, images)->Swap();
         for (int i = 0; i < moduleCount; ++i)
-            reinterpret_cast<Module*>(reinterpret_cast<char*>(this) + modules)[i].Swap();
+            RECORD(Module, modules)->Swap();
         for (int i = 0; i < rectangleCount; ++i) {
-            __rect& rectangle = reinterpret_cast<__rect*>(reinterpret_cast<char*>(this) + rectangles)[i];
+            __rect& rectangle = *RECORD(__rect, rectangles);
             swapOnBigEndian(rectangle.left);
             swapOnBigEndian(rectangle.right);
             swapOnBigEndian(rectangle.top);
             swapOnBigEndian(rectangle.bottom);
         }
         for (int i = 0; i < frameCount; ++i)
-            reinterpret_cast<Frame*>(reinterpret_cast<char*>(this) + frames)[i].Swap();
+            RECORD(Frame, frames)->Swap();
         for (int i = 0; i < frameModuleCount; ++i)
-            reinterpret_cast<FModule*>(reinterpret_cast<char*>(this) + frameModules)[i].Swap();
+            RECORD(FModule, frameModules)->Swap();
         for (int i = 0; i < animationCount; ++i)
-            reinterpret_cast<Anim*>(reinterpret_cast<char*>(this) + animations)[i].Swap();
+            RECORD(Anim, animations)->Swap();
         for (int i = 0; i < animationFrameCount; ++i)
-            reinterpret_cast<AFrame*>(reinterpret_cast<char*>(this) + animationFrames)[i].Swap();
+#if defined(__APPLE__)
+            reinterpret_cast<AFrame*>(reinterpret_cast<char*>(this) + animationFrames + i * 9)->Swap(); // nine bytes, as Debug
+#else
+            RECORD(AFrame, animationFrames)->Swap();
+#endif
     }
 }

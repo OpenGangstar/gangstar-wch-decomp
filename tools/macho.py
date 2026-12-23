@@ -18,6 +18,7 @@ LC_DYSYMTAB = 0xB
 LC_ENCRYPTION_INFO = 0x21
 
 N_STAB = 0xE0
+N_EXT = 0x01
 N_TYPE = 0x0E
 N_SECT = 0x0E
 N_ARM_THUMB_DEF = 0x0008
@@ -98,6 +99,11 @@ class Symbol:
     @property
     def thumb(self) -> bool:
         return bool(self.desc & N_ARM_THUMB_DEF)
+
+    @property
+    def external(self) -> bool:
+        """Visible outside its object, hidden visibility included."""
+        return bool(self.type & N_EXT)
 
     @property
     def weak(self) -> bool:

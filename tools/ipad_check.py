@@ -96,6 +96,8 @@ class Retail:
         self.names = {address: name for name, address in self.by_name.items()}
         #: Callee name -> retail addresses that verified callers reach it at.
         self.proposals: dict[str, set[int]] = {}
+        #: atexit callback -> retail addresses its registering functions pass.
+        self.callbacks: dict[str, set[int]] = {}
         self.starts_by_word: dict[int, list[int]] = {}
         for address in self.sizes:
             self.starts_by_word.setdefault(self.image.word(address), []).append(address)
@@ -223,6 +225,11 @@ def hidden_slots(assembly: Path, image: MachOFile) -> dict[int, str]:
     return {a: name for a, name in zip(places, words) if name}
 
 
+#: Compiler generated functions every unit has under the same local name.
+UNIT_LOCAL = ("__tcf_", "_Z41__static_initialization_and_destruction_0",
+              "_ZL41__static_initialization_and_destruction_0")
+
+
 class ObjectFile:
     def __init__(self, path: Path, assembly: Path | None = None) -> None:
         self.image = MachOFile.load(str(path))
@@ -234,7 +241,10 @@ class ObjectFile:
         by_index = {section.index: section for section in self.code}
         symbols = [s for s in self.image.symbols
                    if s.defined and s.sect in by_index and not s.name.startswith("L")]
-        self.functions = sorted({(s.value, plain(s.name)) for s in symbols})
+        # Every unit numbers its own atexit callbacks from __tcf_0 and has
+        # its own static initialiser: the unit is part of their name.
+        self.unit = path.stem
+        self.functions = sorted({(s.value, self.own_name(s.name)) for s in symbols})
         self._section_of = {s.value: by_index[s.sect] for s in symbols}
         self._relocations: dict[int, list] = {}
         self.pointers = Retail._pointers(self.image)
@@ -246,6 +256,10 @@ class ObjectFile:
             stubs, pointers = indirect_from_assembly(assembly, self.image)
             self.stubs.update(stubs)
             self.pointers.update(pointers)
+
+    def own_name(self, symbol: str) -> str:
+        name = plain(symbol)
+        return f"{name}@{self.unit}" if name.startswith(UNIT_LOCAL) else name
 
     def extent(self, index: int) -> tuple[int, int]:
         start = self.functions[index][0]
@@ -316,7 +330,7 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
                 return Result(name, "DIFFERS", f"call kind differs at +{offset:#x}", size)
             target = branch_target(where + offset, theirs_word)
             if reloc.extern:
-                callee = plain(obj.image.symbols[reloc.symbolnum].name)
+                callee = obj.own_name(obj.image.symbols[reloc.symbolnum].name)
             else:
                 local = branch_target(reloc.address, ours_word)
                 if start <= local < end:
@@ -369,6 +383,7 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
                 if inner.verdict == "DIFFERS":
                     return Result(name, "DIFFERS", f"+{offset:#x} refers to {what_ours}: "
                                   f"{inner.detail}", size)
+                retail.callbacks.setdefault(what_ours, set()).add(target_theirs)
                 unchecked.extend(f"+{offset:#x}: {what_ours} at {target_theirs:#x}: "
                                  f"{item.split(': ', 1)[-1]}" for item in inner.unchecked)
             elif kind_ours == "code":
@@ -469,7 +484,7 @@ def loose_matches(obj: ObjectFile, index: int, retail: Retail) -> list[tuple[int
             ours_word = struct.unpack_from("<I", ours, offset)[0]
             target = branch_target(address + offset, struct.unpack_from("<I", theirs, offset)[0])
             if reloc.extern:
-                callee = plain(obj.image.symbols[reloc.symbolnum].name)
+                callee = obj.own_name(obj.image.symbols[reloc.symbolnum].name)
             else:
                 local = branch_target(reloc.address, ours_word)
                 if start <= local < end:

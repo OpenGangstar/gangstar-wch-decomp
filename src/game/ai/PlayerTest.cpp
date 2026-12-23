@@ -179,7 +179,7 @@ extern "C" {
 static void __tcf_5()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -559,7 +559,7 @@ void PlayerTest::subCash(int amount)
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -2500,8 +2500,7 @@ bool __attribute__((noinline)) unknown38530(const CharacterStateView& character)
     return false;
 }
 
-// iPad 1.0.0 (0x375a0): the gotos keep the retail block order. Two instructions
-// still differ, at +0x16c (the flag is loaded in r0 instead of r1).
+// iPad 1.0.0 (0x375a0): the gotos keep the retail block order.
 void PlayerTest::Update()
 {
     using irr::core::vector3d;
@@ -2514,6 +2513,7 @@ void PlayerTest::Update()
     }
     int now;
     int previousTime;
+    bool hitByCar;
     CHudManager* hud;
     int storage[(sizeof(EvNPCVehicle) + 3) / 4];
     now = device->getTimer()->getRealTime();
@@ -2533,9 +2533,24 @@ destinationDone:
         goto checkWanted;
     if (health > 0)
         goto checkWanted;
-    if (isInHitByCarAnimation())
+    hitByCar = isInHitByCarAnimation();
+    // Tested as a function pointer: GCC's tree passes then do not learn that
+    // hitByCar is false below, only its register passes do.
+    if (reinterpret_cast<void (*)()>(static_cast<int>(hitByCar)) != 0)
         goto checkWanted;
-    die(static_cast<Character*>(this)->isInVehicle() ? false : !reinterpret_cast<const bool&>(unknown384[0]));
+    // die(!isInVehicle() && !flag). hitByCar is false here, so hitByCar >> 1 is
+    // false too; that form keeps the vehicle block second, for retail's r1.
+    die(({
+        bool ragdoll;
+        if (static_cast<Character*>(this)->isInVehicle())
+            goto riding;
+        ragdoll = !reinterpret_cast<const bool&>(unknown384[0]);
+        goto dying;
+    riding:
+        ragdoll = static_cast<unsigned int>(hitByCar) >> 1;
+    dying:
+        ragdoll;
+    }));
     {
         const int soundChoice = lrand48() % 2;
         if (soundChoice == 0)
@@ -2565,7 +2580,8 @@ afterWanted:
                 startTurn(8.0f);
             }
         }
-        unknown336 = unknown32a90((device->getTimer()->getRealTime() - unknown332) / 1000.0f, 0.0f, 0.4f, 0.075f, 0.05f);
+        // 0.12 and 0.08 scaled by 0.625: retail's two literals are one bit below 0.075 and 0.05.
+        unknown336 = unknown32a90((device->getTimer()->getRealTime() - unknown332) / 1000.0f, 0.0f, 0.4f, 0.12f * 0.625f, 0.08f * 0.625f);
         if (movementKeys[0] && unknown336 >= -0.001f)
             move(0.0f, 1.0f);
         if (movementKeys[1])

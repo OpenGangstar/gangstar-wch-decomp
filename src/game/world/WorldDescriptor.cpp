@@ -45,3 +45,8 @@ WorldDescriptor::WorldDescriptor(int resourceId)
     DataStream stream(resource, DataStream::BigEndian);
     Read(stream);
 }
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_WorldDescriptor
+#include "../core/IPadSdkStartupUnit.h"
+#endif

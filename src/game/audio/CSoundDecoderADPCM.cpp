@@ -42,15 +42,24 @@ int CSoundDecoderADPCM::Decode(short* output, int count, bool loop)
     unsigned int bytesRead = fread(buffer, 1, count / 2, file);
     int samplesRead = bytesRead * 2;
     const unsigned char* input = buffer;
+#if defined(__APPLE__)
+    // Declared after input: retail advances input first.
+    short* out = output;
+#else
+#define out output
+#endif
     while (bytesRead--) {
-        *output++ = _ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState(*input & 15, state);
-        *output = output[-1];
-        ++output;
-        *output++ = _ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState((*input >> 4) & 15, state);
-        *output = output[-1];
-        ++output;
+        *out++ = _ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState(*input & 15, state);
+        *out = out[-1];
+        ++out;
+        *out++ = _ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState((*input >> 4) & 15, state);
+        *out = out[-1];
+        ++out;
         ++input;
     }
+#if !defined(__APPLE__)
+#undef out
+#endif
     if (loop && count > samplesRead)
         GoTo(0);
     return samplesRead;

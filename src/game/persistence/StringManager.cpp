@@ -24,10 +24,14 @@ int __aeabi_atexit(void*, void (*)(void*), void*);
 void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const char*) __attribute__((weak));
 }
 
+#include "../core/IPadSdkStartup.h"
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_2)
+#else
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -37,6 +41,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_2), &__dso_handle);
         new (irr::ps::vHalf) irr::ps::LocalVector3(0.5f, 0.5f, 0.5f);
     }
+#endif
 }
 
 extern "C" {
@@ -54,7 +59,7 @@ extern "C" {
 static void __tcf_2()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -189,15 +194,15 @@ extern "C" int _ZN11MenuManager19getCharAutoLineFeedEv();
 extern "C" char* strcat(char* destination, const char* source);
 
 #if defined(__APPLE__)
-// Reverses the bytes of a two-byte value (0x2677c).
-extern "C" void unknown2677c(unsigned short* value);
+// Reverses the bytes of a value; ASpriteData.cpp instantiates it (0x2677c).
+template<class T> void swapBytes(T* value);
 
 static inline void swapIfBigEndian(unsigned short& value)
 {
     // Volatile: retail stores and reloads the byte-order probe.
     volatile int endian = 1;
     if (*reinterpret_cast<volatile char*>(&endian) == 0)
-        unknown2677c(&value);
+        swapBytes(&value);
 }
 
 int StringManager::loadPackSheet(unsigned int pack, unsigned int sheet)

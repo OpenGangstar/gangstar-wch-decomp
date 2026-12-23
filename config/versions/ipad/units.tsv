@@ -1,0 +1,9 @@
+# Translation units that only the iPad has. Android compiles nothing from them:
+# each file is entirely inside #if defined(__APPLE__).
+source	retail	evidence
+src/game/audio/RadioVolume.cpp	0x87b14-0x88600	the radio's volume slider (vtable reached from Radio); no Android class
+src/game/audio/SoundThread.cpp	0xa2bfc-0xa2d44	SoundManager's update thread (pthread); no Android class
+src/game/core/IPadThread.cpp	0xa2d44-0xa2e20	thread wrapper around pthread; no Android class
+src/game/ui/DestTargetMarker.cpp	0xd61c8-0xd62b8	string "DestTargetMarker"; Android defines the class in MenuManager.cpp
+src/game/ui/GSIGControlsMenu.cpp	0xd62b8-0xd642c	in-game controls state, vtable 0x4b9fc4, string "IGControlsMenu"
+src/game/ui/GSIGControlsMenuPush.cpp	0x3109c-0x310cc	StateMachine::pushState for that state, called by GS3DStuff::update

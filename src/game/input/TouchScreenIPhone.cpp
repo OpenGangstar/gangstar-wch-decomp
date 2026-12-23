@@ -30,7 +30,7 @@ extern "C" {
 static void __tcf_2()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -38,7 +38,7 @@ static void __tcf_2()
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -142,6 +142,9 @@ extern "C" {
 extern bool unknown4ee140;
 bool unknown4ee140 = false;
 }
+// 0x4ee141, the next byte: set by Menus::Infos::GotFocus.
+extern bool g_infosGotFocus;
+bool g_infosGotFocus = false;
 
 // 0x213a8 (Objective-C): whether the application takes input.
 extern "C" bool unknown213a8();

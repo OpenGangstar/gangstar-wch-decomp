@@ -10,6 +10,9 @@
 
 // Recovered translation-unit SDK and AI startup callbacks.
 #include "../core/Sections.h"
+#if defined(__APPLE__)
+#include "../core/GameEventMethods.h" // iPad: the event destructor is inline here
+#endif
 #include "CControlManager.h"
 #include "COnFootControlHandler.h"
 #include "CDrivingControlHandler.h"
@@ -49,7 +52,7 @@ bool _ZN9Character6isDownEv(void*) __attribute__((weak));
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -86,7 +89,7 @@ extern "C" {
 static void __tcf_3()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -125,6 +128,17 @@ void CControlManager::update()
             || character->getHealth() <= 0 || _ZN9Character6isDownEv(character))
             exitSniping(!ScriptManager::getInstance()->isInCinematic());
     }
+#if defined(__APPLE__)
+    // iPad 1.0.0: weapon type 9 shows its tutorial page once.
+    static bool tutorialShown = false;
+    if (!tutorialShown && player->getWeapon()->getWeaponType() == 9) {
+        tutorialShown = true;
+        MenuManager::getInstance()->setTutorialIds(0x308f, 0x3090);
+        if (MenuManager::getInstance()->getDepth() > 0)
+            MenuManager::getInstance()->popAll(false);
+        MenuManager::getInstance()->push("Tutorial", true);
+    }
+#endif
     unsigned int now = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
     if (activeHandler != onFootHandler)
         return;
@@ -135,8 +149,18 @@ void CControlManager::update()
     int weapon = player->getWeapon()->getWeaponType();
     if (weapon == 0) {
         unknown45 = now <= unknown28[2] + 500;
+#if defined(__APPLE__)
+        const unsigned int first = player->flags240 & 1;
+        if (first == 1)
+            static_cast<COnFootControlHandler*>(activeHandler)->unknown12 = true;
+        if (static_cast<int>(player->flags240 << 3) < 0) // sign test of 0x10000000, as on Android
+            return;
+        if (!(player->flags240 & 0x20000000))
+            return;
+#else
         if (static_cast<int>(player->flags240 << 3) < 0)
             return;
+#endif
         if (!unknown28[3]) {
             // One-byte store of true. Written as a memset so the unfolded
             // builtin call reaches branch prediction (call heuristic) like

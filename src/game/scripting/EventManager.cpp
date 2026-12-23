@@ -24,6 +24,23 @@ union RegistrationWords {
     } value;
 };
 
+// iPad 0x28de0 and 0x28dec: let raise() deliver events, or stop it (retail
+// names unknown; the callers declare them the same way).
+struct EventManagerEnabledView {
+    unsigned char unknown0[0x38];
+    bool enabled;
+};
+extern "C" void unknown28de0(EventManager* manager)
+{
+    reinterpret_cast<EventManagerEnabledView*>(manager)->enabled = true;
+}
+extern "C" void unknown28dec(EventManager* manager)
+{
+    reinterpret_cast<EventManagerEnabledView*>(manager)->enabled = false;
+}
+
+EventManager::EventManager() : dispatchDepth(0), enabled(true) {}
+
 bool EventManager::detach(int eventID, IEventReceiver* receiver)
 {
     RegistrationWords entry;

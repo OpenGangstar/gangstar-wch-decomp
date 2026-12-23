@@ -23,6 +23,9 @@
 #include "../vehicles/VehicleBodyShapes.h"
 #include "../rendering/GS3DStuff.h"
 #include "../world/GameObjectManager.h"
+#if defined(__APPLE__)
+#include "../core/Collada.h"
+#endif
 
 void* operator new(__SIZE_TYPE__);
 void operator delete(void*) throw();
@@ -68,7 +71,7 @@ static void __tcf_3(void*) __attribute__((used));
 static void __tcf_3(void*)
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 // Import the existing singleton and its weak destructor without emitting a
@@ -133,6 +136,38 @@ void Rocket::Load(const Structs::Rocket& data)
 #endif
 }
 
+#if defined(__APPLE__)
+// iPad 0x950a4: b2Body::PutToSleep, kept out of line among the unit's weak
+// functions (Box2D's body; the shared b2Body has no such declaration).
+inline void unknown950a4(RocketSleepingBodyView* state) __attribute__((noinline));
+inline void unknown950a4(RocketSleepingBodyView* state)
+{
+    state->flags |= 8;
+    state->unknown140 = 0.0f;
+    state->unknown64 = 0.0f;
+    state->unknown68 = 0.0f;
+    state->unknown72 = 0.0f;
+    state->unknown76 = 0.0f;
+    state->unknown80 = 0.0f;
+    state->unknown84 = 0.0f;
+}
+
+void Rocket::explode(bool drawEffect)
+{
+    // iPad 1.0.0: the smoke node that unknown94ea0 attached is taken off first.
+    if (smokeNode) {
+        sceneNode->removeChild(smokeNode);
+        smokeNode->drop();
+        smokeNode = 0;
+    }
+    unknown950a4(reinterpret_cast<RocketSleepingBodyView*>(body));
+    unknown92 = true;
+    SoundManager::getInstance()->unknown316fc(262, false, 0, true);
+    if (drawEffect)
+        Explosion::drawExplosion(GetPosition(), irr::core::vector3d<float>(unknown80, unknown80, unknown80));
+    Explosion::applyExplosionDamage(this, GetPosition(), static_cast<float>(unknown68), unknown64);
+}
+#else
 void Rocket::explode(bool drawEffect)
 {
     RocketSleepingBodyView* state = reinterpret_cast<RocketSleepingBodyView*>(body);
@@ -153,6 +188,7 @@ void Rocket::explode(bool drawEffect)
         Explosion::drawExplosion(GetPosition(), irr::core::vector3d<float>(unknown80, unknown80, unknown80));
     Explosion::applyExplosionDamage(this, GetPosition(), static_cast<float>(unknown68), unknown64);
 }
+#endif
 
 Rocket::~Rocket()
 {
@@ -177,7 +213,7 @@ Rocket::~Rocket()
 
 #if defined(__APPLE__)
 Rocket::Rocket(int type)
-    : LevelObject(type), unknownPrefix72(0), body(0), weapon(0), owner(PlayerTest::GetPlayer()),
+    : LevelObject(type), smokeNode(0), body(0), weapon(0), owner(PlayerTest::GetPlayer()),
       unknown88(0), unknown116(false), unknown92(false), launched(false)
 {
 #else
@@ -242,7 +278,7 @@ void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const ch
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -295,9 +331,11 @@ void Rocket::launch(irr::core::vector3d<float> direction)
     sceneNode->updateAbsolutePosition(false);
     sceneNode->setVisible(true);
     b2BodyDef bodyDefinition;
+#if !defined(__APPLE__)
     bodyDefinition.linearDamping = 0.0f;
     bodyDefinition.angularDamping = 0.0f;
     bodyDefinition.isBullet = false;
+#endif
     bodyDefinition.position = b2Vec2(GetPosition().X / 100.0f, GetPosition().Y / 100.0f);
     bodyDefinition.allowSleep = true;
     body = PhysicAttributes::s_world->CreateBody(&bodyDefinition);
@@ -319,4 +357,38 @@ void Rocket::launch(irr::core::vector3d<float> direction)
     state->flags &= ~8;
     state->unknown140 = 0.0f;
     unknown24->SetIsOnGround(0, false);
+#if defined(__APPLE__)
+    unknown116 = false;
+#endif
 }
+
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x94ea0): the launch of weapon type 9. The longer the attack
+// button was held, the higher the projectile starts to climb; it falls under
+// Update's gravity and trails smoke.
+void Rocket::unknown94ea0(irr::core::vector3d<float> direction)
+{
+    const int now = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+    float charge = static_cast<int>(now - PlayerTest::GetPlayer()->attackPressTime) / 1500.0f;
+    if (charge < 0.0f)
+        charge = 0.0f;
+    else if (charge > 1.0f)
+        charge = 1.0f;
+    launch(direction);
+    unknown116 = true;
+    unknown72 = static_cast<int>(unknown72 * 0.5f);
+    unknown144 = (charge * 0.95f + 0.05f) * 980.0f;
+    sceneNode->setScale(irr::core::vector3d<float>(1, 1, 1));
+    smokeNode = irr::collada::CColladaDatabase::constructScene("./p_smoke_00.bdae", _ZN12CGameFactory11getInstanceEv());
+    sceneNode->addChild(smokeNode);
+    smokeNode->setVisible(true);
+    irr::scene::ITimelineController* timeline = (*smokeNode->getAnimators().begin())->getTimelineCtrl();
+    if (timeline) {
+        timeline->jumpTo(static_cast<int>((timeline->startTime + timeline->endTime) * 0.5f));
+        timeline->setScale(1.0f);
+        timeline->setLoop(true);
+    }
+    GS3DStuff::SetMaterialFlag(smokeNode, irr::video::MaterialFlag2, false);
+    GS3DStuff::SetMaterialType(smokeNode, static_cast<irr::video::E_MATERIAL_TYPE>(25));
+}
+#endif

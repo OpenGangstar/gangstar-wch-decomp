@@ -224,7 +224,8 @@ public:
         if (m_table == 0)
             return iterator(0, 0);
         int index = 0;
-        while (index <= m_table->m_size_mask && E(index).is_free())
+        // is_free() written out: its boolean result would keep the empty-table exit in line.
+        while (index <= m_table->m_size_mask && (E(index).is_empty() || E(index).is_tombstone()))
             index++;
         return iterator(this, index);
     }

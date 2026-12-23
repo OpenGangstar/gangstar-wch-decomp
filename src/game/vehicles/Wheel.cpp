@@ -28,15 +28,19 @@ extern "C" {
 static void __tcf_2()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
 
+#include "../core/IPadSdkStartup.h"
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_2)
+#else
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -46,6 +50,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_2), &__dso_handle);
         new (irr::ps::vHalf) irr::ps::LocalVector3(0.5f, 0.5f, 0.5f);
     }
+#endif
 }
 
 extern "C" {
@@ -84,30 +89,51 @@ static float wheelSweptAngle(float firstX, float firstY, float secondX, float se
     return atan2(firstX * secondY - secondX * firstY, firstX * secondX + firstY * secondY);
 }
 
+// iPad reads sprite records unaligned: its ASprite structures are packed.
+struct __attribute__((packed)) WheelPackedFrame {
+    short moduleCount; unsigned char unknown2[18]; short firstModule;
+};
+struct __attribute__((packed)) WheelPackedFrameModule {
+    unsigned short module; short x, y; unsigned char unknown6, flags;
+};
+struct __attribute__((packed)) WheelPackedModule {
+    unsigned char kind, unknown1[5]; short width, height;
+};
+
 Wheel::Wheel(ASprite* source, int frameIndex)
     : HudElement(source, frameIndex, true),
       positiveDirection(false), displacement(0.0f), centerX(0.0f), centerY(0.0f)
 {
-    const SpriteFrame* spriteFrame = sprite->GetFrame(frame);
-    const SpriteFrameModule* module = sprite->GetFModule(spriteFrame->firstModule);
-    const SpriteModule* image = sprite->GetModule(module->module);
+    const WheelPackedFrame* spriteFrame =
+        reinterpret_cast<const WheelPackedFrame*>(sprite->GetFrame(frame));
+    const WheelPackedFrameModule* module =
+        reinterpret_cast<const WheelPackedFrameModule*>(sprite->GetFModule(spriteFrame->firstModule));
+    const WheelPackedModule* image =
+        reinterpret_cast<const WheelPackedModule*>(sprite->GetModule(module->module));
     const float left = static_cast<float>(module->x - 30);
     const float top = static_cast<float>(module->y - 30);
-    const float right = left + static_cast<float>(image->width + 30);
-    const float bottom = top + static_cast<float>(image->height + 30);
-    maximumDisplacement = 70;
-    angle = 0.0f;
-    unknown32 = 0.0f;
-    unknown36 = 0.0f;
-    ipadUnknown64 = static_cast<float>(module->x + (image->width >> 1));
-    ipadUnknown68 = static_cast<float>(module->y + (image->height >> 1));
-    previousTouchX = WCH_WHEEL_NO_TOUCH_IPAD;
-    previousTouchY = WCH_WHEEL_NO_TOUCH_IPAD;
+    const float width = static_cast<float>(image->width + 30);
+    const float right = left + width;
+    const float height = static_cast<float>(image->height + 30);
+    const float bottom = top + height;
     touchRegion.coordinates[0] = left;
     touchRegion.coordinates[1] = top;
     touchRegion.coordinates[2] = right;
     touchRegion.coordinates[3] = bottom;
-    ipadUnknown40 = touchRegion;
+    maximumDisplacement = 70;
+    const float y = static_cast<float>(module->y + (image->height >> 1));
+    const float x = static_cast<float>(module->x + (image->width >> 1));
+    ipadUnknown64 = x;
+    ipadUnknown68 = y;
+    previousTouchX = WCH_WHEEL_NO_TOUCH_IPAD;
+    previousTouchY = WCH_WHEEL_NO_TOUCH_IPAD;
+    angle = 0.0f;
+    unknown32 = 0.0f;
+    unknown36 = 0.0f;
+    ipadUnknown40.coordinates[0] = touchRegion.coordinates[0];
+    ipadUnknown40.coordinates[1] = touchRegion.coordinates[1];
+    ipadUnknown40.coordinates[2] = touchRegion.coordinates[2];
+    ipadUnknown40.coordinates[3] = touchRegion.coordinates[3];
     ipadUnknown56 = unknown32;
     ipadUnknown60 = unknown36;
     ipadUnknown72 = ipadUnknown64;
@@ -344,6 +370,107 @@ void Wheel::processTouch(long id)
 
 void Wheel::setHand(bool) {}
 
+#if defined(__APPLE__)
+#include "../core/Color.h"
+#include "../hud/HudDrawColor.h"
+void Wheel::unknown56820()
+{
+    if (ipadUnknown105) {
+        const float dx = ipadUnknown108, dy = ipadUnknown112;
+        touchRegion.coordinates[0] += dx;
+        touchRegion.coordinates[1] += dy;
+        touchRegion.coordinates[2] += dx;
+        touchRegion.coordinates[3] += dy;
+        ipadUnknown108 = 0.0f;
+        ipadUnknown112 = 0.0f;
+        unknown564b4();
+    }
+}
+
+void Wheel::unknown56554(float dx, float dy)
+{
+    if (ipadUnknown105) {
+        ipadUnknown64 += dx;
+        ipadUnknown68 += dy;
+        irr::core::position2d<float> p(unknown32 + dx, unknown36 + dy);
+        unknown32 = p.X;
+        unknown36 = p.Y;
+        ipadUnknown108 += dx;
+        ipadUnknown112 += dy;
+    }
+}
+
+void Wheel::unknown564c8()
+{
+    touchRegion.coordinates[0] = ipadUnknown40.coordinates[0];
+    touchRegion.coordinates[1] = ipadUnknown40.coordinates[1];
+    touchRegion.coordinates[2] = ipadUnknown40.coordinates[2];
+    touchRegion.coordinates[3] = ipadUnknown40.coordinates[3];
+    unknown32 = ipadUnknown56;
+    unknown36 = ipadUnknown60;
+    ipadUnknown64 = ipadUnknown72;
+    ipadUnknown68 = ipadUnknown76;
+    ipadUnknown108 = 0.0f;
+    ipadUnknown112 = 0.0f;
+}
+
+void Wheel::unknown56ec0() const
+{
+    if (!(flags & 1)) return;
+    irr::video::SColor colors[4];
+    if ((flags & 16) && (unknown52 & 256)) {
+        setHudColor(colors[0],191,51);
+        setHudColor(colors[1],191,51);
+        setHudColor(colors[2],191,51);
+        setHudColor(colors[3],191,51);
+        ASprite::s_global_color = colors;
+    } else {
+        if (flags & 2) goto paint;
+        if (flags & 4) {
+            setHudColor(colors[0],128,255);
+            setHudColor(colors[1],128,255);
+            setHudColor(colors[2],128,255);
+            setHudColor(colors[3],128,255);
+            ASprite::s_global_color = colors;
+        }
+    }
+paint:
+    sprite->PaintFrame(frame, (int)unknown32, (int)(unknown36 + ipadUnknown84), 0);
+    ASprite::s_global_color = 0;
+}
+
+#include "../core/Matrix4Rotation.h"
+void Wheel::draw2d() const
+{
+    if (!(flags & 1))
+        return;
+    if (flags & 2) {
+        Application::GetInstance()->GetDevice()->getVideoDriver();
+        float rotation = displacement * WCH_WHEEL_MAXIMUM_ANGLE_IPAD;
+        if (!positiveDirection)
+            rotation = -rotation;
+        const WheelPackedFrame* spriteFrame =
+        reinterpret_cast<const WheelPackedFrame*>(sprite->GetFrame(frame));
+        const WheelPackedFrameModule* frameModule =
+            reinterpret_cast<const WheelPackedFrameModule*>(sprite->GetFModule(spriteFrame->firstModule));
+        sprite->GetModule(frameModule->module);
+        const float x = ipadUnknown64;
+        const float y = ipadUnknown68;
+        // Retail builds five identity matrices; the last one is never used.
+        irr::core::matrix4 matrix, toOrigin, turn, back, unused;
+        toOrigin.setTranslation(irr::core::vector3d<float>(-x, -y, 0));
+        turn.setRotationRadians(irr::core::vector3d<float>(0, 0, rotation));
+        back.setTranslation(irr::core::vector3d<float>(x, y, 0));
+        matrix = _ZNK3irr4core8CMatrix4IfEmlERKS2_(
+            _ZNK3irr4core8CMatrix4IfEmlERKS2_(back, turn), toOrigin);
+        ASprite::s_global_transform = matrix;
+        sprite->PaintFrame(frame, (int)unknown32, (int)(unknown36 + ipadUnknown84), 0);
+        ASprite::s_global_transform = irr::core::matrix4();
+    } else {
+        unknown56ec0();
+    }
+}
+#else
 void Wheel::draw2d() const
 {
     if (!(flags & 1))
@@ -370,3 +497,4 @@ void Wheel::draw2d() const
         HudElement::draw2d();
     }
 }
+#endif

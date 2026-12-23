@@ -168,7 +168,7 @@ private:
     unsigned char unknown22[2];
     int unknown24;
 #if defined(__APPLE__)
-    int unknown28;
+    bool unknown28;
     // "./lensflare1.tga" and "./lensflare2.tga", loaded on first use.
     irr::video::ITexture* lensFlare1;
     irr::video::ITexture* lensFlare2;

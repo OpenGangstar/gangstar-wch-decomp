@@ -796,14 +796,6 @@ inline Menus::InGameMenu::~InGameMenu()
 
 inline Menus::Infos::~Infos()
 {
-#if defined(__APPLE__)
-    // The dead sum only weighs the body: -Os then keeps it out of line in the
-    // derived destructors, and both clones stay whole as in retail (0xcdf24).
-    int weight = unknown104;
-    weight += unknown105;
-    weight += unknown105;
-    weight += unknown105;
-#endif
 }
 
 inline Menus::Options::~Options()
@@ -1063,7 +1055,12 @@ inline void* getWidgetByIndex(MenuManager* manager, int index)
 {
     const MenuWidgetTable& table =
         *reinterpret_cast<const MenuWidgetTable*>(manager);
+#if defined(__APPLE__)
+    // iPad: the lower bound is visible only where the index is not constant (OnEvent).
+    return index >= 0 && index < table.count ? table.widgets[index] : 0;
+#else
     return index < table.count ? table.widgets[index] : 0;
+#endif
 }
 
 inline void* getWidgetByIndex(int index)
@@ -1804,7 +1801,7 @@ extern "C" {
 static void __tcf_6()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -1812,7 +1809,7 @@ static void __tcf_6()
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -1888,6 +1885,13 @@ struct MenuStateFXView {
     MenuFX* menu;
 };
 #if defined(__APPLE__)
+// iPad: the loop tests the flag through an inline accessor; its boolean result
+// decides retail's block order.
+static inline bool isConsumed(const RenderFX::Event& event)
+{
+    return event.consumed;
+}
+
 void MenuState::OnEvent(RenderFX::Event& event)
 {
     const int count = widgetIds.size;
@@ -1898,12 +1902,14 @@ void MenuState::OnEvent(RenderFX::Event& event)
         reinterpret_cast<MenuStateFXView*>(this)->menu->SetFocus(_ZN8RenderFX5Event16GetCharacterPathEv(&event), 0);
         focusedButton = true;
     }
-    for (int index = 0; index < count && !event.consumed; ++index) {
+    for (int index = 0; index < count && !isConsumed(event); ++index) {
         MenuWidget* widget = static_cast<MenuWidget*>(getWidgetByIndex(manager, widgetIds.elements[index]));
         if (widget->IsVisible())
             widget->OnEvent(event);
     }
-    if (event.consumed || focusedButton) {
+    if (event.consumed) {
+        manager->consumeCursor();
+    } else if (focusedButton) {
         event.consumed = true;
         manager->consumeCursor();
     }
@@ -2044,9 +2050,7 @@ void Menus::Map::GotFocus()
 }
 
 #if defined(__APPLE__)
-// iPad placeholders: game reset (0x2ab5c) and two __data state words of
-// GS3DStuff.cpp (0x4ee228, 0x4ee234).
-extern "C" void unknown2ab5c();
+// iPad placeholders: two __data state words of GS3DStuff.cpp (0x4ee228, 0x4ee234).
 extern "C" void _ZN9GSLoading13setGameLoadedEb(bool);
 extern "C" void _ZN7Vehicle14_cleanupSoundsEv(Vehicle*);
 extern "C" int unknown4ee228;
@@ -2079,7 +2083,7 @@ void Menus::Map::Update()
                 manager->setText(static_cast<MenuManager::eText>(i), -1, 0);
             manager->enableAnims(false);
             manager->popAll(false);
-            unknown2ab5c();
+            GS3DStuff::unknown2ab5c();
             SoundManager::getInstance()->endCutscene();
             unknown4ee228 = 3;
             SoundManager::getInstance()->playLowFpsMusic(30, true);
@@ -3804,6 +3808,19 @@ void _ZN7Vehicle4rentEb(LevelObject* vehicle, bool rented);
 }
 
 #if defined(__APPLE__)
+// iPad: as an inline test this moves the loop's distance block to the function end.
+// iPad: kept as an accessor because the number of inline calls in this file decides
+// which menu destructors GCC inlines (equal cost, taken in heap order).
+static inline int offerMetatype(int index)
+{
+    return reinterpret_cast<CarRentalVehicleOffer*>(_ZN11MenuManager15s_CarRentalDataE[index])->metatype;
+}
+
+static inline bool isCarSpawn(const CarRentalSpawnPoint* point)
+{
+    return *_ZN10SpawnPoint19s_metatypesSpawnCstE[point->spawnGroup] == 11;
+}
+
 // iPad (0xc9ea0): distances through vector3d::getDistanceFromSQ.
 void Menus::ServiceCarRental::Update()
 {
@@ -3815,7 +3832,7 @@ void Menus::ServiceCarRental::Update()
             int price = static_cast<int>(_ZN11MenuManager15s_CarRentalDataE[selectedVehicle]->price * scale);
             if (player->isRichAsCroesus() || price <= player->cash) {
                 LevelObject* vehicle = _ZN17GameObjectManager28CreateGameObjectFromMetatypeEi(_ZN17GameObjectManager5s_gomE,
-                    reinterpret_cast<CarRentalVehicleOffer*>(_ZN11MenuManager15s_CarRentalDataE[selectedVehicle])->metatype);
+                    offerMetatype(selectedVehicle));
                 CarRentalOctTreeList* list = reinterpret_cast<CarRentalOctTree*>(GS3DStuff::getSceneOctTree())->list;
                 irr::core::vector3d<float> position = player->GetPosition();
                 if (static_cast<Character*>(player)->isInVehicle() && player->getVehicle())
@@ -3824,12 +3841,11 @@ void Menus::ServiceCarRental::Update()
                 float bestDistance = 0.0f;
                 for (unsigned int i = 0; i < list->used; ++i) {
                     CarRentalSpawnPoint* point = list->data[i]->point;
-                    if (!point)
-                        continue;
-                    if (*_ZN10SpawnPoint19s_metatypesSpawnCstE[point->spawnGroup] != 11)
+                    if (!point || !isCarSpawn(point))
                         continue;
                     float distance = position.getDistanceFromSQ(point->position);
-                    if (best && !(bestDistance > distance))
+                    const bool closer = !best || bestDistance > distance;
+                    if (!closer)
                         continue;
                     if (_ZNK10SpawnPoint17hasCloseNeighborsEv(point))
                         continue;

@@ -3293,6 +3293,172 @@ static const char releasedAnimation[] = "released";
 // "clicked" is shared with UpdateInput (same retail GOT offset).
 
 #define self (reinterpret_cast<RenderFX*>(fields))
+#if defined(__APPLE__)
+namespace {
+// Retail stores the cursor record as one aggregate member of the controller.
+struct CursorControllerView { CursorState last; unsigned char rest[24]; };
+struct CursorControllerFields { unsigned char prefix[36]; CursorControllerView controllers[4]; };
+inline void beginCursorEvent(RenderFX::Event& event, gameswf::character* character, int type)
+{
+    event.payload.y = 0.0f;
+    event.payload.x = 0.0f;
+    event.payload.z = 0.0f;
+    event.payload.unknown24 = 0;
+    event.character = character;
+    event.type = type;
+    event.characterName = reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str();
+    event.characterPath[0] = 0;
+    event.payload.unknown28 = 0;
+    event.consumed = false;
+}
+}
+
+// iPad (0x3e3490): the same cursor handling, written without Android's layout hints.
+extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* const fields, CursorState& cursor, int index)
+{
+    gameswf::render_handler* handler = gameswf::get_render_handler();
+    const int orientation = (**reinterpret_cast<const CursorHandlerMethods* const*>(handler)).getOrientation(handler);
+    const CursorRootView* display = reinterpret_cast<CursorRootView*>(fields->root.get());
+    const int viewWidth = display->viewportWidth;
+    const int viewHeight = display->viewportHeight;
+    float width, height;
+    if (orientation == 0 || orientation == 2) {
+        width = display->definition->xMax - display->definition->xMin;
+        height = display->definition->yMax - display->definition->yMin;
+    } else {
+        width = display->definition->yMax - display->definition->yMin;
+        height = display->definition->xMax - display->definition->xMin;
+    }
+    const float x = (cursor.x - display->viewportX) / (viewWidth / (width / 20.0f));
+    const float y = (cursor.y - display->viewportY) / (viewHeight / (height / 20.0f));
+    if (fields->controllers[index].third.get()) {
+        gameswf::matrix matrix;
+        matrix.concatenate_translation(x * 20.0f, y * 20.0f);
+        matrix.set_scale_rotation(1.0f, 1.0f, cursor.rotation);
+        CharacterTransform& transform = *reinterpret_cast<CharacterTransform*>(fields->controllers[index].third.get());
+        transform.placement = matrix;
+        transform.hasPlacement = true;
+    }
+    if (!fields->controllers[index].enabled || !fields->context)
+        return;
+    if ((fields->inputBehavior & 16) && fields->controllers[index].fourth.get())
+        return;
+    _ZN7gameswf4root18notify_mouse_stateEiii(fields->root.get(), static_cast<int>(x), static_cast<int>(y), 0);
+
+    bool pressed = false;
+    bool moved = false;
+    bool released = false;
+    if (cursor.buttons) {
+        pressed = fields->controllers[index].unknown12 == 0;
+        if (cursor.x != fields->controllers[index].unknown0 || cursor.y != fields->controllers[index].unknown4)
+            moved = true;
+    } else {
+        released = fields->controllers[index].unknown12 != 0;
+    }
+
+    CursorReference target((fields->inputBehavior & 4)
+        ? CursorReference(reinterpret_cast<CursorRootView*>(fields->root.get())->movie)
+        : CursorReference(fields->context));
+    CursorReference hit(
+        (**reinterpret_cast<const CursorHitMethods* const*>(target.get())).hit(target.get(), x * 20.0f, y * 20.0f));
+    CursorReference previousFocus(fields->controllers[index].first.get());
+    if (!fields->controllers[index].fifth.get()) {
+        if (pressed || !(fields->inputBehavior & 8))
+            self->SetFocus(hit.get(), index);
+    }
+    if (pressed || released) {
+        if (fields->controllers[index].first.get() != fields->controllers[index].fourth.get())
+            fields->controllers[index].fourth.set_ref(0);
+    }
+    if (fields->controllers[index].fifth.get() && !CanHandleMouseEvent(fields->controllers[index].fifth.get()))
+        fields->controllers[index].fifth.set_ref(0);
+
+    RenderFX::Event event;
+    if (hit.get() != fields->controllers[index].second.get()) {
+        if (fields->controllers[index].second.get() && CanHandleMouseEvent(fields->controllers[index].second.get())) {
+            gameswf::point point = GetLocalPosition(fields->controllers[index].second.get(), x, y);
+            beginCursorEvent(event, fields->controllers[index].second.get(), 9);
+            event.payload.controller = index;
+            event.payload.unknown24 = cursor.buttons;
+            event.payload.x = point.x;
+            event.payload.y = point.y;
+            self->SendEvent(event);
+        }
+        if (hit.get() && CanHandleMouseEvent(hit.get())) {
+            gameswf::point point = GetLocalPosition(hit.get(), x, y);
+            beginCursorEvent(event, hit.get(), 8);
+            event.payload.controller = index;
+            event.payload.unknown24 = cursor.buttons;
+            event.payload.x = point.x;
+            event.payload.y = point.y;
+            self->SendEvent(event);
+        }
+        fields->controllers[index].second.set_ref(hit.get());
+    }
+
+    CursorReference focus(fields->controllers[index].first.get());
+    if (focus.get() && CanHandleMouseEvent(focus.get())) {
+        gameswf::point point = GetLocalPosition(focus.get(), x, y);
+        if (pressed) {
+            if ((fields->inputBehavior & 1) || hit.get()) {
+                self->PlayAnim(focus.get(), pressedAnimation, 0);
+                beginCursorEvent(event, focus.get(), 4);
+                event.payload.controller = index;
+                event.payload.unknown24 = cursor.buttons;
+                event.payload.x = point.x;
+                event.payload.y = point.y;
+                self->SendEvent(event);
+            } else {
+                self->ResetFocus(index);
+            }
+        } else if (moved) {
+            beginCursorEvent(event, focus.get(), 5);
+            event.payload.controller = index;
+            event.payload.unknown24 = cursor.buttons;
+            event.payload.x = point.x;
+            event.payload.y = point.y;
+            self->SendEvent(event);
+            fields->controllers[index].fifth.set_ref(focus.get());
+        } else if (released) {
+            if (!(fields->inputBehavior & 1) && hit.get() != focus.get()) {
+                beginCursorEvent(event, focus.get(), 7);
+                event.payload.controller = index;
+                event.payload.unknown24 = cursor.buttons;
+                event.payload.x = point.x;
+                event.payload.y = point.y;
+                self->SendEvent(event);
+                self->ResetFocus(index);
+            } else {
+                beginCursorEvent(event, focus.get(), 6);
+                event.payload.controller = index;
+                event.payload.unknown24 = cursor.buttons;
+                event.payload.x = point.x;
+                event.payload.y = point.y;
+                if (fields->listener->CanHandleEvent(event)) {
+                    const bool animated = self->PlayAnim(focus.get(), releasedAnimation, 0)
+                        || self->PlayAnim(focus.get(), inputClickedAnimation, 0);
+                    self->SendEvent(event);
+                    if (animated) {
+                        fields->controllers[index].fourth.set_ref(focus.get());
+                    } else {
+                        RenderFX::Event click;
+                        beginCursorEvent(click, focus.get(), 2);
+                        click.payload.controller = index;
+                        click.payload.x = point.x;
+                        click.payload.y = point.y;
+                        self->SendEvent(click);
+                    }
+                }
+            }
+            fields->controllers[index].fifth.set_ref(0);
+        } else {
+            if (!(fields->inputBehavior & 1) && !hit.get() && !fields->controllers[index].fifth.get())
+                self->ResetFocus(index);
+        }
+    }
+    reinterpret_cast<CursorControllerFields*>(fields)->controllers[index].last = cursor;
+}
+#else
 extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* const fields, CursorState& cursor, int index)
 {
     gameswf::render_handler* handler = gameswf::get_render_handler();
@@ -3590,4 +3756,5 @@ movedDone:
     struct CursorControllerFields { unsigned char prefix[36]; CursorControllerView controllers[4]; };
     reinterpret_cast<CursorControllerFields*>(fields)->controllers[index].last = cursor;
 }
+#endif
 #undef self

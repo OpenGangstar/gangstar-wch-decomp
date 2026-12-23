@@ -32,15 +32,19 @@ extern "C" {
 static void __tcf_0()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
 
+#include "IPadSdkStartup.h"
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_0)
+#else
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
@@ -49,6 +53,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(&value, localStartupEmptyText);
         __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_0), &__dso_handle);
     }
+#endif
 }
 
 extern "C" {
@@ -76,6 +81,31 @@ unsigned int CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::getVertexAttributeMask(
 }
 
 
+#if defined(__APPLE__)
+extern "C" void glTexEnvi(unsigned int, unsigned int, int);
+// iPad 0xc6028: an inline member of the engine's driver, emitted here.
+inline void irr::video::CCommonGLDriver::unknownc6028(int value)
+{
+    int& mode = textureEnvironment[activeTexture - 0x84c0].mode;
+    if (mode != value) {
+        glTexEnvi(0x2300, 0x2200, value);
+        mode = value;
+    }
+}
+
+void CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onUnsetMaterial()
+{
+    driver->unknownc6028(0x2100);
+}
+
+void CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onSetMaterial(const irr::video::SMaterial& material,
+    const irr::video::SMaterial& previous, bool reset, irr::video::IMaterialRendererServices*)
+{
+    driver->setTexture(0, material.layers[0].texture);
+    driver->setBasicRenderStates(material, previous, reset);
+    driver->unknownc6028(0x2101);
+}
+#else
 extern "C" void glTexEnvi(unsigned int, unsigned int, int);
 void CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onSetMaterial(const irr::video::SMaterial& material,
     const irr::video::SMaterial& previous, bool reset, irr::video::IMaterialRendererServices*)
@@ -98,3 +128,4 @@ void CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onUnsetMaterial()
         mode=0x2100;
     }
 }
+#endif
