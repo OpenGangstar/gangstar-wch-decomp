@@ -14,6 +14,10 @@ public:
     virtual IFileStream* openFile(const char* name) = 0;
     virtual IFileStream* openResource(const char* name) = 0;
     virtual IFileStream* openSavefile(const char* name) = 0;
+#if defined(__APPLE__)
+    // iPad 1.0.0 only (FileSystemIPhone's is 0x27358), without a recovered name.
+    virtual bool unknown27358(const char* first, const char* second) = 0;
+#endif
 
 protected:
     void _trace(const char* text) const;

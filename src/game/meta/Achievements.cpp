@@ -318,8 +318,12 @@ bool AchievementManager::hasNewCompletedAchievements()
 extern "C" {
 static void __tcf_4(void*)
 {
+#if defined(__APPLE__)
+    WCH_COMPLETED_LIST._M_clear();
+#else
     typedef stlp_priv::_List_base<const AchievementManager::Achievement*, std::allocator<const AchievementManager::Achievement*> > ListBase;
     reinterpret_cast<ListBase*>(&AchievementManager::s_completedAchievements)->clear();
+#endif
 }
 
 }
@@ -768,9 +772,28 @@ const AchievementManager::Achievement* AchievementManager::popCompletedAchieveme
 #endif
 }
 
+#if defined(__APPLE__)
+#include "../core/IPadSdkStartup.h"
+// std::list's constructor: the sentinel is value-initialised, then linked to itself.
+struct StartupListNode {
+    struct Links { void* next; void* prev; } links;
+    StartupListNode() : links()
+    {
+        links.next = this;
+        links.prev = this;
+    }
+};
+#endif
+
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_3,
+        new (&AchievementManager::s_completedAchievements) StartupListNode;
+        __cxa_atexit(__tcf_4, 0, &__dso_handle);
+        AchievementManager::s_achievementManager = AchievementManager::setup();)
+#else
     if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
@@ -795,6 +818,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         __aeabi_atexit(0, __tcf_4, &__dso_handle);
         AchievementManager::s_achievementManager = AchievementManager::setup();
     }
+#endif
 }
 
 extern "C" {

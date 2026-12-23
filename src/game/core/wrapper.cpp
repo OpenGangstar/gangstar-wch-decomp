@@ -91,10 +91,12 @@ void appResume()
 extern "C" void nativeOpenBrowser(const char* url);
 static const char twitterUrl[] WCH_SECTION(".rodata.wrapper_twitter_url") =
     "http://ingameads.gameloft.com/redir/?from=GAN2&op=ANMP&game=GAN2&t=twitter";
+#if !defined(__APPLE__) // the iPad's is in IPadApplication.mm
 extern "C" void launchTwitter()
 {
     nativeOpenBrowser(twitterUrl);
 }
+#endif
 
 #include "../app/Application.h"
 static Application* app;
@@ -189,12 +191,14 @@ void appRun()
 #include "../app/NativeMedia.h"
 extern "C" void nativeUnloadSoundBig(int sound);
 extern "C" void _ZN11Application4QuitEv(Application* application);
+#if !defined(__APPLE__) // the iPad's is in IPadApplication.mm
 extern "C" void appDeinit()
 {
     nativeStopAllSounds();
     nativeUnloadSoundBig(-1);
     _ZN11Application4QuitEv(app);
 }
+#endif
 
 
 #include "../input/AccelerometerBase.h"

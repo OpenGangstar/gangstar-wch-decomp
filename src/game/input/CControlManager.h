@@ -31,6 +31,10 @@ public:
     void resetCombatTimestamp() { combatTimestamp = 0; }
     void resetStickState() { unknown28[2] = 0; }
     static bool s_cameraTutorial, s_sniperTutorial;
+#if defined(__APPLE__)
+    // iPad 1.0.0 only (0x4ee57a): the tutorial page of weapon type 9 was shown.
+    static bool s_rocketTutorial;
+#endif
 
 private:
     friend class SniperControlHandler;

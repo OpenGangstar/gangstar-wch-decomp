@@ -8,6 +8,12 @@
  * functions of ScriptManager.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// iPad: retail's unit compiled its own copy of these singletons; the guard
+// pointer slots after its data stay (docs/IPAD.md, "Guard slots").
+#include "../ai/StateMachine.h"
+#include "../missions/WantedLevelManagerSingleton.h"
+#endif
 #include "../core/Sections.h"
 #include "../characters/PhysicAttributes.h"
 #include "../ui/Shop.h"
@@ -1380,9 +1386,16 @@ static void __tcf_6()
 }
 }
 
+#if defined(__APPLE__)
+#include "../core/IPadSdkStartup.h"
+#endif
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_6,
+        new (&ScriptManager::s_tintColor) irr::video::SColor(0, 0, 0, 0);)
+#else
     if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
@@ -1403,6 +1416,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         new (gameloft::ai::guard) gameloft::ai::LocalTransitionList(gameloft::ai::guard_trans, 42);
         new (gameloft::ai::scripted_vehicle) gameloft::ai::LocalTransitionList(gameloft::ai::scripted_vehicle_trans, 21);
     }
+#endif
 }
 
 extern "C" {

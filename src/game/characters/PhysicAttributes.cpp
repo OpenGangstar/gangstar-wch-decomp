@@ -701,17 +701,90 @@ static const char loadArraysMode[]="rb";
 #if !defined(__APPLE__)
 static const char loadArraysError[]="ERROR-fopen=0: PhysicAttributes::LoadArrays-fullname='%s' \n";
 #endif
+#if defined(__APPLE__)
+// iPad: GCC orders the operands of an address by the numbers of its temporaries, so the spelling of
+// each element address below (byte offset or index, first or last) is what gives retail's order.
+template<class T> static inline T sameValue(const T& value) { return value; }
 void PhysicAttributes::LoadArrays(char* filename)
 {
-#if defined(__APPLE__)
     // iPad opens the name it is given.
     NativeFile* file=fopen(filename,loadArraysMode);
+    int count=0; int k; int j;
+    fread(&count,4,1,file);
+    s_neighborsCnt=new unsigned short[count];
+    s_neighbors=new unsigned short**[count];
+    s_neighborsWrongWay=new unsigned char*[count];
+    s_overlapping=new irr::core::array<unsigned short>*[count];
+    fread(s_neighborsCnt,2,count,file);
+    for(int i=0;i<count;++i) {
+        *(s_neighbors+i)=new unsigned short*[8];
+        s_neighborsWrongWay[i]=new unsigned char[static_cast<unsigned short>(s_neighborsCnt[i]/3u)];
+        *reinterpret_cast<irr::core::array<unsigned short>**>(i*4+reinterpret_cast<unsigned char*>(s_overlapping))=new irr::core::array<unsigned short>[static_cast<unsigned short>(*(s_neighborsCnt+i)/3)];
+    }
+    for(int i=0;i<count;++i) {
+        for(j=0;j<8;++j) {
+            s_neighbors[i][j]=new unsigned short[static_cast<unsigned short>(s_neighborsCnt[i]/3)];
+            fread(s_neighbors[i][j],2,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3),file);
+        }
+    }
+    // The two copies of the pointer steer the operand order of the loops around this one.
+    for(int i=0;i<count;++i)
+        fread(sameValue(sameValue(s_neighborsWrongWay[i])),1,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(i*2+reinterpret_cast<unsigned char*>(s_neighborsCnt))/3),file);
+    fread(&MATERIAL_TYPE_ROAD,4,1,file);
+    fread(&MATERIAL_TYPE_SIDEWALK,4,1,file);
+    fread(&MATERIAL_TYPE_PARK,4,1,file);
+    fread(&MATERIAL_TYPE_BUILDING_BASE,4,1,file);
+    fread(&MATERIAL_TYPE_INTERSECTION,4,1,file);
+    fread(&MATERIAL_TYPE_CLIFF,4,1,file);
+    fread(&MATERIAL_TYPE_WATER,4,1,file);
+    fread(&MATERIAL_TYPE_DEATH_WATER,4,1,file);
+    unsigned short length;
+    fread(&length,2,1,file);
+    s_cliffVertexKeyMap=new unsigned short[length];
+    fread(s_cliffVertexKeyMap,2,length,file);
+    fread(&length,2,1,file);
+    s_cliffTriMap=new unsigned short[length];
+    fread(s_cliffTriMap,2,length,file);
+    for(int i=0;i<count;++i) {
+        for(j=0;j<((int)s_neighborsCnt[i]/3);++j) {
+            unsigned short overlapLength;
+            fread(&overlapLength,1,2,file);
+            for(k=0;k<(overlapLength>>1);++k) {
+                unsigned short pair[2];
+                fread(pair,2,2,file);
+                (*(irr::core::array<unsigned short>**)((unsigned)i*4u+(unsigned)s_overlapping))[j].push_back(pair[0]);
+                (*(irr::core::array<unsigned short>**)((unsigned)i*4u+(unsigned)s_overlapping))[j].push_back(pair[1]);
+            }
+        }
+    }
+    fclose(file);
+    s_nodeCost=new float*[2];
+    s_nodeCost[0]=new float[count];
+    s_nodeCost[1]=new float[count];
+    s_nodeCost[0][MATERIAL_TYPE_SIDEWALK]=1.0f;
+    s_nodeCost[0][MATERIAL_TYPE_ROAD]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_PARK]=1.0f;
+    s_nodeCost[0][MATERIAL_TYPE_BUILDING_BASE]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_INTERSECTION]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_CLIFF]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_WATER]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_DEATH_WATER]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_SIDEWALK]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_ROAD]=1.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_PARK]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_BUILDING_BASE]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_INTERSECTION]=1.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_CLIFF]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_WATER]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_DEATH_WATER]=999.0f;
+}
 #else
+void PhysicAttributes::LoadArrays(char* filename)
+{
     char fullName[255];
     ekd_makestringfile255(filename,fullName);
     NativeFile* file=fopen(fullName,loadArraysMode);
     if(!file) ekd_debug_out(loadArraysError,fullName);
-#endif
     int count=0;
     fread(&count,4,1,file);
     s_neighborsCnt=new unsigned short[count];
@@ -722,22 +795,12 @@ void PhysicAttributes::LoadArrays(char* filename)
     for(int i=0;i<count;++i) {
         s_neighbors[i]=new unsigned short*[8];
         s_neighborsWrongWay[i]=new unsigned char[static_cast<unsigned short>(s_neighborsCnt[i]/3)];
-#if defined(__APPLE__)
-            // iPad: the count is reached by pointer arithmetic, which orders the load operands as in retail.
-        s_overlapping[i]=new irr::core::array<unsigned short>[static_cast<unsigned short>(*(s_neighborsCnt+i)/3)];
-#else
         s_overlapping[i]=new irr::core::array<unsigned short>[static_cast<unsigned short>(s_neighborsCnt[i]/3)];
-#endif
     }
     for(int i=0;i<count;++i) {
         for(int j=0;j<8;++j) {
             *reinterpret_cast<unsigned short**>(reinterpret_cast<unsigned char*>(s_neighbors[i])+j*4)=new unsigned short[static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3)];
-#if defined(__APPLE__)
-            // iPad: plain element address.
-            fread(*(s_neighbors[i]+j),2,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3),file);
-#else
             fread(*reinterpret_cast<unsigned short**>(reinterpret_cast<unsigned char*>(s_neighbors[i])+j*4),2,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3),file);
-#endif
         }
     }
     for(int i=0;i<count;++i)
@@ -764,12 +827,7 @@ void PhysicAttributes::LoadArrays(char* filename)
             for(int k=0;k<overlapLength/2;++k) {
                 unsigned short pair[2];
                 fread(pair,2,2,file);
-#if defined(__APPLE__)
-            // iPad: byte offset first.
-                ((*reinterpret_cast<irr::core::array<unsigned short>**>(i*4+reinterpret_cast<unsigned char*>(s_overlapping)))[j]).push_back(pair[0]);
-#else
                 s_overlapping[i][j].push_back(pair[0]);
-#endif
                 s_overlapping[i][j].push_back(pair[1]);
             }
         }
@@ -795,6 +853,7 @@ void PhysicAttributes::LoadArrays(char* filename)
     s_nodeCost[1][MATERIAL_TYPE_WATER]=999.0f;
     s_nodeCost[1][MATERIAL_TYPE_DEATH_WATER]=999.0f;
 }
+#endif
 
 
 namespace irr { namespace core {
@@ -1290,15 +1349,25 @@ static inline unsigned short& OverlapAt(irr::core::array<unsigned short>& overla
 
 #if defined(__APPLE__)
 // Loads triangle info.unknown8 of mesh buffer info.unknown0 into the slot vertices.
+// The named bufferId keeps its widened copy out of the shared temporary, which orders the spill slots as in retail.
 #define GH_LOAD_TRIANGLE_IPAD(offset) \
     { \
-        irr::scene::IMeshBuffer* meshBuffer = static_cast<irr::scene::IMeshSceneNode*>(info.heightmap) \
-            ->getMesh()->getMeshBuffer(info.unknown0); \
+        irr::scene::IMesh* mesh = static_cast<irr::scene::IMeshSceneNode*>(info.heightmap)->getMesh(); \
+        const unsigned short bufferId = info.unknown0; \
+        irr::scene::IMeshBuffer* meshBuffer = mesh->getMeshBuffer(bufferId); \
         unsigned short* indices = meshBuffer->getIndices(); \
         info.vector12 = offset + meshBuffer->getPosition(indices[info.unknown8]); \
         info.vector24 = offset + meshBuffer->getPosition(indices[info.unknown8 + 1]); \
         info.vector36 = offset + meshBuffer->getPosition(indices[info.unknown8 + 2]); \
     }
+// Reads the overlap's triangle index (entry k + 1). Edge 0 steps one pointer variable twice: out-of-SSA then keeps its
+// load as a statement of its own, before k + 1, which gives retail's registers in that loop.
+#define GH_SECOND_INDEX_IPAD_0 \
+    irr::core::array<unsigned short>* overlap = PA::s_overlapping[buffer]; \
+    overlap += tri; \
+    info.unknown8 = OverlapAt(*overlap, k + 1);
+#define GH_SECOND_INDEX_IPAD_1 info.unknown8 = OverlapAt(PA::s_overlapping[buffer][tri], k + 1);
+#define GH_SECOND_INDEX_IPAD_2 GH_SECOND_INDEX_IPAD_1
 // Crosses edge `row` (0: ab, 1: bc, 2: ca) to the adjacent or an overlapping triangle.
 #define GH_CROSS_EDGE_IPAD(row) \
     { \
@@ -1316,7 +1385,7 @@ static inline unsigned short& OverlapAt(irr::core::array<unsigned short>& overla
                 const int count = PA::s_overlapping[buffer][tri].used - 2; \
             for (int k = 0; k < count; k += 2) { \
                 info.unknown0 = OverlapAt(PA::s_overlapping[buffer][tri], k); \
-                info.unknown8 = OverlapAt(PA::s_overlapping[buffer][tri], k + 1); \
+                GH_SECOND_INDEX_IPAD_##row \
                 if ((PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) == 1 || (PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) == 2 || (PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 0xfffc) == PA::s_currentUsed) \
                     continue; \
                 GH_LOAD_TRIANGLE_IPAD(offset) \
@@ -1393,6 +1462,9 @@ extern "C" float _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(
 }
 
 #undef GH_LOAD_TRIANGLE_IPAD
+#undef GH_SECOND_INDEX_IPAD_0
+#undef GH_SECOND_INDEX_IPAD_1
+#undef GH_SECOND_INDEX_IPAD_2
 #undef GH_CROSS_EDGE_IPAD
 #else
 extern "C" float _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(
@@ -3057,21 +3129,30 @@ void PhysicAttributes::AddCollisionShapes(int slot, unsigned short vertex)
                     continue;
                 break;
             }
-            for (int i = 0; i < infoCount; ++i) {
-
-                for (int b = 0; b < 12; ++b) {
-                    b2Body* old = info[i].bodies[b];
-                    if (!old) break;
-                    bool same = pointA.X / 100.0f == old->transform.position.x && pointA.Y / 100.0f == old->transform.position.y; if (same) goto nextEdge;
+            // One pass only: `once` holds a non-negative index, but the aggregate copy hides that until VRP2 drops the
+            // loop. Loop-invariant motion therefore puts the two divisions before the infoCount load, as in retail.
+            struct Box {int value;} boxed = {triangle};
+            const Box once = boxed;
+            for (int offset = 0;; offset = once.value) {
+                const int entryCount = reinterpret_cast<PhysicAttributes*>(reinterpret_cast<char*>(this) + offset)->infoCount;
+                for (int i = 0; i < entryCount; ++i) {
+                    for (int b = 0; b < 12; ++b) {
+                        b2Body* old = info[i].bodies[b];
+                        if (!old) break;
+                        bool same = pointA.X / 100.0f == old->transform.position.x && pointA.Y / 100.0f == old->transform.position.y; if (same) goto nextEdge;
+                    }
+                nextEntry:;
                 }
-            nextEntry:;
+                if (__builtin_expect(once.value >= 0, 1)) break;
             }
             {
                 direction = vector3d<float>(-direction.Y, direction.X, 0.0f);
                 PhysicInfo* entries = info;
                 direction.normalize();
-float deltaY = pointB.Y - pointA.Y;
-float deltaX = pointB.X - pointA.X;
+// Declaration order picks the registers, statement order the reload sequence.
+float deltaY, deltaX;
+deltaX = pointB.X - pointA.X;
+deltaY = pointB.Y - pointA.Y;
 float scale = infoCount > 1 ? 100.0f : 10.0f;
                 if ((deltaX * deltaX + deltaY * deltaY) / 10000.0f > 0.0064f) {
                     if (normal.dotProduct(direction) > 0.0f) {

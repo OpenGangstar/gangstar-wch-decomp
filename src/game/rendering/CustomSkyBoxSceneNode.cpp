@@ -350,6 +350,35 @@ inline void setSkyMaterialTexture(irr::video::SMaterial& material, unsigned int 
     }
 }
 }
+#if defined(__APPLE__)
+// 0x2f35c (CustomBillboardSceneNode.cpp): recomputes the material's blend bits.
+void updateColorBlend(irr::video::SMaterial& material);
+// iPad 0x69464: the fork's weak SMaterial::setFlag. Flag 4 lives in the first
+// word; every other flag marks its state group dirty and is kept in flags40.
+irr::video::SMaterial& irr::video::SMaterial::setFlag(E_MATERIAL_FLAG flag, bool value)
+{
+    if (flag & 4) {
+        if ((unknown0 & 1) == (unsigned int)value)
+            return *this;
+        if (value)
+            unknown0 |= 1;
+        else
+            unknown0 &= ~1u;
+    } else {
+        if (((flags40 & flag) != 0) == value)
+            return *this;
+        dirtyFlags |= (flag & 31) ? 1 : 4;
+        if (value)
+            flags40 |= flag;
+        else
+            flags40 &= ~flag;
+        if (!(flag & 2))
+            return *this;
+    }
+    updateColorBlend(*this);
+    return *this;
+}
+#endif
 CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(irr::video::ITexture* texture, irr::scene::ISceneNode* parent, int id)
     : irr::scene::ISceneNode(id, irr::core::vector3d<float>(0, 0, 0), irr::core::quaternion(),
                              irr::core::vector3d<float>(1, 1, 1))

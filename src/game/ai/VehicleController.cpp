@@ -15,6 +15,11 @@
 #include "../vehicles/Vehicle.h"
 #include "../world/Path.h"
 #include "../characters/PhysicAttributes.h"
+#if defined(__APPLE__)
+// iPad: the singleton must be defined before the unit's first function body.
+// The compiler then loads its guard through a pointer, as retail does.
+#include "AIManagerSingleton.h"
+#endif
 
 VehicleController::VehicleController(Vehicle* vehicle,
     const gameloft::ai::Transition& transition, gameloft::ai::StateID state)
@@ -68,7 +73,9 @@ irr::core::vector3d<float> VehicleController::getNextPoint()
 // Recovered translation-unit SDK and AI startup callbacks.
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"
+#if !defined(__APPLE__)
 #include "AIManagerSingleton.h"
+#endif
 
 void operator delete(void*) throw();
 extern "C" {
@@ -135,6 +142,58 @@ static void _GLOBAL__I__ZN17VehicleControllerC2EP7VehicleRKN8gameloft2ai10Transi
 
 #include "NPC.h"
 #include "../world/GameObjectManager.h"
+#if defined(__APPLE__)
+#include "../rendering/GS3DStuff.h"
+void VehicleController::switchState(gameloft::ai::StateID next)
+{
+    switch (static_cast<int>(next)) {
+    case 8:
+        vehicle->flags344 &= ~128u;
+        break;
+    case 1:
+        vehicle->driveToLocation(getNextPoint(), false);
+        break;
+    case 5: {
+        irr::core::vector3d<float> position = vehicle->GetPosition();
+        Vehicle* fleeing = vehicle;
+        fleeing->flee(fleeing->getPhysicAttributes()->GetNextRandomPos(0, 1, position));
+        break;
+    }
+    case 4:
+        vehicle->freeze();
+        break;
+    case 2:
+        vehicle->wait(2);
+        break;
+    case 11: {
+        NPC* driver = static_cast<NPC*>(vehicle->getDriver());
+        if (driver) {
+            if (!driver->isEnabled()) {
+                driver->enable();
+                // Two nested tests: each stays its own branch, as in retail.
+                if (driver->category428 != static_cast<unsigned int>(-1))
+                    if (driver->category428 != 6)
+                        AIManager::getInstance()->addAI(driver, static_cast<gameloft::ai::StateID>(0));
+            } else if (!GS3DStuff::isObjectVisible(driver)) {
+                GameObjectManager* manager = GameObjectManager::s_gom;
+                driver->show();
+                manager->Remove(driver);
+                manager->Add(driver, 0);
+            }
+            if (vehicle->flags344 & 4096) {
+                driver->getOutOfVehicle(true, true);
+                driver->SetTarget(vehicle->aiTarget);
+            } else
+                driver->getOutOfVehicle(true, false);
+            AIManager::getInstance()->removeAI(vehicle);
+            return;
+        }
+        break;
+    }
+    }
+    state = next;
+}
+#else
 void VehicleController::switchState(gameloft::ai::StateID next)
 {
     switch (static_cast<int>(next)) {
@@ -183,7 +242,7 @@ void VehicleController::switchState(gameloft::ai::StateID next)
     }
     state = next;
 }
-
+#endif
 
 #include "../characters/NPCVehicleEvent.h"
 #include "../characters/PlayerTest.h"

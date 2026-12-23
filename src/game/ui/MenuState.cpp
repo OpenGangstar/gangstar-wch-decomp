@@ -756,9 +756,11 @@ inline Menus::IGControlsMenu::~IGControlsMenu()
 }
 #endif
 
+#if !defined(__APPLE__)
 inline Menus::ServiceCarRental::~ServiceCarRental()
 {
 }
+#endif
 
 inline Menus::ServiceWeaponShop::~ServiceWeaponShop()
 {
@@ -794,9 +796,11 @@ inline Menus::InGameMenu::~InGameMenu()
 {
 }
 
+#if !defined(__APPLE__)
 inline Menus::Infos::~Infos()
 {
 }
+#endif
 
 inline Menus::Options::~Options()
 {
@@ -856,6 +860,13 @@ IPAD_DTOR Menus::OptionLanguage::~OptionLanguage()
 {
 }
 
+#if defined(__APPLE__)
+// iPad: these two are defined here because the inliner breaks ties by definition order.
+inline Menus::ServiceCarRental::~ServiceCarRental()
+{
+}
+#endif
+
 IPAD_DTOR Menus::OptionControls::~OptionControls()
 {
 }
@@ -863,6 +874,12 @@ IPAD_DTOR Menus::OptionControls::~OptionControls()
 IPAD_DTOR Menus::OptionVolumes::~OptionVolumes()
 {
 }
+
+#if defined(__APPLE__)
+inline Menus::Infos::~Infos()
+{
+}
+#endif
 
 IPAD_DTOR Menus::ServiceCorruption::~ServiceCorruption()
 {
@@ -1262,9 +1279,20 @@ void Menus::OptionControls::LostFocus()
 
 bool Menus::OptionControls::Notify(const MenuWidget* widget, int event)
 {
-    if (Options::Notify(widget, event))
-        return true;
-    return false;
+    // Retail keeps a real branch here. Restoring the stack pointer to its own
+    // value emits nothing, but its memory clobbers cannot be predicated (ce3).
+    if (!Options::Notify(widget, event)) {
+        void* const stack = __builtin_stack_save();
+        __builtin_stack_restore(stack);
+        // No-code hint: both arms are empty after reload; the dead compare keeps
+        // this block from being skipped as a forwarder before the epilogue.
+        if (stack != __builtin_frame_address(0))
+            __builtin_stack_restore(stack);
+        return false;
+    }
+    // No-code hint: keeps this block after the false one.
+    __builtin_stack_restore(__builtin_stack_save());
+    return true;
 }
 #else
 void Menus::OptionControls::GotFocus()
@@ -2592,14 +2620,19 @@ inline void* ogsWidget26(MenuManager* manager, int index)
 // iPad (0xcc1d4): one more page (the orientation, id 1), later ids up by one.
 bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
 {
-    if (Options::Notify(widget, event))
-        return true;
-    MenuManager* manager = MenuManager::getInstance();
-    MenuWidget* const arrowsWidget = static_cast<MenuWidget*>(getWidgetByIndex(manager, 18));
-    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(arrowsWidget);
-    MenuWidget* setting = static_cast<MenuWidget*>(getWidgetByIndex(manager, 26));
+    MenuManager* manager;
+    MenuWidget* arrowsWidget;
+    Widgets::Arrows* arrows;
+    MenuWidget* setting;
     char text[16];
-    const int id = _ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].id;
+    int id;
+    if (Options::Notify(widget, event))
+        goto handled;
+    manager = MenuManager::getInstance();
+    arrowsWidget = static_cast<MenuWidget*>(getWidgetByIndex(manager, 18));
+    arrows = static_cast<Widgets::Arrows*>(arrowsWidget);
+    setting = static_cast<MenuWidget*>(getWidgetByIndex(manager, 26));
+    id = _ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].id;
     if (widget == arrowsWidget) {
         if (event != 1 && event != 2)
             return false;
@@ -2661,7 +2694,7 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
         }
         arrows->UpdateLocalization();
         setting->UpdateLocalization();
-        return true;
+        goto handled;
     }
     if (widget != setting)
         return false;
@@ -2691,6 +2724,10 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
             SetOrientation(static_cast<stGameSetting::eOrientation>(selections[1]));
             break;
         }
+    handled:
+        // Retail has one "return true" block, here. Restoring the stack pointer
+        // to its own value emits nothing but keeps the tree passes from copying it.
+        __builtin_stack_restore(__builtin_stack_save());
         return true;
     case 2:
         step = -1;
@@ -2754,7 +2791,7 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
         break;
     }
     setting->UpdateLocalization();
-    return true;
+    goto handled;
     }
     {
     OptionGameSettingPreferencesView preferences;

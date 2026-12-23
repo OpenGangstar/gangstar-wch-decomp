@@ -16,6 +16,11 @@ public:
     virtual IFileStream* openFile(const char* name);
     virtual IFileStream* openResource(const char* name);
     virtual IFileStream* openSavefile(const char* name);
+#if defined(__APPLE__)
+    // iPad 1.0.0 only (0x27358), without a recovered name: whether the first
+    // file was modified after the second.
+    virtual bool unknown27358(const char* first, const char* second);
+#endif
 
 private:
     class _FileHandle : public IFileStream {
@@ -30,7 +35,11 @@ private:
         virtual void seek(unsigned long long position);
         virtual unsigned long long tell() const;
 
+#if defined(__OBJC__)
+        NSFileHandle* file;
+#else
         NativeFile* file;
+#endif
         bool readable;
         bool writable;
     };

@@ -1249,7 +1249,10 @@ extern "C" int _ZN12SoundManager14_getReadySoundEi(SoundManager* self, int id)
         ++reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel;
         if (reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel > 3)
             reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel = 0;
-        CSound* slot = (*reinterpret_cast<CSound***>(reinterpret_cast<char*>(self->soundSlots) + id * 4))[reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel];
+        // The same field reached through the pools at +0x8: only the RTL passes see that this read and the
+        // one after the loop are equal, so one register (r12) serves all the slot table reads, as in retail.
+        char* pools = reinterpret_cast<char*>(&self->unknown4[0]);
+        CSound* slot = (*reinterpret_cast<CSound***>(reinterpret_cast<char*>(reinterpret_cast<SoundManager*>(pools - 8)->soundSlots) + id * 4))[reinterpret_cast<SoundManager::SoundEntry*>(reinterpret_cast<char*>(self->soundEntries) + id * 12)->channel];
         if (!slot || reinterpret_cast<SoundReadyFlagView*>(slot)->unknown9)
             break;
         if (!--attempts)

@@ -61,6 +61,18 @@ private:
 #if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
 // iPad menufx: Apple's <new> placement form (throw(), so the result is tested).
 inline void* operator new(__SIZE_TYPE__, void* memory) throw() { return memory; }
+
+namespace gameswf {
+// tu-testbed's tu_free: the callers pass the block's size, which the iPad drops. The dead size
+// arithmetic matters: the SSA names it frees decide the operand order of `index <= m_size_mask` in
+// hash::begin() (~RenderFX 0x3e25d0 and 0x3e21b4).
+inline void tu_free(void* ptr, unsigned int size)
+{
+    const unsigned int released = size;
+    (void)released;
+    SwfFree(ptr);
+}
+}
 #endif
 
 namespace gameswf {
@@ -110,7 +122,7 @@ public:
         capacity = newCapacity;
         if (newCapacity == 0) {
             if (elements)
-                SwfFree(elements);
+                tu_free(elements, sizeof(T) * oldCapacity);
             elements = 0;
         } else if (elements == 0) {
             elements = static_cast<T*>(SwfAlloc(newCapacity * sizeof(T), swf::DefaultMemHint));
@@ -158,7 +170,7 @@ public:
                 if (item->is_empty() == false && item->is_tombstone() == false)
                     item->clear();
             }
-            SwfFree(m_table);
+            tu_free(m_table, sizeof(table) + sizeof(entry) * (m_table->m_size_mask + 1));
             m_table = 0;
         }
     }
@@ -253,7 +265,7 @@ private:
                     if (item->is_empty() == false && item->is_tombstone() == false)
                         item->clear();
                 }
-                SwfFree(m_table);
+                tu_free(m_table, sizeof(table) + sizeof(entry) * (m_table->m_size_mask + 1));
                 m_table = 0;
             }
         }

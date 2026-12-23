@@ -213,7 +213,7 @@ address	symbol	evidence
 0x000386cc	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE10reallocateEj	wave 9 C: called by push_back at 0x38788
 0x00038788	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE9push_backERKS3_	wave 9 C: called by PlayerTest::getAttackableTarget; compiled bytes identical
 0x00038858	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE5clearEv	wave 9 C: PlayerTest weak run; compiled bytes identical
-0x00038888	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEED2Ev	wave 9 C: array<NPC*> destructor (0x1cc51c was a system-delete caller); compiled bytes identical
+0x00038888	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEED1Ev	complete-object destructor: PlayerTest::getAttackableTarget (0x36464) calls it for its local array; compiled bytes identical
 0x0003b1f0	_ZN12EvNPCDespawnD1Ev	wave 9 C: vtable 0x4b1f54 used by GameObjectManager::despawn
 0x000a4ac0	_ZN11SideMission8getTimerEv	wave 9 C: SideMission accessor; compiled bytes identical
 0x00099bdc	_ZN20SniperControlHandlerC2EP15CControlManager	wave 9 C: stores the vtable and manager at +8 (12-byte iPad layout)
@@ -476,7 +476,7 @@ address	symbol	evidence
 0x000d4c48	unknownd4c48	coordinator: placeholder named by its own address
 0x000210b8	unknown210b8	coordinator: placeholder named by its own address
 0x000210f4	unknown210f4	coordinator: placeholder named by its own address
-0x0009d458	unknown9d458	coordinator: placeholder named by its own address
+0x0009d458	_ZN19CCustomSceneManager25getLowResCitySceneManagerEv	CCustomSceneManager.cpp bytes match; replaces placeholder unknown9d458 (rename GS3DStuff.cpp's extern together)
 0x000206e4	_Z10SafeDeleteI11AnalogStickEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x34; called by _ZN11CHudManagerD2Ev at +0x34; body EXACT
 0x00024834	_ZN18state_stack_detail4copyEPP9StateBaseS2_S2_	wave 11 C: called by _ZN18state_stack_detail18uninitialized_copyEPP9StateBaseS2_S2_ at +0x8; body EXACT
 0x00024860	_ZN18state_stack_detail18uninitialized_copyEPP9StateBaseS2_S2_	wave 11 C: called by _ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_ at +0xac; called by _ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_ at +0xc8; body EXACT
@@ -485,8 +485,8 @@ address	symbol	evidence
 0x000248c0	_ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_	wave 11 C: called by _ZN16StateStackPrefix9push_backERKP9StateBase at +0x34; body EXACT
 0x00025ad8	_ZNK3irr4core8CMatrix4IfE10getInverseERS2_	wave 11 C: called by _ZNK13MeshCollision16isRayCollideMeshERKN3irr4core6line3dIfEE at +0x40; body NOBODY
 0x00026830	_ZN9StateBase8isKindOfEi	wave 11 C: slot +0x38 of every game-state vtable (no overrides on iPad)
-0x000277a8	_ZN15FileSystemWin3211_FileHandleC2EPKcS2_b	wave 11 C: called by _ZN15FileSystemWin3211_FileHandleC1EPKcS2_b at +0x4; body DIFFERS
-0x00027a70	_ZN15FileSystemWin3211_FileHandleC1EPKcS2_b	wave 11 C: called by _ZN15FileSystemWin3213_createHandleEPKcS1_b at +0x30; body EXACT
+0x000277a8	_ZN16FileSystemIPhone11_FileHandleC2EPKcS2_b	called by C1 0x27a70; string "error opening %s"
+0x00027a70	_ZN16FileSystemIPhone11_FileHandleC1EPKcS2_b	called by _createHandle
 0x00028800	_ZN11TouchIDList4sortEv	wave 11 C: called by _ZNK15TouchScreenBase14getTouchIDListEv at +0x60; body DIFFERS
 0x00028db4	_Z10SafeDeleteI7ASpriteEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x2c; called by _ZN11CHudManagerD2Ev at +0x2c; body EXACT
 0x00028f10	_ZN12EventManagerD0Ev	wave 11 C: slot 1 of the EventManager vtable 0x4b1be8
@@ -750,7 +750,6 @@ address	symbol	evidence
 0x000a6138	_ZN15TaxiSideMission5beginEN3irr4core8vector3dIfEEiRiRf	wave 11 C: _ZTV15TaxiSideMission slot +0x8; body DIFFERS
 0x000a7f80	_ZN17GSSideMissionMenuC2Ev	wave 11 C: called by _ZN17GSSideMissionMenuC1Ev at +0x0; body REFS
 0x000a7fb0	_ZN17GSSideMissionMenuC1Ev	wave 11 C: called by _ZN12StateMachine9pushStateI17GSSideMissionMenuEEPT_v at +0x18; body EXACT
-0x000b95a8	_ZN16FileSystemIPhone11_FileHandleC2EPKcS2_b	wave 11 C: called by _ZN16FileSystemIPhone11_FileHandleC1EPKcS2_b at +0x4
 0x000c6fa4	_ZThn4_NK11RetroEffect6draw2dEv	wave 11 C: _ZTV11RetroEffect slot +0x6c; body EXACT
 0x000c6fac	_ZNK11RetroEffect6draw2dEv	wave 11 C: _ZTV11RetroEffect slot +0x44; body DIFFERS
 0x000c7354	_ZN7Message6updateEd	wave 11 C: _ZTV7Message slot +0x10; body DIFFERS
@@ -802,7 +801,7 @@ address	symbol	evidence
 0x00348cac	_ZN18b2RevoluteJointDef10InitializeEP6b2BodyS1_RK6b2Vec2	wave 11 C: called by _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo at +0x364; body NOBODY
 0x003634a0	_ZN7gameswf21clear_standard_fnamesEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x54; body NOBODY
 0x003781cc	_ZN7gameswf12clear_disasmEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x60; body NOBODY
-0x00388b0c	_ZNK7gameswf11ref_counted7add_refEv	wave 11 C: called by _ZN8RenderFX10EndDisplayEv at +0x18; called by _ZN8RenderFX11SetViewportEiiii at +0x2c; body NOBODY
+0x00388b0c	_ZNK7gameswf11ref_counted7add_refEv	increments the count at +4, between ref_counted C2 and drop_ref
 0x00395d84	_ZN7gameswf18clears_tag_loadersEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x4c; body NOBODY
 0x003a3ee4	_ZN7gameswf17clear_shared_libsEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x50; body NOBODY
 0x003a4c78	_ZN7gameswf27clear_standard_property_mapEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x5c; body NOBODY
@@ -1564,7 +1563,7 @@ address	symbol	evidence
 0x00028da8	_ZNK17TouchScreenIPhone14getBottomBoundEv	slot +0x20 of the vtable 0x4b1b84, reads bottom (+442); the catalogue pairs it with getRightBound
 0x00025004	_ZNK7ASprite11PaintModuleEiiii	compiled bytes identical apart from references (ASprite.cpp)
 0x000213a8	unknown213a8	Objective-C function outside the shared source, called by the four TouchScreenIPhone touch handlers at +0x30; placeholder named by its own address
-0x0009ce28	unknown9ce28	called only by GS3DStuff::load at +0x528, whose bytes are identical; placeholder named by its own address
+0x0009ce28	_ZN23CLowResCitySceneManager12setNearPlaneEf	CCustomSceneManager.cpp exact; replaces placeholder unknown9ce28 (rename GS3DStuff.cpp's extern together)
 0x0009cf18	_ZN19CCustomSceneManager12CleanParentsEPN3irr5scene10ISceneNodeE	called by GS3DStuff::CreateStaticBodies, whose bytes are identical
 0x000242cc	_ZN12StateMachineC1Ev	called by StateMachine::getInstance at +0x34; branches to the C2 at 0x24260
 0x00024260	_ZN12StateMachineC2Ev	target of the C1 at 0x242cc; compiled bytes identical apart from references (StateMachine.cpp)
@@ -1693,3 +1692,81 @@ address	symbol	evidence
 0x000266dc	_Z9swapBytesIjEvPT_	byte swap called by the ASpriteData Swap methods at every unsigned field; helper name is ours
 0x00029ad8	_ZN9GS3DStuffC2Ev	target of the C1 thunk 0x29b20; stores the GS3DStuff vtable 0x4b1bfc
 0x000267d0	_Z9swapBytesIhEvPT_	empty one-byte swap called by AFrame::Swap and FModule::Swap; helper name is ours
+0x0004b908	_ZN11CCarFactory11getInstanceEv	132 bytes, references resolved
+0x00069eac	_ZTv0_n12_N12LODSceneNodeD0Ev	virtual thunk with tail call to 0x69ec8
+0x00069ec8	_ZN12LODSceneNodeD0Ev	196 bytes, only relocations differ; catalogued as a gameswf function by mistake
+0x00094758	_ZN6Rocket6UpdateEi	byte-exact (416)
+0x00031494	_ZN9AIManager11getInstanceEv	120 bytes, references resolved
+0x00081aa8	_ZN17VehicleController11switchStateEN8gameloft2ai7StateIDE	536 bytes, references resolved
+0x00348bd4	_ZNK15b2RevoluteJoint13GetJointAngleEv	called by Vehicle::Update at +0xe44, whose other 4,004 bytes match
+0x0006a064	_Z12destroyArrayIN12LODSceneNode9SLODLevelEN3irr4core12irrAllocatorIS1_EEEvRNS3_5arrayIT_T0_EE	called by both LODSceneNode destructors; 0x1cc51c holds the same bytes
+0x00027004	_ZN14FileSystemBaseC2Ev	base constructor called by FileSystemIPhone::FileSystemIPhone; stores the vtable 0x4b1a48
+0x0002701c	_ZN14FileSystemBaseD2Ev	base destructor called by both FileSystemIPhone destructors
+0x00027034	_ZN14FileSystemBaseD1Ev	slot of the FileSystemBase vtable 0x4b1a48
+0x00027038	_ZN14FileSystemBaseD0Ev	slot of the FileSystemBase vtable 0x4b1a48
+0x0002705c	_ZN16FileSystemIPhone9closeFileERP11IFileStream	slot of the FileSystemIPhone vtable 0x4b1a78
+0x0002708c	_ZN16FileSystemIPhone13_createHandleEPKcS1_b	called by openFile, openResource and openSavefile
+0x000270ec	_ZN16FileSystemIPhone12openSavefileEPKc	slot of the FileSystemIPhone vtable 0x4b1a78
+0x00027100	_ZN16FileSystemIPhone12openResourceEPKc	slot of the FileSystemIPhone vtable 0x4b1a78
+0x00027114	_ZN16FileSystemIPhone8openFileEPKc	slot of the FileSystemIPhone vtable 0x4b1a78
+0x00027124	_ZN16FileSystemIPhoneD0Ev	slot of the FileSystemIPhone vtable 0x4b1a78
+0x00027154	_ZN16FileSystemIPhoneD2Ev	target of D1 0x27178
+0x00027178	_ZN16FileSystemIPhoneD1Ev	slot of the FileSystemIPhone vtable 0x4b1a78
+0x000271e8	_ZNK16FileSystemIPhone11getRootPathEv	slot of the FileSystemIPhone vtable 0x4b1a78
+0x000271f0	_ZNK16FileSystemIPhone16getResourcesPathEv	slot of the FileSystemIPhone vtable 0x4b1a78
+0x000271fc	_ZNK16FileSystemIPhone16getSaveFilesPathEv	slot of the FileSystemIPhone vtable 0x4b1a78
+0x00027208	_ZNK16FileSystemIPhone11_FileHandle4tellEv	slot of the _FileHandle vtable 0x4b1aa8
+0x00027228	_ZN16FileSystemIPhone11_FileHandle4seekEy	slot of the _FileHandle vtable 0x4b1aa8
+0x00027250	_ZN16FileSystemIPhone11_FileHandle5writeEPKhy	slot of the _FileHandle vtable 0x4b1aa8
+0x000272d4	_ZNK16FileSystemIPhone11_FileHandle4sizeEv	slot of the _FileHandle vtable 0x4b1aa8
+0x00027358	_ZN16FileSystemIPhone12unknown27358EPKcS1_	slot of the FileSystemIPhone vtable 0x4b1a78; compares two files' NSFileModificationDate; name is ours
+0x000274a0	_ZN16FileSystemIPhone11_FileHandle4readEPhy	slot of the _FileHandle vtable 0x4b1aa8
+0x00027520	_ZN16FileSystemIPhone9_getPathsEv	called last by the constructor; fills the three paths from NSBundle
+0x0002767c	_ZN16FileSystemIPhone11_FileHandleD0Ev	slot of the _FileHandle vtable 0x4b1aa8
+0x00027768	_ZN16FileSystemIPhone11_FileHandleD2Ev	target of D1 0x277a4
+0x000277a4	_ZN16FileSystemIPhone11_FileHandleD1Ev	slot of the _FileHandle vtable 0x4b1aa8
+0x00027a78	_ZNK16FileSystemIPhone11_FileHandle7canReadEv	slot of the _FileHandle vtable 0x4b1aa8
+0x00027a80	_ZNK16FileSystemIPhone11_FileHandle8canWriteEv	slot of the _FileHandle vtable 0x4b1aa8
+0x00027a88	_ZN11IFileStreamD0Ev	slot of the IFileStream vtable 0x4b1ad4
+0x00027b50	_ZN11IFileStreamD1Ev	slot of the IFileStream vtable 0x4b1ad4
+0x00021060	appDeinit	sends buttonEventGet:1 to the object at 0x4f1a40; the purchase button calls it (MenuWidget.cpp)
+0x0002108c	launchTwitter	sends buttonEventGet:0 to the object at 0x4f1a40; the Twitter buttons call it (MenuState.cpp)
+0x00002a20	_ZN18PerformanceProfileC2Eiiibbb	Application.cpp compiles to these bytes (data references pending)
+0x00002a98	_ZN18PerformanceProfileC1Eiiibbb	Application.cpp compiles to these bytes (exact)
+0x000976e0	_ZN3irr4core12arrayDestroyIP4ItemEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	called by the verified callback 0x43046c that destroys Item::s_placedItems (Item.cpp)
+0x0009ce58	_ZThn4_N19CCustomSceneManager9removeAllEv	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009ce60	_ZN19CCustomSceneManager9removeAllEv	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009ceb0	_ZN19CCustomSceneManager6updateEfb	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009cf68	_ZN19CCustomSceneManager9DropSceneEPN3irr5scene10ISceneNodeE	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009cff0	_ZN19CCustomSceneManagerC2EPN3irr5video12IVideoDriverEPNS0_2io11IFileSystemEPNS0_3gui14ICursorControlEPNS0_5scene10IMeshCacheEPNS7_15IGUIEnvironmentE	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009d094	_ZThn4_N19CCustomSceneManager19OnRegisterSceneNodeEv	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009d09c	_ZN19CCustomSceneManager19OnRegisterSceneNodeEv	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009d280	_ZN19CCustomSceneManager24registerNodeForRenderingEPN3irr5scene10ISceneNodeEPKNS0_5video9SMaterialEPvNS1_24E_SCENE_NODE_RENDER_PASSE	CCustomSceneManager.cpp compiles to these bytes (data references pending)
+0x0009d340	_ZN23CLowResCitySceneManagerC1EPN3irr5video12IVideoDriverEPNS0_2io11IFileSystemEPNS0_3gui14ICursorControlEPNS0_5scene10IMeshCacheEPNS7_15IGUIEnvironmentE	CCustomSceneManager.cpp compiles to these bytes (data references pending)
+0x0009db64	_ZN23CLowResCitySceneManager7drawAllEPN3irr5scene13ISceneManagerE	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009deb4	_ZTv0_n12_N19CCustomSceneManagerD0Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009ded0	_ZThn4_N19CCustomSceneManagerD0Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009ded8	_ZN19CCustomSceneManagerD0Ev	CCustomSceneManager.cpp compiles to these bytes (data references pending)
+0x0009df7c	_ZTv0_n12_N19CCustomSceneManagerD1Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009df98	_ZThn4_N19CCustomSceneManagerD1Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x0009dfa0	_ZN19CCustomSceneManagerD1Ev	CCustomSceneManager.cpp compiles to these bytes (data references pending)
+0x0009e03c	_ZN19CCustomSceneManagerD2Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x000a05b0	_ZNK3irr5scene13CSceneManager17SDefaultNodeEntryltERKS2_	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
+0x000a0634	_ZN3irr4core8heapsinkINS_5scene13CSceneManager17SDefaultNodeEntryEEEvPT_ii	CCustomSceneManager.cpp compiles to these bytes (data references pending)
+0x000a06f8	_ZN3irr4core8heapsortINS_5scene13CSceneManager17SDefaultNodeEntryEEEvPT_i	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x000a28b4	_ZTv0_n12_N23CLowResCitySceneManagerD0Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x000a28d0	_ZThn4_N23CLowResCitySceneManagerD0Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x000a28d8	_ZN23CLowResCitySceneManagerD0Ev	CCustomSceneManager.cpp compiles to these bytes (data references pending)
+0x000a2970	_ZTv0_n12_N23CLowResCitySceneManagerD1Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x000a298c	_ZThn4_N23CLowResCitySceneManagerD1Ev	CCustomSceneManager.cpp compiles to these bytes (exact)
+0x000a2994	_ZN23CLowResCitySceneManagerD1Ev	CCustomSceneManager.cpp compiles to these bytes (data references pending)
+0x000a7c74	_ZN8TrailMgrC2Ev	TrailMgr.cpp compiles to these 40 bytes, vtable 0x4b8938; 0xa7c9c only branches here
+0x00101028	_ZN3irr5scene13CSceneManager9removeAllEv	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
+0x00102b50	_ZN3irr5scene13CSceneManager24registerNodeForRenderingEPNS0_10ISceneNodeEPKNS_5video9SMaterialEPvNS0_24E_SCENE_NODE_RENDER_PASSE	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
+0x001058cc	_ZN3irr5scene13CSceneManagerC2EPNS_5video12IVideoDriverEPNS_2io11IFileSystemEPNS_3gui14ICursorControlEPNS0_10IMeshCacheEPNS8_15IGUIEnvironmentE	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
+0x00109e60	_ZN3irr5scene13CSceneManager17clearDeletionListEv	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
+0x0010f854	_ZN3irr5scene13CSceneManagerD2Ev	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
+0x00332860	_ZN3irr2os5Timer7getTimeEv	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
+0x0001d294	_ZN3irr11CIrrFactoryC2Ev	stores CIrrFactory's vtable and the factory pointer; its only caller is CCustomIrrFactory's static initialiser at +0x198
+0x002d0360	_ZTv0_n12_N3irr5scene10ISceneNodeD0Ev	adjusts this by the vtable word at -0xc and calls ISceneNode's D0 (0x2d037c), which follows it
+0x00090f3c	_ZN19menu_texture_detail10VectorBaseD2Ev	frees the texture vector's storage; called by the exit callback 0x430010 that MenuManager's initialiser registers for s_textures; compiled bytes identical

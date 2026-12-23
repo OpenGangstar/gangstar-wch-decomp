@@ -1,10 +1,15 @@
-/* Original file: FileSystemIPhone.cpp; area: persistence. */
+/*
+ * Original file: FileSystemIPhone.cpp; area: persistence.
+ * On the iPad the file handles and _getPaths are Objective-C++
+ * (FileSystemIPhoneFiles.mm).
+ */
 
 #include "../core/Sections.h"
 #include "FileSystemIPhone.h"
 #include "../core/PathName.h"
 #include "../core/Debug_Log.h"
 
+#if !defined(__APPLE__)
 static const char writeMode[] WCH_SECTION(".rodata.write_mode") = "w+b";
 static const char readMode[] WCH_SECTION(".rodata.read_mode") = "rb";
 static const char writeError[] WCH_SECTION(".rodata.write_error") = "ERROR-fopen=0: FileSystemIPhone::_FileHandle::_FileHandle-fullPath='%s' w+b \n";
@@ -12,10 +17,13 @@ static const char readError[] WCH_SECTION(".rodata.read_error") = "ERROR-fopen=0
 
 bool FileSystemIPhone::_FileHandle::canRead() const { return readable; }
 bool FileSystemIPhone::_FileHandle::canWrite() const { return writable; }
+#endif
 const char* FileSystemIPhone::getRootPath() const { return rootPath; }
 const char* FileSystemIPhone::getResourcesPath() const { return resourcesPath; }
 const char* FileSystemIPhone::getSaveFilesPath() const { return saveFilesPath; }
+#if !defined(__APPLE__)
 void FileSystemIPhone::_getPaths() {}
+#endif
 
 void FileSystemIPhone::closeFile(IFileStream*& file)
 {
@@ -25,6 +33,7 @@ void FileSystemIPhone::closeFile(IFileStream*& file)
     }
 }
 
+#if !defined(__APPLE__)
 unsigned long long FileSystemIPhone::_FileHandle::tell() const { return ftell(file); }
 void FileSystemIPhone::_FileHandle::seek(unsigned long long position) { fseek(file, position, 0); }
 
@@ -65,6 +74,7 @@ FileSystemIPhone::_FileHandle::_FileHandle(const char*, const char* name, bool w
         writable = false;
     }
 }
+#endif
 
 IFileStream* FileSystemIPhone::_createHandle(const char* path, const char* name, bool writable)
 {
@@ -90,7 +100,9 @@ FileSystemIPhone::FileSystemIPhone()
     _getPaths();
 }
 
+#if !defined(__APPLE__)
 FileSystemIPhone::_FileHandle::~_FileHandle()
 {
     if (file) fclose(file);
 }
+#endif

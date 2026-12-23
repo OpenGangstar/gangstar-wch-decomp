@@ -47,7 +47,11 @@ private:
     unsigned int filterDirtyFlags;
 };
 struct SMaterialLayer {
+#if defined(__APPLE__)
+    SMaterialLayer() : matrix(0) { texture = 0; }
+#else
     SMaterialLayer() : matrix(0) {}
+#endif
     ITexture* texture;
     core::matrix4* matrix;
     ~SMaterialLayer() {
@@ -56,12 +60,22 @@ struct SMaterialLayer {
     }
 };
 struct SMaterial {
+#if defined(__APPLE__)
+    // iPad 0x693ac: the last members are assigned in the body, as retail stores them.
+    SMaterial() : unknown0(1), type(0), flags40(0x387), mode44(3),
+        color48(255,255,255,255), color52(0,0,0,0), color56(255,255,255,255),
+        unknown60(0), unknown64(1), color84(255,255,255,255) {
+        dirtyFlags = 0xfc;
+        unknown80 = 0.0f; unknown76 = 0.0f; unknown72 = 0.0f; unknown68 = 0.0f;
+    }
+#else
     SMaterial() : unknown0(1), type(0), flags40(0x387), mode44(3),
         color48(255,255,255,255), color52(0,0,0,0), color56(255,255,255,255),
         unknown60(0), unknown64(1), unknown68(0), unknown72(0), unknown76(0), unknown80(0),
         color84(255,255,255,255), dirtyFlags(0xfc) {
         layers[0].texture=0; layers[1].texture=0; layers[2].texture=0; layers[3].texture=0;
     }
+#endif
     // Native leaves this in r0; fluent return type inferred, callers ignore it.
     void setTexture(unsigned int layer, ITexture* texture) __attribute__((weak));
     SMaterial& setFlag(E_MATERIAL_FLAG, bool) __attribute__((weak));

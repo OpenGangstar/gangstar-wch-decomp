@@ -794,6 +794,7 @@ void CarSounds::RegisterCallbacks(const CarSoundCallbacks& value)
     s_SoundCallbacks = value;
 }
 
+#include "../core/IPadSdkStartupObject.h"
 CarSoundCallbacks CarSounds::s_SoundCallbacks;
 
 void CarSounds::UnregisterCallbacks()

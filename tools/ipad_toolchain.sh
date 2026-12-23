@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# Build the iPad HD 1.0.0 compiler: Apple GCC 4.2 (build 5659) cc1/cc1plus for
+# Build the iPad HD 1.0.0 compiler: Apple GCC 4.2 (build 5659) cc1/cc1plus/cc1objplus for
 # arm-apple-darwin10, from Apple's published GPL source, plus llvm-mc as the
 # Mach-O assembler (docs/IPAD.md).
 #
@@ -43,14 +43,17 @@ if [ ! -d "src32-$V" ]; then
     mv "src32-$V.part" "src32-$V"
 fi
 
-mkdir -p "obj32-$V"
-cd "obj32-$V"
+# The Objective-C++ front end (cc1objplus) comes from a second object directory:
+# the first keeps the C and C++ compilers as they were proven.
+build() {   # object directory, languages, compilers
+mkdir -p "$OUT/$1"
+cd "$OUT/$1"
 export CC=gcc CXX=g++
 if [ ! -f config.status ]; then
     # GCC 4.2 predates MSYS2: describe the host as the LP64 Linux it resembles.
     CFLAGS="-O1 -g0 -std=gnu89 -fcommon -w -fno-strict-aliasing" CXXFLAGS="-O1 -g0 -w" \
         "../src32-$V/configure" --build=x86_64-unknown-linux-gnu --host=x86_64-unknown-linux-gnu \
-        --target=arm-apple-darwin10 --enable-languages=c,c++ --disable-nls --disable-bootstrap \
+        --target=arm-apple-darwin10 --enable-languages="$2" --disable-nls --disable-bootstrap \
         --disable-multilib --disable-libssp --disable-libgomp --disable-checking --without-headers \
         > configure.log 2>&1
 fi
@@ -62,10 +65,17 @@ make -j8 all-build-libiberty all-libiberty all-libcpp all-libdecnumber > make-li
 # The generators need the default C dialect (newlib's inline stdio); the
 # compiler itself needs GNU89 inline semantics (toplev.h's floor_log2).
 (cd gcc && make -j8 CFLAGS='-O1 -g0 -fcommon -w -fno-strict-aliasing' s-check s-genrtl > ../make-gen.log 2>&1 || true)
-(cd gcc && make -j8 CFLAGS='-O1 -g0 -fcommon -w -fno-strict-aliasing -fgnu89-inline' cc1 cc1plus > ../make-cc1.log 2>&1)
+(cd gcc && make -j8 CFLAGS='-O1 -g0 -fcommon -w -fno-strict-aliasing -fgnu89-inline' $3 > ../make-cc1.log 2>&1)
+}
+
+build "obj32-$V" c,c++ "cc1 cc1plus"
 mkdir -p "$OUT/$V-hwi32" && cp gcc/cc1.exe gcc/cc1plus.exe "$OUT/$V-hwi32/"
 # toolchain/ipad/cc1plus.exe is the build the iPad used.
 [ "$V" != 5659 ] || cp gcc/cc1.exe gcc/cc1plus.exe "$OUT/"
+if [ "$V" = 5659 ]; then
+    build "objcxx32-$V" c,c++,objc,obj-c++ cc1objplus
+    cp gcc/cc1objplus.exe "$OUT/"
+fi
 cd "$OUT"
 
 if [ ! -f llvm-mc.exe ]; then

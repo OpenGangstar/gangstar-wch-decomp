@@ -28,6 +28,25 @@
 #include "../characters/PhysicAttributes.h"
 #include "../world/GameObjectManager.h"
 #include "../scripting/ScriptManager.h"
+#if defined(__APPLE__)
+#include "../core/Collada.h"
+// iPad: the singleton must be defined before the unit's first
+// function outside a class (SoundManager.h has one).
+// The compiler then loads its guard through a pointer, as retail does.
+class CCarFactory : public irr::collada::CColladaFactory {
+public:
+    virtual ~CCarFactory();
+    static CCarFactory* getInstance()
+    {
+        static CCarFactory cf;
+        return &cf;
+    }
+    virtual void* createMorph(const irr::collada::CColladaDatabase&, irr::collada::SController*);
+    virtual irr::collada::CSceneNode* createNode(const irr::collada::CColladaDatabase&, irr::collada::SNode*);
+    virtual void* createSkinNode(const irr::collada::CColladaDatabase&, irr::scene::IColladaMesh*,
+                                 irr::collada::IRootSceneNode*, void*);
+};
+#endif
 #include "../audio/SoundManager.h"
 #include "../app/Application.h"
 #include "../core/EventManager.h"
@@ -115,8 +134,14 @@ public:
     CSkinnedMeshSceneNode(scene::IColladaMesh*, IRootSceneNode*, SNode*, int,
         const core::vector3d<float>&, const core::quaternion&, const core::vector3d<float>&);
     virtual ~CSkinnedMeshSceneNode() {}
+#if defined(__APPLE__)
+    // iPad 0x4bb68 and 0x4bb78: emitted here, forwarding to the scene node.
+    virtual void serializeAttributes(io::IAttributes* out, io::SAttributeReadWriteOptions* options) const { scene::ISceneNode::serializeAttributes(out, options); }
+    virtual void deserializeAttributes(io::IAttributes* in, io::SAttributeReadWriteOptions* options) { scene::ISceneNode::deserializeAttributes(in, options); }
+#else
     virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
     virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
+#endif
     virtual void OnAnimate(unsigned int);
     virtual void render(void*);
     virtual const core::aabbox3d<float>& getTransformedBoundingBox() const;
@@ -972,30 +997,45 @@ float Vehicle::_adjustEnginePitch(unsigned int speed)
 {
     using namespace gameloft::vehicle::gear_profiles;
     float range;
-    float progress;
-    float speedValue;
+    // Each number is held in a union: the tree passes do not split a union into
+    // scalars or forward a whole-union copy, so each one stays in one register
+    // and is set where it is written, as in retail.
+    union __attribute__((may_alias)) Value { float f; unsigned int bits; };
+    Value progress, span, whole, edge;
+    float speedValue, above;
     const GearProfile& profile = profiles[gearProfile];
-    unsigned int lower, span;
+    unsigned int lower;
     if (gear == profile.gearCount) {
-        lower = profile.shiftSpeeds[gear - 2];
-        span = lower - profile.shiftSpeeds[gear - 3];
-        if (speed > lower + span) {
-            progress = 1.0f;
-            range = static_cast<float>(span);
+        // Read through a whole-union copy: gives the later sum its operand order.
+        edge = reinterpret_cast<const Value&>(profile.shiftSpeeds[gear - 2]);
+        lower = edge.bits;
+        span = reinterpret_cast<const Value&>(profile.shiftSpeeds[gear - 3]);
+        span.bits = lower - span.bits;
+        whole = span;  // keeps the width in span's register for the test below
+        if (speed > whole.bits + lower) {
+            range = static_cast<float>(whole.bits);
+            progress.f = 1.0f;
             speedValue = static_cast<float>(speed);
             goto clamp;
         }
     } else if (gear == 1 || gear == static_cast<unsigned int>(-1)) {
         // iPad converts the speed once, before the first-gear division.
         speedValue = static_cast<float>(speed);
-        progress = gearProgress = speedValue / (range = static_cast<float>(profile.shiftSpeeds[0]));
+        progress.f = speedValue / (range = static_cast<float>(profile.shiftSpeeds[0]));
+        // Stored as bits: no copy of the quotient into a second register.
+        reinterpret_cast<Value&>(gearProgress).bits = progress.bits;
         goto clamp;
     } else {
         lower = profile.shiftSpeeds[gear - 2];
-        span = profile.shiftSpeeds[gear - 1] - lower;
+        span = reinterpret_cast<const Value&>(profile.shiftSpeeds[gear - 1]);
+        span.bits = span.bits - lower;
     }
-    gearProgress = static_cast<float>(speed - lower) / (range = static_cast<float>(span));
-    progress = 1.0f;
+    progress.f = 1.0f;
+    above = static_cast<float>(speed - lower);
+    // Overwritten below; the second use converts the numerator before the range.
+    reinterpret_cast<Value&>(gearProgress).f = above;
+    range = static_cast<float>(span.bits);
+    gearProgress = above / range;
     speedValue = static_cast<float>(speed);
 clamp:
     if (gearProgress > 1.0f)
@@ -1006,7 +1046,7 @@ clamp:
     enginePitchSpeed = speedValue - __aeabi_fmul(range, 1.0f - gearProgress) * enginePitchFalloff;
     if (enginePitchSpeed < 0.0f)
         enginePitchSpeed = 0.0f;
-    return 1.0f - progress;
+    return 1.0f - progress.f;
 }
 #else
 float Vehicle::_adjustEnginePitch(unsigned int speed)
@@ -1826,6 +1866,7 @@ unsigned int CCarMorphingMesh::onPrepareBufferForRendering(
     return result;
 }
 
+#if !defined(__APPLE__)
 class CCarFactory : public irr::collada::CColladaFactory {
 public:
     virtual ~CCarFactory() __attribute__((used));
@@ -1839,6 +1880,7 @@ public:
     virtual void* createSkinNode(const irr::collada::CColladaDatabase&, irr::scene::IColladaMesh*,
                                  irr::collada::IRootSceneNode*, void*);
 };
+#endif
 
 void* CCarFactory::createMorph(const irr::collada::CColladaDatabase& database, irr::collada::SController* controller)
 {
@@ -3642,6 +3684,27 @@ static GearProfileStorage car0;
 static GearProfileStorage car1;
 static GearProfileStorage car2;
 static GearProfileStorage truck1;
+#if defined(__APPLE__)
+// iPad 1.0.0: the profiles are built by an out-of-line constructor (0x7c48,
+// complete object form 0x7c94) that derives the value at +12.
+struct GearProfileStartup : GearProfileStorage {
+    __attribute__((__long_call__)) // no tail call, as in Application.cpp
+    GearProfileStartup(unsigned int count, float low, float high, const unsigned int* changeSpeeds,
+                       const float* powers, const unsigned int* peakSpeeds);
+};
+GearProfileStartup::GearProfileStartup(unsigned int count, float low, float high,
+                                       const unsigned int* changeSpeeds, const float* powers,
+                                       const unsigned int* peakSpeeds)
+{
+    gearCount = count;
+    unknown4 = low;
+    unknown8 = high;
+    unknown12 = low + (high - low) * 0.2f;
+    gearChangeSpeeds = changeSpeeds;
+    gearPowers = powers;
+    peakPowerSpeeds = peakSpeeds;
+}
+#endif
 } } }
 
 extern void* __dso_handle;
@@ -3689,6 +3752,12 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         scripted_vehicle.count = 21;
 
         using namespace gameloft::vehicle::gear_profiles;
+#if defined(__APPLE__)
+        new (&car0) GearProfileStartup(5, 0.28f, 1.0f, car0_gearChangeSpeeds, car0_gearPowers, car0_peakPowerSpeeds);
+        new (&car1) GearProfileStartup(5, 0.28f, 1.0f, car1_gearChangeSpeeds, car1_gearPowers, car1_peakPowerSpeeds);
+        new (&car2) GearProfileStartup(4, 0.28f, 2.0f, car2_gearChangeSpeeds, car2_gearPowers, car2_peakPowerSpeeds);
+        new (&truck1) GearProfileStartup(5, 0.28f, 2.0f, truck1_gearChangeSpeeds, truck1_gearPowers, truck1_peakPowerSpeeds);
+#else
         // Retail stores 0x3ed91688, one ulp above the nearest float to 0.424.
         car0.gearCount = 5;
         car0.unknown4 = 0.28f;
@@ -3718,6 +3787,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         truck1.gearChangeSpeeds = truck1_gearChangeSpeeds;
         truck1.gearPowers = truck1_gearPowers;
         truck1.peakPowerSpeeds = truck1_peakPowerSpeeds;
+#endif
 
         GearProfileStorage* table = reinterpret_cast<GearProfileStorage*>(profiles);
         table[0] = car0;
@@ -5824,7 +5894,7 @@ struct VehicleGraphicsSettings {
     bool reflections;
     bool unknown14;
 };
-extern "C" VehicleGraphicsSettings data_I_004f1a2c;
+extern "C" VehicleGraphicsSettings unknown4f1a2c;
 // Wheel turn for one frame; the "!= 3" form selects -1 first, as the iPad does.
 #define WCH_WHEEL_TURN_IPAD(l) (unknown132 != 3 ? -1.0f : 1.0f) * (l) / 25.0f * static_cast<float>(elapsed) / 16.66666603088379f
 void Vehicle::unknown3eb9c(bool reflective)
@@ -5832,6 +5902,9 @@ void Vehicle::unknown3eb9c(bool reflective)
     if (repairMaterialNode)
         repairMaterialNode->getMaterial(0).setType(reflective ? 12 : 0);
 }
+// The achievement manager through a read-only declaration: the load no longer waits for
+// the explosion flag's store, which the scheduler then places as the iPad does.
+extern "C" AchievementManager* const _ZN18AchievementManager20s_achievementManagerE;
 // 0x33090 (PlayerTest.cpp): true unless the player drives or changes seats.
 bool unknown33090(PlayerTest&);
 void Vehicle::Update(int elapsed)
@@ -5839,7 +5912,7 @@ void Vehicle::Update(int elapsed)
     using irr::core::vector3d;
     using irr::core::quaternion;
     using irr::core::clamp;
-    unknown3eb9c(data_I_004f1a2c.reflections);
+    unknown3eb9c(unknown4f1a2c.reflections);
     if (explosionFinished && !unknown28) {
         unknown960Word += elapsed;
         int alpha = static_cast<int>(static_cast<float>(unknown960Word) / 3000.0f * -255.0f + 255.0f);
@@ -5924,7 +5997,7 @@ void Vehicle::Update(int elapsed)
             stopSiren();
             cleanupTargetDetection();
             explosionFlag = true;
-            AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
+            _ZN18AchievementManager20s_achievementManagerE->recordDestroyedVehicle(*this);
          }
 
     } else {
@@ -7346,8 +7419,15 @@ extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle* self, bool le
             return true;
         // The named flag places the body test out of line, as retail does.
         if (({ const bool ignored = (shapes[i]->GetFilterData().categoryBits == 0 && (shapes[i]->GetFilterData().groupIndex != self->getPhysicAttributes()->getIndex() + 1 || shapes[i]->GetFilterData().maskBits == 0)) || shapes[i]->IsSensor(); ignored; })) continue;
-        if (body) { if (shapes[i]->GetBody() == body || shapes[i]->GetBody() == view->collisionBody) continue; } else if (shapes[i]->GetBody() == view->collisionBody) continue;
-        if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, first, 1.0f) || shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, second, 1.0f)) return false;
+        // The segment tests are written in both branches, as retail's register
+        // choice shows; the compiler merges the two copies again.
+        if (body) {
+            if (shapes[i]->GetBody() == body || shapes[i]->GetBody() == view->collisionBody) continue;
+            if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, first, 1.0f) || shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, second, 1.0f)) return false;
+        } else {
+            if (shapes[i]->GetBody() == view->collisionBody) continue;
+            if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, first, 1.0f) || shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, second, 1.0f)) return false;
+        }
     }
     return true;
 }

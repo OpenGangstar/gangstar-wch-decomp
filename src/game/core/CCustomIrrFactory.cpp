@@ -26,6 +26,8 @@ inline irr::scene::ISceneManager* CCustomIrrFactor::createSceneManager(
         new CCustomSceneManager(driver, fileSystem, cursor, 0, environment));
 }
 
+#include "IPadSdkStartupObject.h"
+
 // The factory handed to the engine; constructed by the unit's static
 // constructor _GLOBAL__I_customFactory and destroyed through __tcf_0.
 CCustomIrrFactor customFactory;

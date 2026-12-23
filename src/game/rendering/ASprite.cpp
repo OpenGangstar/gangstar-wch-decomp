@@ -213,10 +213,12 @@ int ASprite::GetFrameHeight(int frame)
     return GetFrameBoundingRect(frame).bottom - GetFrameBoundingRect(frame).top;
 }
 
+#if !defined(__APPLE__) // iPad: emitted by Application.cpp
 int ASprite::GetFrameWidth(int frame)
 {
     return GetFrameBoundingRect(frame).right - GetFrameBoundingRect(frame).left;
 }
+#endif
 
 int ASprite::GetModuleFromAFrame(int frame, int module) const
 {
@@ -351,9 +353,56 @@ static void __tcf_2()
 }
 }
 
+#include "../core/IPadSdkStartup.h"
+#if defined(__APPLE__)
+// The unit's transition lists as typed objects instead of the shared header's raw words:
+// a store to a named member keeps retail's place for the matrix flag in the schedule.
+struct TransitionListStorage { const unsigned int* transitions; unsigned int count; };
+static TransitionListStorage civ_passiveList, npc_scriptedList, civ_agressiveList, gang_memberList, copList,
+    swatList, civ_vehicleList, cop_vehicleList, guardList, scripted_vehicleList;
+// ASprite::s_global_transform's storage, defined ahead of its use so that
+// PaintModule addresses it directly.
+struct LocalMatrix4Storage { float elements[16]; bool identity; };
+extern "C" { LocalMatrix4Storage _ZN7ASprite18s_global_transformE; }
+#endif
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
+#if defined(__APPLE__)
+    if (initialize == 1) if (priority == 65535) {
+        irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
+        value.array = 0;
+        value.allocated = 0;
+        value.used = 0;
+        value.reference = false;
+        _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(&value, localStartupEmptyText);
+        __cxa_atexit(reinterpret_cast<void (*)(void*)>(__tcf_2), 0, &__dso_handle);
+        new (irr::ps::vHalf) irr::ps::LocalVector3(0.5f, 0.5f, 0.5f);
+        civ_passiveList.transitions = gameloft::ai::civPassive_trans;
+        civ_passiveList.count = 75;
+        npc_scriptedList.transitions = gameloft::ai::scriptedNpc_trans;
+        npc_scriptedList.count = 12;
+        civ_agressiveList.transitions = gameloft::ai::civAggressive_trans;
+        civ_agressiveList.count = 57;
+        gang_memberList.transitions = gameloft::ai::gangMember_trans;
+        gang_memberList.count = 3;
+        copList.transitions = gameloft::ai::cop_trans;
+        copList.count = 78;
+        swatList.transitions = gameloft::ai::swat_trans;
+        swatList.count = 3;
+        civ_vehicleList.transitions = gameloft::ai::civ_vehicle_trans;
+        civ_vehicleList.count = 36;
+        cop_vehicleList.transitions = gameloft::ai::cop_vehicle_trans;
+        cop_vehicleList.count = 45;
+        guardList.transitions = gameloft::ai::guard_trans;
+        guardList.count = 42;
+        scripted_vehicleList.transitions = gameloft::ai::scripted_vehicle_trans;
+        scripted_vehicleList.count = 21;
+        // matrix4's constructor in its two parts
+        _ZN7ASprite18s_global_transformE.identity = false;
+        reinterpret_cast<irr::core::matrix4&>(_ZN7ASprite18s_global_transformE).makeIdentity();
+    }
+#else
     if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
@@ -365,6 +414,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         new (irr::ps::vHalf) irr::ps::LocalVector3(0.5f, 0.5f, 0.5f);
         new (&ASprite::s_global_transform) irr::core::matrix4;
     }
+#endif
 }
 
 extern "C" {
@@ -725,10 +775,6 @@ template<class T> bool CMatrix4<T>::getInverse(CMatrix4<T>& out) const
 }
 
 } }
-// ASprite::s_global_transform's storage, defined ahead of its use so that
-// PaintModule addresses it directly.
-struct LocalMatrix4Storage { float elements[16]; bool identity; };
-extern "C" { LocalMatrix4Storage _ZN7ASprite18s_global_transformE; }
 // CMatrix4(const CMatrix4&, eConstructor), under its complete-object name: a
 // constructor declared weak would only forward to its base-object copy.
 extern "C" void _ZN3irr4core8CMatrix4IfEC1ERKS2_NS2_12eConstructorE(irr::core::CMatrix4<float>* self, const irr::core::CMatrix4<float>& other, int constructor) __attribute__((weak, noinline));

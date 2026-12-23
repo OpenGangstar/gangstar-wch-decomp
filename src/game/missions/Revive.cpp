@@ -8,6 +8,12 @@
  * functions of Revive.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// iPad: retail's unit compiled its own copy of these singletons; the guard
+// pointer slots after its data stay (docs/IPAD.md, "Guard slots").
+#include "../audio/SoundManager.h"
+#include "../ai/StateMachine.h"
+#endif
 #include "../core/Sections.h"
 #include "Revive.h"
 #include "WantedLevelManagerSingleton.h"

@@ -104,4 +104,6 @@ inline void Unknown87ccc::hide()
 
 inline Unknown87ccc::~Unknown87ccc() { delete animation; }
 
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_RadioVolume
+#include "../core/IPadSdkStartupUnit.h"
 #endif

@@ -130,9 +130,8 @@ void CControlManager::update()
     }
 #if defined(__APPLE__)
     // iPad 1.0.0: weapon type 9 shows its tutorial page once.
-    static bool tutorialShown = false;
-    if (!tutorialShown && player->getWeapon()->getWeaponType() == 9) {
-        tutorialShown = true;
+    if (!s_rocketTutorial && player->getWeapon()->getWeaponType() == 9) {
+        s_rocketTutorial = true;
         MenuManager::getInstance()->setTutorialIds(0x308f, 0x3090);
         if (MenuManager::getInstance()->getDepth() > 0)
             MenuManager::getInstance()->popAll(false);
@@ -421,9 +420,10 @@ void CControlManager::enterSniping(bool changeCamera)
 }
 
 #if defined(__APPLE__)
-// iPad: both in __data, 0x4ee578 and 0x4ee579
+// iPad: all in __data, 0x4ee578 to 0x4ee57a
 bool CControlManager::s_sniperTutorial = false;
 bool CControlManager::s_cameraTutorial = false;
+bool CControlManager::s_rocketTutorial = false;
 #else
 bool CControlManager::s_sniperTutorial;
 bool CControlManager::s_cameraTutorial;

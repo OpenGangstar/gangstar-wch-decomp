@@ -22,4 +22,6 @@ void UnknownA2d44::join()
 
 UnknownA2d44::~UnknownA2d44() { stop(); }
 
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_IPadThread
+#include "../core/IPadSdkStartupUnit.h"
 #endif

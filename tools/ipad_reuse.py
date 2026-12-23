@@ -51,12 +51,21 @@ from .ipad_check import (UNIT_LOCAL, ObjectFile, branch_target, check_function, 
                          retail, solve, vtable_names)
 from .project import ROOT, read_tsv, repo_path, write_tsv
 
+#: The same build's Objective-C++ front end.
+CC1OBJCPLUS = ROOT / "toolchain" / "ipad" / "cc1objplus.exe"
 CC1PLUS = Path(os.environ.get("WCH_IPAD_CC1PLUS", ROOT / "toolchain" / "ipad" / "cc1plus.exe"))
 NDK_INCLUDE = ROOT / "toolchain" / "android-ndk-1.6_r1" / "build" / "platforms" / "android-4" / \
     "arch-arm" / "usr" / "include"
 #: The iPad's flags (docs/IPAD.md, Phase 1).
 FLAGS = ["-Os", "-marm", "-mcpu=cortex-a8", "-mfloat-abi=softfp", "-mfpu=neon", "-fPIC", "-fvisibility=hidden",
          "-fno-rtti", "-fno-exceptions"]
+#: Objective-C++ units (.mm): the iPhone OS
+#: runtime (__objc_selrefs, __cfstring) and exceptions, which retail's units
+#: register (_Unwind_SjLj_Register).
+OBJC_FLAGS = [*(f for f in FLAGS if f != "-fno-exceptions"), "-fexceptions",
+              "-fobjc-abi-version=2", "-mconstant-cfstrings"]
+#: Android units the iPad does not have: its only file system is FileSystemIPhone.
+ANDROID_ONLY = {"FileSystemWin32.cpp"}
 #: Units built with default visibility. Under -fvisibility=hidden, GCC 5659
 #: takes the address of a hidden weak destructor (static-object cleanup)
 #: through a non-lazy pointer to its own local stub, which no assembler
@@ -74,6 +83,11 @@ PREFIX_DEFINERS = {"Memory.cpp"}
 #: at -O3 for armv6 with VFPv2 and r9 reserved (scalar vmul.f32 s, no NEON);
 #: it also reaches operator delete through the import stub.
 UNIT_FLAGS = {"MenuState.cpp": ["-fno-builtin-strcpy", "-fno-builtin-strcat"],
+              # FileSystemIPhone::_getPaths calls strcat for "/" (0x2763c).
+              "FileSystemIPhoneFiles.mm": ["-fno-builtin-strcat"],
+              # The engine's allocation unit loads 0xffff from its pool (0x1cd2c, 0x1cde0)
+              # where the game's armv7 units use movw.
+              "Irrlicht.cpp": ["-mcpu=arm1136jf-s", "-mfpu=vfp"],
               "menufx.cpp": ["-O3", "-mcpu=arm1136jf-s", "-mfpu=vfp", "-ffixed-r9"]}
 #: Flags for an experiment (--flags); the committed table always uses FLAGS.
 FLAGS_OVERRIDE: list[str] = []
@@ -86,13 +100,14 @@ def compile_unit(source: Path, work: Path) -> Path | None:
     work.mkdir(parents=True, exist_ok=True)
     assembly = work / (source.stem + ".s")
     obj = work / (source.stem + ".o")
-    flags = FLAGS_OVERRIDE or FLAGS
+    objective = source.suffix == ".mm"
+    flags = FLAGS_OVERRIDE or (OBJC_FLAGS if objective else FLAGS)
     if source.name in DEFAULT_VISIBILITY:
         flags = [f for f in flags if f != "-fvisibility=hidden"]
     flags = [*flags, *UNIT_FLAGS.get(source.name, ()), "-include", str(PREFIX)]
     if source.name in PREFIX_DEFINERS:
         flags.append("-DWCH_MEMORY_UNIT")
-    run = subprocess.run([str(CC1PLUS), "-quiet", *flags, "-isystem", str(NDK_INCLUDE),
+    run = subprocess.run([str(CC1OBJCPLUS if objective else CC1PLUS), "-quiet", *flags, "-isystem", str(NDK_INCLUDE),
                           str(source), "-o", str(assembly)], capture_output=True, text=True)
     if run.returncode != 0:
         FAILURES[source.name] = "compile: " + next(
@@ -113,7 +128,8 @@ def sources() -> list[Path]:
     own = versions.get("ipad").config / "units.tsv"
     if own.exists():
         names |= {row["source"] for row in read_tsv(own)}
-    return sorted(ROOT / n for n in names if n.startswith("src/"))
+    return sorted(ROOT / n for n in names
+                  if n.startswith("src/") and Path(n).name not in ANDROID_ONLY)
 
 
 def paired_callees(units: list[tuple[str, ObjectFile]], candidates: dict[str, list],
@@ -302,12 +318,16 @@ def unit_initializers(units: list[tuple[str, ObjectFile]], target) -> dict[str, 
     ``initializers.tsv`` lists which entry belongs to which unit. The table
     is checked against the image: the units' own functions (placed by their
     bytes, inline and template copies left out) must lie in the same order.
+    Memory.cpp's allocation functions, which only static initialisers call,
+    are left out as well: they lie among the initialisers.
     """
     path = versions.get("ipad").config / "initializers.tsv"
     if not path.exists():
         return {}
     section = target.image.section("__DATA", "__mod_init_func")
     objects = dict(units)
+    # The image starts with every unit's __StaticInit, up to the last initialiser.
+    code = max(target.image.word(a) for a in range(section.addr, section.end, 4))
     placed: dict[str, int] = {}
     previous = (-1, 0, "")
     for row in read_tsv(path):
@@ -318,7 +338,7 @@ def unit_initializers(units: list[tuple[str, ObjectFile]], target) -> dict[str, 
         own = sorted(target.by_name[name] for symbol in obj.image.symbols
                      if symbol.defined and symbol.external and not symbol.weak
                      for name in [plain(symbol.name)] if name in target.by_name
-                     and target.by_name[name] in target.sizes)
+                     and target.by_name[name] in target.sizes and target.by_name[name] > code)
         if own:
             middle = own[len(own) // 2]
             if index <= previous[0] or middle <= previous[1]:
@@ -448,6 +468,11 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     for relative, obj in units:
         for index, (_, name) in enumerate(obj.functions):
             copies.setdefault(name, []).append((relative, obj, index))
+    # The placed functions that only one unit can define: where each unit lies.
+    own = {relative: [target.by_name[name] for symbol in obj.image.symbols
+                      if symbol.defined and symbol.external and not symbol.weak
+                      for name in [plain(symbol.name)] if target.by_name.get(name) in target.sizes]
+           for relative, obj in units}
     for relative, obj in units:
         for index, (_, name) in enumerate(obj.functions):
             # Solved callees and listed names outside the game's functions get
@@ -473,19 +498,27 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
             if result.verdict in ("DIFFERS", "REFS") and address is not None:
                 # Several units emit an inline or template function and the
                 # linker kept one copy, not always the first unit's: the row
-                # names the first unit whose copy is exact at the address.
+                # names the first unit whose copy is exact at the address, or
+                # else, of those with only data unverified, the unit whose own
+                # functions lie nearest to the address.
+                nearest = None
                 for other, other_obj, other_index in copies[name]:
                     copy = check_function(other_obj, other_index, target, address)
                     if copy.verdict == "EXACT":
                         result, origin = copy, other
                         break
+                    if copy.verdict == "REFS" and len(copies[name]) > 1:
+                        distance = min((abs(a - address) for a in own.get(other, ())),
+                                       default=1 << 32)
+                        if nearest is None or distance < nearest:
+                            nearest, result, origin = distance, copy, other
             reuse = {"EXACT": "shared", "REFS": "refs", "DIFFERS": "differs",
                      "UNPLACED": "unplaced"}[result.verdict]
             stats[reuse] += 1
             rows.append([name, origin, result.size, reuse,
                          f"0x{address:08x}" if address is not None and reuse != "unplaced" else "-",
                          found_by if reuse != "unplaced" else "-",
-                         result.detail.replace("\t", " ")[:160] or "-"])
+                         result.detail.replace("\t", " ")[:160].rstrip() or "-"])
     # Callees placed only through their callers' calls (no compiled body:
     # inline library methods) get rows too, so the catalogue names them.
     for name, address in sorted(located.items()):

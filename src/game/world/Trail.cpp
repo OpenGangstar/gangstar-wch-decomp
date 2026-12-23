@@ -34,6 +34,17 @@ class StartupDeclarationPad7;
 #include "../core/MeshSceneInterfaces.h"
 #include "../core/MeshBufferInterfaces.h"
 
+#if defined(__APPLE__)
+// iPad: the point count is cleared in the body, before the colour.
+Trail::Trail() : lastAddedPoint()
+{
+    trailLifetime = 600;
+    segmentWidth = 25.0f;
+    trailPointCount = 0;
+    segmentCount = 0;
+    unknown64[0] = unknown64[1] = unknown64[2] = unknown64[3] = 255;
+    triangleCount = 0;
+#else
 Trail::Trail() : trailPointCount(0), lastAddedPoint()
 {
     trailLifetime = 600;
@@ -41,6 +52,7 @@ Trail::Trail() : trailPointCount(0), lastAddedPoint()
     segmentCount = 0;
     triangleCount = 0;
     unknown64[0] = unknown64[1] = unknown64[2] = unknown64[3] = 255;
+#endif
     vertexCount = 0;
     indexCount = 0;
     points = 0;

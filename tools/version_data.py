@@ -244,6 +244,21 @@ def local_pointer_slots(image: MachOFile) -> dict[int, int]:
     return slots
 
 
+def guard_slots(image: MachOFile, references: list[tuple[int, int, bool]]) -> set[int]:
+    """Words of ``__data`` that repeat a pointer slot the code reads elsewhere.
+
+    Each is another unit's slot for the same hidden variable, a word of its
+    own although nothing reads it: a row starts at it.
+    """
+    section = image.section("__DATA", "__data")
+    if section is None:
+        return set()
+    held = {image.word(t) for _, t, direct in references
+            if direct and section.contains(t) and t % 4 == 0 and t + 4 <= section.end}
+    held = {v for v in held if section.contains(v)}
+    return {a for a in range(section.addr + 3 & ~3, section.end - 3, 4) if image.word(a) in held}
+
+
 def code_references(image: MachOFile, functions: Functions) -> list[tuple[int, int, bool]]:
     """(function start, target, direct) for every PC-relative literal the code resolves.
 
@@ -477,11 +492,17 @@ class Matcher:
         self.conflicts: list[str] = []
         self.unverified: list[str] = []
         self.followers: set[tuple[str, int]] = set()        # slots placed by the variable before
+        #: Pieces placed by a function of the unit's own row, not by an inline copy.
+        self.settled: set[tuple[str, int]] = set()
+        self.objects: dict[str, object] = {}        # source -> its compiled object
+        self.link_order: dict[str, float] = {}      # source -> place in retail's code
+        self.guard_words: set[int] = set()      # retail's slots for singleton guards
         self.library: dict[str, int] = {}       # variables of libraries, located by their users
 
     # placement
 
-    def place(self, source: str, obj, compiled_target: int, retail_target: int) -> None:
+    def place(self, source: str, obj, compiled_target: int, retail_target: int,
+              own: bool = True) -> None:
         image = obj.image
         section = image.section_for_address(compiled_target)
         if section is None:
@@ -506,10 +527,17 @@ class Matcher:
         key = (source, start)
         piece = self.pieces.get(key)
         if piece is not None:
-            if piece.address != address and key not in self.followers:
+            if piece.address != address and key not in self.followers \
+                    and (own or key not in self.settled):
                 self.conflicts.append(f"{source} {compiled_name}+{start - section.addr:#x}: "
                                       f"{piece.address:#x} and {address:#x}")
                 piece.reason = "conflicting placements"
+            elif own and key in self.followers and piece.address != address:
+                # The unit's own function reads the slot: that says where it
+                # is, whatever order our compiler gave the slots.
+                piece.address = address
+                self.followers.discard(key)
+                self.settled.add(key)
             return
         retail_section = COMPILED_SECTIONS.get(compiled_name)
         piece = Piece(source, retail_section or compiled_name, start, end - start, address, obj)
@@ -519,6 +547,8 @@ class Matcher:
         elif actual != retail_section or section_of(self.sections, piece.end - 1) != retail_section:
             piece.reason = f"compiled {compiled_name} placed in retail {actual}"
         self.pieces[key] = piece
+        if own:
+            self.settled.add(key)
         # The slots after a variable follow it in retail too. That decides
         # their place: a function another unit supplied uses that unit's slot.
         for slot in slots:
@@ -703,6 +733,52 @@ def initializer_pairs(obj, verified: dict[str, int]) -> list[tuple[int, int]]:
     return pairs
 
 
+#: Exit callbacks and static initialisers lie apart from their unit's other code.
+STARTUP_CODE = ("__tcf_", "_GLOBAL__", "_Z41__static", "_ZL41__static")
+
+
+def place_guard_slots(matcher: Matcher, units: list[tuple[str, object]],
+                      words: list[int]) -> int:
+    """Place the pointer slots of singleton guards that no retail function reads.
+
+    *units* are (source, object) in link order. A unit whose inline singleton
+    the linker took from another unit still keeps the guard's pointer slot,
+    after the last variable of its own ``__data``. So between the last
+    variable of one unit and the first of the next lie the slots of the first,
+    then those of the units in between that have no variable. *words* are
+    retail's guard slots (``guard_slots``): ours are placed only when the gap
+    holds exactly as many. Placement proves nothing by itself: each slot must
+    still hold its own guard's address.
+    """
+    placed = 0
+    end = None
+    waiting: list[tuple[str, object, int]] = []
+    for source, obj in units:
+        section = obj.image.section("__DATA", "__data")
+        variables = [piece for key, piece in matcher.pieces.items()
+                     if key[0] == source and key in matcher.settled and not piece.reason
+                     and piece.compiled not in obj.hidden_slots
+                     and piece.section == "__DATA,__data"
+                     and section is not None and section.addr <= piece.compiled < section.end]
+        if variables:
+            if end is not None and waiting:
+                start = min(v.address for v in variables)
+                between = [a for a in words if end <= a < start]
+                if len(between) == len(waiting):
+                    for address, (name, unit, slot) in zip(between, waiting):
+                        # A copy the linker took from another unit reads that
+                        # unit's slot: only this unit's own functions say more
+                        # about its slot than its place does.
+                        if (name, slot) not in matcher.settled:
+                            matcher.pieces[(name, slot)] = Piece(
+                                name, "__DATA,__data", slot, 4, address, unit)
+                            placed += 1
+            waiting, end = [], max(v.end for v in variables)
+        waiting += [(source, obj, slot) for slot, name in sorted(obj.hidden_slots.items())
+                    if name.startswith("_ZGV")]
+    return placed
+
+
 def match(matcher: Matcher, version: versions.Version, work: Path,
           experiment: bool = False) -> Counter:
     """Place and verify every compiled atom the verified functions give evidence for."""
@@ -721,6 +797,7 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     verified = {Path(r["source"]).name for r in reuse
                 if r["reuse"] in ("shared", "refs") and r["address"] != "-"}
     # A static callback's name says which function it is only in the unit its row names.
+    owners = {r["symbol"]: r["source"] for r in reuse if r["source"] != "-"}
     callbacks = {r["symbol"]: r["source"] for r in reuse if r["symbol"].startswith("__tcf_")}
     init_rows = {matcher.image.word(a): a for a in range(*_range(matcher.sections[INIT_SECTION]), 4)}
     # A verified function's local pointer slot that retail fills with an
@@ -729,6 +806,7 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     held_by_slots: list[tuple[str, int]] = []
     users: dict[str, set[str]] = defaultdict(set)
     objects: dict[str, object] = {}
+    text_order: dict[str, float] = {}     # source -> its middle own function in retail
     for source in sorted({r["source"] for r in reuse if r["source"] != "-"}):
         path = work / (Path(source).stem + ".o")
         if not path.exists():
@@ -740,8 +818,13 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
         objects[base] = obj
         if base not in verified and not experiment:
             continue        # no function of its own row is verified: no evidence from it
+        own_code = {plain(s.name) for s in obj.image.symbols if s.defined and not s.weak
+                    and obj.text is not None and s.sect == obj.text.index}
         confirmed = {}
-        for index, (_, name) in enumerate(obj.functions):
+        # An inline copy that the image kept from another unit uses that unit's
+        # data: this unit's own functions decide first where a piece lies.
+        for index, (_, name) in sorted(enumerate(obj.functions),
+                                       key=lambda item: owners.get(item[1][1], source) != source):
             if callbacks.get(name, source) != source:
                 continue
             address = found.get(name, target.by_name.get(name))
@@ -764,8 +847,18 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
                     held_by_slots.append((held_name, int(held, 16)))
                     users[held_name].add(name)
             for compiled, retail_target in literal_pairs(obj, index, address, matcher.image):
+                if obj.describe(compiled)[0] in CHECKED_KINDS:
+                    continue
                 stats["literals of verified functions"] += 1
-                matcher.place(base, obj, compiled, retail_target)
+                # Which unit's copy of an inline function the linker kept is
+                # not known, so it does not settle a guard slot.
+                matcher.place(base, obj, compiled, retail_target,
+                              own=owners.get(name, source) == source
+                              and (name in own_code or compiled not in obj.hidden_slots))
+        own_places = [address for name, address in confirmed.items() if name in own_code
+                      and owners.get(name) == source and not name.startswith(STARTUP_CODE)]
+        if own_places:
+            text_order[base] = sorted(own_places)[len(own_places) // 2]
         for entry, initializer in initializer_pairs(obj, confirmed):
             if initializer in init_rows:
                 matcher.place(base, obj, entry, init_rows[initializer])
@@ -781,6 +874,10 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     for address, name in versions.names(version).items():
         if name not in definitions and section_of(matcher.sections, address):
             matcher.library[name] = address
+        elif section_of(matcher.sections, address):
+            # Identified by analysis: the checker settles references to it by
+            # name, so they do not show up among the slots above.
+            held_by_slots.append((name, address))
     for held_name, where in places.items():
         # A library variable no object of ours defines: like a callee without
         # a compiled body, it counts as located when two or more verified
@@ -807,6 +904,19 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
             for compiled, held in data_pairs(matcher, piece):
                 stats["atoms reached through data"] += 1
                 matcher.place(piece.source, piece.obj, compiled, held)
+    # A unit with startup code only follows the unit before it in the
+    # initialiser order.
+    initializers = version.config / "initializers.tsv"
+    if initializers.exists():
+        order = [(int(r["index"]), Path(r["source"]).name) for r in read_tsv(initializers)]
+        for (before, previous), (index, base) in zip(order, order[1:]):
+            if index == before + 1 and base not in text_order and base in verified \
+                    and previous in text_order:
+                text_order[base] = text_order[previous] + 0.5
+    matcher.objects, matcher.link_order = objects, text_order
+    stats["guard slots placed by link order"] = place_guard_slots(
+        matcher, [(base, objects[base]) for base in sorted(text_order, key=text_order.get)],
+        sorted(matcher.guard_words))
     for piece in matcher.pieces.values():
         matcher.verify(piece)
         stats["pieces verified" if piece.verified else "pieces rejected"] += 1
@@ -817,6 +927,8 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
 #: cannot settle: unlocated callees, local pointer slots, absolute words.
 UNSETTLED = ("calls unlocated ", "base outside", "absolute reference")
 POINTER_SECTIONS = ("__nl_symbol_ptr", "__la_symbol_ptr", "__pointers")
+#: References ipad_check.py verifies by content, so no placed atom is needed.
+CHECKED_KINDS = ("selector", "class", "cfstring", "exceptions")
 
 
 def confirmed_references(version: versions.Version, work: Path) -> dict[str, int]:
@@ -875,7 +987,7 @@ def confirmed_references(version: versions.Version, work: Path) -> dict[str, int
                     return False
                 continue        # check_function verified the reference itself
             if section.name in POINTER_SECTIONS or section.name == "__cstring" \
-                    or compiled in obj.hidden_slots:
+                    or compiled in obj.hidden_slots or obj.describe(compiled)[0] in CHECKED_KINDS:
                 continue
             if not any(p.compiled <= compiled < p.compiled + p.size
                        and p.address + compiled - p.compiled == retail_target
@@ -937,6 +1049,45 @@ def apply_matches(rows: list[Row], pieces: list[Piece], image: MachOFile,
                 row.area = classify("", row.source).area or "-"
 
 
+def emits(obj, piece: Piece) -> bool:
+    """Whether another unit's object holds a definition of the same atom."""
+    if piece.section == "__TEXT,__cstring":
+        section = obj.image.section("__TEXT", "__cstring")
+        text = piece.obj.image.read(piece.compiled, piece.size)
+        return section is not None and any(
+            text == part + b"\0"
+            for part in obj.image.read(section.addr, section.size).split(b"\0"))
+    names = {s.name for s in piece.obj.image.symbols if s.defined and not s.name.startswith("L")
+             and piece.compiled <= s.value < piece.compiled + piece.size}
+    return not names or any(s.defined and s.name in names for s in obj.image.symbols)
+
+
+def assign_emitters(rows: list[Row], pieces: list[Piece], objects: dict[str, object],
+                    order: dict[str, float], areas: dict[str, str]) -> int:
+    """Give matched data its class's file does not emit to the unit that does.
+
+    An inline singleton lives in every object that uses it, not in its
+    class's; the linker keeps the copy of the first one in link order.
+    """
+    at: dict[int, list[Piece]] = defaultdict(list)
+    for piece in pieces:
+        if piece.verified:
+            at[piece.address].append(piece)
+    changed = 0
+    for row in rows:
+        if row.origin != "game" or row.status != "matched" or row.source in row.evidence \
+                or row.source not in objects:
+            continue
+        copies = at.get(row.address, [])
+        emitters = [s for s in row.evidence if s in order and areas.get(s, "-") != "-"]
+        if not copies or not emitters or any(emits(objects[row.source], p) for p in copies):
+            continue
+        row.source = min(emitters, key=order.get)
+        row.area, row.how = areas[row.source], "emitter"
+        changed += 1
+    return changed
+
+
 def finish(rows: list[Row]) -> None:
     for row in rows:
         if row.origin != "game" or row.kind == "padding":
@@ -995,6 +1146,8 @@ def collect(version: versions.Version, work: Path | None,
     boundaries |= {t for _, t, _ in references if section_of(sections, t)}
     boundaries |= {v for _, v in pointers if section_of(sections, v)}
     boundaries |= {v for v in slots.values() if section_of(sections, v)}
+    guard_words = guard_slots(image, references)
+    boundaries |= guard_words
     rows = build_rows(image, sections, names, boundaries)
     starts = [r.address for r in rows]
 
@@ -1040,6 +1193,12 @@ def collect(version: versions.Version, work: Path | None,
     foreign = {row["symbol"] for row in read_tsv(ROOT / "config" / "data.tsv")
                if row["status"] == "excluded" and row["symbol"] in listed} if listed else set()
     assign_owners(rows, functions, direct, indirect, pointed, parents, foreign)
+    for previous, row in zip(rows, rows[1:]):
+        if row.address in guard_words and row.how == "-":
+            # Game data although nothing reads it: its unit follows the
+            # variable before it (evidence may name the unit exactly).
+            row.origin, row.how = "game", "neighbour"
+            row.source, row.area = previous.source, previous.area
 
     matcher = None
     if work is not None:
@@ -1048,8 +1207,12 @@ def collect(version: versions.Version, work: Path | None,
             retail_names.setdefault(row["symbol"], int(row["address"], 16))
         retail_names.update(located_names(version))
         matcher = Matcher(image, sections, retail_names, functions)
+        matcher.guard_words = guard_words
         stats.update(match(matcher, version, work, experiment))
         apply_matches(rows, list(matcher.pieces.values()), image, functions)
+        stats["rows given to the unit that emits them"] = assign_emitters(
+            rows, list(matcher.pieces.values()), matcher.objects, matcher.link_order,
+            functions.areas)
     finish(rows)
     return rows, stats, matcher
 

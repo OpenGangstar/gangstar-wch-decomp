@@ -9,6 +9,11 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#if defined(__APPLE__)
+// iPad: retail's unit compiled its own copy of these singletons; the guard
+// pointer slots after its data stay (docs/IPAD.md, "Guard slots").
+#include "../app/CGameFactory.h"
+#endif
 #include "../core/Sections.h"
 #include "../core/LocalSdkStartupStorage.h"
 #include "../core/LocalStartupText.h"
@@ -106,12 +111,19 @@ void Path::Load(const Structs::Path& data, irr::collada::CColladaFactory*)
     waypointCount = data.count / 3;
     waypoints = new irr::core::vector3d<float>[waypointCount];
     for (int i = 0; i < waypointCount; ++i) {
+#if defined(__APPLE__)
+        const int x = data.values[i * 3];
+        const int y = data.values[i * 3 + 1];
+        const int z = data.values[i * 3 + 2];
+        waypoints[i] = irr::core::vector3d<float>(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
+#else
         const int* coordinates = data.values + i * 3;
         const int z = coordinates[2];
         const int x = coordinates[0];
         const int y = coordinates[1];
         irr::core::vector3d<float>& waypoint = waypoints[i];
         waypoint = irr::core::vector3d<float>(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
+#endif
     }
     delete[] data.values;
 }

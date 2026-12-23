@@ -39,11 +39,56 @@ void* operator new[](__SIZE_TYPE__ size, irr::MemHint hint) { return IrrAlloc(si
 void* operator new(__SIZE_TYPE__ size, irr::MemHint hint) { return IrrAlloc(size, hint); }
 
 #if defined(__APPLE__)
-// iPad 1.0.0: the empty string and the identity matrix are constructed at startup (0x1cd2c); retail 0x4f1de4.
-#include "../core/ObservedString.h"
-namespace irr {
-namespace scene { namespace quake3 { static core::string<char, core::irrAllocator<char> > irrEmptyStringc; } }
-namespace core { matrix4 IdentityMatrix; }
+// iPad 1.0.0: the empty string and the identity matrix are constructed at startup
+// (0x1cd2c), both in place. Elsewhere the same constructors are out-of-line copies.
+#include "../core/LocalStringStartupStorage.h"
+extern "C" void* memset(void*, int, __SIZE_TYPE__);
+void operator delete(void*) throw();
+struct IdentityMatrixStorage {
+    float M[16];
+    bool definitelyIdentity;
+};
+IdentityMatrixStorage identityMatrixStorage __asm__("__ZN3irr4core14IdentityMatrixE"); // 0x4f1de4
+
+extern void* __dso_handle;
+extern "C" {
+int __cxa_atexit(void (*)(void*), void*, void*);
+static void __tcf_0() __attribute__((used));
+static void __tcf_0()
+{
+    irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
+        ::operator delete(value.array);
+}
+}
+
+static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
+static void __static_initialization_and_destruction_0(int initialize, int priority)
+{
+    // The hint only ranks the registers of `initialize` and the matrix (r5, r4).
+    if (__builtin_expect(initialize == 1, 1)) if (priority == 65535) {
+        irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
+        value.used = 1;
+        value.allocated = 1;
+        value.reference = false;
+        value.array = value.inlineBuffer;
+        value.inlineBuffer[0] = 0;
+        __cxa_atexit(reinterpret_cast<void (*)(void*)>(__tcf_0), 0, &__dso_handle);
+        IdentityMatrixStorage& matrix = identityMatrixStorage;
+        matrix.definitelyIdentity = false;
+        memset(matrix.M, 0, sizeof(matrix.M));
+        matrix.M[0] = matrix.M[5] = matrix.M[10] = matrix.M[15] = 1.0f;
+        matrix.definitelyIdentity = true;
+    }
+}
+
+extern "C" {
+static void _GLOBAL__I__ZnwmN3irr7MemHintE() __attribute__((used));
+static void (*wch_init_array_entry)() WCH_INIT_ARRAY = _GLOBAL__I__ZnwmN3irr7MemHintE;
+static void _GLOBAL__I__ZnwmN3irr7MemHintE()
+{
+    __static_initialization_and_destruction_0(1, 65535);
+}
 }
 #else
 // Recovered translation-unit SDK string startup callbacks.
