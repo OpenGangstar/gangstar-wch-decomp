@@ -9,6 +9,12 @@
  */
 
 #if defined(__APPLE__)
+#if defined(__APPLE__)
+// iPad: retail's unit compiled its own copy of these singletons; the guard
+// pointer slots after its data stay (docs/IPAD.md, "Guard slots").
+#include "../ai/StateMachine.h"
+#include "../ai/AIManagerSingleton.h"
+#endif
 #include "../core/IPadBox2D.h" // operand order of _Rb_tree<LevelObject*>::find (0x5c590)
 #endif
 #include "../core/Sections.h"

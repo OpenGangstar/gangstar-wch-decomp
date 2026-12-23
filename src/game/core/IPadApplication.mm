@@ -14,6 +14,12 @@
 
 Unknown4f1a40* unknown4f1a40;
 
+// Application.cpp reads these two; the application object's launch code
+// (0x21184) stores them first, so this unit defines them.
+class GSLoading;
+GSLoading* gsLoading;   // 0x4f1a3c
+bool isInterrupt;       // 0x4f1a54
+
 extern "C" void appDeinit()
 {
     [unknown4f1a40 buttonEventGet:1];

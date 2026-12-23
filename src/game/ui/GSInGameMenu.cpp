@@ -8,6 +8,12 @@
  * functions of GSInGameMenu.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// iPad: retail's unit compiled a copy of getInstance that nothing calls; its
+// guard pointer slot stays (0x4eef48; docs/IPAD.md, "Guard slots").
+#define WCH_STATE_MACHINE_KEPT
+#include "../ai/StateMachine.h"
+#endif
 #include "../core/Sections.h"
 #include "GSInGameMenu.h"
 

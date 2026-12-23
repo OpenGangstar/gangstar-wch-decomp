@@ -9,6 +9,11 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#if defined(__APPLE__)
+// iPad: retail's unit compiled its own copy of these singletons; the guard
+// pointer slots after its data stay (docs/IPAD.md, "Guard slots").
+#include "../app/CGameFactory.h"
+#endif
 #include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"

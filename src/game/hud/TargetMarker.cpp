@@ -104,10 +104,11 @@ struct __attribute__((packed)) PackedModule {
     short width;
     short height;
 };
+// A matrix element reached by address, allowed to alias the matrix.
+typedef float AliasFloat __attribute__((__may_alias__));
 }
 
-// Same size as retail (0x864b0); still differs in the registers of the two
-// translation sums.
+// iPad (0x864b0).
 void TargetMarker::draw() const
 {
     if (enabled) {
@@ -124,10 +125,19 @@ void TargetMarker::draw() const
         irr::core::vector3d<float> translation(-x, -y, 0);
         targetTransform.rotateVect(translation);
         {
-            const irr::core::vector3d<float> offset(x, y, 0);
-            targetTransform.mutableElement(13) = offset.Y + translation.Y;
-            targetTransform.mutableElement(12) = translation.X + offset.X;
-            targetTransform.mutableElement(14) = translation.Z + offset.Z;
+            // No-code hint: the store after the two reads keeps them named, so
+            // local loads move next to their sums and take s14 before the offsets.
+            const float rotatedY = translation.Y;
+            const float rotatedX = translation.X;
+            targetTransform.mutableElement(14) = 0.0f;
+            const float sumY = static_cast<float>(y) + rotatedY;
+            // Dead store that only RTL sees (same address as element 13): the
+            // second use computes sumY before offsetXf, as retail does.
+            *reinterpret_cast<AliasFloat*>(reinterpret_cast<char*>(&targetTransform) + 13 * sizeof(float)) = sumY;
+            const float offsetXf = static_cast<float>(x);
+            targetTransform.mutableElement(12) = rotatedX + offsetXf;
+            targetTransform.mutableElement(13) = sumY;
+            targetTransform.mutableElement(14) = translation.Z + 0.0f;
         }
         ASprite::s_global_transform = targetTransform;
         sprite->PaintFrame(targetFrame, offsetX + 2 - (targetModule->width >> 1),
@@ -144,10 +154,15 @@ void TargetMarker::draw() const
         translation = irr::core::vector3d<float>(-x, -y, 0);
         markerTransform.rotateVect(translation);
         {
-            const irr::core::vector3d<float> offset(x, y, 0);
-            markerTransform.mutableElement(13) = offset.Y + translation.Y;
-            markerTransform.mutableElement(12) = translation.X + offset.X;
-            markerTransform.mutableElement(14) = translation.Z + offset.Z;
+            const float rotatedY = translation.Y;
+            const float rotatedX = translation.X;
+            markerTransform.mutableElement(14) = 0.0f;
+            const float sumY = static_cast<float>(y) + rotatedY;
+            *reinterpret_cast<AliasFloat*>(reinterpret_cast<char*>(&markerTransform) + 13 * sizeof(float)) = sumY;
+            const float offsetXf = static_cast<float>(x);
+            markerTransform.mutableElement(12) = rotatedX + offsetXf;
+            markerTransform.mutableElement(13) = sumY;
+            markerTransform.mutableElement(14) = translation.Z + 0.0f;
         }
         ASprite::s_global_transform = markerTransform;
         sprite->PaintFrame(markerFrame, offsetX - (markerModule->width >> 1),

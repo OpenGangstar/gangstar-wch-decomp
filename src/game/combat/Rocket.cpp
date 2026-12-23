@@ -8,6 +8,11 @@
  * functions of Rocket.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// iPad: retail's unit compiled its own copy of these singletons; the guard
+// pointer slots after its data stay (docs/IPAD.md, "Guard slots").
+#include "../app/CGameFactory.h"
+#endif
 #include "../core/Sections.h"
 #include "Rocket.h"
 #include "../core/LocalStartupStorage.h"

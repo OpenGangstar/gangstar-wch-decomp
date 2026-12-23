@@ -165,7 +165,9 @@ struct StateStackPrefix {
 class StateMachine : public IUpdatable, public IDrawable, public ISleepable {
 public:
     StateMachine();
-#if defined(__APPLE__)
+#if defined(__APPLE__) && defined(WCH_STATE_MACHINE_KEPT)
+    static StateMachine* __attribute__((used)) getInstance()
+#elif defined(__APPLE__)
     // Retail kept Application.cpp's copy; StateMachine.cpp emits none.
     static StateMachine* getInstance()
 #else
