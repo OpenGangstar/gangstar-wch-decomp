@@ -13,10 +13,12 @@ public:
     virtual void draw(const StateMachine*);
     virtual void ctor(const StateMachine*);
     virtual void dtor(const StateMachine*);
+#if !defined(__APPLE__)  // the iPad vtables keep StateBase::isKindOf (0x26830)
     virtual bool isKindOf(int kind) {
         if (kind == 4) return true;
         return StateBase::isKindOf(kind);
     }
+#endif
 };
 
 #endif

@@ -33,6 +33,9 @@ private:
     irr::core::rect<int> clip;
     float minX, minY, maxX, maxY, unknown60, unknown64;
     float pixelsPerUnit, unitsPerPixel;
+#if defined(__APPLE__)
+    eMapType mapType; // iPad only (+0x4c): the map setMap() last selected
+#endif
 };
 
 #endif

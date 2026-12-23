@@ -140,6 +140,8 @@ POINTER_ROWS = ("__DATA,__mod_init_func", "__DATA,__const", "__DATA,__data")
 COMPILED_SECTIONS = {
     "__TEXT,__cstring": "__TEXT,__cstring",
     "__TEXT,__const": "__TEXT,__const",
+    "__TEXT,__literal4": "__TEXT,__const",
+    "__TEXT,__literal8": "__TEXT,__const",
     "__TEXT,__const_coal": "__TEXT,__const",
     "__DATA,__const": "__DATA,__const",
     "__DATA,__const_coal": "__DATA,__const",
@@ -892,6 +894,27 @@ def finish(rows: list[Row]) -> None:
 
 # -- the catalogue -----------------------------------------------------------
 
+def located_names(version: versions.Version) -> dict[str, int]:
+    """Functions a pointer may name although their own row is still pending.
+
+    A destructor whose only open reference is its vtable, and that vtable,
+    settle each other: a body that equals retail apart from references is
+    where its vtable must point. So is a library function that names.tsv
+    identifies and that no source of ours compiles.
+    """
+    reuse = read_tsv(version.config / "reuse.tsv")
+    places: dict[str, set[int]] = defaultdict(set)
+    for row in reuse:
+        if row["reuse"] in ("shared", "refs") and row["address"] != "-" \
+                and not row["symbol"].startswith("__tcf_"):
+            places[row["symbol"]].add(int(row["address"], 16))
+    compiled = {row["symbol"] for row in reuse}
+    for address, name in versions.names(version).items():
+        if name not in compiled:
+            places[name].add(address)
+    return {name: next(iter(where)) for name, where in places.items() if len(where) == 1}
+
+
 def collect(version: versions.Version, work: Path | None,
             experiment: bool = False) -> tuple[list[Row], Counter, Matcher | None]:
     image = MachOFile.load(str(versions.binary(version)))
@@ -958,6 +981,7 @@ def collect(version: versions.Version, work: Path | None,
         retail_names = {plain(s.name): s.value & ~1 for s in image.defined_symbols()}
         for row in functions.rows:
             retail_names.setdefault(row["symbol"], int(row["address"], 16))
+        retail_names.update(located_names(version))
         matcher = Matcher(image, sections, retail_names, functions)
         stats.update(match(matcher, version, work, experiment))
         apply_matches(rows, list(matcher.pieces.values()), image, functions)

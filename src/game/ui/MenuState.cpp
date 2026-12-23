@@ -76,7 +76,7 @@ namespace Menus {
 class Infos : public InGameMenu {
 public:
     explicit Infos(const char* name);
-    virtual inline ~Infos() __attribute__((used)) IPAD_BASE_DTOR;
+    virtual inline ~Infos() __attribute__((used));
     virtual void GotFocus();
     virtual void Update();
     virtual bool Notify(const MenuWidget* widget, int event);
@@ -128,12 +128,22 @@ struct HelpCategory {
 };
 
 static const HelpCategory s_helpCategories[] = {
+#if defined(__APPLE__)
+    // iPad text ids (table at 0x48fed4).
+    {4192, 4193, 4194},
+    {4195, 4196, 4199},
+    {4200, 4201, 4204},
+    {4205, 4206, 4207},
+    {4208, 4209, 4211},
+    {4218, 4219, 4220},
+#else
     {4193, 4194, 4195},
     {4196, 4197, 4200},
     {4201, 4202, 4205},
     {4206, 4207, 4208},
     {4209, 4210, 4212},
     {4219, 4220, 4221},
+#endif
 };
 static int s_helpPageCount;
 
@@ -324,13 +334,17 @@ public:
 class CopBribe : public ConfirmPayment {
 public:
     CopBribe();
-    virtual IPAD_DTOR ~CopBribe();
+#if !defined(__APPLE__)  // implicit on the iPad
+    virtual ~CopBribe();
+#endif
 };
 
 class CarRepair : public ConfirmPayment {
 public:
     CarRepair();
-    virtual IPAD_DTOR ~CarRepair();
+#if !defined(__APPLE__)  // implicit on the iPad
+    virtual ~CarRepair();
+#endif
 };
 }
 
@@ -766,13 +780,15 @@ IPAD_DTOR Menus::InGameWeaponShop::~InGameWeaponShop()
 {
 }
 
-IPAD_DTOR Menus::CopBribe::~CopBribe()
+#if !defined(__APPLE__)
+Menus::CopBribe::~CopBribe()
 {
 }
 
-IPAD_DTOR Menus::CarRepair::~CarRepair()
+Menus::CarRepair::~CarRepair()
 {
 }
+#endif
 
 inline Menus::InGameMenu::~InGameMenu()
 {
@@ -780,6 +796,14 @@ inline Menus::InGameMenu::~InGameMenu()
 
 inline Menus::Infos::~Infos()
 {
+#if defined(__APPLE__)
+    // The dead sum only weighs the body: -Os then keeps it out of line in the
+    // derived destructors, and both clones stay whole as in retail (0xcdf24).
+    int weight = unknown104;
+    weight += unknown105;
+    weight += unknown105;
+    weight += unknown105;
+#endif
 }
 
 inline Menus::Options::~Options()
@@ -875,6 +899,7 @@ inline Menus::Dialog::~Dialog()
 {
 }
 
+#if !defined(__APPLE__)
 inline Menus::Confirm::~Confirm()
 {
 }
@@ -882,6 +907,7 @@ inline Menus::Confirm::~Confirm()
 inline Menus::ConfirmPayment::~ConfirmPayment()
 {
 }
+#endif
 
 inline MenuFX::State::State(const char* stateName)
 {
@@ -1651,11 +1677,14 @@ bool Menus::BlockingTutorial::Notify(const MenuWidget* widget, int event)
     if (Tutorial::Notify(widget, event))
         return true;
     MenuManager* manager = MenuManager::getInstance();
-    // Positive test: retail places the handled path first, the false return last.
-    if (getWidgetByIndex(manager, 24) == widget && event == 1) {
-        _ZN11MenuManager3popEb(manager, true);
-        SoundManager::getInstance()->unknown316fc(210, false, 0, true);
-        return true;
+    if (widget == getWidgetByIndex(manager, 24)) {
+        // Single-case switch: retail orders the event and widget registers so.
+        switch (event) {
+        case 1:
+            _ZN11MenuManager3popEb(manager, true);
+            SoundManager::getInstance()->unknown316fc(210, false, 0, true);
+            return true;
+        }
     }
     return false;
 #else
@@ -1858,6 +1887,28 @@ struct MenuStateFXView {
     void* vtable;
     MenuFX* menu;
 };
+#if defined(__APPLE__)
+void MenuState::OnEvent(RenderFX::Event& event)
+{
+    const int count = widgetIds.size;
+    MenuManager* manager = MenuManager::getInstance();
+    bool focusedButton = false;
+    if (event.type == 8
+        && strstr(event.characterName, "btn") == event.characterName) {
+        reinterpret_cast<MenuStateFXView*>(this)->menu->SetFocus(_ZN8RenderFX5Event16GetCharacterPathEv(&event), 0);
+        focusedButton = true;
+    }
+    for (int index = 0; index < count && !event.consumed; ++index) {
+        MenuWidget* widget = static_cast<MenuWidget*>(getWidgetByIndex(manager, widgetIds.elements[index]));
+        if (widget->IsVisible())
+            widget->OnEvent(event);
+    }
+    if (event.consumed || focusedButton) {
+        event.consumed = true;
+        manager->consumeCursor();
+    }
+}
+#else
 void MenuState::OnEvent(RenderFX::Event& event)
 {
     const int count = widgetIds.size;
@@ -1888,6 +1939,7 @@ void MenuState::OnEvent(RenderFX::Event& event)
     event.consumed = true;
     manager->consumeCursor();
 }
+#endif
 
 extern "C" void launchTwitter();
 
@@ -1991,6 +2043,57 @@ void Menus::Map::GotFocus()
 #endif
 }
 
+#if defined(__APPLE__)
+// iPad placeholders: game reset (0x2ab5c) and two __data state words of
+// GS3DStuff.cpp (0x4ee228, 0x4ee234).
+extern "C" void unknown2ab5c();
+extern "C" void _ZN9GSLoading13setGameLoadedEb(bool);
+extern "C" void _ZN7Vehicle14_cleanupSoundsEv(Vehicle*);
+extern "C" int unknown4ee228;
+extern "C" int unknown4ee234;
+
+// iPad (0xc95a0): confirming resets the running game in place instead of
+// unloading the city and switching to the main menu state.
+void Menus::Map::Update()
+{
+    MenuState::Update();
+    inputDelay = static_cast<int>(inputDelay - StateMachine::getInstance()->getTimeStamp());
+    MenuManager* manager = MenuManager::getInstance();
+    if (unknown104) {
+        unknown104 = false;
+        Confirm* confirmation = static_cast<Confirm*>(manager->getState(confirmMenuName));
+        if (confirmation->Confirmed()) {
+            if (static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getState() != 4) {
+                SaveGame save;
+                save.SampleAndSave(SaveGame::GetDefaultFilename());
+            }
+            _ZN9GSLoading13setGameLoadedEb(false);
+            if (PlayerTest::GetPlayer()->getVehicle()) {
+                SoundManager::getInstance()->stopRadio();
+                _ZN7Vehicle14_cleanupSoundsEv(PlayerTest::GetPlayer()->getVehicle());
+                PlayerTest::GetPlayer()->stopDriving(static_cast<playertest::PlayerCarState::ePlayerCarState>(6), true);
+            }
+            unknown4ee234 = 2;
+            PlayerTest::GetPlayer()->switchContext(PlayerTest::Context0, false);
+            for (int i = 0; i < 17; ++i)
+                manager->setText(static_cast<MenuManager::eText>(i), -1, 0);
+            manager->enableAnims(false);
+            manager->popAll(false);
+            unknown2ab5c();
+            SoundManager::getInstance()->endCutscene();
+            unknown4ee228 = 3;
+            SoundManager::getInstance()->playLowFpsMusic(30, true);
+            return;
+        } else {
+            SoundManager::getInstance()->unknown316fc(219, false, 0, true);
+        }
+    }
+    if (static_cast<int>(manager->consumedCursors()) <= 0) {
+        manager->updateMap(inputDelay);
+        manager->updateMarkers();
+    }
+}
+#else
 void Menus::Map::Update()
 {
     MenuState::Update();
@@ -2031,6 +2134,7 @@ void Menus::Map::Update()
         manager->updateMarkers();
     }
 }
+#endif
 
 namespace Widgets { class Achievement; }
 extern "C" void _ZN7Widgets11Achievement8SetTitleEi(Widgets::Achievement*, int);
@@ -2189,6 +2293,18 @@ static const char helpRadioIcon[] = "Radio";
 static const char helpCBIcon[] = "CB";
 static const char helpWantedIcon[] = "wanted";
 const HelpSpecializedEntry s_helpSpecializedEntries[10] = {
+#if defined(__APPLE__)
+    { 0x1061, helpControlsIcon },
+    { 0x1064, helpGetInIcon },
+    { 0x1065, helpCarControlBIcon },
+    { 0x1066, helpCarControlAIcon },
+    { 0x106a, helpAttackIcon },
+    { 0x106b, helpWeaponIcon },
+    { 0x106e, helpRepairIcon },
+    { 0x1071, helpRadioIcon },
+    { 0x1072, helpCBIcon },
+    { 0x107b, helpWantedIcon },
+#else
     { 0x1062, helpControlsIcon },
     { 0x1065, helpGetInIcon },
     { 0x1066, helpCarControlBIcon },
@@ -2199,10 +2315,16 @@ const HelpSpecializedEntry s_helpSpecializedEntries[10] = {
     { 0x1072, helpRadioIcon },
     { 0x1073, helpCBIcon },
     { 0x107c, helpWantedIcon },
+#endif
 };
 }
 static const char helpEmptyIcon[] = "empty";
 
+#if defined(__APPLE__)
+typedef unsigned int HelpPageOffset; // unsigned: retail adds it as the second operand
+#else
+typedef int HelpPageOffset;
+#endif
 bool Menus::InfoHelp::Notify(const MenuWidget* widget, int event)
 {
     if (Infos::Notify(widget, event))
@@ -2221,8 +2343,8 @@ bool Menus::InfoHelp::Notify(const MenuWidget* widget, int event)
     unsigned int category = 0;
     for (; category < sizeof(s_helpCategories) / sizeof(s_helpCategories[0]); ++category) {
         const int pageCount = s_helpCategories[category].endPage - s_helpCategories[category].firstPage;
-        const int categoryPage = page - firstPage;
-        if (categoryPage < pageCount) {
+        const HelpPageOffset categoryPage = page - firstPage;
+        if (static_cast<int>(categoryPage) < pageCount) {
             Widgets::Title* title = static_cast<Widgets::Title*>(getWidgetByIndex(manager, 15));
             title->SetTextId(s_helpCategories[category].title);
             title->UpdateLocalization();
@@ -2423,6 +2545,19 @@ static const char ogsCheatInfiniteMoney[] = "CHEAT\nInfinite Money";
 static const char ogsCheatWeapons[] = "CHEAT\nWeapons";
 static const char ogsCheatRestartMission[] = "CHEAT\nRestart Mission";
 static const char ogsCheatJumpTo[] = "CHEAT\nJump To";
+#if defined(__APPLE__)
+// The iPad adds the orientation page; the later ids move up by one.
+const OptionGameSettingEntryView _ZN5Menus18OptionGameSettings14s_gameSettingsE[8] = {
+    { 0, 0, 0x100b, ogsShowTutorials, 2 },
+    { 1, 2, 0x102f, "Orientation", 3 },
+    { 2, 0, -1, ogsCheatGodMode, 2 },
+    { 3, 0, -1, ogsCheatInfiniteAmmo, 2 },
+    { 4, 0, -1, ogsCheatInfiniteMoney, 2 },
+    { 5, 2, -1, ogsCheatWeapons, 2 },
+    { 7, 1, -1, ogsCheatRestartMission, 0 },
+    { 8, 2, -1, ogsCheatJumpTo, 6 },
+};
+#else
 const OptionGameSettingEntryView _ZN5Menus18OptionGameSettings14s_gameSettingsE[7] = {
     { 0, 0, 0x100b, ogsShowTutorials, 2 },
     { 1, 0, -1, ogsCheatGodMode, 2 },
@@ -2432,6 +2567,7 @@ const OptionGameSettingEntryView _ZN5Menus18OptionGameSettings14s_gameSettingsE[
     { 6, 1, -1, ogsCheatRestartMission, 0 },
     { 7, 2, -1, ogsCheatJumpTo, 6 },
 };
+#endif
 
 // Retail strings shared through the merged string pool; placed by the linker.
 extern const char ogsNone[] __attribute__((visibility("hidden")));
@@ -2448,6 +2584,181 @@ inline void* ogsWidget26(MenuManager* manager, int index)
     }
     return 0;
 }
+#if defined(__APPLE__)
+// iPad (0xcc1d4): one more page (the orientation, id 1), later ids up by one.
+bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
+{
+    if (Options::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    MenuWidget* const arrowsWidget = static_cast<MenuWidget*>(getWidgetByIndex(manager, 18));
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(arrowsWidget);
+    MenuWidget* setting = static_cast<MenuWidget*>(getWidgetByIndex(manager, 26));
+    char text[16];
+    const int id = _ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].id;
+    if (widget == arrowsWidget) {
+        if (event != 1 && event != 2)
+            return false;
+        _ZN7Widgets11GameSetting8SetTitleEPKc(setting, _ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].title);
+        _ZN7Widgets11GameSetting10SetTitleIdEi(setting, _ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].titleId);
+        switch (_ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].type) {
+        case 0:
+            _ZN7Widgets11GameSetting13ShowSelectionEv(setting);
+            _ZN7Widgets11GameSetting12HideButtonOkEv(setting);
+            switch (id) {
+            case 0:
+                selections[0] = ScriptManager::getInstance()->unknown78;
+                break;
+            case 2:
+                selections[2] = PlayerTest::GetPlayer()->damageDisabled;
+                break;
+            case 3:
+                selections[3] = Application::GetInstance()->GetWeaponManager()->areAmmoUnlimited();
+                break;
+            case 4:
+                selections[4] = PlayerTest::GetPlayer()->isRichAsCroesus();
+                break;
+            }
+            _ZN7Widgets11GameSetting10SetValueIdEi(setting, selections[id] ? 0x1027 : 0x1028);
+            break;
+        case 1:
+            _ZN7Widgets11GameSetting13HideSelectionEv(setting);
+            _ZN7Widgets11GameSetting12ShowButtonOkEv(setting);
+            break;
+        case 2:
+            selections[id] = 0;
+            _ZN7Widgets11GameSetting13ShowSelectionEv(setting);
+            _ZN7Widgets11GameSetting12ShowButtonOkEv(setting);
+            switch (id) {
+            case 1:
+                if (GS3DStuff::b_isAutoOri) {
+                    selections[1] = 2;
+                    _ZN7Widgets11GameSetting10SetValueIdEi(setting, 0x1032);
+                } else {
+                    int value;
+                    if (GS3DStuff::s_orientation == 3) {
+                        selections[1] = 0;
+                        value = 0x1030;
+                    } else {
+                        selections[1] = 1;
+                        value = 0x1031;
+                    }
+                    _ZN7Widgets11GameSetting10SetValueIdEi(setting, value);
+                }
+                break;
+            case 5:
+                _ZN7Widgets11GameSetting8SetValueEPKc(setting, "None");
+                break;
+            case 8:
+                _ZN7Widgets11GameSetting8SetValueEPKc(setting, ogsChapterOne);
+                break;
+            }
+            break;
+        }
+        arrows->UpdateLocalization();
+        setting->UpdateLocalization();
+        return true;
+    }
+    if (widget != setting)
+        return false;
+    int step;
+    switch (event) {
+    case 3:
+        step = 1;
+        break;
+    case 1:
+        switch (id) {
+        case 5:
+            if (selections[5])
+                Application::GetInstance()->GetWeaponManager()->unlockAllWeapons();
+            else
+                Application::GetInstance()->GetWeaponManager()->lockAllWeapons();
+            break;
+        case 8:
+            ScriptManager::getInstance()->resetGame(false, chapterStartup[selections[8]]);
+            break;
+        case 6:
+            ScriptManager::getInstance()->reachRunningCommand(3);
+            break;
+        case 7:
+            ScriptManager::getInstance()->rewindRunningScripts();
+            break;
+        case 1:
+            SetOrientation(static_cast<stGameSetting::eOrientation>(selections[1]));
+            break;
+        }
+        return true;
+    case 2:
+        step = -1;
+        break;
+    default:
+        goto save;
+    }
+    if (_ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].count > 0) {
+        selections[id] += step;
+        if (selections[id] >= _ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].count)
+            selections[id] = 0;
+        else if (selections[id] < 0)
+            selections[id] = _ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].count - 1;
+    }
+    switch (_ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].type) {
+    case 0:
+        _ZN7Widgets11GameSetting10SetValueIdEi(setting, selections[id] ? 0x1027 : 0x1028);
+        switch (id) {
+        case 0:
+            if (selections[0])
+                ScriptManager::getInstance()->unknown78 = true;
+            else
+                ScriptManager::getInstance()->unknown78 = false;
+            break;
+        case 2:
+            PlayerTest::GetPlayer()->damageDisabled = selections[2] != 0;
+            break;
+        case 3:
+            Application::GetInstance()->GetWeaponManager()->unlimitedAmmo(selections[3] != 0);
+            break;
+        case 4:
+            PlayerTest::GetPlayer()->richAsCroesus(selections[4] != 0);
+            break;
+        }
+        break;
+    case 2:
+        switch (id) {
+        case 1:
+            switch (selections[1]) {
+            case 0:
+                _ZN7Widgets11GameSetting10SetValueIdEi(setting, 0x1030);
+                break;
+            case 1:
+                _ZN7Widgets11GameSetting10SetValueIdEi(setting, 0x1031);
+                break;
+            case 2:
+                _ZN7Widgets11GameSetting10SetValueIdEi(setting, 0x1032);
+                break;
+            }
+            break;
+        case 5:
+            _ZN7Widgets11GameSetting8SetValueEPKc(setting, selections[5] ? "All" : "None");
+            break;
+        case 8:
+            sprintf(text, ogsChapterFormat, selections[8] + 1);
+            _ZN7Widgets11GameSetting8SetValueEPKc(setting, text);
+            break;
+        }
+        break;
+    }
+    setting->UpdateLocalization();
+    return true;
+save:
+    {
+    OptionGameSettingPreferencesView preferences;
+    _ZN11PreferencesC1Ev(&preferences);
+    _ZN11Preferences13SampleAndSaveEPKc(&preferences, _ZN11Preferences18GetDefaultFilenameEv());
+    _ZN11PreferencesD1Ev(&preferences);
+    }
+    return false;
+}
+#else
 bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
 {
     if (Options::Notify(widget, event))
@@ -2620,6 +2931,7 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
     setting->UpdateLocalization();
     return true;
 }
+#endif
 
 extern "C" {
 int _ZNK7Widgets6IGMenu20GetLastPressedButtonEv(const void*);
@@ -2673,6 +2985,34 @@ private:
 };
 }
 
+#if defined(__APPLE__)
+// iPad (0xcc810): plain re-reads of the member, no default case.
+bool Menus::OptionVolumes::Notify(const MenuWidget* widget, int event)
+{
+    if (Options::Notify(widget, event))
+        return true;
+    Widgets::Volumes* volumes = static_cast<Widgets::Volumes*>(getWidgetByIndex(MenuManager::getInstance(), 7));
+    if (widget == volumes) {
+        const int previous = selectedChannel;
+        switch (event) {
+        case 1:
+            if (--selectedChannel < -2)
+                selectedChannel = SoundManager::getInstance()->getPlaylistCount() - 1;
+            break;
+        case 2:
+            if (++selectedChannel >= SoundManager::getInstance()->getPlaylistCount())
+                selectedChannel = -2;
+            break;
+        }
+        if (selectedChannel != previous) {
+            volumes->SetPlaylist(selectedChannel);
+            volumes->UpdateLocalization();
+            return true;
+        }
+    }
+    return false;
+}
+#else
 bool Menus::OptionVolumes::Notify(const MenuWidget* widget, int event)
 {
     if (Options::Notify(widget, event))
@@ -2701,6 +3041,7 @@ bool Menus::OptionVolumes::Notify(const MenuWidget* widget, int event)
     volumes->UpdateLocalization();
     return true;
 }
+#endif
 
 bool Menus::Infos::Notify(const MenuWidget* widget, int event)
 {
@@ -2831,6 +3172,67 @@ extern "C" { extern CarRentalOffer** _ZN11MenuManager15s_CarRentalDataE; }
 extern const char carRentalTutorialPartFormat[] __attribute__((visibility("hidden")));
 static const char carRentalSelectedSuffix[] = "_sel";
 
+#if defined(__APPLE__)
+// iPad (0xccac0): eight cars per page.
+bool Menus::ServiceCarRental::Notify(const MenuWidget* widget, int event)
+{
+    if (Services::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(manager->getWidgetByIndex(18));
+    Widgets::Shop* shop = static_cast<Widgets::Shop*>(manager->getWidgetByIndex(3));
+    void* menu = manager->getWidgetByIndex(1);
+    if (widget == arrows) {
+        switch (event) {
+        case 1:
+        case 2:
+            break;
+        default:
+            return false;
+        }
+        if (!manager->isInGameMenu())
+            _ZN7Widgets6IGMenu11HideButtonsEv(menu);
+        shop->SetAvailabilityText(0x1039);
+        shop->Reset();
+        PlayerTest* player = PlayerTest::GetPlayer();
+        for (int i = 0; i < 8; ++i) {
+            int index = arrows->GetCurrentPage() * 8 + i;
+            if (index >= _ZN11MenuManager20s_CarRentalDataCountE)
+                break;
+            int price = _ZN11MenuManager15s_CarRentalDataE[index]->price * scale;
+            const char* name;
+            const char* suffix;
+            int flags;
+            if (player->contextWord == 0 && (player->isRichAsCroesus() || price <= player->cash)) {
+                flags = 7;
+                name = _ZN11MenuManager15s_CarRentalDataE[index]->name;
+                suffix = carRentalSelectedSuffix;
+            } else {
+                flags = 6;
+                name = _ZN11MenuManager15s_CarRentalDataE[index]->name;
+                suffix = "";
+            }
+            char frame[32];
+            sprintf(frame, "%s%s", name, suffix);
+            shop->SetItem(i, _ZN11MenuManager15s_CarRentalDataE[index]->textId, price, frame, false, flags);
+        }
+        UpdateLocalization();
+        return true;
+    }
+    if (widget == shop) {
+        switch (event) {
+        case 1:
+            // Single-case switch: retail returns the tested event register.
+        int selected = shop->GetSelectedItem();
+        selectedVehicle = arrows->GetCurrentPage() * 8 + selected;
+        static_cast<Dialog*>(manager->getState(confirmMenuName))->SetMessage(0x101e);
+        manager->push(confirmMenuName, false);
+        return true;
+        }
+    }
+    return false;
+}
+#else
 bool Menus::ServiceCarRental::Notify(const MenuWidget* widget, int event)
 {
     if (Services::Notify(widget, event))
@@ -2882,6 +3284,7 @@ bool Menus::ServiceCarRental::Notify(const MenuWidget* widget, int event)
     }
     return false;
 }
+#endif
 
 bool Menus::ServiceWeaponShop::Notify(const MenuWidget* widget, int event)
 {
@@ -2998,22 +3401,24 @@ int Menus::ServiceWeaponShop::UpdateAvailability()
 #endif
 
 #if defined(__APPLE__)
-// Unnamed WeaponManager.cpp query (0x80b0c): whether the weapon, or its silver or gold skin, is owned.
-extern "C" bool unknown80b0c(WeaponManager* weapons, int weapon, bool silver, bool gold);
+// WeaponManager::ownsWeapon (0x80b0c): whether the weapon, or its silver or gold skin, is owned.
+extern "C" bool _ZN13WeaponManager10ownsWeaponEibb(WeaponManager* weapons, int weapon, bool silver, bool gold);
 
 void Menus::ServiceWeaponShop::Refresh()
 {
-    // Declaration order fixes the iPad's stack slot order.
-    int count;
     int score;
     Widgets::Shop* shop;
     WeaponManager* weapons;
     PlayerTest* player;
+    int i;
     Widgets::Arrows* arrows;
     MenuManager* manager = MenuManager::getInstance();
     const MenuWidgetTable& table = *reinterpret_cast<const MenuWidgetTable*>(manager);
     shop = static_cast<Widgets::Shop*>(3 < table.count ? table.widgets[3] : 0);
-    arrows = static_cast<Widgets::Arrows*>(18 < table.count ? table.widgets[18] : 0);
+    if (18 < table.count)
+        arrows = static_cast<Widgets::Arrows*>(table.widgets[18]);
+    else
+        arrows = 0;
     weapons = Application::GetInstance()->GetWeaponManager();
     void* menu = getWidgetByIndex(1);
     if (!MenuManager::getInstance()->isInGameMenu())
@@ -3021,10 +3426,9 @@ void Menus::ServiceWeaponShop::Refresh()
     shop->Reset();
     shop->SetAvailabilityText(weapons->getWeaponLimitedTo(PlayerTest::AnyContext) == -1 ? 0x1039 : 0x1048);
     player = PlayerTest::GetPlayer();
-    count = MenuManager::s_WeaponShopDataCount;
-    for (int i = 0; i != 8; ++i) {
+    for (i = 0; i != 8; ++i) {
         const int index = GetEntryIndex(arrows->GetCurrentPage() * 8 + i);
-        if (index < 0 || index >= count)
+        if (index >= MenuManager::s_WeaponShopDataCount || index < 0)
             break;
         WeaponShopEntry& entry = _ZN11MenuManager16s_WeaponShopDataE[index];
         const int price = static_cast<int>(entry.price * scale);
@@ -3037,7 +3441,7 @@ void Menus::ServiceWeaponShop::Refresh()
             flags = 4;
         bool owned;
         if (type == 165) {
-            owned = unknown80b0c(weapons, value, false, false);
+            owned = _ZN13WeaponManager10ownsWeaponEibb(weapons, value, false, false);
         } else if (type == 198 || type == 199) {
             int required = type == 199 && value == 1 ? 30000 : 0;
             if (type == 199 && value == 5)
@@ -3055,7 +3459,7 @@ void Menus::ServiceWeaponShop::Refresh()
                 flags |= 1;
             else
                 flags &= ~1;
-            owned = unknown80b0c(weapons, value, type == 198, type == 199);
+            owned = _ZN13WeaponManager10ownsWeaponEibb(weapons, value, type == 198, type == 199);
         } else {
             owned = false;
         }
@@ -3148,6 +3552,50 @@ private:
 };
 }
 
+#if defined(__APPLE__)
+// iPad (0xcce34)
+bool Menus::ServiceMissions::Notify(const MenuWidget* widget, int event)
+{
+    if (Services::Notify(widget, event))
+        return true;
+    MenuManager* manager = MenuManager::getInstance();
+    Widgets::Arrows* arrows = static_cast<Widgets::Arrows*>(getWidgetByIndex(manager, 18));
+    if (widget == arrows) {
+        switch (event) {
+        case 1:
+        case 2: {
+            ScriptManager* scriptManager = ScriptManager::getInstance();
+            std::vector<Script*> scripts;
+            scriptManager->getAvailableMissionScripts(scripts);
+            Mission* mission = static_cast<Mission*>(ScriptManager::getInstance()->getMission());
+            Application::GetInstance();
+            const Script* chosen = 0;
+            const Structs::Mission* record = 0;
+            int valid = 0;
+            for (unsigned int i = 0; i < scripts.size() && valid <= arrows->GetCurrentPage(); ++i) {
+                record = mission->mission(scripts[i]->getMissionId());
+                if (record) {
+                    // Shift instead of an index: keeps this read separate from the one above.
+                    chosen = *reinterpret_cast<Script**>(reinterpret_cast<char*>(&*scripts.begin()) + (i << 2));
+                    ++valid;
+                }
+            }
+            Widgets::Mission* missionWidget = static_cast<Widgets::Mission*>(getWidgetByIndex(manager, 6));
+            missionWidget->SetScript(chosen);
+            missionWidget->UpdateLocalization();
+            Widgets::Title* title = static_cast<Widgets::Title*>(getWidgetByIndex(manager, 15));
+            if (record)
+                title->SetTextId(record->unknown16);
+            else
+                title->SetTextId(0x1048);
+            title->UpdateLocalization();
+            return true;
+        }
+        }
+    }
+    return false;
+}
+#else
 bool Menus::ServiceMissions::Notify(const MenuWidget* widget, int event)
 {
     if (Services::Notify(widget, event))
@@ -3201,6 +3649,7 @@ bool Menus::ServiceMissions::Notify(const MenuWidget* widget, int event)
     title->UpdateLocalization();
     return true;
 }
+#endif
 
 
 namespace Widgets { class Corruption : public MenuWidget { public: void SetWantedLevel(int level); }; }
@@ -3352,6 +3801,64 @@ float _ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib(PhysicAttribut
 void _ZN7Vehicle4rentEb(LevelObject* vehicle, bool rented);
 }
 
+#if defined(__APPLE__)
+// iPad (0xc9ea0): distances through vector3d::getDistanceFromSQ.
+void Menus::ServiceCarRental::Update()
+{
+    if (selectedVehicle >= 0) {
+        MenuManager* manager = MenuManager::getInstance();
+        Confirm* confirmation = static_cast<Confirm*>(manager->getState(confirmMenuName));
+        if (confirmation->Confirmed()) {
+            PlayerTest* player = PlayerTest::GetPlayer();
+            int price = static_cast<int>(_ZN11MenuManager15s_CarRentalDataE[selectedVehicle]->price * scale);
+            if (player->isRichAsCroesus() || price <= player->cash) {
+                LevelObject* vehicle = _ZN17GameObjectManager28CreateGameObjectFromMetatypeEi(_ZN17GameObjectManager5s_gomE,
+                    reinterpret_cast<CarRentalVehicleOffer*>(_ZN11MenuManager15s_CarRentalDataE[selectedVehicle])->metatype);
+                CarRentalOctTreeList* list = reinterpret_cast<CarRentalOctTree*>(GS3DStuff::getSceneOctTree())->list;
+                irr::core::vector3d<float> position = player->GetPosition();
+                if (static_cast<Character*>(player)->isInVehicle() && player->getVehicle())
+                    position = reinterpret_cast<LevelObject*>(player->getVehicle())->GetPosition();
+                CarRentalSpawnPoint* best = 0;
+                float bestDistance = 0.0f;
+                for (unsigned int i = 0; i < list->used; ++i) {
+                    CarRentalSpawnPoint* point = list->data[i]->point;
+                    if (!point)
+                        continue;
+                    if (*_ZN10SpawnPoint19s_metatypesSpawnCstE[point->spawnGroup] != 11)
+                        continue;
+                    float distance = position.getDistanceFromSQ(point->position);
+                    if (best && !(bestDistance > distance))
+                        continue;
+                    if (_ZNK10SpawnPoint17hasCloseNeighborsEv(point))
+                        continue;
+                    best = point;
+                    bestDistance = distance;
+                }
+                irr::core::vector3d<float> location = best->position;
+                vehicle->enable();
+                _ZN16PhysicAttributes13SetPhysicInfoERK10PhysicInfoi(vehicle->getPhysicAttributes(),
+                    reinterpret_cast<CarRentalPhysics*>(static_cast<Character*>(player)->getPhysicAttributes())->info, 0);
+                location.Z = _ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib(
+                    vehicle->getPhysicAttributes(), location, 0, false);
+                vehicle->SetRotation(reinterpret_cast<const irr::core::quaternion&>(best->rotation));
+                vehicle->SetPosition(location);
+                vehicle->showHighlight(1);
+                player->setLastUsedVehicle(reinterpret_cast<Vehicle*>(vehicle));
+                _ZN7Vehicle4rentEb(vehicle, true);
+                vehicle->OnSpawn();
+                vehicle->Stop();
+                player->subCash(price);
+                static_cast<MenuWidget*>(getWidgetByIndex(manager, 16))->UpdateLocalization();
+                SoundManager::getInstance()->unknown316fc(147, false, 0, true);
+                MenuManager::getInstance()->popTo(mapName, false, true);
+            }
+        } else {
+            SoundManager::getInstance()->unknown316fc(219, false, 0, true);
+        }
+        selectedVehicle = -1;
+    }
+}
+#else
 void Menus::ServiceCarRental::Update()
 {
     MenuState::Update();
@@ -3437,6 +3944,7 @@ void Menus::ServiceCarRental::Update()
         selectedVehicle = -1;
     }
 }
+#endif
 
 #if defined(__APPLE__)
 #if defined(__APPLE__)
@@ -3584,6 +4092,55 @@ namespace Widgets { class MainMenu : public MenuWidget { public: int GetPressedB
 static const char mainMenuPromotionUrl[] =
     "http://ingameads.gameloft.com/redir/?from=GAHP&op=TBFV&lg=EN&ver=2.1";
 
+#if defined(__APPLE__)
+// iPad (0xca328): starting a game raises the GS3DStuff.cpp flag 0x4ee238, the
+// fourth button switches the application's own state machine and the banner
+// opens the Twitter page.
+struct MainMenuApplicationView { unsigned char beforeStateMachine[0x40]; StateMachine* stateMachine; };
+bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
+{
+    MenuManager* manager = MenuManager::getInstance();
+    const Widgets::MainMenu* menu = static_cast<const Widgets::MainMenu*>(manager->getWidgetByIndex(0));
+    if (widget == menu) {
+        switch (event) {
+        case 1:
+            switch (menu->GetPressedButton()) {
+            case 0:
+                SoundManager::getInstance()->unknown316fc(214, false, 0, true);
+                unknown104 = true;
+                unknown4ee238 = true;
+                break;
+            case 1:
+                if (FileStream::Exist(SaveGame::GetDefaultFilename())) {
+                    unknown105 = true;
+                    static_cast<Menus::Dialog*>(manager->getState(confirmMenuName))->SetMessage(0x1021);
+                    manager->push(confirmMenuName, false);
+                } else {
+                    SoundManager::getInstance()->unknown316fc(214, false, 0, true);
+                    unknown4ee238 = true;
+                }
+                return true;
+            case 2:
+                manager->push(optionVolumesName, false);
+                break;
+            case 3:
+                _ZN12StateMachine11switchStateI9GSLoadingEEPT_v(reinterpret_cast<const MainMenuApplicationView*>(Application::GetInstance())->stateMachine);
+                break;
+            }
+            return true;
+        case 3:
+            manager->push(infoAchievementsName, false);
+            break;
+        case 2:
+            SoundManager::getInstance()->unknown316fc(214, false, 0, true);
+            _ZN11MenuManager10clearFocusEv(manager);
+            launchTwitter();
+            break;
+        }
+    }
+    return false;
+}
+#else
 bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
 {
     if (MenuState::Notify(widget, event))
@@ -3676,6 +4233,7 @@ bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
     }
     return false;
 }
+#endif
 
 
 extern "C" char* strcat(char* destination, const char* source);

@@ -15,7 +15,11 @@ public:
     virtual void LostFocus();
     virtual void Update();
     virtual bool Notify(const MenuWidget* widget, int event);
+#if defined(__APPLE__)
+    void SetPause(bool paused);  // not in the iPad vtable (0x4b8edc, 16 slots)
+#else
     virtual void SetPause(bool paused);
+#endif
 
 protected:
     bool unknown104;

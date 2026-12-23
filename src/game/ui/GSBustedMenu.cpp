@@ -142,7 +142,11 @@ void GSBustedMenu::update(StateMachine*)
         sound->unknown140 = false;
 #endif
         Application::GetInstance()->GetWeaponManager()->lockAllWeapons();
+#if defined(__APPLE__)
+        PlayerTest::GetPlayer()->setArmor(0, -1);
+#else
         PlayerTest::GetPlayer()->setContextArmor(0);
+#endif
     }
     StateMachine::getInstance()->popState();
 }

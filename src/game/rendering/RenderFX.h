@@ -19,6 +19,9 @@ class root;
 
 class ref_counted {
 public:
+#if defined(__APPLE__)
+    void add_ref() const;
+#endif
     void drop_ref();
 };
 
@@ -33,7 +36,21 @@ public:
     }
     T* get() const { return value; }
     T* operator->() const { return value; }
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // iPad menufx: smart_ptr.h's set_ref is inline.
+    void set_ref(T* newValue)
+    {
+        if (value != newValue) {
+            if (value)
+                reinterpret_cast<ref_counted*>(value)->drop_ref();
+            value = newValue;
+            if (value)
+                reinterpret_cast<ref_counted*>(value)->add_ref();
+        }
+    }
+#else
     void set_ref(T* value) __attribute__((weak));
+#endif
 
 private:
     T* value;
@@ -51,8 +68,13 @@ template <typename T>
 class array {
 public:
     array() : elements(0), size(0), capacity(0) {}
-    ~array() {}
 #if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // iPad menufx: container.h clear() and release, inline.
+    ~array()
+    {
+        resize(0);
+        reserve(0);
+    }
     // iPad menufx: gameswf's container.h resize is inline.
     void resize(int newSize)
     {
@@ -63,10 +85,18 @@ public:
             new (elements + index) T();
         size = newSize;
     }
+    void append(const T* values, int count)
+    {
+        const int oldSize = size;
+        resize(oldSize + count);
+        for (int index = 0; index < count; ++index)
+            elements[oldSize + index] = values[index];
+    }
 #else
+    ~array() {}
     void resize(int size) __attribute__((weak));
-#endif
     void append(const T* values, int count) __attribute__((weak));
+#endif
     void remove(int index) __attribute__((weak));
     void release_buffer() __attribute__((weak));
 #if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
@@ -97,11 +127,13 @@ public:
     int capacity;
 };
 
+#if !defined(__APPLE__) || !defined(WCH_MENUFX_INLINE_ARRAY)
 template <>
 inline array<character*>::~array()
 {
     release_buffer();
 }
+#endif
 
 template<class T> struct string_hash_functor;
 
@@ -109,15 +141,95 @@ template<class Key, class Value, class Hash>
 class hash {
 public:
     hash() : m_table(0) {}
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // The same clear() again, on the table word itself: the iPad reloads and
+    // tests it after an explicit clear() (~RenderFX 0x3e25d0).
+    ~hash() { reinterpret_cast<TableWord*>(this)->clear(); }
+#else
     ~hash() { clear(); }
+#endif
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // iPad menufx: container.h hash::clear is inline.
+    void clear()
+    {
+        if (m_table) {
+            for (int index = 0, last = m_table->m_size_mask; index <= last; ++index) {
+                entry* item = &E(index);
+                if (item->is_empty() == false && item->is_tombstone() == false)
+                    item->clear();
+            }
+            SwfFree(m_table);
+            m_table = 0;
+        }
+    }
+#else
     void clear() __attribute__((weak));
+#endif
     // Authentic tu-testbed container.h record declarations; algorithms remain native.
     struct entry {
         int m_next_in_chain;
         unsigned int m_hash_value;
         Key first;
         Value second;
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+        bool is_empty() const { return m_next_in_chain == -2; }
+        bool is_tombstone() const { return m_hash_value == 0xFFFFFFFFu; }
+        bool is_free() const { return is_empty() || is_tombstone(); }
+        void clear()
+        {
+            first.~Key();
+            second.~Value();
+            m_next_in_chain = -2;
+            m_hash_value = 0;
+        }
+#endif
     };
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // container.h hash iterators, as inlined into the iPad's ~RenderFX. The
+    // const base and the const_cast in iterator are upstream's.
+    struct const_iterator {
+        const_iterator(const hash* table, int index) : m_hash(table), m_index(index) {}
+        const entry& operator*() const { return m_hash->E(m_index); }
+        const entry* operator->() const { return &(operator*()); }
+        bool is_end() const
+        {
+            return m_hash == 0 || m_hash->m_table == 0 || m_index > m_hash->m_table->m_size_mask;
+        }
+        void operator++()
+        {
+            if (m_index <= m_hash->m_table->m_size_mask) {
+                for (m_index++; m_index <= m_hash->m_table->m_size_mask; m_index++) {
+                    if (m_hash->E(m_index).is_free() == false)
+                        break;
+                }
+            }
+        }
+        bool operator==(const const_iterator& it) const
+        {
+            if (is_end() && it.is_end())
+                return true;
+            return m_hash == it.m_hash && m_index == it.m_index;
+        }
+        bool operator!=(const const_iterator& it) const { return !(*this == it); }
+        const hash* m_hash;
+        int m_index;
+    };
+    struct iterator : public const_iterator {
+        iterator(hash* table, int index) : const_iterator(table, index) {}
+        entry& operator*() const { return const_cast<hash*>(const_iterator::m_hash)->E(const_iterator::m_index); }
+        entry* operator->() const { return &(operator*()); }
+    };
+    iterator begin()
+    {
+        if (m_table == 0)
+            return iterator(0, 0);
+        int index = 0;
+        while (index <= m_table->m_size_mask && E(index).is_free())
+            index++;
+        return iterator(this, index);
+    }
+    iterator end() { return iterator(0, 0); }
+#endif
 
 private:
     // Decompilation access view only, with no additional storage or engine code.
@@ -128,6 +240,26 @@ private:
         int m_size_mask;
         // The variable-length entry payload follows this header.
     };
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    struct TableWord {
+        table* __attribute__((may_alias)) m_table;
+        entry& E(int index) { return *(reinterpret_cast<entry*>(m_table + 1) + index); }
+        void clear()
+        {
+            if (m_table) {
+                for (int index = 0, last = m_table->m_size_mask; index <= last; ++index) {
+                    entry* item = &E(index);
+                    if (item->is_empty() == false && item->is_tombstone() == false)
+                        item->clear();
+                }
+                SwfFree(m_table);
+                m_table = 0;
+            }
+        }
+    };
+    entry& E(int index) { return *(reinterpret_cast<entry*>(m_table + 1) + index); }
+    const entry& E(int index) const { return *(reinterpret_cast<const entry*>(m_table + 1) + index); }
+#endif
     table* m_table;
 };
 }
@@ -137,8 +269,23 @@ public:
     class Controller {
     public:
         Controller();
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+        ~Controller() {}
+#else
         ~Controller() __attribute__((long_call));
+#endif
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+        void Reset()
+        {
+            first.set_ref(0);
+            second.set_ref(0);
+            third.set_ref(0);
+            fourth.set_ref(0);
+            fifth.set_ref(0);
+        }
+#else
         void Reset() __attribute__((long_call));
+#endif
 
         float unknown0;
         float unknown4;
@@ -159,10 +306,18 @@ public:
     virtual void Update(int elapsed, bool render);
     class SearchIndex {
     public:
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+        inline ~SearchIndex();
+#else
         inline ~SearchIndex() __attribute__((noinline, long_call));
+#endif
         void Init(RenderFX& owner);
         gameswf::character* Find(const char* name);
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+        __attribute__((always_inline)) inline void Clear();
+#else
         void Clear() __attribute__((long_call));
+#endif
         class Entry;
 
     private:
@@ -182,7 +337,11 @@ public:
                 float y;
                 float z;
                 int unknown24;
+#if defined(__APPLE__)
+                int unknown28;
+#else
                 unsigned char unknown28[4];
+#endif
                 int controller;
             } payload;
         };

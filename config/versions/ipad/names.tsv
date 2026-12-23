@@ -368,7 +368,7 @@ address	symbol	evidence
 0x003dff60	_ZN8RenderFX17CollectCharactersEPN7gameswf9characterEPKci	wave 10 B: called by FindCharacters 0x3e013c and itself
 0x003dfa6c	_ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE	wave 10 B: MyMenuFX vtable 0x4b5374 slot 2
 0x003e2d34	_ZN8RenderFXD1Ev	wave 10 B: branches to the D2 at 0x3e25d0
-0x00091004	_ZN7gameswf9tu_stringC2EPKc	wave 10 B: weak container.h constructor; compiled bytes identical
+0x00091004	_ZN7gameswf9tu_stringC1EPKc	correction: names.tsv has C2; complete-object callers (MenuWidget Volumes/Tutorial, MenuManager::setText) branch here
 0x0000e250	_Z7SwfFreePv	wave 10 B: branches to operator delete 0xe238; called by SwfRealloc
 0x0000e270	_Z8SwfAllocjN3swf7MemHintE	wave 10 B: called by SwfRealloc
 0x0001f048	_Z10SwfReallocPvjjN3swf7MemHintE	wave 10 B: SwfAlloc, memcpy of the smaller size, SwfFree
@@ -583,7 +583,7 @@ address	symbol	evidence
 0x00050a88	_Z10SafeDeleteI10CSniperHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x10c; called by _ZN11CHudManagerD2Ev at +0x10c; body EXACT
 0x00050abc	_Z10SafeDeleteI10CCameraHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x114; called by _ZN11CHudManagerD2Ev at +0x114; body EXACT
 0x00050ccc	_ZN11CWalkingHudD1Ev	wave 11 C: called by _Z10SafeDeleteI11CWalkingHudEvRPT_ at +0x1c; body REFS
-0x00051474	_ZN10GSMainMenu4dtorEPK12StateMachine	wave 11 C: _ZTV10GSMainMenu slot +0x14; body DIFFERS
+0x00051474	_ZN9GSLoading4dtorEPK12StateMachine	slot 3 of the GSLoading vtable 0x4b2dcc (StateBase::dtor); the catalogue gives this name to 0x513e0
 0x0005150c	_ZN10GSMainMenuC1Ev	wave 11 C: called by _ZN12StateMachine11switchStateI10GSMainMenuEEPT_v at +0x18; body REFS
 0x00051a40	_ZN3NPC16triggerCombatSFXEi	wave 11 C: bytes equal; called by the NPC animation events
 0x00054104	_ZN3NPC6UpdateEi	wave 11 C: _ZTV3NPC slot +0x74; body DIFFERS
@@ -809,7 +809,7 @@ address	symbol	evidence
 0x003a4d34	_ZN7gameswf25clear_standard_method_mapEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x58; body NOBODY
 0x003ab274	_ZN7gameswf18set_render_handlerEPNS_14render_handlerE	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x48; body NOBODY
 0x003b93b8	_ZN7gameswf4root20set_display_viewportEiiii	wave 11 C: called by _ZN8RenderFX11SetViewportEiiii at +0x48; called by _ZN8RenderFX11SetViewportEiiii at +0x74
-0x003ba010	_ZN7gameswf4root11end_displayEv	wave 11 C: called by _ZN8RenderFX10EndDisplayEv at +0x20; called by _ZN8RenderFX10EndDisplayEv at +0x30; body NOBODY
+0x003ba010	_ZN7gameswf4root7displayEv	checks visibility, displays the movie (slot 0x114) and flushes fonts; only caller is RenderFX::Render
 0x003e1864	_ZN6MenuFX13RegisterStateEPNS_5StateEPKc	wave 11 C: called by _ZN11MenuManager5setupEb at +0x67c; called by _ZN11MenuManager5setupEb at +0x6a0; body DIFFERS
 0x003e25d0	_ZN8RenderFXD2Ev	wave 11 C: called by _ZN8RenderFXD1Ev at +0x0; body DIFFERS
 0x003e3364	_ZN6MenuFXC2Ev	wave 11 C: called by _ZN11MenuManager5setupEb at +0x228; body DIFFERS
@@ -1064,3 +1064,185 @@ address	symbol	evidence
 0x0004e190	_ZN11CDrivingHudC2EP11CHudManager	coordinator: compiled bytes identical (CDrivingHud.cpp); nothing in retail calls it
 0x00099e94	_ZN10CSniperHudC2EP11CHudManager	coordinator: compiled bytes identical (SniperHud.cpp); nothing in retail calls it
 0x000d55c0	_ZN13MeshCollisionC2EPKN3irr5scene5IMeshEPKNS1_10ISceneNodeE	coordinator: compiled bytes identical (MeshCollision.cpp); nothing in retail calls it
+0x0005689c	_ZN13VirtualButton12unknown56820Ev	vtable slot ToggleButton.cpp vtable at 0x4b85c0+0x50; compiled bytes identical
+0x000a2b84	_ZThn4_N12ToggleButtonD1Ev	vtable slot ToggleButton.cpp vtable at 0x4b85c0+0x60; compiled bytes identical apart from references
+0x000a2b8c	_ZN12ToggleButtonD1Ev	vtable slot ToggleButton.cpp vtable at 0x4b85c0+0x8; compiled bytes identical apart from references
+0x000a2b9c	_ZThn4_N12ToggleButtonD0Ev	vtable slot ToggleButton.cpp vtable at 0x4b85c0+0x64; compiled bytes identical apart from references
+0x00055008	_ZN11AnalogStick12unknown56820Ev	vtable slot AnalogStick vtable at 0x4b2f20+0x50 (row paired __tcf_2 by order only); compiled bytes identical
+0x00056c58	_ZN13VirtualButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeEb	called at the same place by the byte-identical caller _ZN12ToggleButtonC2EP7ASpriteii; our body differs
+0x000861c8	_ZN3MapC1Ev	called at the same place by the byte-identical caller _ZN3Map11getInstanceEv; our body differs
+0x00094ea0	_ZN6Rocket12unknown94ea0EN3irr4core8vector3dIfEE	called at the same place by the byte-identical caller _ZN6Weapon15shootProjectileERKN3irr4core8vector3dIfEE
+0x000a2b38	_ZN12ToggleButtonD2Ev	called at the same place by the byte-identical caller _ZN12ToggleButtonD1Ev; our body differs
+0x000a2ba4	_ZN12ToggleButtonD0Ev	called at the same place by the byte-identical caller _ZThn4_N12ToggleButtonD0Ev; our body differs
+0x000ce0c0	_ZN7Widgets7Mission9SetScriptEPK6Script	stores r1 at +0x14; called by ServiceMissions::Notify on the mission widget (6) before UpdateLocalization
+0x000ce0f0	_ZN7Widgets11GameSetting10SetTitleIdEi	stores r1 at +0x14; called by OptionGameSettings::Notify with the setting table title id
+0x000ce0f8	_ZN7Widgets11GameSetting10SetValueIdEi	stores r1 at +0x18; called by OptionGameSettings::Notify with the value text ids
+0x000ce100	_ZN7Widgets4Help9SetTextIdEi	stores r1 at +0x14; called by InfoHelp::Notify on the help widget (13)
+0x000920c8	_ZN11MenuManager9updateMapEi	iPad map touch update; called by Menus::Map::Update (0xc95a0) with inputDelay (+0x6c)
+0x00091888	_ZN11MenuManager13updateMarkersEv	called by Menus::Map::Update right after updateMap, as on Android
+0x000cf380	_ZN7Widgets4Shop5ResetEv	called by ServiceCarRental::Notify on the shop widget after SetAvailabilityText, as on Android; stores Item() in eight items
+0x0035a6b4	_ZNK7gameswf9tu_string14utf8_substringEii	sret call (0, 17) in Volumes::UpdateLocalization
+0x003db9a0	_ZN7gameswf8as_valueC1Ev	correction: catalogue pairs set_bool; called with this only before get_member
+0x003dcc38	_ZNK7gameswf8as_value9to_numberEv	correction: catalogue pairs as_property::set; switch on the value type returning a double
+0x003dba24	_ZN7gameswf8as_value9drop_refsEv	drops object/property refs for types 4 and 5; called by as_value D1
+0x0035a570	_ZN7gameswf9tu_string15utf8_char_countEPKci	called by tu_string::utf8_length (0xd44f4)
+0x003df8b4	_ZN8RenderFX6RenderEv	correction: catalogue pairs EndDisplay; called by MenuManager::draw where Render stands
+0x003df8ac	_ZNK8RenderFX7GetRootEv	correction: catalogue pairs MenuManager::getMenuFX; returns RenderFX+0x1c (root), called on menuFX in get_fontfile and preloadGlyphs
+0x003e1120	_ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE	called with 0 by MenuManager::preloadGlyphs
+0x003e0ab8	_ZN8RenderFX13PreloadGlyphsEv	called on menuFX by MenuManager::preloadGlyphs
+0x000919d8	_ZNK11MenuManager8_drawMapEv	called by MenuManager::draw when the depth is the map state's
+0x00086218	_ZNK3Map4drawEv	called on the Map singleton by MenuManager::draw
+0x00090fcc	_ZNK7gameswf8weak_ptrINS_6playerEE11check_proxyEv	weak copy called by get_fontfile on root+0xa8
+0x00090f58	_ZN11MenuManager11OwnedBufferD2Ev	called by ~MenuManager on the string at +0x64 (frees +0 when the +0xc flag is set)
+0x000db4e0	unknowndb4e0	placeholder: (sret point, world position, map bounds, scaled size); called by updateMarkers and _drawMap
+0x00065420	_ZN7MiniMap12unknown65420Ed	placeholder: updates the frame of every flagged map marker with the elapsed time
+0x00091b48	_ZN11MenuManager10_scrollMapERKSt4listI7Point2DIsESaIS2_EE	one-finger helper called by updateMap(int); body follows Android _scrollMap
+0x00091c68	_ZN11MenuManager8_zoomMapERKSt4listI7Point2DIsESaIS2_EE	correction: catalogue pairs updateMap(); two-finger helper, body follows Android _zoomMap
+0x000864b0	_ZNK12TargetMarker4drawEv	called on the TargetMarker singleton at the end of _drawMap
+0x00091630	_ZNK11MenuManager12unknown91630Eii	placeholder: map view point to world position
+0x0008f27c	_ZNK11MenuManager12unknown8f27cEv	placeholder: rectangle of widget 2's button area
+0x0008f308	_ZNK11MenuManager12unknown8f308Ev	placeholder: rectangle of widget 4's button area
+0x00064d08	_ZNK7MiniMap12unknown64d08EPK11LevelObject	placeholder: whether the object is on the tracking list at +0x8c
+0x0009256c	_Z16mapPointDistancePKSt15_List_node_baseS1_	placeholder for std::__distance over list<Point2D<short> >
+0x0009258c	_ZNK9MapPoints4sizeEv	list<Point2D<short> >::size
+0x000925a4	_ZN9MapPoints5clearEv	_List_base<Point2D<short> >::_M_clear
+0x000925e4	_ZN17MapPointAllocator8allocateEmPKv	new_allocator<_List_node<Point2D<short> > >::allocate
+0x00092604	_ZN9MapPoints10createNodeERK7Point2DIsE	list<Point2D<short> >::_M_create_node
+0x0009264c	_ZN9MapPoints9push_backERK7Point2DIsE	correction: catalogue pairs GSWeaponShopMenu C1; list<Point2D<short> >::push_back
+0x003dc1dc	_ZN7gameswf8as_value10set_doubleEd	stores a double value; called by MenuManager::setText before set_member("_y")
+0x0008f71c	_ZN11MenuManager22updateWidgetVisibilityEv	called by MenuManager::update; walks the 33 widget slots as the Android body
+0x000cdf3c	_ZN10MenuWidgetD1Ev	called with operator delete by MenuManager::tearDown for each widget; stores the MenuWidget vtable 0x4b9bf4
+0x00090f00	_Z10SafeDeleteI8MyMenuFXEvRPT_	called by MenuManager::tearDown with &menuFX; virtual delete then zero
+0x00091184	_ZNSt4listIlSaIlEEaSERKS1_	called by MenuManager::update on two touch id lists; list assignment
+0x000509cc	_ZNK11TouchIDList4sizeEv	called by MenuManager::update and CHudManager::updateButtonActions on a touch id list; compared with 0
+0x003e3490	_ZN8RenderFX12UpdateCursorERNS_6CursorEi	called by MenuManager::update for each cursor entry with (cursor, index)
+0x0008e998	_Z12fs_open_funcPKcS0_	between fs_read_func and setMenuFXText as in the source; called by gameswf::tu_file(name, mode); fopen
+0x0008ee7c	_ZN11MenuManager12unknown8ee7cEv	placeholder: unnamed; creates the 84-byte object kept at MenuManager+0x1e8, called by GS3DStuff::load
+0x000d6260	_ZN16DestTargetMarkerC1Ev	class name inferred from the object name string "DestTargetMarker" its constructor sets; called after operator new(84)
+0x00050810	_Z10SafeDeleteI10HudElementEvRPT_	called by ~CHudManager on the HudElement member +0x74; virtual delete then zero
+0x0005083c	_Z10SafeDeleteI10BackgroundEvRPT_	called by ~CHudManager on the Background member +0x78; virtual delete then zero
+0x000823a8	_ZN9HealthBarC1EP7ASpriteiii	fourth gauge-like object of the CHudManager constructor, kept at +0x90 (HealthBar)
+0x00096768	_ZN8ArmorBarC1EP7ASpriteiii	CHudManager constructor, object kept at +0x94 (ArmorBar)
+0x000952bc	_ZN6CarBarC1EP7ASpriteiii	CHudManager constructor, object kept at +0x98 (CarBar)
+0x00092edc	_ZN8SpyGaugeC1EP7ASpriteiiiii	CHudManager constructor, object kept at +0x9c (SpyGauge)
+0x00087d84	_ZN5RadioC1EP7ASpriteiiiiii	CHudManager constructor, object kept at +0x6c (Radio)
+0x00087ccc	_ZN12Unknown87cccC1EP7ASpriteiiii	placeholder class name; CHudManager constructor, iPad-only object kept at +0x70
+0x000c7adc	_ZN6RewardC1EP7ASpritei	CHudManager constructor, object kept at +0xb8 (Reward)
+0x00083824	_ZN11WantedMeterC1EP7ASpritei	CHudManager constructor, object kept at +0xa8 (WantedMeter)
+0x0006575c	_ZN7MiniMapC1EP7ASpriteiiiiiiiiiiiii	CHudManager constructor, object kept at +0x8c (MiniMap); fourteen frame arguments
+0x00087310	_ZN12SlideControlC1EP7ASpriteiiNS_16SlideControlModeE	CHudManager constructor, objects kept at +0x50 and +0x54 (SlideControl)
+0x00056144	_ZN14AnimatedButtonC1EP7ASpriteiN9EvVButton10ButtonType4TypeE	CHudManager constructor, objects kept at +0xc0, +0x84 and +0xbc (AnimatedButton)
+0x00057350	_ZN5WheelC1EP7ASpritei	CHudManager constructor, object kept at +0x28 (Wheel)
+0x00099ec4	_ZN10CSniperHudC1EP11CHudManager	CHudManager constructor, object kept at +0x10 (CSniperHud)
+0x0004e1c0	_ZN11CDrivingHudC1EP11CHudManager	CHudManager constructor, object kept at +0xc (CDrivingHud)
+0x00050c5c	_ZNSt6vectorIP10HudElementSaIS1_EE9push_backERKS1_	CHudManager constructor, called on the element vector +0xc4 for each element
+0x00083654	_ZN11WantedMeterC2EP7ASpritei	target of the branch at the complete constructor 0x83824
+0x00056914	_ZN13VirtualButton6updateEd	slot 2 of the VirtualButton vtable 0x4b3130; called by AnimatedButton::update
+0x00056adc	_ZN13VirtualButton12processTouchEl	slot 10 of the VirtualButton vtable 0x4b3130; raises the pressed and held events
+0x00056ad4	_ZThn8_N13VirtualButton12processTouchEl	ITouchable thunk of the VirtualButton vtable 0x4b3130
+0x00056bec	_ZN13VirtualButton12unknown56554Eff	placeholder: slot 17 of the VirtualButton vtable 0x4b3130, overriding the placeholder HudElement::unknown56554 (0x56554)
+0x00055f80	_ZN14AnimatedButton6updateEd	slot 2 of the AnimatedButton vtable 0x4b3020; calls VirtualButton::update and AnimObject::UpdateFrame
+0x00055fb8	_ZN14AnimatedButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeE	target of the branch at the complete constructor 0x56144
+0x0009274c	_ZN16GSWeaponShopMenuC1Ev	called by StateMachine::pushState<GSWeaponShopMenu>
+0x000513e0	_ZN9GSLoading4drawEPK12StateMachine	slot 7 of the GSLoading vtable 0x4b2dcc (StateBase::draw); catalogued as GSLoading::dtor
+0x000562bc	_ZN13VirtualButtonD2Ev	called by ToggleButton's and AnimatedButton's destructors after they store their vtable, and by the wrapper 0x56dec
+0x00056dec	_ZN13VirtualButtonD1Ev	slot 0 of the VirtualButton vtable 0x4b3130
+0x00056e04	_ZN13VirtualButtonD0Ev	slot 1 of the VirtualButton vtable 0x4b3130
+0x000562ec	_ZN14AnimatedButtonD2Ev	called by the wrapper 0x56350
+0x00056350	_ZN14AnimatedButtonD1Ev	slot 0 of the AnimatedButton vtable 0x4b3020
+0x00056368	_ZN14AnimatedButtonD0Ev	slot 1 of the AnimatedButton vtable 0x4b3020
+0x00056348	_ZThn4_N14AnimatedButtonD1Ev	IDrawable thunk of the AnimatedButton vtable 0x4b3020
+0x00056360	_ZThn4_N14AnimatedButtonD0Ev	IDrawable thunk of the AnimatedButton vtable 0x4b3020
+0x0004d10c	_ZN15EvVirtualButtonD1Ev	slot 0 of the EvVirtualButton vtable 0x4b2d20 stored by VirtualButton::processTouch; compiled bytes identical apart from references
+0x0004d124	_ZN15EvVirtualButtonD0Ev	slot 1 of the EvVirtualButton vtable 0x4b2d20; compiled bytes identical apart from references
+0x00051294	_ZN9GSLoading12unknown51294Ev	placeholder: iPad-only helper called by GSLoading::update; real name unknown
+0x00026838	_ZN12StateMachine11switchStateI9GS3DStuffEEPT_v	called by GSLoading::update at step 17; allocates 40 bytes and calls StateMachine::_switchState
+0x00024818	_ZN18state_stack_detail10VectorBaseD2Ev	called at the end of the StateMachine destructor 0x245e8 on the state vector (+0xc); frees its storage
+0x00069374	_ZN3irr5video8ITexture12unknown69374Eh	placeholder: stores both wrap modes (+0x26, +0x27) and their dirty flags; called by Map::setMap and CustomSkyBoxSceneNode
+0x0008617c	_ZN3MapC2Ev	target of the Map C1 branch at 0x861c8; the catalogue includes it in Map::setMap
+0x00086370	_ZN3irr4core8CMatrix4IfE21buildTextureTransformEfRKNS0_8vector2dIfEES6_S6_	called by Map::draw with the rotation, centre, translation and scale; cosf/sinf texture matrix of Irrlicht
+0x00065490	_ZN7MiniMapD2Ev	MiniMap vtable stores, marker loop, list clear and VirtualButton D2
+0x000658bc	_ZN7MiniMapD0Ev	same body as D2 followed by operator delete
+0x00066298	_ZN7MiniMap13TrackableList8_M_clearEv	std::list<TrackableObject>::_M_clear, called by the MiniMap destructor and deregisterAllForMapTracking
+0x000663e4	_ZN7MiniMap13TrackableList5eraseEPNS_12TrackingLinkE	std::list<TrackableObject>::erase, called by deregisterForMapTracking
+0x00066474	_ZN7MiniMap13TrackableList9push_backERKNS_15TrackableObjectE	std::list<TrackableObject>::push_back, called by registerForMapTracking
+0x0006643c	_ZN7MiniMap13TrackableList10createNodeERKNS_15TrackableObjectE	node creation called by push_back
+0x0006640c	_ZN7MiniMap18TrackableAllocator8allocateEmPKv	node allocator called by createNode
+0x000658b4	_ZThn4_N7MiniMapD0Ev	this-4 thunk to the MiniMap D0 at 0x658bc
+0x00086864	_ZN12SlideControl19processTouchReleaseEv	slot of the SlideControl vtable (thunk 0x8685c); raises EvLeftRightStickReleased/EvUpDownStickReleased as on Android
+0x0008685c	_ZThn8_N12SlideControl19processTouchReleaseEv	this-8 thunk to 0x86864
+0x0008693c	_ZN12SlideControl12unknown56554Eff	placeholder method name: SlideControl override of the virtual at 0x56554 (vtable slot +0x44)
+0x00086e88	_ZN12SlideControlC2EP7ASpriteiiNS_16SlideControlModeE	target of the C1 branch at 0x87310
+0x00086d08	_ZNK12SlideControl6draw2dEv	slot of the SlideControl vtable; draws both frames
+0x0008868c	_ZN11SwipeButton12unknown56820Ev	placeholder method name: SwipeButton override of the virtual at 0x56820 (vtable slot +0x48 of 0x4b4f84); the catalogue pairs this address with processTouch
+0x00088818	_ZN11SwipeButton12unknown56554Eff	placeholder method name: SwipeButton override of the virtual at 0x56554 (vtable slot +0x44)
+0x00088738	_ZN11SwipeButton12processTouchEl	vtable 0x4b4f84; getTouchPoint, getSwipeDirection, clearTouchPoint as on Android
+0x00088730	_ZThn8_N11SwipeButton12processTouchEl	this-8 thunk to 0x88738
+0x000887c0	_ZNK11SwipeButton6draw2dEv	vtable 0x4b4f84; paints the frame when visible
+0x000887b8	_ZThn4_NK11SwipeButton6draw2dEv	this-4 thunk to 0x887c0
+0x00088884	_ZN11SwipeButtonC2EP7ASpritei	stores the vtable 0x4b4f84 and reads the frame geometry; called by the Radio constructors
+0x00088688	_ZN11SwipeButton19processTouchReleaseEv	vtable 0x4b4f84; empty body
+0x00088680	_ZThn8_N11SwipeButton19processTouchReleaseEv	this-8 thunk to 0x88688
+0x000889fc	_ZN11SwipeButtonD0Ev	stores the vtable 0x4b4f84, HudElement D2, operator delete
+0x000889f4	_ZThn4_N11SwipeButtonD0Ev	this-4 thunk to 0x889fc
+0x00055c28	_ZN17EvUpDownStickMoveD1Ev	vtable slot AnalogStick.cpp vtable at 0x4b2ff8+0x8; compiled bytes identical apart from references
+0x00055c58	_ZN20EvLeftRightStickMoveD1Ev	vtable slot AnalogStick.cpp vtable at 0x4b2fe4+0x8; compiled bytes identical apart from references
+0x00055c88	_ZN11EvStickMoveD1Ev	vtable slot AnalogStick.cpp vtable at 0x4b300c+0x8; compiled bytes identical apart from references
+0x00055d28	_ZN17EvUpDownStickMoveD0Ev	vtable slot AnalogStick.cpp vtable at 0x4b2ff8+0xc; compiled bytes identical apart from references
+0x00055d70	_ZN20EvLeftRightStickMoveD0Ev	vtable slot AnalogStick.cpp vtable at 0x4b2fe4+0xc; compiled bytes identical apart from references
+0x00055db8	_ZN11EvStickMoveD0Ev	vtable slot AnalogStick.cpp vtable at 0x4b300c+0xc; compiled bytes identical apart from references
+0x00065528	_ZThn4_N7MiniMapD1Ev	vtable slot MiniMap.cpp vtable at 0x4b339c+0x60; compiled bytes identical apart from references
+0x000867d8	_ZN12SlideControl6updateEd	vtable slot SlideControl.cpp vtable at 0x4b4d7c+0x10; compiled bytes identical
+0x00087360	_ZThn4_N12SlideControlD1Ev	vtable slot SlideControl.cpp vtable at 0x4b4d7c+0x60; compiled bytes identical apart from references
+0x00087378	_ZThn4_N12SlideControlD0Ev	vtable slot SlideControl.cpp vtable at 0x4b4d7c+0x64; compiled bytes identical apart from references
+0x00087380	_ZN12SlideControlD0Ev	vtable slot SlideControl.cpp vtable at 0x4b4d7c+0xc; compiled bytes identical apart from references
+0x003b093c	_ZN7gameswf30create_render_handler_irrlichtEPv	called at the same place by the byte-identical caller RenderFX::Initialize; allocates 928 bytes and stores the driver argument (the inlined render_handler_irrlicht constructor)
+0x0037718c	_ZN7gameswf9character16get_world_cxformEv	called at the same place by the byte-identical caller RenderFX::TraceHierarchy, which reads channels[3][0] of the result
+0x003df6a8	_ZN8RenderFX13CreateContextERNS_24InitializationParametersE	called by the matched RenderFX::Initialize at our CreateContext call; allocates the player context and both glyph providers
+0x003e05b4	_Z19CanHandleMouseEventPN7gameswf9characterE	tests the name for "btn", is(2) and the enabled flag, as the source function does; called by the gameswf mouse code
+0x003e0614	_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPN7gameswf6filterE	called by PreloadGlyphs(const char*, ...) 0x3e092c with the decoded glyph array
+0x003e092c	_ZN8RenderFX13PreloadGlyphsEPKcS1_ibbPN7gameswf6filterE	called twice by RenderFX::PreloadGlyphs() 0x3e0ab8; decodes the text with decode_next_unicode_character
+0x003e2b04	_ZN6MenuFXD1Ev	slot 0 of the MenuFX vtable 0x4e7468
+0x003e29e4	_ZN6MenuFXD0Ev	slot 1 of the MenuFX vtable 0x4e7468
+0x003e21b4	_ZN8RenderFXD0Ev	slot 1 of the RenderFX vtable 0x4e74b4
+0x00381e4c	_ZN7gameswf14glyph_providerC1Eiib	called by RenderFX::CreateContext 0x3df6a8 for new glyph_provider; branches to the C2 body at 0x381d88
+0x00381d88	_ZN7gameswf14glyph_providerC2Eiib	target of the C1 at 0x381e4c; functions.tsv has the C1 name here
+0x003a3804	_ZN7gameswf14player_contextC1Ev	called by RenderFX::CreateContext 0x3df6a8 on new player_context (36 bytes)
+0x003e5774	_ZN7gameswf26bitmap_glyph_texture_cacheC1Eii	called by the inlined bitmap_glyph_provider constructor in RenderFX::CreateContext 0x3df6a8
+0x00057160	_ZN5WheelC2EP7ASpritei	called at the same place by the byte-identical caller _ZN5WheelC1EP7ASpritei; our body differs
+0x00065530	_ZN7MiniMapD1Ev	called at the same place by the byte-identical caller _ZThn4_N7MiniMapD1Ev; our body differs
+0x00065534	_ZN7MiniMapC2EP7ASpriteiiiiiiiiiiiii	called at the same place by the byte-identical caller _ZN7MiniMapC1EP7ASpriteiiiiiiiiiiiii; our body differs
+0x00082348	_ZN9HealthBarC2EP7ASpriteiii	called at the same place by the byte-identical caller _ZN9HealthBarC1EP7ASpriteiii; compiled bytes identical apart from references
+0x00087368	_ZN12SlideControlD1Ev	called at the same place by the byte-identical caller _ZThn4_N12SlideControlD1Ev; our body differs
+0x00087cd0	_ZN5RadioC2EP7ASpriteiiiiii	called at the same place by the byte-identical caller _ZN5RadioC1EP7ASpriteiiiiii; our body differs
+0x00092e64	_ZN8SpyGaugeC2EP7ASpriteiiiii	called at the same place by the byte-identical caller _ZN8SpyGaugeC1EP7ASpriteiiiii; our body differs
+0x0009525c	_ZN6CarBarC2EP7ASpriteiii	called at the same place by the byte-identical caller _ZN6CarBarC1EP7ASpriteiii; compiled bytes identical apart from references
+0x00096708	_ZN8ArmorBarC2EP7ASpriteiii	called at the same place by the byte-identical caller _ZN8ArmorBarC1EP7ASpriteiii; compiled bytes identical apart from references
+0x000c79dc	_ZN6RewardC2EP7ASpritei	called at the same place by the byte-identical caller _ZN6RewardC1EP7ASpritei; our body differs
+0x00388b40	_ZN7gameswf32register_texture_loader_callbackEPFPN3irr5video8ITextureEPKciiE	called at the same place by the byte-identical caller _ZN8RenderFX10InitializeERNS_24InitializationParametersE
+0x003926c0	_ZN7gameswf21register_log_callbackEPFvbPKcE	called at the same place by the byte-identical caller _ZN8RenderFX10InitializeERNS_24InitializationParametersE
+0x0039f06c	_ZN7gameswf9as_object11find_targetERKNS_8as_valueE	called at the same place by the byte-identical caller _ZN8RenderFX4FindEPKc
+0x003a370c	_ZN7gameswf29register_file_opener_callbackEPFPNS_7tu_fileEPKcE	called at the same place by the byte-identical caller _ZN8RenderFX10InitializeERNS_24InitializationParametersE
+0x003a3770	_ZN7gameswf27register_fscommand_callbackEPFvPNS_9characterEPKcS3_E	called at the same place by the byte-identical caller _ZN8RenderFX10InitializeERNS_24InitializationParametersE
+0x003a37bc	_ZN7gameswf6player11set_workdirEPKc	called at the same place by the byte-identical caller _ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE
+0x003a6bdc	_ZN7gameswf6playerC1EPNS_14player_contextE	called at the same place by the byte-identical caller _ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE
+0x003b8af0	_ZN7gameswf4root14get_root_movieEv	called at the same place by the byte-identical caller _ZN8RenderFX4FindEPKc
+0x003dba78	_ZN7gameswf8as_valueC1EPKc	called at the same place by the byte-identical caller _ZN8RenderFX4FindEPKc
+0x003eacc8	_ZN7gameswf13texture_cache5resetEv	called at the same place by the byte-identical caller _ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE
+0x00082178	_ZThn4_NK9HealthBar6draw2dEv	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x6c; compiled bytes identical apart from references
+0x00082180	_ZNK9HealthBar6draw2dEv	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x44; compiled bytes identical apart from references
+0x00082290	_ZThn4_N9HealthBarD0Ev	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x64; compiled bytes identical apart from references
+0x00082298	_ZN9HealthBarD0Ev	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0xc; compiled bytes identical apart from references
+0x0008233c	_ZThn4_N9HealthBarD1Ev	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x60; compiled bytes identical apart from references
+0x00082344	_ZN9HealthBarD1Ev	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x8; compiled bytes identical apart from references
+0x0009515c	_ZThn4_NK6CarBar6draw2dEv	vtable slot CarBar.cpp vtable at 0x4b5a60+0x6c; compiled bytes identical apart from references
+0x000951a4	_ZThn4_N6CarBarD0Ev	vtable slot CarBar.cpp vtable at 0x4b5a60+0x64; compiled bytes identical apart from references
+0x000951ac	_ZN6CarBarD0Ev	vtable slot CarBar.cpp vtable at 0x4b5a60+0xc; compiled bytes identical apart from references
+0x00095250	_ZThn4_N6CarBarD1Ev	vtable slot CarBar.cpp vtable at 0x4b5a60+0x60; compiled bytes identical apart from references
+0x00095258	_ZN6CarBarD1Ev	vtable slot CarBar.cpp vtable at 0x4b5a60+0x8; compiled bytes identical apart from references
+0x0009658c	_ZThn4_NK8ArmorBar6draw2dEv	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x6c; compiled bytes identical apart from references
+0x00096594	_ZNK8ArmorBar6draw2dEv	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x44; compiled bytes identical apart from references
+0x00096650	_ZThn4_N8ArmorBarD0Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x64; compiled bytes identical apart from references
+0x00096658	_ZN8ArmorBarD0Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0xc; compiled bytes identical apart from references
+0x000966fc	_ZThn4_N8ArmorBarD1Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x60; compiled bytes identical apart from references
+0x00096704	_ZN8ArmorBarD1Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x8; compiled bytes identical apart from references

@@ -77,7 +77,7 @@ void GSFailure::draw2d(const StateMachine* machine)
     }
     animation->Draw();
     if (FAILURE_ANIM_OVER(animation, machine)) {
-        int value, text; // declared in this order: it decides which one retail assigns last
+        int text, value;
         if (_ZN13ScriptManager15getFailureCauseEv() & 4) {
             text = FAILURE_TEXT(0x305a);
             value = -1;

@@ -632,11 +632,27 @@ extern int sWindowWidth;
 static const char hudSpriteHigh[] = "./huds.bsprite";
 static const char hudSpriteLow[] = "./huds_2.bsprite";
 
+// Sprite frames and animations that moved in the iPad's huds.bsprite.
+#if defined(__APPLE__)
+#define HUD_FRAME(android, ipad) (ipad)
+// The iPad size of an element whose header still describes the Android layout:
+// new HUD_SIZED(152) allocates that many bytes.
+template<int SIZE> struct HudElementSize {};
+template<int SIZE> inline void* operator new(__SIZE_TYPE__, HudElementSize<SIZE>) { return ::operator new(SIZE); }
+#define HUD_SIZED(size) (HudElementSize<size>())
+#else
+#define HUD_FRAME(android, ipad) (android)
+#define HUD_SIZED(size)
+#endif
+
 CHudManager::CHudManager()
     : activeHud(0), initialHud(new CWalkingHud(this)), drivingHud(new CDrivingHud(this)),
       sniperHud(new CSniperHud(this)), cameraHud(new CCameraHud(this)),
       steeringMode(ObservedSteering800000), throttleMode(ObservedThrottleC),
       resetElements(), defaultReceiver(0), locked(false)
+#if defined(__APPLE__)
+      , unknownd5(false)
+#endif
 {
 #if defined(__APPLE__)
     // iPad: one HUD sprite whatever the window width.
@@ -650,41 +666,48 @@ CHudManager::CHudManager()
     reviveSprite->MakeImage(0,0);
     reviveSprite->unknown33=false;
     analogStick=new AnalogStick(reviveSprite,0,1);
-    component40=new Wheel(reviveSprite,115);
-    component44=new VirtualButton(reviveSprite,105,static_cast<EvVButton::ButtonType::Type>(2),true);
-    component48=new VirtualButton(reviveSprite,104,static_cast<EvVButton::ButtonType::Type>(0),true);
-    component52=new VirtualButton(reviveSprite,106,static_cast<EvVButton::ButtonType::Type>(4),true);
-    component56=new VirtualButton(reviveSprite,107,static_cast<EvVButton::ButtonType::Type>(5),true);
-    component60=new VirtualButton(reviveSprite,175,static_cast<EvVButton::ButtonType::Type>(4),true);
-    component64=new VirtualButton(reviveSprite,176,static_cast<EvVButton::ButtonType::Type>(5),true);
-    component80=new SlideControl(reviveSprite,100,101,SlideControl::Vertical);
-    component84=new SlideControl(reviveSprite,102,103,SlideControl::Horizontal);
-    component88=new VirtualButton(reviveSprite,98,static_cast<EvVButton::ButtonType::Type>(2),true);
-    component92=new VirtualButton(reviveSprite,99,static_cast<EvVButton::ButtonType::Type>(0),true);
-    component96=new VirtualButton(reviveSprite,174,static_cast<EvVButton::ButtonType::Type>(2),true);
-    component100=new VirtualButton(reviveSprite,173,static_cast<EvVButton::ButtonType::Type>(0),true);
-    enterShopButton=new VirtualButton(reviveSprite,111,static_cast<EvVButton::ButtonType::Type>(3),true);
+    component40=new HUD_SIZED(148) Wheel(reviveSprite,HUD_FRAME(115, 118));
+    component44=new VirtualButton(reviveSprite,HUD_FRAME(105, 108),static_cast<EvVButton::ButtonType::Type>(2),true);
+    component48=new VirtualButton(reviveSprite,HUD_FRAME(104, 107),static_cast<EvVButton::ButtonType::Type>(0),true);
+    component52=new VirtualButton(reviveSprite,HUD_FRAME(106, 109),static_cast<EvVButton::ButtonType::Type>(4),true);
+    component56=new VirtualButton(reviveSprite,HUD_FRAME(107, 110),static_cast<EvVButton::ButtonType::Type>(5),true);
+    component60=new VirtualButton(reviveSprite,HUD_FRAME(175, 172),static_cast<EvVButton::ButtonType::Type>(4),true);
+    component64=new VirtualButton(reviveSprite,HUD_FRAME(176, 173),static_cast<EvVButton::ButtonType::Type>(5),true);
+    component80=new HUD_SIZED(160) SlideControl(reviveSprite,HUD_FRAME(100, 103),HUD_FRAME(101, 104),SlideControl::Vertical);
+    component84=new HUD_SIZED(160) SlideControl(reviveSprite,HUD_FRAME(102, 105),HUD_FRAME(103, 106),SlideControl::Horizontal);
+    component88=new VirtualButton(reviveSprite,HUD_FRAME(98, 101),static_cast<EvVButton::ButtonType::Type>(2),true);
+    component92=new VirtualButton(reviveSprite,HUD_FRAME(99, 102),static_cast<EvVButton::ButtonType::Type>(0),true);
+    component96=new VirtualButton(reviveSprite,HUD_FRAME(174, 171),static_cast<EvVButton::ButtonType::Type>(2),true);
+    component100=new VirtualButton(reviveSprite,HUD_FRAME(173, 170),static_cast<EvVButton::ButtonType::Type>(0),true);
+    enterShopButton=new VirtualButton(reviveSprite,HUD_FRAME(111, 114),static_cast<EvVButton::ButtonType::Type>(3),true);
     enterCarButton=new VirtualButton(reviveSprite,2,static_cast<EvVButton::ButtonType::Type>(2),true);
     component76=new VirtualButton(reviveSprite,3,static_cast<EvVButton::ButtonType::Type>(0),true);
     weaponSelectorExtra=new AnimatedButton(reviveSprite,0,static_cast<EvVButton::ButtonType::Type>(6));
-    radioButton=new AnimatedButton(reviveSprite,42,static_cast<EvVButton::ButtonType::Type>(11));
+    radioButton=new AnimatedButton(reviveSprite,HUD_FRAME(42, 40),static_cast<EvVButton::ButtonType::Type>(11));
     retroOverlay=new RetroEffect;
-    minimap=new MiniMap(reviveSprite,5,6,7,22);
-    component140=new HealthBar(reviveSprite,23,24,25);
-    component144=new ArmorBar(reviveSprite,26,27,28);
-    component148=new CarBar(reviveSprite,112,113,114);
-    spyGauge=new SpyGauge(reviveSprite,140,141,143,109,177);
-    ammoDisplay=new Ammo(reviveSprite,38);
-    component160=new Cash(reviveSprite,87,86,97,172,-1);
+    minimap=new MiniMap(reviveSprite,5,6,7,22
+#if defined(__APPLE__)
+        ,189,190,191,192,193,194,195,196,188 // iPad-only frames
+#endif
+        );
+    component140=new HUD_SIZED(152) HealthBar(reviveSprite,HUD_FRAME(23, 26),HUD_FRAME(24, 27),HUD_FRAME(25, 28));
+    component144=new HUD_SIZED(152) ArmorBar(reviveSprite,HUD_FRAME(26, 29),HUD_FRAME(27, 30),HUD_FRAME(28, 31));
+    component148=new HUD_SIZED(152) CarBar(reviveSprite,HUD_FRAME(112, 115),HUD_FRAME(113, 116),HUD_FRAME(114, 117));
+    spyGauge=new HUD_SIZED(164) SpyGauge(reviveSprite,HUD_FRAME(140, 143),HUD_FRAME(141, 144),HUD_FRAME(143, 146),HUD_FRAME(109, 112),HUD_FRAME(177, 174));
+    ammoDisplay=new Ammo(reviveSprite,HUD_FRAME(38, 41));
+    component160=new Cash(reviveSprite,HUD_FRAME(87, 90),HUD_FRAME(86, 89),HUD_FRAME(97, 100),HUD_FRAME(172, 169),-1);
     wantedMeter=new WantedMeter(reviveSprite,1);
-    radioToggle=new ToggleButton(reviveSprite,145,147);
-    radio=new Radio(reviveSprite,144,26,32,37,146,31);
+    radioToggle=new ToggleButton(reviveSprite,HUD_FRAME(145, 148),HUD_FRAME(147, 159));
+    radio=new HUD_SIZED(168) Radio(reviveSprite,HUD_FRAME(144, 147),26,HUD_FRAME(32, 163),HUD_FRAME(37, 167),HUD_FRAME(146, 158),31);
+#if defined(__APPLE__)
+    ipadComponent112=new HUD_SIZED(160) Unknown87ccc(reviveSprite,149,32,39,149);
+#endif
     weaponSelector=new AnimatedButton(reviveSprite,15,static_cast<EvVButton::ButtonType::Type>(-1));
-    component168=new HitWarning(reviveSprite,116);
-    component112=new HudElement(reviveSprite,130,false);
-    component120=new VirtualButton(reviveSprite,133,static_cast<EvVButton::ButtonType::Type>(10),true);
-    component124=new VirtualButton(reviveSprite,132,static_cast<EvVButton::ButtonType::Type>(0),true);
-    component116=new Background(reviveSprite,131);
+    component168=new HitWarning(reviveSprite,HUD_FRAME(116, 119));
+    component112=new HudElement(reviveSprite,HUD_FRAME(130, 133),false);
+    component120=new VirtualButton(reviveSprite,HUD_FRAME(133, 136),static_cast<EvVButton::ButtonType::Type>(10),true);
+    component124=new VirtualButton(reviveSprite,HUD_FRAME(132, 135),static_cast<EvVButton::ButtonType::Type>(0),true);
+    component116=new Background(reviveSprite,HUD_FRAME(131, 134));
     message172=new Message(reviveSprite,static_cast<MenuManager::eText>(9),12,14);
     message176=new Message(reviveSprite,static_cast<MenuManager::eText>(10),-2,-3);
     reward=new Reward(reviveSprite,13);
@@ -712,6 +735,9 @@ CHudManager::CHudManager()
     resetElements.push_back(weaponSelectorExtra);
     resetElements.push_back(radioToggle);
     resetElements.push_back(radio);
+#if defined(__APPLE__)
+    resetElements.push_back(ipadComponent112);
+#endif
     resetElements.push_back(weaponSelector);
     resetElements.push_back(component120);
     resetElements.push_back(component124);
@@ -772,7 +798,11 @@ CHudManager::~CHudManager()
     destroyHudObject(weaponSelector);
     destroyHudObject(weaponSelectorExtra);
     destroyHudObject(component112);
+#if defined(__APPLE__)
+    destroyHudObject(component116); // iPad: its own SafeDelete<Background> (0x5083c)
+#else
     destroyHudObject(reinterpret_cast<HudElement*&>(component116));
+#endif
     destroyHudObject(component120);
     destroyHudObject(component124);
     SafeDelete(reinterpret_cast<CDrivingHud*&>(drivingHud));
@@ -825,6 +855,98 @@ static const char hudDefaultRelease[] = "m_default->processTouchRelease()";
 static const char hudDefaultUsed[] = "m_default->isUsed()";
 static const char hudBlockingTutorial[] = "BlockingTutorial";
 
+#if defined(__APPLE__)
+#include "../audio/SoundManager.h"
+extern "C" void _ZNK11Application12unknown1f11cERfS0_(const Application*, float&, float&); // screen size over 1024x768
+inline bool soundFlag32() { if (*reinterpret_cast<const unsigned int*>(reinterpret_cast<const char*>(SoundManager::getInstance()) + 0x40) & 32u) return true; return false; }
+void CHudManager::update(double elapsed)
+{
+    for (unsigned int index = 0; index < resetElements.size(); ++index)
+        resetElements[index]->unknown564a8();
+    if (radioToggle->toggled) {
+        radio->radioFlags &= ~1u;
+        if (soundFlag32())
+            ipadComponent112->unknown90 |= 1u;
+        else
+            ipadComponent112->unknown90 &= ~1u;
+        if (radio->isVisible())
+            ipadComponent112->show();
+        else
+            ipadComponent112->hide();
+    } else {
+        radio->radioFlags |= 1u;
+        ipadComponent112->unknown90 |= 1u;
+        ipadComponent112->hide();
+    }
+    if (!locked && minimap) {
+        if (minimap->isVisible())
+            unknownd5 = minimap->unknownb8();
+    }
+    if (!locked && !unknownd5) {
+        TouchScreenBase* screen = Application::GetInstance()->GetTouchScreen();
+        TouchIDList used;
+        for (unsigned int index = 0; index < resetElements.size(); ++index) {
+            HudElement* element = resetElements[index];
+            float scaleX, scaleY;
+            _ZNK11Application12unknown1f11cERfS0_(Application::GetInstance(), scaleX, scaleY);
+            irr::core::rect<float> region = element->getTouchRegion();
+            region.UpperLeftCorner.X *= scaleX;
+            region.UpperLeftCorner.Y *= scaleY;
+            region.LowerRightCorner.X *= scaleX;
+            region.LowerRightCorner.Y *= scaleY;
+            long touch = screen->getTouchIDInitiatedInRegion(region);
+            if (touch != -1) {
+                if (element->isVisible()) {
+                    element->blink(false, false);
+                    element->processTouch(touch);
+                    used.push_back(touch);
+                }
+            } else if (element->isUsed()) {
+                element->blink(false, false);
+                element->processTouchRelease();
+            }
+            if (element->isVisible() && element->isBlinking())
+                element->updateBlinkTimer(static_cast<int>(elapsed));
+            element->setWasInRegionLastFrame(screen->getTouchIDInRegion(region) != -1);
+        }
+        used.sort();
+        TouchIDList ids = screen->getTouchIDList();
+        const TouchIDList& usedList = used;
+        const TouchIDList& idList = ids;
+        if (defaultReceiver) {
+            if (used.size() < ids.size()) {
+                TouchIDList::const_iterator usedLink = usedList.begin();
+                TouchIDList::const_iterator idLink = idList.begin();
+                while (idLink != idList.end()) {
+                    if (!(usedLink != usedList.end()) || *idLink != *usedLink) {
+                        defaultReceiver->processTouch(*idLink);
+                        break;
+                    }
+                    ++usedLink;
+                    ++idLink;
+                }
+            } else if (defaultReceiver->isUsed())
+                defaultReceiver->processTouchRelease();
+        }
+    }
+    if (activeHud == drivingHud && activeHud->isVisible()) {
+        unsigned int oldFlags = drivingHud->unknown8;
+        if (MenuManager::getInstance()->getDepth() == 0) {
+            drivingHud->unknown8 |= 0x1000000;
+            drivingHud->unknown8 |= 16;
+        } else if (MenuManager::getInstance()->getDepth() != 0 && !MenuManager::getInstance()->isCurrentState("BlockingTutorial")) {
+            drivingHud->unknown8 &= ~0x1000000u;
+            drivingHud->unknown8 &= ~16u;
+        }
+        if (((oldFlags >> 24) & 1u) != ((drivingHud->unknown8 >> 24) & 1u)) {
+            drivingHud->hide();
+            drivingHud->show();
+        }
+    }
+    for (unsigned int index = 0; index < resetElements.size(); ++index)
+        resetElements[index]->unknown56470();
+}
+#else
 void CHudManager::update(double elapsed)
 {
     if (radioToggle->toggled)
@@ -886,3 +1008,4 @@ void CHudManager::update(double elapsed)
         }
     }
 }
+#endif

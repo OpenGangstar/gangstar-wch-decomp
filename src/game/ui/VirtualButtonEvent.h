@@ -7,11 +7,17 @@ class EvVirtualButton : public IEvent {
 public:
     enum Action { Pressed, Held, Released, Canceled, ForceWidth = 0x7fffffff };
 
+#if defined(__APPLE__)
+    // iPad: the base constructor stores the id, before the vtable.
+    EvVirtualButton(Action action, EvVButton::ButtonType::Type type)
+        : IEvent(13), action(action), buttonType(type) {}
+#else
     EvVirtualButton(Action action, EvVButton::ButtonType::Type type)
         : action(action), buttonType(type)
     {
         eventID = 13;
     }
+#endif
 
     virtual ~EvVirtualButton() {}
 

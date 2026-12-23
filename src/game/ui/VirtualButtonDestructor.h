@@ -3,6 +3,8 @@
 
 #include "VirtualButton.h"
 
+#if !defined(__APPLE__)
 inline VirtualButton::~VirtualButton() {}
+#endif
 
 #endif

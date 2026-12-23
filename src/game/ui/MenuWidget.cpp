@@ -12,6 +12,10 @@
 #include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"
+#if defined(__APPLE__)
+// The iPad passes the pooled "" literal, not the shared constant.
+#define localStartupEmptyText ""
+#endif
 #include "../core/NativeStdio.h"
 #include "../core/NativeStrings.h"
 #include "../app/Application.h"
@@ -438,6 +442,9 @@ public:
     void SetPageCount(int count, int page, bool reset);
 
 private:
+#if defined(__APPLE__)
+    friend class Controls; // reads the page directly
+#endif
     int pageCount;
     int currentPage;
 };
@@ -603,12 +610,12 @@ Widgets::IGMenu::~IGMenu()
 }
 
 #if defined(__APPLE__)
-extern "C" bool unknown4f1a5c;
-// iPad (0xcf9a4): the __common flag 0x4f1a5c selects the second button page.
+extern "C" bool unknown4ee140;
+// iPad (0xcf9a4): the GS3DStuff.cpp flag 0x4ee140 selects the second button page.
 void Widgets::IGMenu::Show()
 {
     ipadUnknown74 = 0;
-    if (unknown4f1a5c)
+    if (unknown4ee140)
         ipadUnknown74 = 1;
     MenuWidget::Show();
     ShowButtons();
@@ -793,7 +800,7 @@ void Widgets::IGMenu::HideButtons()
 }
 
 #if defined(__APPLE__)
-extern "C" bool unknown4ee141;
+extern "C" bool unknown4ee141; // GS3DStuff.cpp
 static const char igMenuBackButton[] = "widgetMapMenu.btnBack";
 static const char igMenuTwitterButton[] = "widgetMapMenu.groupBoutons.btntwitter";
 // iPad (0xcf40c): four buttons per page; page 1 also shows the twitter button
@@ -801,10 +808,9 @@ static const char igMenuTwitterButton[] = "widgetMapMenu.groupBoutons.btntwitter
 void Widgets::IGMenu::ShowButtons()
 {
     char name[64];
-    const int page = ipadUnknown74;
-    const bool mapPage = page == 0;
-    const bool menuPage = page == 1;
-    const bool twitter = page == 1 ? unknown4ee141 : false;
+    const bool mapPage = ipadUnknown74 == 0;
+    const bool menuPage = ipadUnknown74 == 1;
+    const bool twitter = ipadUnknown74 == 1 && unknown4ee141;
     for (int button = 0; button < 4; ++button) {
         sprintf(name, igMenuMapButtonFormat, button);
         renderFX->SetVisible(name, mapPage);
@@ -1830,6 +1836,13 @@ int Widgets::Shop::GetSelectedItem() const
     return selectedItem;
 }
 
+#if defined(__APPLE__)
+void Widgets::Shop::Reset()
+{
+    for (int index = 0; index < 8; ++index)
+        items[index] = Item();
+}
+#else
 void Widgets::Shop::Reset()
 {
     for (int index = 0; index < 4; ++index) {
@@ -1838,6 +1851,7 @@ void Widgets::Shop::Reset()
         items[index].textId = -1;
     }
 }
+#endif
 
 static const char shopItemButtonPrefix[] = "btnItem";
 
@@ -2007,13 +2021,19 @@ void Widgets::About::Disable()
     renderFX->GotoFrame(animation, unknown32, false);
 }
 
+// Number of credit lines.
+#if defined(__APPLE__)
+#define ABOUT_LINE_COUNT 297
+#else
+#define ABOUT_LINE_COUNT 280
+#endif
 void Widgets::About::Update(bool advanceFirst)
 {
     if (getCharacterPlayState(animation) == 0) {
         if (advanceFirst)
-            page = (page + 1) % 280;
+            page = (page + 1) % ABOUT_LINE_COUNT;
         UpdateLocalization();
-        page = (page + 1) % 280;
+        page = (page + 1) % ABOUT_LINE_COUNT;
     }
 }
 
@@ -2072,7 +2092,7 @@ void Widgets::About::OnEvent(RenderFX::Event& event)
         int pageOffset = frameOffset / 20;
         if (frameOffset < 0)
             --pageOffset;
-        const int newPage = (unknown28 + pageOffset) % 280;
+        const int newPage = (unknown28 + pageOffset) % ABOUT_LINE_COUNT;
         if (page != newPage) {
             page = newPage;
             UpdateLocalization();
@@ -2093,7 +2113,7 @@ void Widgets::About::OnEvent(RenderFX::Event& event)
         if (getCharacterPlayState(animation) != 0)
             renderFX->GotoFrame(animation, unknown32, true);
         unknown24 = -1;
-        page = (page + (event.type != 6)) % 280;
+        page = (page + (event.type != 6)) % ABOUT_LINE_COUNT;
         break;
     }
     event.consumed = true;
@@ -2106,15 +2126,39 @@ extern "C" void _ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb(
 static const char aboutVersionToken[] = "%v";
 static const char aboutVersionFormat[] = "%i.%i.%i";
 
+#if defined(__APPLE__)
+// iPad (0xcfdd8): other version text, and the terminator is stored by index.
 void Widgets::About::UpdateLocalization()
 {
     StringManager* strings = Application::GetInstance()->GetStringManager();
     MenuManager* menu = MenuManager::getInstance();
     for (int i = 0; i < 12; ++i) {
         char buffer[512];
-        int index = (page + i) % 280;
+        int index = (page + i) % ABOUT_LINE_COUNT;
         if (index < 0)
-            index += 280;
+            index += ABOUT_LINE_COUNT;
+        strcpy(buffer, _ZNK13StringManager9getStringEi(strings, 0xb000 + index));
+        char* token = strstr(buffer, aboutVersionToken);
+        if (token) {
+            buffer[token - buffer] = 0;
+            char version[16];
+            sprintf(version, "%i.%i.%ij", 1, 0, 0);
+            strcat(buffer, version);
+        }
+        _ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb(
+            menu, credits[i], buffer, true, false);
+    }
+}
+#else
+void Widgets::About::UpdateLocalization()
+{
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    MenuManager* menu = MenuManager::getInstance();
+    for (int i = 0; i < 12; ++i) {
+        char buffer[512];
+        int index = (page + i) % ABOUT_LINE_COUNT;
+        if (index < 0)
+            index += ABOUT_LINE_COUNT;
         strcpy(buffer, _ZNK13StringManager9getStringEi(strings, 0xb000 + index));
         char* token = strstr(buffer, aboutVersionToken);
         if (token) {
@@ -2127,6 +2171,7 @@ void Widgets::About::UpdateLocalization()
             menu, credits[i], buffer, true, false);
     }
 }
+#endif
 
 namespace Widgets {
 class MapLegend : public MenuWidget {
@@ -2306,8 +2351,8 @@ static const char demoBuyConfirmButtonName[] = "btnBuy";
 static const char menuBackButtonName[] = "btnBack";
 
 #if defined(__APPLE__)
-// iPad: unnamed Objective-C bridge helper at 0x21060 (the buy action).
-extern "C" void unknown21060();
+// iPad: the buy button leaves the application (appDeinit, 0x21060).
+extern "C" void appDeinit();
 #endif
 
 void Widgets::DemoBuy::OnEvent(RenderFX::Event& event)
@@ -2317,7 +2362,7 @@ void Widgets::DemoBuy::OnEvent(RenderFX::Event& event)
         if (strcmp(name, demoBuyConfirmButtonName) == 0) {
             event.consumed = true;
 #if defined(__APPLE__)
-            unknown21060();
+            appDeinit();
 #endif
         } else if (strcmp(name, menuBackButtonName) == 0)
             _ZN11MenuManager3popEb(MenuManager::getInstance(), true);
@@ -2407,6 +2452,7 @@ inline const char* tutorialCharacterName(const gameswf::character* character)
 }
 }
 
+#if !defined(__APPLE__)
 void Widgets::Tutorial::OnEvent(RenderFX::Event& event)
 {
     switch (event.type) {
@@ -2465,9 +2511,101 @@ void Widgets::Tutorial::OnEvent(RenderFX::Event& event)
         break;
     }
 }
+#endif
 
 static const char igMenuButtonName[] = "btnMenu";
 
+#if defined(__APPLE__)
+// iPad (0xd147c): the map menu has two pages of four buttons; +0x74 is the page.
+void Widgets::IGMenu::OnEvent(RenderFX::Event& event)
+{
+    MenuManager::getInstance();
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+
+    switch (event.type) {
+    case 0:
+    case 1:
+        if (ipadUnknown74 == 0) {
+            if (strstr(event.characterName, "btnMapMenu")) {
+                if (activeButton == event.characterName[10] - '0' + 4)
+                    SetActiveButton(static_cast<eButton>(activeButton), true);
+                event.consumed = true;
+            }
+        } else if (strstr(event.characterName, igMenuButtonName)) {
+            if (activeButton == event.characterName[7] - '0')
+                SetActiveButton(static_cast<eButton>(activeButton), true);
+            event.consumed = true;
+        }
+        if (strcmp(event.characterName, menuBackButtonName) == 0) {
+            MenuManager* manager = MenuManager::getInstance();
+            const char* text = _ZNK13StringManager9getStringEi(strings, backButtonTextId);
+            _ZN11MenuManager13setMenuFXTextEPKcS1_bb(manager, igMenuBackText, text, true, false);
+        }
+        break;
+    case 6: {
+        if (strcmp(event.characterName, menuBackButtonName) == 0) {
+            if (listener)
+                listener->Notify(this, 1);
+            event.consumed = true;
+            ipadUnknown74 = 0;
+        }
+        if (strcmp(event.characterName, "btntwitter") == 0) {
+            if (listener)
+                listener->Notify(this, 3);
+            event.consumed = true;
+        }
+        if (ipadUnknown74 == 0) {
+            if (strstr(event.characterName, "btnMapMenu")) {
+                const int button = event.characterName[10] - '0';
+                if (activeButton != button) {
+                    pressedButton = button;
+                    if (listener)
+                        listener->Notify(this, 2);
+                } else {
+                    SetActiveButton(static_cast<eButton>(button), true);
+                }
+                event.consumed = true;
+                if (button <= 2)
+                    ipadUnknown74 = 1;
+            }
+        } else if (strstr(event.characterName, igMenuButtonName)) {
+            const int button = event.characterName[7] - '0';
+            if (activeButton != button) {
+                pressedButton = button;
+                if (listener)
+                    listener->Notify(this, 2);
+            } else {
+                SetActiveButton(static_cast<eButton>(button), true);
+            }
+            event.consumed = true;
+        }
+        char path[64];
+        if (ipadUnknown74 == 0) {
+        for (int button = 0; button < 4; ++button) {
+            sprintf(path, igMenuMapButtonFormat, button);
+            renderFX->SetVisible(path, true);
+        }
+        for (int button = 0; button < 4; ++button) {
+            sprintf(path, igMenuButtonFormat, button);
+            renderFX->SetVisible(path, false);
+        }
+        renderFX->SetPosition(igMenuBackButton, 27, 31);
+        } else if (ipadUnknown74 == 1) {
+        for (int button = 0; button < 4; ++button) {
+            sprintf(path, igMenuMapButtonFormat, button);
+            renderFX->SetVisible(path, false);
+        }
+        for (int button = 0; button < 4; ++button) {
+            sprintf(path, igMenuButtonFormat, button);
+            renderFX->SetVisible(path, true);
+        }
+        renderFX->SetPosition(igMenuBackButton, 27, 31);
+        }
+        break;
+    }
+    }
+}
+#else
 void Widgets::IGMenu::OnEvent(RenderFX::Event& event)
 {
     MenuWidget::OnEvent(event);
@@ -2513,6 +2651,7 @@ void Widgets::IGMenu::OnEvent(RenderFX::Event& event)
         break;
     }
 }
+#endif
 
 void Widgets::Volumes::Hide(bool animate)
 {
@@ -2926,6 +3065,13 @@ static const char volumesSfxPart[] = "barSFX";
 static const char volumesMusicPart[] = "barMusic";
 static const char volumesLeftButton[] = "btnLeft";
 static const char volumesRightButton[] = "btnRight";
+// The iPad's bar is drawn 2.13 times larger than its hit area.
+#if defined(__APPLE__)
+#define VOLUME_BAR_WIDTH(bounds) ((bounds.xmax - bounds.xmin) / 2.13f)
+#else
+#define VOLUME_BAR_WIDTH(bounds) (bounds.xmax - bounds.xmin)
+#endif
+
 void Widgets::Volumes::OnEvent(RenderFX::Event& event)
 {
     const char* path = _ZN8RenderFX5Event16GetCharacterPathEv(&event);
@@ -2936,7 +3082,7 @@ void Widgets::Volumes::OnEvent(RenderFX::Event& event)
             VolumeBounds bounds;
             const VolumeCharacterMethods* methods = *reinterpret_cast<const VolumeCharacterMethods* const*>(event.character);
             methods->getBounds(event.character, &bounds);
-            float volume = *reinterpret_cast<const float*>(event.unknown12) / (bounds.xmax - bounds.xmin) + 0.05f;
+            float volume = *reinterpret_cast<const float*>(event.unknown12) / VOLUME_BAR_WIDTH(bounds) + 0.05f;
             volume = volumeMax(volumeMin(volume, 1.0f), 0.0f);
             if (strstr(path, volumesSfxPart))
                 SoundManager::getInstance()->setSfxVolume(volume);
@@ -3027,30 +3173,28 @@ void Widgets::Mission::UpdateLocalization()
     StringManager* strings=Application::GetInstance()->GetStringManager();
     ::Mission* missions=static_cast< ::Mission*>(ScriptManager::getInstance()->getMission());
     Structs::Mission* data=script ? missions->mission(script->getMissionId()) : 0;
-    bool hasMission=data!=0;
-    bool noMission=data==0;
-    renderFX->SetVisible(missionObjectivePath,hasMission);
-    renderFX->SetVisible(missionMessagePath,noMission);
-    renderFX->SetVisible(missionLocationTitlePath,hasMission);
-    renderFX->SetVisible(missionLocationValuePath,hasMission);
-    renderFX->SetVisible(missionTypeTitlePath,hasMission);
-    renderFX->SetVisible(missionTypeValuePath,hasMission);
-    renderFX->SetVisible(missionCashTitlePath,hasMission);
-    renderFX->SetVisible(missionCashValuePath,hasMission);
-    renderFX->SetVisible(missionIconPath,hasMission);
-    renderFX->SetEnabled(missionButtonPath,hasMission);
-    _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionButtonTextPath,_ZNK13StringManager9getStringEi(strings,0x103e),true);
-    if (hasMission) {
+    renderFX->SetVisible(missionObjectivePath,data!=0);
+    renderFX->SetVisible(missionMessagePath,!data);
+    renderFX->SetVisible(missionLocationTitlePath,data!=0);
+    renderFX->SetVisible(missionLocationValuePath,data!=0);
+    renderFX->SetVisible(missionTypeTitlePath,data!=0);
+    renderFX->SetVisible(missionTypeValuePath,data!=0);
+    renderFX->SetVisible(missionCashTitlePath,data!=0);
+    renderFX->SetVisible(missionCashValuePath,data!=0);
+    renderFX->SetVisible(missionIconPath,data!=0);
+    renderFX->SetEnabled(missionButtonPath,data!=0);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionButtonTextPath,_ZNK13StringManager9getStringEi(strings,PLATFORM_TEXT_ID(0x103e, 0x103c)),true);
+    if (data) {
         _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionObjectivePath,_ZNK13StringManager9getStringEi(strings,data->unknown28),true);
-        _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionLocationTitlePath,_ZNK13StringManager9getStringEi(strings,0x103f),true);
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionLocationTitlePath,_ZNK13StringManager9getStringEi(strings,PLATFORM_TEXT_ID(0x103f, 0x103d)),true);
         _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionLocationValuePath,_ZNK13StringManager9getStringEi(strings,data->unknown20),true);
-        _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionTypeTitlePath,_ZNK13StringManager9getStringEi(strings,0x1040),true);
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionTypeTitlePath,_ZNK13StringManager9getStringEi(strings,PLATFORM_TEXT_ID(0x1040, 0x103e)),true);
         _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionTypeValuePath,_ZNK13StringManager9getStringEi(strings,data->unknown32),true);
-        _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionCashTitlePath,_ZNK13StringManager9getStringEi(strings,0x1043),true);
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionCashTitlePath,_ZNK13StringManager9getStringEi(strings,PLATFORM_TEXT_ID(0x1043, 0x1041)),true);
         _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionCashValuePath,strings->formatAmount(data->unknown4,false,true),true);
         renderFX->GotoFrame(missionIconPath,data->unknown12,false);
     } else {
-        _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionMessagePath,_ZNK13StringManager9getStringEi(strings,0x104b),true);
+        _ZN8RenderFX7SetTextEPKcS1_b(renderFX,missionMessagePath,_ZNK13StringManager9getStringEi(strings,PLATFORM_TEXT_ID(0x104b, 0x1049)),true);
     }
 }
 
@@ -3077,28 +3221,28 @@ void Widgets::Volumes::UpdateLocalization()
     const float effects = SoundManager::getInstance()->effectsPlaybackVolume;
     const float music = SoundManager::getInstance()->playbackVolume;
 
-    renderFX->SetText(volumeSfxText, _ZNK13StringManager9getStringEi(strings, 0x1013), true);
+    renderFX->SetText(volumeSfxText, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x1013, 0x1014)), true);
     renderFX->GotoFrame(volumeSfxSlider, static_cast<int>(effects * 10.0f), false);
     renderFX->GotoFrame(volumeSfxMute, effects ? volumeMuteOn : volumeMuteOff, false);
     _ZN8RenderFX10FormatTextEPKcS1_z(renderFX, volumeSfxValue, volumeValueFormat, static_cast<int>(effects * 100.0f));
 
-    renderFX->SetText(volumeMusicText, _ZNK13StringManager9getStringEi(strings, 0x1012), true);
+    renderFX->SetText(volumeMusicText, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x1012, 0x1013)), true);
     renderFX->GotoFrame(volumeMusicSlider, static_cast<int>(music * 10.0f), false);
     renderFX->GotoFrame(volumeMusicMute, music ? volumeMuteOn : volumeMuteOff, false);
     _ZN8RenderFX10FormatTextEPKcS1_z(renderFX, volumeMusicValue, volumeValueFormat, static_cast<int>(music * 100.0f));
 
-    renderFX->SetText(volumePlaylistTitle, _ZNK13StringManager9getStringEi(strings, 0x1014), true);
+    renderFX->SetText(volumePlaylistTitle, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x1014, 0x1015)), true);
     char formatted[256];
     char playlistName[128];
     if (s_playlist == -2) {
-        strcpy(playlistName, _ZNK13StringManager9getStringEi(strings, 0x1015));
+        strcpy(playlistName, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x1015, 0x1016)));
     } else if (s_playlist == -1) {
-        strcpy(playlistName, _ZNK13StringManager9getStringEi(strings, 0x1016));
+        strcpy(playlistName, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x1016, 0x1017)));
     } else {
         SoundManager::getInstance()->getPlaylistName(s_playlist, playlistName);
         const gameswf::tu_string name(playlistName);
         if (name.utf8_length() > 20) {
-            const gameswf::tu_string shortened = name.utf8_substring(0, 17);
+            gameswf::tu_string shortened = name.utf8_substring(0, 17);
             strcpy(playlistName, shortened.c_str());
             int end = strlen(playlistName);
             if (playlistName[end - 1] == ' ')
@@ -3144,6 +3288,120 @@ static const char tutorialTitleSuffix[] = ".group.txtTitle";
 static const char tutorialContentSuffix[] = ".group.btnScroll.txtContent";
 static const char tutorialTextHeightName[] = "textHeight";
 
+#if defined(__APPLE__)
+extern "C" void _ZNK11Application12unknown1f11cERfS0_(const Application*, float&, float&); // screen size over 1024x768
+
+namespace {
+inline __attribute__((always_inline)) const char* tutorialName(const gameswf::character* character)
+{
+    return reinterpret_cast<const TutorialLocalizationNameFields*>(character)->get_name().c_str();
+}
+}
+
+// iPad (0xd3d04, 0xd40dc): the 180-unit text box shrinks on taller screens, and
+// the text height picks one of three characters unless the tutorial is blocking.
+void Widgets::Tutorial::OnEvent(RenderFX::Event& event)
+{
+    float scaleX, scaleY;
+    _ZNK11Application12unknown1f11cERfS0_(Application::GetInstance(), scaleX, scaleY);
+    if (scaleY > 1.0f)
+        scaleY = 1.0f / scaleY;
+    switch (event.type) {
+    case 4:
+        cursorPressed = true;
+        MenuManager::getInstance()->consumeCursor();
+        event.consumed = true;
+        break;
+    case 5:
+        if (unknown36 > 1.0f / scaleY * 180.0f && cursorPressed && strcmp(tutorialScrollButtonLabel, event.characterName) == 0) {
+            const gameswf::matrix matrix = _ZN7gameswf9character16get_world_matrixEv(event.character);
+            const gameswf::point& coordinates = *reinterpret_cast<const gameswf::point*>(event.unknown12);
+            const gameswf::point input(coordinates.x, coordinates.y);
+            gameswf::point point;
+            matrix.transform(&point, input);
+
+            if (unknown20 == -1) {
+                unknown20 = static_cast<int>(point.y / 20.0f);
+                unknown28 = unknown24;
+            }
+            unknown24 = static_cast<int>(unknown28 + static_cast<int>(unknown20 + point.y / -20.0f) / 3.0f);
+            if (unknown24 < 0)
+                unknown24 = 0;
+            if (unknown24 > 24)
+                unknown24 = 24;
+
+            char name[64];
+            sprintf(name, tutorialPartFormat, tutorialName(character), tutorialScrollPart);
+            renderFX->GotoFrame(name, unknown24, false);
+            sprintf(name, tutorialPartFormat, tutorialName(character), tutorialArrowUpPart);
+            renderFX->SetVisible(name, unknown24 > 0);
+            sprintf(name, tutorialPartFormat, tutorialName(character), tutorialArrowDownPart);
+            renderFX->SetVisible(name, unknown24 < 24);
+            MenuManager::getInstance()->consumeCursor();
+        }
+        event.consumed = true;
+        break;
+    case 6:
+        if (strcmp(tutorialCloseButtonLabel, event.characterName) == 0) {
+            if (listener)
+                listener->Notify(this, 1);
+            event.consumed = true;
+        } else {
+            unknown20 = -1;
+            cursorPressed = false;
+            MenuManager::getInstance()->consumeCursor();
+        }
+        break;
+    case 1:
+        if (unknown20 != -1 && strstr(event.characterName, widgetButtonPrefix) == event.characterName) {
+            unknown20 = -1;
+            cursorPressed = false;
+            MenuManager::getInstance()->consumeCursor();
+        }
+        event.consumed = true;
+        break;
+    }
+}
+
+void Widgets::Tutorial::UpdateLocalization()
+{
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    float scaleX, scaleY;
+    _ZNK11Application12unknown1f11cERfS0_(Application::GetInstance(), scaleX, scaleY);
+    if (scaleY > 1.0f)
+        scaleY = 1.0f / scaleY;
+    int title, body;
+    _ZNK11MenuManager14getTutorialIdsERiS0_(MenuManager::getInstance(), title, body);
+    char name[128];
+    sprintf(name, tutorialPartFormat, tutorialName(ipadUnknown30), tutorialTitleSuffix);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, name, _ZNK13StringManager9getStringEi(strings, title), true);
+    sprintf(name, tutorialPartFormat, tutorialName(ipadUnknown30), tutorialContentSuffix);
+    gameswf::character* content = renderFX->Find(name);
+    renderFX->SetText(content, _ZNK13StringManager9getStringEi(strings, body), true);
+    gameswf::IPadValue height;
+    tutorialTextMethods(content).getMember(content, gameswf::tu_stringi(tutorialTextHeightName), reinterpret_cast<gameswf::as_value*>(&height));
+    unknown36 = static_cast<int>(height.to_number());
+    if (!blocking && unknown36 < 60)
+        character = tuto2Character;
+    else if (!blocking && unknown36 < 100)
+        character = tuto1Character;
+    else
+        character = ipadUnknown30;
+    setCharacterVisible(character, true);
+    renderFX->PlayAnim(character, "show", 0);
+    sprintf(name, tutorialPartFormat, tutorialName(character), tutorialTitleSuffix);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, name, _ZNK13StringManager9getStringEi(strings, title), true);
+    sprintf(name, tutorialPartFormat, tutorialName(character), tutorialContentSuffix);
+    content = renderFX->Find(name);
+    renderFX->SetText(content, _ZNK13StringManager9getStringEi(strings, body), true);
+    sprintf(name, tutorialPartFormat, tutorialName(character), tutorialScrollPart);
+    renderFX->GotoFrame(name, 0, false);
+    sprintf(name, tutorialPartFormat, tutorialName(character), tutorialArrowUpPart);
+    renderFX->SetVisible(name, false);
+    sprintf(name, tutorialPartFormat, tutorialName(character), tutorialArrowDownPart);
+    renderFX->SetVisible(name, unknown36 > 1.0f / scaleY * 180.0f);
+}
+#else
 void Widgets::Tutorial::UpdateLocalization()
 {
     StringManager* strings = Application::GetInstance()->GetStringManager();
@@ -3167,6 +3425,7 @@ void Widgets::Tutorial::UpdateLocalization()
     sprintf(name, tutorialPartFormat, reinterpret_cast<const TutorialLocalizationNameFields*>(character)->get_name().c_str(), tutorialArrowDownPart);
     renderFX->SetVisible(name, unknown36 > 75);
 }
+#endif
 
 static const char confirmMessageFormat[] = "%s.txtMessage";
 static const char confirmYesFormat[] = "%s.btnYes.text";
@@ -3212,13 +3471,13 @@ static const char controlsThrottleValue[] = "widgetControls.throttle.txtValue";
 
 // Selectable HUD modes and their text ids, in menu order.
 const ControlChoice Widgets::Controls::s_choiceSteerings[3] = {
-    { CHudManager::ObservedSteering200000, 0x101b },
-    { CHudManager::ObservedSteering800000, 0x101a },
-    { CHudManager::ObservedSteering2, 0x1018 },
+    { CHudManager::ObservedSteering200000, PLATFORM_TEXT_ID(0x101b, 0x101c) },
+    { CHudManager::ObservedSteering800000, PLATFORM_TEXT_ID(0x101a, 0x101b) },
+    { CHudManager::ObservedSteering2, PLATFORM_TEXT_ID(0x1018, 0x1019) },
 };
 const ControlChoice Widgets::Controls::s_choiceThrottles[2] = {
-    { CHudManager::ObservedThrottleA, 0x101b },
-    { CHudManager::ObservedThrottleC, 0x101c },
+    { CHudManager::ObservedThrottleA, PLATFORM_TEXT_ID(0x101b, 0x101c) },
+    { CHudManager::ObservedThrottleC, PLATFORM_TEXT_ID(0x101c, 0x101d) },
 };
 
 void Widgets::Controls::UpdateLocalization()
@@ -3245,16 +3504,100 @@ void Widgets::Controls::UpdateLocalization()
     }
 
     StringManager* strings = Application::GetInstance()->GetStringManager();
-    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, controlsSteeringTitle, _ZNK13StringManager9getStringEi(strings, 0x1018), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, controlsSteeringTitle, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x1018, 0x1019)), true);
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, controlsSteeringValue, _ZNK13StringManager9getStringEi(strings, s_choiceSteerings[selection].textId), true);
-    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, controlsThrottleTitle, _ZNK13StringManager9getStringEi(strings, 0x1019), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, controlsThrottleTitle, _ZNK13StringManager9getStringEi(strings, PLATFORM_TEXT_ID(0x1019, 0x101a)), true);
     _ZN8RenderFX7SetTextEPKcS1_b(renderFX, controlsThrottleValue, _ZNK13StringManager9getStringEi(strings, s_choiceThrottles[previousSelection].textId), true);
+#if defined(__APPLE__)
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, "widgetControls.controls_position.txtTitle", _ZNK13StringManager9getStringEi(strings, 0x100e), true);
+    _ZN8RenderFX7SetTextEPKcS1_b(renderFX, "widgetControls.btnOk.text", _ZNK13StringManager9getStringEi(strings, 0x1029), true);
+#endif
 }
 
 
 static const char controlsSteeringPart[] = "steering";
 static const char controlsThrottlePart[] = "throttle";
 
+#if defined(__APPLE__)
+// GSInGameMenu.cpp __data flags: 0x4eef45 (controls accepted) and 0x4eef46 (menu open).
+extern "C" bool _ZN12GSInGameMenu15s_unknown4eef45E;
+extern "C" bool _ZN12GSInGameMenu15s_unknown4eef46E;
+extern "C" void _ZN11MenuManager6popAllEb(MenuManager*, bool);
+
+namespace {
+inline __attribute__((always_inline)) void showControlsPart(RenderFX* renderFX, const char* name, bool visible)
+{
+    setCharacterVisible(renderFX->Find(name), visible);
+}
+}
+
+// iPad (0xd2e50): the page arrows switch between the steering/throttle page and
+// the control placement page; the Ok button closes the menus.
+void Widgets::Controls::OnEvent(RenderFX::Event& event)
+{
+    Arrows* arrows = static_cast<Arrows*>(MenuManager::getInstance()->getWidgetByIndex(18));
+    arrows->OnEvent(event);
+    switch (event.type) {
+    case 1:
+    case 2:
+        switch (arrows->currentPage) {
+        case 0:
+            showControlsPart(renderFX, "widgetControls.btnOk", false);
+            showControlsPart(renderFX, "widgetControls.controls_position", false);
+            showControlsPart(renderFX, "widgetControls.steering", true);
+            showControlsPart(renderFX, "widgetControls.throttle", true);
+            break;
+        case 1:
+            showControlsPart(renderFX, "widgetControls.steering", false);
+            showControlsPart(renderFX, "widgetControls.throttle", false);
+            showControlsPart(renderFX, "widgetControls.btnOk", true);
+            showControlsPart(renderFX, "widgetControls.controls_position", true);
+            break;
+        }
+        event.consumed = true;
+        break;
+    case 6: {
+        Application* application = Application::GetInstance();
+        const char* button = event.characterName;
+        int direction = 0;
+        if (strcmp(button, volumesRightButton) == 0)
+            direction = 1;
+        else if (strcmp(button, volumesLeftButton) == 0)
+            direction = -1;
+        if (direction)
+            SoundManager::getInstance()->unknown316fc(220, false, 0, true);
+        const char* path = _ZN8RenderFX5Event16GetCharacterPathEv(&event);
+        if (strstr(path, controlsSteeringPart)) {
+            selection += direction;
+            if (selection < 0)
+                selection = 2;
+            else
+                selection %= 3;
+            application->GetHudManager()->setSteeringMode(static_cast<CHudManager::SteeringMode>(s_choiceSteerings[selection].value));
+        } else if (strstr(path, controlsThrottlePart)) {
+            previousSelection += direction;
+            if (previousSelection < 0)
+                previousSelection = 1;
+            else
+                previousSelection %= 2;
+            application->GetHudManager()->setThrottleMode(static_cast<CHudManager::ThrottleMode>(s_choiceThrottles[previousSelection].value));
+        } else if (strstr(path, "btnOk")) {
+            _ZN11MenuManager6popAllEb(MenuManager::getInstance(), false);
+            if (_ZN12GSInGameMenu15s_unknown4eef46E)
+                _ZN12GSInGameMenu15s_unknown4eef45E = true;
+        }
+        event.consumed = true;
+        break;
+    }
+    }
+
+    if (event.consumed) {
+        Preferences preferences;
+        preferences.SampleAndSave(Preferences::GetDefaultFilename());
+        UpdateLocalization();
+    }
+}
+#else
 void Widgets::Controls::OnEvent(RenderFX::Event& event)
 {
     switch (event.type) {
@@ -3306,6 +3649,7 @@ void Widgets::Controls::OnEvent(RenderFX::Event& event)
         UpdateLocalization();
     }
 }
+#endif
 
 void Widgets::GameSetting::OnEvent(RenderFX::Event& event)
 {

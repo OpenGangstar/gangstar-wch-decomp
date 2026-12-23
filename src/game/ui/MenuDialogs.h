@@ -20,7 +20,9 @@ protected:
 class Confirm : public Dialog {
 public:
     explicit Confirm(const char* name);
+#if !defined(__APPLE__)  // implicit on the iPad
     virtual inline ~Confirm();
+#endif
     bool Confirmed() const;
 
 protected:
@@ -36,7 +38,9 @@ private:
 class ConfirmPayment : public Confirm {
 public:
     explicit ConfirmPayment(const char* name);
+#if !defined(__APPLE__)  // implicit on the iPad
     virtual inline ~ConfirmPayment();
+#endif
     void SetPrice(int amount);
 
 protected:

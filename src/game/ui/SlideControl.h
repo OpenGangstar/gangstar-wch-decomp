@@ -13,6 +13,10 @@ public:
     virtual void processTouch(long touch);
     virtual void processTouchRelease();
     virtual void draw2d() const;
+#if defined(__APPLE__)
+    // 0x8693c: also moves the knob's centre, then stores unknown32/36's copies.
+    virtual void unknown56554(float dx, float dy);
+#endif
 
 private:
     int minimumX, maximumX, minimumY, maximumY;
@@ -20,7 +24,13 @@ private:
     float unknown76;
     float unknown80;
     float unknown84;
+#if defined(__APPLE__)
+    // The iPad keeps the knob's centre in the base class (+0x40, +0x44).
+#define knobCenterX ipadUnknown64
+#define knobCenterY ipadUnknown68
+#else
     float knobCenterX, knobCenterY;
+#endif
     union { bool releasedUp; bool upward; };
     union { bool releasedRight; bool rightward; };
     bool horizontal;

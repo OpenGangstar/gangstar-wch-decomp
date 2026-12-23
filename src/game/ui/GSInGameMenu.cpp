@@ -97,7 +97,15 @@ GSInGameMenu::~GSInGameMenu() {}
 
 bool GSInGameMenu::s_skipFadeIn = false;
 #if defined(__APPLE__)
+// Set by Widgets::Controls::OnEvent when the controls page is accepted.
+bool GSInGameMenu::s_unknown4eef45 = false;
 bool GSInGameMenu::s_unknown4eef46 = false;
+extern "C" {
+// Widgets::ControlsButtons::s_okPressed (0x4eef50). Its unit is the iPad-only
+// controls state at 0xd6260-0xd642c, which has no source yet; this is the
+// nearest defining unit before it in __data.
+bool _ZN7Widgets15ControlsButtons11s_okPressedE = false;
+}
 #endif
 
 void GSInGameMenu::skipFadeIn()
@@ -131,6 +139,21 @@ void GSInGameMenu::dtor(const StateMachine*)
 
 extern int iAdditionMenuDepth;
 
+#if defined(__APPLE__)
+// iPad (0xd46f0): sounds keep playing under the menu.
+void GSInGameMenu::ctor(const StateMachine*)
+{
+    unknown16 = MenuManager::getInstance()->getDepth();
+    unknown8 = unknown12 = 150;
+    unknown4 = 0;
+    Application* app = Application::GetInstance();
+    ScriptManager::getInstance()->pause();
+    MenuManager::getInstance()->hideTexts();
+    app->GetHudManager()->lock();
+    app->GetTouchScreen()->clear();
+    CameraManager::getInstance()->setTouchScreenInputs(false);
+}
+#else
 void GSInGameMenu::ctor(const StateMachine*)
 {
     iAdditionMenuDepth = unknown16 = MenuManager::getInstance()->getDepth();
@@ -144,6 +167,7 @@ void GSInGameMenu::ctor(const StateMachine*)
     app->GetTouchScreen()->clear();
     CameraManager::getInstance()->setTouchScreenInputs(false);
 }
+#endif
 
 void GSInGameMenu::draw2d(const StateMachine*)
 {
@@ -174,6 +198,53 @@ extern "C" void _ZN11MenuManager13topSetVisibleEb(MenuManager*, bool);
 // Retail shares the tail of a merged "LightingMap" literal for this name.
 extern const char inGameMenuMapName[] __attribute__((visibility("hidden")));
 
+#if defined(__APPLE__)
+// Objective-C bridge helper and the empty SoundManager.cpp function at 0x72698.
+extern "C" void unknown210b8();
+extern "C" void _ZN12SoundManager12unknown72698Ev(SoundManager*);
+
+void GSInGameMenu::update(StateMachine* machine)
+{
+    Application* app = Application::GetInstance();
+    switch (static_cast<int>(unknown4)) {
+    case 0:
+        unknown8 = static_cast<int>(static_cast<int>(unknown8) - machine->getTimeStamp());
+        if (static_cast<int>(unknown8) <= 0) {
+            unknown4 = 1;
+            _ZN11MenuManager13topSetVisibleEb(MenuManager::getInstance(), false);
+            MenuManager::getInstance()->push("Map", false);
+            app->GetTouchScreen()->clear();
+            app->SetDrawAll(false);
+            app->GetHudManager()->hide();
+            Application::GetInstance()->GetTouchScreen()->clear();
+        }
+        break;
+    case 1:
+        if (MenuManager::getInstance()->getDepth() <= static_cast<int>(unknown16)) {
+            unknown4 = 2;
+            app->SetDrawAll(true);
+            app->GetHudManager()->show();
+            unknown8 = unknown12 = 350;
+            if (s_skipFadeIn) {
+                unknown8 = 0;
+                s_skipFadeIn = false;
+            }
+            _ZN11MenuManager13topSetVisibleEb(MenuManager::getInstance(), true);
+        }
+        break;
+    case 2:
+        unknown210b8();
+        unknown8 = static_cast<int>(static_cast<int>(unknown8) - machine->getTimeStamp());
+        if (static_cast<int>(unknown8) <= 0) {
+            _ZN12SoundManager12unknown72698Ev(SoundManager::getInstance());
+            SoundManager::getInstance()->resumeAllSounds();
+            Application::GetInstance()->GetTouchScreen()->clear();
+            machine->popState();
+        }
+        break;
+    }
+}
+#else
 void GSInGameMenu::update(StateMachine* machine)
 {
     Application* app = Application::GetInstance();
@@ -218,3 +289,4 @@ void GSInGameMenu::update(StateMachine* machine)
         break;
     }
 }
+#endif

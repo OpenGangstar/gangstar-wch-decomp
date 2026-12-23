@@ -54,10 +54,16 @@ void AccelerometerBase::_trace(const char* message) const
 class EvAcceleration : public IEvent {
 public:
     EvAcceleration(float sampleX, float sampleY, float sampleZ)
+#if defined(__APPLE__)
+        : IEvent(6), x(sampleX), y(sampleY), z(sampleZ)
+    {
+    }
+#else
         : x(sampleX), y(sampleY), z(sampleZ)
     {
         eventID = 6;
     }
+#endif
 
     virtual ~EvAcceleration() __attribute__((used)) {}
 
