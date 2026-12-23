@@ -105,6 +105,16 @@ bool TrailMgr::Init(int count, int pointCount, int mode, int lifetime, float wid
 
 Trail* TrailMgr::AllocTrail()
 {
+#if defined(__APPLE__)
+    // IsTrailDead's inlined flag puts the increment after the loop exit, as on iPad.
+    for (int i = 0; i < trailCount; ++i) {
+        if (trails[i] && !allocated[i] && IsTrailDead(trails[i])) {
+            allocated[i] = true;
+            return trails[i];
+        }
+    }
+    return 0;
+#else
     for (int i = 0; i < trailCount; ++i) {
         if (trails[i] && !allocated[i] && trails[i]->points[0].remainingLife <= 0) {
             allocated[i] = true;
@@ -114,6 +124,7 @@ Trail* TrailMgr::AllocTrail()
         }
     }
     return 0;
+#endif
 }
 
 void TrailMgr::Update()

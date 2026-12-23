@@ -175,8 +175,6 @@ void GSFailure::dtor(const StateMachine*)
 #include "../characters/PlayerTest.h"
 void* operator new(__SIZE_TYPE__);
 #if defined(__APPLE__)
-// iPad-only SoundManager helper at 0x73bac (unnamed; placeholder until it is defined).
-extern "C" void unknown73bac(SoundManager* sound);
 // The iPad's priority audio ids are one higher.
 #define FAILURE_AUDIO(id) ((id) + 1)
 #else
@@ -201,7 +199,7 @@ void GSFailure::ctor(const StateMachine*)
     else
         ScriptManager::getInstance()->missionIdle();
     SoundManager::getInstance()->beginCutscene();
-    unknown73bac(SoundManager::getInstance());
+    SoundManager::getInstance()->stopAllSounds();
 #else
     if (static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getState() == 5)
         ScriptManager::getInstance()->missionIdle();

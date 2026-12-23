@@ -968,36 +968,37 @@ float Vehicle::_adjustEnginePitch(unsigned int speed)
     using namespace gameloft::vehicle::gear_profiles;
     float range;
     float progress;
+    float speedValue;
     const GearProfile& profile = profiles[gearProfile];
     unsigned int lower, span;
     if (gear == profile.gearCount) {
         lower = profile.shiftSpeeds[gear - 2];
         span = lower - profile.shiftSpeeds[gear - 3];
         if (speed > lower + span) {
-            range = static_cast<float>(span);
             progress = 1.0f;
-            goto clamp; // iPad shares the progress division with the middle gears
+            range = static_cast<float>(span);
+            speedValue = static_cast<float>(speed);
+            goto clamp;
         }
     } else if (gear == 1 || gear == static_cast<unsigned int>(-1)) {
-        progress = gearProgress = static_cast<float>(speed) / (range = static_cast<float>(profile.shiftSpeeds[0]));
+        // iPad converts the speed once, before the first-gear division.
+        speedValue = static_cast<float>(speed);
+        progress = gearProgress = speedValue / (range = static_cast<float>(profile.shiftSpeeds[0]));
         goto clamp;
     } else {
         lower = profile.shiftSpeeds[gear - 2];
         span = profile.shiftSpeeds[gear - 1] - lower;
     }
-    {
-        const float offset = static_cast<float>(speed - lower);
-        range = static_cast<float>(span);
-        gearProgress = offset / range;
-        progress = 1.0f;
-    }
+    gearProgress = static_cast<float>(speed - lower) / (range = static_cast<float>(span));
+    progress = 1.0f;
+    speedValue = static_cast<float>(speed);
 clamp:
     if (gearProgress > 1.0f)
         gearProgress = 1.0f;
     else if (gearProgress < 0.0f)
         gearProgress = 0.0f;
 
-    enginePitchSpeed = static_cast<float>(speed) - __aeabi_fmul(range, 1.0f - gearProgress) * enginePitchFalloff;
+    enginePitchSpeed = speedValue - __aeabi_fmul(range, 1.0f - gearProgress) * enginePitchFalloff;
     if (enginePitchSpeed < 0.0f)
         enginePitchSpeed = 0.0f;
     return 1.0f - progress;
@@ -1774,9 +1775,16 @@ private:
 
 class CCarMorphingMesh : public irr::collada::CColladaMorphingMesh {
 public:
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x4bb88): the constructor takes the base's flag and stays out of line.
+    __attribute__((noinline)) CCarMorphingMesh(const irr::collada::CColladaDatabase& db,
+                     irr::collada::SController& controller, bool flag, irr::video::IVideoDriver* driver)
+        : irr::collada::CColladaMorphingMesh(db, controller, flag, driver), prepareBuffer(true) {}
+#else
     CCarMorphingMesh(const irr::collada::CColladaDatabase& db, irr::collada::SController& controller,
                      irr::video::IVideoDriver* driver)
         : irr::collada::CColladaMorphingMesh(db, controller, false, driver), prepareBuffer(true) {}
+#endif
     virtual ~CCarMorphingMesh() __attribute__((used));
     virtual unsigned int onPrepareBufferForRendering(
         irr::scene::IColladaMesh::E_PREPARE_BUFFER_STEP step,
@@ -1822,14 +1830,23 @@ public:
 void* CCarFactory::createMorph(const irr::collada::CColladaDatabase& database, irr::collada::SController* controller)
 {
     irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+#if defined(__APPLE__)
+    return new (irr::DefaultMemHint) CCarMorphingMesh(database, *controller, false, driver);
+#else
     return new (irr::DefaultMemHint) CCarMorphingMesh(database, *controller, driver);
+#endif
 }
 
 irr::collada::CSceneNode* CCarFactory::createNode(
     const irr::collada::CColladaDatabase& database, irr::collada::SNode* node)
 {
     char value[256];
+#if defined(__APPLE__)
+    // iPad: the property name is this unit's own literal.
+    if (node && GS3DStuff::getProperty(node->properties, "billboard", value) && atoi(value) == 1)
+#else
     if (node && GS3DStuff::getProperty(node->properties, GameFactoryProperties::billboard, value) && atoi(value) == 1)
+#endif
         return new CustomBillboardSceneNode(database, node);
     return new (irr::DefaultMemHint) irr::collada::CSceneNode(database, node);
 }
@@ -4422,6 +4439,22 @@ inline void applyVehiclePhysicImpulseM(b2Body* body, const b2Vec2& impulse, cons
 struct VehiclePhysicTarget { b2Body* p; };
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x4b3d0): one wheel spring (mass, position, velocity) under
+// gravity; the iPad keeps this inline member out of line.
+struct VehicleSpring {
+    float mass;
+    float position;
+    float velocity;
+    void step(float elapsed, float stiffness, float damping)
+    {
+        const float acceleration = -(stiffness * position) / mass - velocity * damping - 9.8f;
+        velocity = velocity + acceleration * elapsed;
+        position = position + elapsed * velocity;
+    }
+};
+#endif
+
 void Vehicle::UpdatePhysic(float elapsed)
 {
     using irr::core::vector3d;
@@ -4814,12 +4847,18 @@ stopDrag:
     }
     }
     done505: ;
+#if defined(__APPLE__)
+    // iPad: each wheel spring steps through an out-of-line helper (0x4b3d0).
+    for(int i=0;i!=4;++i)
+        reinterpret_cast<VehicleSpring*>(init748)[i].step(elapsed, init208*1000.0f, init212);
+#else
     for(int i=0;i!=4;++i) {
         vector3d<float>& spring=init748[i];
         const float acceleration=(-({const float st=1000.0f*init208; st;}) * spring.Y / spring.X - spring.Z*init212)-9.800000190734863f;
         spring.Z+=elapsed*acceleration;
         spring.Y+=elapsed*spring.Z;
     }
+#endif
     init748[0].Y-=init700-init716;init748[1].Y-=init704-init720;
     init748[2].Y-=init712-init728;init748[3].Y-=init708-init724;
     if (__builtin_expect(({ struct L { int k; } u = { 1 }; L t = u; t.k == 0; }), 0)) goto clampC;
@@ -6363,9 +6402,11 @@ extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle* self, bool le
         b2Shape* shape = shapes[i];
         if (!shape) break;
 #if defined(__APPLE__)
-        // iPad: one combined filter test keeps the mask check on the fall-through path
-        if (shape->GetFilterData().categoryBits == 0 && (otherGroup(shape, self) || shape->GetFilterData().maskBits == 0)) continue;
-        if (shape->IsSensor() || skipBody(shape, body, view)) continue;
+        // iPad: one combined filter and sensor test keeps the mask and sensor
+        // checks in place (still differs: skipBody's flag moves the first
+        // TestSegment block to the end; retail keeps it in place)
+        if ((shape->GetFilterData().categoryBits == 0 && (shape->GetFilterData().groupIndex != self->getPhysicAttributes()->getIndex() + 1 || shape->GetFilterData().maskBits == 0)) || shape->IsSensor()) continue;
+        if (skipBody(shape, body, view)) continue;
 #else
         if (shape->GetFilterData().categoryBits == 0 && otherGroup(shape, self)) continue;
         if (shape->GetFilterData().categoryBits == 0 && shape->GetFilterData().maskBits == 0) continue;

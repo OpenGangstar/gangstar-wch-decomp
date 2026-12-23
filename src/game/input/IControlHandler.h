@@ -6,7 +6,14 @@
 
 class IControlHandler : public IEventReceiver {
 public:
+#if defined(__APPLE__)
+    // iPad: derived destructors inline this (they store its vtable after
+    // deactivate, e.g. 0x99d20); the out-of-line copy is 0x4d9cc. A
+    // non-empty body keeps that vtable store when inlined (an empty one drops it).
+    virtual ~IControlHandler() __attribute__((used)) { (void)this; }
+#else
     virtual ~IControlHandler() __attribute__((used, noinline)) {}
+#endif
     virtual void activate() = 0;
     virtual void deactivate() = 0;
     virtual void releaseKeyboardKeys() = 0;

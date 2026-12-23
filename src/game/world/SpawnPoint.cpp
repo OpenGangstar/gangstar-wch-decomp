@@ -561,12 +561,12 @@ void SpawnPoint::Load(const Structs::SpawnPoint& data)
     }
     const SpawnConstants* constants;
 #if defined(__APPLE__)
-    // iPad block order: prisoner, civilian, car, parked car.
+    // iPad: civilian preset before the switch; blocks come out prisoner, civilian, car, parked.
+    constants=&s_civSpawnCst;
     switch (data.unknown84) {
-    case 16: constants=&s_prisonerSpawnCst;break;
-    default: constants=&s_civSpawnCst;break;
     case 3: constants=&s_carSpawnCst;break;
     case 11: constants=&s_parkedCarSpawnCst;break;
+    case 16: constants=&s_prisonerSpawnCst;break;
     }
 #else
     switch (data.unknown84) {

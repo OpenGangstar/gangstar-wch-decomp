@@ -29,6 +29,19 @@ irr::core::vector3d<float> followCameraOffset(const irr::core::vector3d<float>& 
         -facing.X * up.Y + facing.Y * up.X);
 }
 
+#if defined(__APPLE__)
+extern "C" float _ZNK3irr4core8vector3dIfE17getDistanceFromSQERKS2_(
+    const irr::core::vector3d<float>* self, const irr::core::vector3d<float>& other);
+#endif
+#if defined(__APPLE__)
+// iPad: the out-of-line cross product (0x2f62c), up x facing, with the up
+// vector built after getFacing at each call site.
+#define FOLLOW_CAMERA_OFFSET(facing) \
+    irr::core::crossProductOf(facing, irr::core::vector3d<float>(0.0f, 0.0f, 1.0f))
+#else
+#define FOLLOW_CAMERA_OFFSET(facing) followCameraOffset(facing)
+#endif
+
 void FollowCamera::init(LevelObject* target, int mode)
 {
     owner = static_cast<Character*>(target);
@@ -46,7 +59,7 @@ void FollowCamera::init(LevelObject* target, int mode)
         else if (mode == 1)
             setPosition(owner->GetPosition() - (-owner->GetFront()) * 450.0f);
         position.Z = owner->GetPosition().Z + 150.0f;
-        owner->setCameraOffset(followCameraOffset(getFacing()));
+        owner->setCameraOffset(FOLLOW_CAMERA_OFFSET(getFacing()));
     }
     flag32 = false;
     physics->SetIsOnGround(0, false);
@@ -226,14 +239,22 @@ void FollowCamera::update(float)
     const float minimumDistance = 450.0f;
     const float heightDelta = position.Z - previousHeight;
     position.Z = owner->GetPosition().Z;
+#if defined(__APPLE__)
+    // iPad (0x61d40): a call to the out-of-line getDistanceFromSQ (0x31f60).
+    const float distance = _ZNK3irr4core8vector3dIfE17getDistanceFromSQERKS2_(&position, owner->GetPosition());
+    const irr::core::vector3d<float> facing = getFacing();
+    const irr::core::vector3d<float> right = static_cast<PlayerTest*>(owner)->GetRight();
+    const int distanceSquared = static_cast<int>(distance);
+#else
     const irr::core::vector3d<float> offset = position - owner->GetPosition();
     const irr::core::vector3d<float> facing = getFacing();
     const irr::core::vector3d<float> right = static_cast<PlayerTest*>(owner)->GetRight();
     const int distanceSquared = static_cast<int>(offset.getLengthSQ());
+#endif
 
     if (distanceSquared > static_cast<int>(maximumDistance * maximumDistance)) {
         if (flag32) {
-            owner->setCameraOffset(followCameraOffset(getFacing()));
+            owner->setCameraOffset(FOLLOW_CAMERA_OFFSET(getFacing()));
             flag32 = false;
         }
         irr::core::vector3d<float> nextPosition = owner->GetPosition() + owner->getCameraOffset() * maximumDistance;
@@ -241,7 +262,7 @@ void FollowCamera::update(float)
         setPosition(nextPosition);
     } else if (distanceSquared < static_cast<int>(minimumDistance * minimumDistance)) {
         if (flag32) {
-            owner->setCameraOffset(followCameraOffset(getFacing()));
+            owner->setCameraOffset(FOLLOW_CAMERA_OFFSET(getFacing()));
             flag32 = false;
         }
         irr::core::vector3d<float> nextPosition = owner->GetPosition() + owner->getCameraOffset() * minimumDistance;

@@ -9,12 +9,29 @@
  */
 
 #include "../core/Sections.h"
+#if defined(__APPLE__)
+// iPad: gameswf's array methods are inline in this unit (RenderFX.h).
+#define WCH_MENUFX_INLINE_ARRAY 1
+namespace swf {
+enum MemHint { DefaultMemHint = 0 };
+}
+void SwfFree(void* buffer);
+void* SwfAlloc(unsigned int size, swf::MemHint hint);
+void* SwfRealloc(void* buffer, unsigned int size, unsigned int oldSize, swf::MemHint hint);
+#endif
 #include "RenderFX.h"
 #include "CharacterVisibility.h"
 #include "FlashMatrix.h"
 #include "../core/NativeStdio.h"
 #include "../core/LocalStartupText.h"
 #include "../ui/MenuState.h"
+
+#if defined(__APPLE__)
+// iPad: gameswf::character fields read here sit 16 bytes lower.
+#define MENUFX_CHARACTER_OFFSET(offset) ((offset) - 16)
+#else
+#define MENUFX_CHARACTER_OFFSET(offset) (offset)
+#endif
 
 // The Android libc exposes stdin, stdout, and stderr as adjacent entries.
 struct AndroidStdioEntry {
@@ -30,9 +47,11 @@ int fflush(NativeFile* file);
 extern "C" int strcmp(const char* left, const char* right);
 extern "C" int vsprintf(char* buffer, const char* format, __builtin_va_list arguments);
 
+#if !defined(__APPLE__)
 namespace swf {
 enum MemHint { DefaultMemHint = 0 };
 }
+#endif
 void* operator new(__SIZE_TYPE__ size, swf::MemHint hint);
 
 void SwfFree(void* buffer);
@@ -175,6 +194,31 @@ void fs_callback(gameswf::character*, const char*, const char*) __attribute__((v
 void fscommand_callback_handler(gameswf::character*, const char*, const char*) __attribute__((visibility("hidden")));
 void log_callback(bool, const char*) __attribute__((visibility("hidden")));
 
+#if defined(__APPLE__)
+// iPad: Apple's libc reaches the standard streams through __stdoutp/__stderrp,
+// read again for each call.
+extern "C" NativeFile* __stdoutp;
+extern "C" NativeFile* __stderrp;
+
+void message_log(const char* text)
+{
+    if (gameswf::get_verbose_parse()) {
+        fputs(text, __stdoutp);
+        fflush(__stdoutp);
+    }
+}
+
+void log_callback(bool error, const char* text)
+{
+    if (error) {
+        message_log(text);
+        fputs(text, __stderrp);
+        fflush(__stderrp);
+    } else {
+        message_log(text);
+    }
+}
+#else
 void message_log(const char* text)
 {
     if (gameswf::get_verbose_parse()) {
@@ -195,6 +239,7 @@ void log_callback(bool error, const char* text)
         message_log(text);
     }
 }
+#endif
 
 RenderFX::SearchIndex::~SearchIndex()
 {
@@ -227,7 +272,12 @@ inline const CharacterAnimationMethods& animationMethods(const gameswf::characte
 }
 
 struct MovieRenderFX {
+#if defined(__APPLE__)
+    // iPad: gameswf::player keeps the RenderFX user pointer at 0x58.
+    unsigned char prefix[0x58];
+#else
     unsigned char prefix[0x5c];
+#endif
     RenderFX* renderFX;
 };
 
@@ -237,7 +287,7 @@ struct MovieWeakReference {
 };
 
 struct CharacterMovie {
-    unsigned char prefix[0x70];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(0x70)];
     MovieWeakReference* reference;
     MovieRenderFX* movie;
 };
@@ -286,7 +336,7 @@ private:
 };
 
 struct CharacterTransform {
-    unsigned char prefix[0x9c];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(0x9c)];
     gameswf::cxform color;
     bool hasColor;
     unsigned char beforeMatrix[0x23];
@@ -306,18 +356,23 @@ struct ColorFilterEntry {
 };
 
 struct CharacterFilters {
-    unsigned char prefix[0x11c];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(0x11c)];
     ColorFilterEntry* filters;
     int count;
 };
 
 struct EditTextStorage {
-    unsigned char prefix[0x180];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(0x180)];
     gameswf::tu_string text;
 };
 
 struct SpriteEnabledState {
+#if defined(__APPLE__)
+    // iPad: sprite_instance keeps the enabled flag at 0x270.
+    unsigned char prefix[0x270];
+#else
     unsigned char prefix[0x2a4];
+#endif
     bool enabled;
 };
 
@@ -1026,8 +1081,14 @@ void RenderFX::SetPosition(gameswf::character* character, int x, int y)
     placement.concatenate_translation(20.0f * x, 20.0f * y);
     placement.set_scale_rotation(original->get_x_scale(), original->get_y_scale(),
                                  original->get_rotation());
+#if defined(__APPLE__)
+    // iPad: a typed copy, so the flag store may move between its words.
+    *original = placement;
+    transform->hasPlacement = true;
+#else
     memcpy(original, &placement, sizeof(placement));
     transform->hasPlacement = true;
+#endif
 }
 
 void RenderFX::SetColorFilter(gameswf::character* character, int filter, unsigned int color)
@@ -1085,7 +1146,16 @@ void RenderFX::SetText(gameswf::character* character, const char* text, bool opt
 
 void RenderFX::SetText(const char* characterName, const char* text, bool option)
 {
+#if defined(__APPLE__)
+    // iPad: the character form's body is written out here.
+    gameswf::character* character = Find(characterName);
+    if (character && animationMethods(character).is(character, 30)) {
+        gameswf::tu_string value(text);
+        reinterpret_cast<gameswf::edit_text_character*>(character)->set_text_value(value, option);
+    }
+#else
     SetText(Find(characterName), text, option);
+#endif
 }
 
 static char s_stringBuffer[8192];
@@ -1096,7 +1166,12 @@ void RenderFX::FormatHTML(const char* characterName, const char* format, ...)
     __builtin_va_start(arguments, format);
     vsprintf(s_stringBuffer, format, arguments);
     __builtin_va_end(arguments);
+#if defined(__APPLE__)
+    // iPad: SetText(const char*)'s Android body, written out.
+    SetText(Find(characterName), s_stringBuffer, true);
+#else
     SetText(characterName, s_stringBuffer, true);
+#endif
 }
 
 void RenderFX::FormatText(const char* characterName, const char* format, ...)
@@ -1105,7 +1180,12 @@ void RenderFX::FormatText(const char* characterName, const char* format, ...)
     __builtin_va_start(arguments, format);
     vsprintf(s_stringBuffer, format, arguments);
     __builtin_va_end(arguments);
+#if defined(__APPLE__)
+    // iPad: SetText(const char*)'s Android body, written out.
+    SetText(Find(characterName), s_stringBuffer, false);
+#else
     SetText(characterName, s_stringBuffer, false);
+#endif
 }
 
 void RenderFX::FormatHTML(gameswf::character* character, const char* format, ...)
@@ -1578,7 +1658,7 @@ void RenderFX::SearchIndex::Init(RenderFX& owner)
         gameswf::character* character = characters.elements[i];
         if (searchName(character).length() > 0) {
             SearchEntryList list = 0;
-            const gameswf::tu_string& name = *reinterpret_cast<const gameswf::tu_string*>(reinterpret_cast<const char*>(character) + 136);
+            const gameswf::tu_string& name = *reinterpret_cast<const gameswf::tu_string*>(reinterpret_cast<const char*>(character) + MENUFX_CHARACTER_OFFSET(136));
             const int index = entries.find_index(name);
             if (index >= 0) {
                 list = reinterpret_cast<SearchHash*>(&entries)->E(index).second;
@@ -1730,8 +1810,24 @@ void RenderFX::ClearFonts(gameswf::player_context* context)
 
 namespace {
 
+#if defined(__APPLE__)
+// container.h array::operator[] and push_back, inline on the iPad.
+template <typename T>
+inline T& menufxElement(gameswf::array<T>& values, int index)
+{
+    return values.elements[index];
+}
+template <typename T>
+inline void menufxPushBack(gameswf::array<T>& values, const T& value)
+{
+    const int size = values.size + 1;
+    values.resize(size);
+    menufxElement(values, size - 1) = value;
+}
+#endif
+
 struct CharacterCollectionFields {
-    unsigned char unknown0[136];
+    unsigned char unknown0[MENUFX_CHARACTER_OFFSET(136)];
     gameswf::tu_string name;
     // Authentic get_name const-reference API, adapted to observed +136 view.
     const gameswf::tu_string& get_name() const { return name; }
@@ -1740,7 +1836,7 @@ struct CharacterCollectionFields {
 };
 
 struct SpriteCollectionFields {
-    unsigned char unknown0[324];
+    unsigned char unknown0[MENUFX_CHARACTER_OFFSET(324)];
     gameswf::array<gameswf::character*> children;
 };
 
@@ -1758,9 +1854,14 @@ void RenderFX::CollectCharacters(gameswf::character* character, const char* name
 
     if ((!name || strstr(fields.get_name().c_str(), name)) &&
         (!(flags & 4) || fields.get_name().size() != 0)) {
+#if defined(__APPLE__)
+        // iPad: container.h push_back, indexed from the new size.
+        menufxPushBack(matches, character);
+#else
         int index = matches.size;
         matches.resize(index + 1);
         matches.elements[index] = character;
+#endif
     }
 
     if (animationMethods(character).is(character, 2)) {
@@ -1927,7 +2028,7 @@ void RenderFX::SetMember(const char* characterName, const char* member, gameswf:
 extern "C" char* strstr(const char* text, const char* part);
 namespace {
 struct CharacterMouseState {
-    unsigned char prefix[0x88];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(0x88)];
     gameswf::tu_string name;
     unsigned char beforeUnknown133[0x9b];
     bool unknown133;
@@ -1945,7 +2046,7 @@ bool CanHandleMouseEvent(gameswf::character* character)
 }
 namespace {
 struct CharacterFindFields {
-    unsigned char prefix[128];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(128)];
     mutable gameswf::player_weak_ptr::proxy_ptr parentReference;
     mutable gameswf::character* parent;
     gameswf::tu_string name;
@@ -2162,7 +2263,7 @@ extern "C" void _ZN8RenderFX19ForceTexturesToVRAMEbPN7gameswf14player_contextE(b
 
 namespace {
 struct StateHandlerParentLink {
-    unsigned char prefix[128];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(128)];
     gameswf::player_weak_ptr::proxy_ptr reference;
     gameswf::character* parent;
 
@@ -2391,7 +2492,7 @@ struct CharacterCallbackMethods {
 };
 
 struct CharacterCallbackFields {
-    unsigned char prefix[0x80];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(0x80)];
     gameswf::weak_ptr<gameswf::character> parent;
 };
 
@@ -2651,7 +2752,7 @@ struct CursorRootView {
     int viewportX, viewportY, viewportWidth, viewportHeight;
 };
 struct CursorCharacterName {
-    unsigned char prefix[136];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(136)];
     gameswf::tu_string name;
 };
 // Local counted reference matching smart_ptr<character>(T*): add_ref on

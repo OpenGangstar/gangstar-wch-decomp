@@ -201,9 +201,16 @@ int CSoundDecoderMSADPCM::Decode(short* output, int count, bool loop)
     int chunks = toRead / chunk;
     if (toRead > chunk * chunks)
         ++chunks;
+#if defined(__APPLE__)
+    // iPad frame: decoded is declared first (its spill slot sits below right's).
+    int decoded = 0;
+    short* left = output;
+    short* right = output + 1;
+#else
     short* left = output;
     short* right = output + 1;
     int decoded = 0;
+#endif
     while (chunks--) {
         int size = bufferSize;
         int request = toRead;

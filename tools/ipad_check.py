@@ -294,7 +294,10 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
                 # placement evidence for the callee.
                 unchecked.append(f"+{offset:#x}: calls unlocated {callee} -> {target:#x}")
                 retail.proposals.setdefault(callee, set()).add(target)
-            elif expected != target:
+            elif expected != target and retail.stubs.get(callee) != target:
+                # A symbol the binary both defines and imports (operator
+                # delete) is reached through the import stub from code built
+                # apart from the game (menufx): either target is the callee.
                 return Result(name, "DIFFERS",
                               f"+{offset:#x} calls {callee}, retail calls {target:#x}", size)
             masked.update(range(offset, offset + 3))
@@ -352,10 +355,22 @@ def find(obj: ObjectFile, index: int, retail: Retail) -> list[int]:
     size = end - start
     first = struct.unpack_from("<I", obj.image.read(start, 4))[0]
     relocated = any(r.address == start for r in obj.relocations(index))
+    # The bytes outside every relocated word must be equal: comparing them
+    # first rejects nearly every candidate without the full check.
+    ours = obj.image.read(start, size)
+    holes = sorted({r.address - start for r in obj.relocations(index) if start <= r.address < end})
+    fixed, position = [], 0
+    for hole in [*holes, size]:
+        if hole > position:
+            fixed.append((position, ours[position:hole]))
+        position = max(position, hole + 4)
     found = []
     for address in retail.starts_by_word.get(None if relocated else first, ()) if not relocated \
             else retail.sizes:
         if retail.sizes.get(address, 0) < size:
+            continue
+        theirs = retail.image.read(address, size)
+        if any(theirs[at:at + len(run)] != run for at, run in fixed):
             continue
         result = check_function(obj, index, retail, address, exact_size=False)
         if result.verdict in ("EXACT", "REFS"):

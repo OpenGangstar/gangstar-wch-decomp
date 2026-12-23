@@ -42,17 +42,20 @@ private:
     int unknown80;
     int unknown84;
     int unknown88;
-    bool unknown92;
 #if defined(__APPLE__)
-    // iPad 1.0.0: one more flag before launched (0x75, cleared by the constructor).
-    bool unknown117;
+    // iPad 1.0.0: a falling-mode flag at 0x74 (Update applies gravity to
+    // unknown144); Android's unknown92 moves to 0x75.
+    bool unknown116;
 #endif
+    bool unknown92;
     bool launched;
     irr::core::vector3d<float> unknown96;
     irr::core::vector3d<float> unknown108;
 #if defined(__APPLE__)
-    // iPad 1.0.0: an unrecovered 8-byte tail (152-byte allocation).
-    int unknown144[2];
+    // iPad 1.0.0: an 8-byte tail (152-byte allocation); unknown144 is the
+    // falling speed Update integrates.
+    float unknown144;
+    int unknown148;
 #endif
 };
 

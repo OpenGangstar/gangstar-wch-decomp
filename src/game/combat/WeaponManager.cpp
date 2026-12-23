@@ -512,31 +512,53 @@ void WeaponManager::init()
 // (MenuManager::WeaponShopData unknown8[16] on Apple); quantity 1 is the else arm.
 int WeaponManager::getKeepWeaponsWhenBustedCost()
 {
+    // iPad (0x814ac): explicit goto layout. The weapon and armour costs share
+    // one "total +=" join; the armour test and quantity 1 sit after the loop.
+    int total = 0;
     PlayerTest* value = PlayerTest::GetPlayer();
     PlayerTest::eContext context = value->context;
     int count = MenuManager::s_WeaponShopDataCount;
-    int total = 0;
     int i = 0;
-    for (; i < count; ++i) {
-        int code = MenuManager::s_WeaponShopData[i].code;
-        unsigned short category = code;
-        int index = code >> 16;
-        if (category == SHOP_CATEGORY_WEAPON) {
-            if (!weapons[context][index]->isLocked()) {
-                int quantity;
-                if ((index == 1 && !weapons[context][2]->isLocked())
-                    || (index == 5 && !weapons[context][6]->isLocked()))
-                    quantity = 2;
-                else
-                    quantity = 1;
-                total += MenuManager::s_WeaponShopData[i].price * 10 * quantity / 100;
-            }
-        } else if (category == SHOP_CATEGORY_ARMOR && index == 1) {
-            int quantity = value->contextValues[value->context];
-            if (quantity > 0)
-                total += MenuManager::s_WeaponShopData[i].price * 10 * quantity / 20000;
-        }
-    }
+    int code, index, quantity, cost;
+    unsigned short category;
+    goto test;
+body:
+    code = MenuManager::s_WeaponShopData[i].code;
+    category = code;
+    index = code >> 16;
+    if (category != SHOP_CATEGORY_WEAPON)
+        goto other;
+    if (weapons[context][index]->isLocked())
+        goto next;
+    if ((index == 1 && !weapons[context][2]->isLocked())
+        || (index == 5 && !weapons[context][6]->isLocked()))
+        quantity = 2;
+    else
+        goto single;
+weapon:
+    cost = MenuManager::s_WeaponShopData[i].price * 10 * quantity / 100;
+    goto add;
+armor:
+    quantity = value->contextValues[value->context];
+    if (quantity <= 0)
+        goto next;
+    cost = MenuManager::s_WeaponShopData[i].price * 10 * quantity / 20000;
+add:
+    total += cost;
+next:
+    ++i;
+test:
+    if (i < count)
+        goto body;
+    goto done;
+other:
+    if (category == SHOP_CATEGORY_ARMOR && index == 1)
+        goto armor;
+    goto next;
+single:
+    quantity = 1;
+    goto weapon;
+done:
     return total;
 }
 #else

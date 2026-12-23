@@ -146,6 +146,11 @@ ASprite::ASprite(const char* name)
     char textureName[80];
     int length = strcspn(name + 1, textureExtensionDelimiter);
     int extension = length + 1;
+#if defined(__APPLE__)
+    // iPad: a plain loop, tested at the top.
+    for (int i = 0; i <= extension; ++i)
+        textureName[i] = name[i];
+#else
     if (extension >= 0) {
         int i = 0;
         do {
@@ -153,6 +158,7 @@ ASprite::ASprite(const char* name)
             ++i;
         } while (i != length + 2);
     }
+#endif
 
     textureName[extension + 1] = 'b';
     textureName[extension + 2] = 'm';
@@ -280,7 +286,7 @@ void ASprite::PaintFrame(int frame, int x, int y, int flags) const
     // iPad: the module count is read through a packed record (byte loads).
     struct __attribute__((packed)) PackedFrameCount { short moduleCount; };
     const PackedFrameCount* entry = reinterpret_cast<const PackedFrameCount*>(bytes + (data->frames + frame * 28));
-    short count = entry->moduleCount;
+    int count = entry->moduleCount;
 #else
     const SpriteFrame* entry = reinterpret_cast<const SpriteFrame*>(bytes + (data->frames + frame * 28));
     short count = entry->moduleCount;

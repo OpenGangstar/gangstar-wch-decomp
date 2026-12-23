@@ -1007,3 +1007,50 @@ unsigned char LevelObject::s_nodePoolMinimumSize[256] = {0};
 #else
 unsigned char LevelObject::s_nodePoolMinimumSize[256];
 #endif
+
+#if defined(__APPLE__)
+// iPad 1.0.0: SViewFrustum::intersects (0x3e8ac) and its two plane helpers
+// (0x3e86c, 0x3e7e4) are emitted with LevelObject. Layout view of Irrlicht's
+// SViewFrustum: camera position, six planes, bounding box.
+struct LevelObjectFrustumPlane { irr::core::vector3d<float> Normal; float D; };
+struct LevelObjectFrustumView {
+    irr::core::vector3d<float> cameraPosition;
+    LevelObjectFrustumPlane planes[6];
+    irr::core::aabbox3d<float> boundingBox;
+};
+// 0x2f8a0, emitted with GS3DStuff: aabbox3d<float>::intersectsWithBox.
+extern "C" bool _ZNK3irr4core8aabbox3dIfE17intersectsWithBoxERKS2_(
+    const irr::core::aabbox3d<float>* self, const irr::core::aabbox3d<float>& other);
+
+// 0x3e7e4: the box corner nearest the plane lies behind it or on it.
+inline bool levelObjectFrustumPlaneTest(const LevelObjectFrustumView* frustum, int index,
+    const irr::core::aabbox3d<float>& box)
+{
+    const LevelObjectFrustumPlane& plane = frustum->planes[index];
+    const irr::core::vector3d<float> point(
+        plane.Normal.X >= 0.0f ? box.MinEdge.X : box.MaxEdge.X,
+        plane.Normal.Y >= 0.0f ? box.MinEdge.Y : box.MaxEdge.Y,
+        plane.Normal.Z >= 0.0f ? box.MinEdge.Z : box.MaxEdge.Z);
+    if (plane.Normal.dotProduct(point) + plane.D > 0.0f)
+        return false;
+    return true;
+}
+
+// 0x3e86c: every frustum plane passes the box test.
+inline bool levelObjectFrustumPlanesTest(const LevelObjectFrustumView* frustum,
+    const irr::core::aabbox3d<float>& box)
+{
+    for (int i = 0; i < 6; ++i)
+        if (!levelObjectFrustumPlaneTest(frustum, i, box))
+            return false;
+    return true;
+}
+
+bool irr::scene::SViewFrustum::intersects(const irr::core::aabbox3d<float>& box) const
+{
+    const LevelObjectFrustumView* frustum = reinterpret_cast<const LevelObjectFrustumView*>(this);
+    if (!_ZNK3irr4core8aabbox3dIfE17intersectsWithBoxERKS2_(&frustum->boundingBox, box))
+        return false;
+    return levelObjectFrustumPlanesTest(frustum, box);
+}
+#endif

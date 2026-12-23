@@ -94,6 +94,24 @@ COnFootControlHandler::~COnFootControlHandler()
     COnFootControlHandler::deactivate();
 }
 
+#if defined(__APPLE__)
+// iPad (0x4ddbc, 0x4de44): no keyboard event (id 0) is attached.
+void COnFootControlHandler::deactivate()
+{
+    EventManager* events = Application::GetInstance()->GetEventManager();
+    events->detach(7, this);
+    events->detach(8, this);
+    events->detach(13, this);
+}
+
+void COnFootControlHandler::activate()
+{
+    EventManager* events = Application::GetInstance()->GetEventManager();
+    events->attach(7, this);
+    events->attach(8, this);
+    events->attach(13, this);
+}
+#else
 void COnFootControlHandler::deactivate()
 {
     updateOnFootEvents<&EventManager::detach>();
@@ -103,6 +121,7 @@ void COnFootControlHandler::activate()
 {
     updateOnFootEvents<&EventManager::attach>();
 }
+#endif
 
 void COnFootControlHandler::releaseKeyboardKeys()
 {

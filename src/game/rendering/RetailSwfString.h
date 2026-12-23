@@ -10,8 +10,20 @@ void SwfFree(void* buffer);
 namespace gameswf {
 class tu_string {
 public:
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // iPad menufx: container.h's constructor is inline (no null test).
+    explicit tu_string(const char* text)
+    {
+        m_local.m_size = 1;
+        m_local.m_buffer[0] = 0;
+        resize(static_cast<int>(__builtin_strlen(text)));
+        __builtin_strcpy(get_buffer(), text);
+    }
+    void resize(int newSize);
+#else
     // The retail call resolves the constructor through the GOT.
     explicit tu_string(const char* text) __attribute__((long_call));
+#endif
     tu_string(const tu_string& other) __attribute__((long_call));
     tu_string(const char* text, int length) __attribute__((long_call));
     ~tu_string()

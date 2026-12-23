@@ -14,7 +14,9 @@
 #include "StaticSound.h"
 void StaticSound::Stop(int fade) { CSound::Stop(fade); }
 void StaticSound::UnInit() { CSound::UnInit(); }
+#if !defined(__APPLE__)
 void StaticSound::Init(CSoundData* soundData) { CSound::Init(soundData); }
+#endif
 StaticSound::~StaticSound() {}
 StaticSound::StaticSound(CSoundData* soundData) : CSound(soundData) {}
 StaticSound::StaticSound() {}
@@ -72,6 +74,18 @@ void CStaticSoundsPool::ReleaseStaticSound(StaticSound* data)
     }
     state[index] = 0;
 }
+
+#if defined(__APPLE__)
+#include "CSoundData.h"
+
+// iPad: the sound's single OpenAL buffer is bound to its source.
+void StaticSound::Init(CSoundData* soundData)
+{
+    CSound::Init(soundData);
+    alSourcei(unknown20, AL_BUFFER, soundData->buffers[0]);
+    WCH_AL_CHECK();
+}
+#endif
 
 StaticSound* CStaticSoundsPool::GetStaticSound(CSoundData* soundData)
 {

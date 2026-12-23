@@ -35,8 +35,88 @@ void StreamingSound::InitStaticParameters(CSoundBuffers* buffers, CMSWavPool* wa
     s_pMsWavPool = wavPool;
 }
 
+#if defined(__APPLE__)
+#include "ISoundDecoder.h"
+
+// iPad: the source is emptied, then four buffers are decoded and queued.
+void StreamingSound::SaturateBuffersAndFlush()
+{
+    int i;
+    alSourcei(unknown20, AL_BUFFER, 0);
+    WCH_AL_CHECK();
+    decodedChunks = 0;
+    decodedSamples = 0;
+    for (i = 0; i != 4; ++i) { // retail tests i != 4
+        while (!UpdateDecoding())
+            ;
+        Flush(i);
+    }
+}
+
+void StreamingSound::Update(int elapsed)
+{
+    int state;
+    alGetSourcei(unknown20, AL_SOURCE_STATE, &state);
+    int current = status;
+    if (current == 0) {
+        if (state == AL_PLAYING) {
+            flags &= ~2u;
+            _performFade(elapsed);
+        }
+        if (flags & 4) {
+            _SaturateAndFlushLite();
+            streamState = 1;
+            flags &= ~4u;
+            flags |= 2;
+        } else if (flags & 2) {
+            if (--streamState > 0)
+                return;
+            alSourcePlay(unknown20);
+            flags &= ~2u;
+            return;
+        } else if (state == AL_PAUSED) {
+            flags |= 2;
+            streamState = 2;
+            return;
+        } else if (state == AL_STOPPED) {
+            bool more = decoder->HasMoreData();
+            if (!(flags & 1) && !more) {
+                Stop(current);
+            } else if (more) {
+                alSourcei(unknown20, AL_BUFFER, 0);
+                WCH_AL_CHECK();
+                flags |= 4;
+                return;
+            }
+        }
+    } else if (current == 2 || current == 3) {
+        if (state != AL_STOPPED)
+            return;
+        alSourcei(unknown20, AL_BUFFER, 0);
+        WCH_AL_CHECK();
+        if (--unknown28 <= 0) {
+            status = 4;
+            if (unknown44)
+                unknown44();
+            if (current == 3)
+                Play(flags & 1, volume, 0);
+        }
+    } else {
+        return;
+    }
+    if (status != 0)
+        return;
+    bool decoded = UpdateDecoding();
+    if (GetProcessedBuffer() > 0) {
+        while (!decoded)
+            decoded = UpdateDecoding();
+        Flush(-1);
+    }
+}
+#else
 void StreamingSound::SaturateBuffersAndFlush() {}
 void StreamingSound::Update(int) {}
+#endif
 
 void StreamingSound::Play(bool loop, float volume, int fade)
 {
