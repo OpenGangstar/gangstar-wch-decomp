@@ -172,3 +172,8 @@ BufferStream::BufferStream()
     : mode(0), data(0), size(0), capacity(0), position(0), ownsBuffer(false)
 {
 }
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_BufferStream
+#include "../core/IPadSdkStartupUnit.h"
+#endif

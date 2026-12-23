@@ -15,4 +15,11 @@ struct LocalStringStorage {
 static LocalStringStorage irrEmptyStringc;
 } } }
 
+// iPad: the buffer is addressed from the object, as the inlined destructor did.
+#if defined(__APPLE__)
+#define WCH_LOCAL_INLINE_BUFFER(value) (reinterpret_cast<char*>(&(value)) + 13)
+#else
+#define WCH_LOCAL_INLINE_BUFFER(value) (value).inlineBuffer
+#endif
+
 #endif

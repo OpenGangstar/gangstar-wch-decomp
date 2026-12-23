@@ -1,3 +1,7 @@
+#if defined(__APPLE__)
+// Unused: keeps the iPad compiler's declaration numbers, which decide operand order.
+class StartupDeclarationPad0;
+#endif
 #include "../core/Sections.h"
 #include "AmbulanceSideMission.h"
 #include "DeliverySideMission.h"
@@ -55,7 +59,7 @@ extern "C" {
 static void __tcf_5()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -63,7 +67,7 @@ static void __tcf_5()
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;

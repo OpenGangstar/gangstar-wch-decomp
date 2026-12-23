@@ -15,7 +15,7 @@
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535)
+    if (initialize == 1) if (priority == 65535)
         new (irr::ps::vHalf) irr::ps::LocalVector3(0.5f, 0.5f, 0.5f);
 }
 

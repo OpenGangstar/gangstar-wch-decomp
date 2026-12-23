@@ -46,7 +46,8 @@ from pathlib import Path
 
 from . import versions
 from .ipad_asm import assemble
-from .ipad_check import (ObjectFile, check_function, find, callee_names, loose_matches, plain,
+from .ipad_check import (UNIT_LOCAL, ObjectFile, branch_target, check_function, find, callee_names,
+                         loose_matches, plain,
                          retail, solve, vtable_names)
 from .project import ROOT, read_tsv, repo_path, write_tsv
 
@@ -291,6 +292,53 @@ def android_calls() -> dict[str, tuple[int, set[str]]]:
     return result
 
 
+#: Functions named by their unit alone: never placed by their bytes.
+UNIT_NAMED = (*UNIT_LOCAL, "_GLOBAL__I_")
+
+
+def unit_initializers(units: list[tuple[str, ObjectFile]], target) -> dict[str, int]:
+    """Static initialisers placed by their unit's ``__mod_init_func`` entry.
+
+    ``initializers.tsv`` lists which entry belongs to which unit. The table
+    is checked against the image: the units' own functions (placed by their
+    bytes, inline and template copies left out) must lie in the same order.
+    """
+    path = versions.get("ipad").config / "initializers.tsv"
+    if not path.exists():
+        return {}
+    section = target.image.section("__DATA", "__mod_init_func")
+    objects = dict(units)
+    placed: dict[str, int] = {}
+    previous = (-1, 0, "")
+    for row in read_tsv(path):
+        index, source = int(row["index"]), row["source"]
+        obj = objects.get(source)
+        if obj is None:
+            continue
+        own = sorted(target.by_name[name] for symbol in obj.image.symbols
+                     if symbol.defined and symbol.external and not symbol.weak
+                     for name in [plain(symbol.name)] if name in target.by_name
+                     and target.by_name[name] in target.sizes)
+        if own:
+            middle = own[len(own) // 2]
+            if index <= previous[0] or middle <= previous[1]:
+                raise SystemExit(f"{path.name}: {source} is not after {previous[2]} in the image")
+            previous = (index, middle, source)
+        entry = target.image.word(section.addr + 4 * index)
+        names = [name for _, name in obj.functions]
+        body = next((n for n in names if "41__static_initialization_and_destruction_0" in n), None)
+        for name in names:
+            if body is None or not name.startswith("_GLOBAL__I_"):
+                continue
+            placed[name] = entry
+            end = entry + target.sizes.get(entry, 0)
+            for address in range(entry, end, 4):
+                word = target.image.word(address)
+                if word >> 24 in (0xEA, 0xEB):      # b or bl to the unit's initialiser
+                    placed[body] = branch_target(address, word)
+    return placed
+
+
 def registered_callbacks(units: list[tuple[str, ObjectFile]], target) -> dict[str, int]:
     """atexit callbacks (``__tcf_N@<unit>``), from the functions that register them.
 
@@ -347,7 +395,7 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     trusted.update(listed)
     for _, obj in units:
         for index, (_, name) in enumerate(obj.functions):
-            if name not in trusted and name not in candidates and not name.startswith("__tcf_"):
+            if name not in trusted and name not in candidates and not name.startswith(UNIT_NAMED):
                 candidates[name] = loose_matches(obj, index, target)
     # A name our sources define binds to its own definition (hidden
     # visibility), even where the image also imports it for its libraries:
@@ -384,6 +432,10 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
         if not more:
             break
         slots.update(more)
+    initializers = unit_initializers(units, target)
+    solved.update(initializers)
+    target.place(initializers)
+    stats["static initialiser functions placed by unit order"] = len(initializers)
     callbacks = registered_callbacks(units, target)
     solved.update(callbacks)
     target.place(callbacks)

@@ -170,3 +170,8 @@ void* FileStream::Load(const char* name, int* size)
     if (size) *size = length;
     return memory;
 }
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_FileStream
+#include "../core/IPadSdkStartupUnit.h"
+#endif

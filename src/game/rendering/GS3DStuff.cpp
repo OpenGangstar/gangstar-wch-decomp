@@ -9,6 +9,14 @@
  */
 
 #if defined(__APPLE__)
+// Unused: keeps the iPad compiler's declaration numbers, which decide operand order.
+class StartupDeclarationPad0;
+class StartupDeclarationPad1;
+class StartupDeclarationPad2;
+class StartupDeclarationPad3;
+#endif
+
+#if defined(__APPLE__)
 #include "../core/IPadBox2D.h" // operand order of array<b2Body*>::reallocate (0x2fbd4)
 #endif
 #include "../core/Sections.h"
@@ -1969,7 +1977,7 @@ static void __tcf_10() __attribute__((used));
 static void __tcf_9()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
 }
 }
@@ -1985,7 +1993,7 @@ void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const ch
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;

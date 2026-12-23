@@ -12,6 +12,9 @@
 // emit nothing on ARMv5. On ARMv7 the hint would be a real pld.
 #define long_call
 #define __builtin_prefetch(...) ((void)0)
+// Static objects register their destructors with the C++ ABI's __cxa_atexit,
+// whose arguments are (destroy, object, dso) instead of the ARM EABI's order.
+#define __aeabi_atexit(object, destroy, dso) __cxa_atexit(destroy, object, dso)
 #endif
 
 #if defined(__APPLE__) && !defined(WCH_MEMORY_UNIT)

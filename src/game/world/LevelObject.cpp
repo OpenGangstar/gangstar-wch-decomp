@@ -41,12 +41,19 @@ struct LevelObjectPhysicsInfoView {
 
 void operator delete(void*) throw();
 extern "C" {
+#if defined(__APPLE__)
+void _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEED2Ev(void*) __attribute__((weak));
+#endif
 static void __tcf_3(void*) __attribute__((used));
 static void __tcf_3(void*)
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
-    if (!value.reference && value.array && value.array != value.inlineBuffer)
+#if defined(__APPLE__)
+    _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEED2Ev(&value); // out of line in this unit
+#else
+    if (!value.reference && value.array && value.array != WCH_LOCAL_INLINE_BUFFER(value))
         ::operator delete(value.array);
+#endif
 }
 }
 
@@ -535,7 +542,7 @@ void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const ch
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
-    if (initialize == 1 && priority == 65535) {
+    if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
         value.allocated = 0;
