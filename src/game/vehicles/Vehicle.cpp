@@ -14,6 +14,31 @@
 // functions directly, so its build has none of the Android build's weak
 // attributes: the empty macro leaves __attribute__(()) (no attribute).
 #define weak
+// iPad: the unit's data ends with the guard pointers of CGameFactory,
+// CCarFactory and AIManager, in that order (0x4ee56c). GCC writes a pointer only
+// for a singleton defined before other code, and orders them by its hash table
+// of symbols. CGameFactory's guard gets retail's place in it only when its first
+// use follows b2RevoluteJoint::GetJointAngle's, so getInstance must be expanded
+// after Vehicle::step. GCC expands last the function that received the newest
+// inlined copy, and copies the callee with the largest total growth last.
+// 18 calls of this one outweigh all calls of vector3d::operator+, which end in
+// step. It must stay this small (GCC does not inline it with one more line).
+// Its result is unused, so no code is left.
+inline void expandCallerLast()
+{
+    unsigned int value = 1;
+    value = value * 3 + 1;
+    value = value * 3 + 1;
+    value = value * 3 + 1;
+    value = value * 3 + 1;
+}
+#define WCH_EXPAND_CALLER_LAST_6 expandCallerLast(), expandCallerLast(), expandCallerLast(), \
+    expandCallerLast(), expandCallerLast(), expandCallerLast()
+#define WCH_GAME_FACTORY_INSTANCE_HOOK WCH_EXPAND_CALLER_LAST_6, WCH_EXPAND_CALLER_LAST_6, WCH_EXPAND_CALLER_LAST_6
+#include "../app/CGameFactory.h"
+#undef WCH_GAME_FACTORY_INSTANCE_HOOK
+#undef WCH_EXPAND_CALLER_LAST_6
+#include "../ai/AIManagerSingleton.h"
 #endif
 #include "../core/Sections.h"
 #include "../characters/PhysicInfo.h"
@@ -1752,6 +1777,9 @@ static void __tcf_4()
 }
 }
 
+#if !defined(__APPLE__)
+// iPad: the compiler writes both callbacks itself, from the singletons above.
+// A second __tcf_1 here would take the place of AIManager's.
 extern "C" {
 extern unsigned char _ZZN12CGameFactory11getInstanceEvE2gf[];
 extern unsigned char _ZZN9AIManager11getInstanceEvE3aim[];
@@ -1772,6 +1800,7 @@ static void __tcf_1()
 }
 
 }
+#endif
 
 
 namespace {
