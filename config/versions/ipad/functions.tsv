@@ -11,11 +11,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00002e08	0xc	-	-	-	pending	-	-	-	func_I_00002e08	func_I_00002e08
 0x00002e14	0x1f0	-	-	-	pending	-	-	-	func_I_00002e14	func_I_00002e14
 0x00003004	0xc	-	-	-	pending	-	-	-	func_I_00003004	func_I_00003004
-0x00003010	0x30	-	-	-	pending	-	-	-	func_I_00003010	func_I_00003010
-0x00003040	0x4	-	-	-	pending	-	-	-	func_I_00003040	func_I_00003040
-0x00003044	0x4	-	-	-	pending	-	-	-	func_I_00003044	func_I_00003044
-0x00003048	0x4	-	-	-	pending	-	-	-	func_I_00003048	func_I_00003048
-0x0000304c	0x1b4	-	-	-	pending	-	-	-	func_I_0000304c	func_I_0000304c
+0x00003010	0x1f0	-	-	-	pending	-	-	-	func_I_00003010	func_I_00003010
 0x00003200	0xc	-	-	-	pending	-	-	-	func_I_00003200	func_I_00003200
 0x0000320c	0x1f0	-	-	-	pending	-	-	-	func_I_0000320c	func_I_0000320c
 0x000033fc	0xc	-	-	-	pending	-	-	-	func_I_000033fc	func_I_000033fc
@@ -83,8 +79,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00007250	0xc	-	-	-	pending	-	-	-	func_I_00007250	func_I_00007250
 0x0000725c	0x1f0	-	-	-	pending	-	-	-	func_I_0000725c	func_I_0000725c
 0x0000744c	0xc	-	-	-	pending	-	-	-	func_I_0000744c	func_I_0000744c
-0x00007458	0x20	-	-	-	pending	-	-	-	func_I_00007458	func_I_00007458
-0x00007478	0x1d0	-	-	-	pending	-	-	-	func_I_00007478	func_I_00007478
+0x00007458	0x1f0	-	-	-	pending	-	-	-	func_I_00007458	func_I_00007458
 0x00007648	0xc	-	-	-	pending	-	-	-	func_I_00007648	func_I_00007648
 0x00007654	0x1f0	-	-	-	pending	-	-	-	func_I_00007654	func_I_00007654
 0x00007844	0xc	-	-	-	pending	-	-	-	func_I_00007844	func_I_00007844
@@ -524,7 +519,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0001f0e0	0x3c	game	app	Application.cpp	matched	0x002d483d	compile	pair	_ZNK11Application19GetScreenDimensionsERiS0_	Application::GetScreenDimensions(int&, int&) const
 0x0001f11c	0x60	game	app	Application.cpp	matched	-	-	compile	_ZNK11Application12unknown1f11cERfS0_	_ZNK11Application12unknown1f11cERfS0_
 0x0001f17c	0x8	game	app	Application.cpp	matched	0x002d3c95	compile	pair	_ZN11Application10SetDrawAllEb	Application::SetDrawAll(bool)
-0x0001f184	0xf0	game	app	Application.cpp	pending	0x002d4269	compile	pair	_ZN11Application5PauseEv	Application::Pause()
+0x0001f184	0xf0	game	app	Application.cpp	matched	0x002d4269	compile	pair	_ZN11Application5PauseEv	Application::Pause()
 0x0001f274	0x38	game	app	Application.cpp	matched	0x002d4441	compile	pair	_ZN11Application15stopSoundThreadEv	Application::stopSoundThread()
 0x0001f2ac	0x2c	game	app	Application.cpp	matched	0x002d3fcd	compile	pair	_ZN11Application25UnRegisterForDrawingOnHUDEP9IDrawable	Application::UnRegisterForDrawingOnHUD(IDrawable*)
 0x0001f2d8	0x2c	game	app	Application.cpp	matched	0x002d4015	compile	pair	_ZN11Application19UnRegisterForUpdateEP10IUpdatable	Application::UnRegisterForUpdate(IUpdatable*)
@@ -532,7 +527,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0001f330	0x2c	game	app	Application.cpp	matched	0x002d4409	compile	pair	_ZN11Application17RegisterForUpdateEP10IUpdatable	Application::RegisterForUpdate(IUpdatable*)
 0x0001f35c	0x64	game	app	Application.cpp	matched	0x002d446d	compile	pair	_ZN11Application16startSoundThreadEv	Application::startSoundThread()
 0x0001f3c0	0x44	game	app	Application.cpp	matched	0x002d4391	compile	pair	_ZN11Application23RegisterForDrawingOnHUDEP9IDrawable	Application::RegisterForDrawingOnHUD(IDrawable*)
-0x0001f404	0x12c	game	app	Application.cpp	pending	0x002d4a01	compile	pair	_ZN11Application7_UpdateEi	Application::_Update(int)
+0x0001f404	0x12c	game	app	Application.cpp	matched	0x002d4a01	compile	pair	_ZN11Application7_UpdateEi	Application::_Update(int)
 0x0001f530	0x298	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f530	func_I_0001f530
 0x0001f7c8	0x1c	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f7c8	func_I_0001f7c8
 0x0001f7e4	0x24	game	app	Application.cpp	matched	0x002d3c79	compile	pair	_ZN11Application20InitIPhoneFileSystemEv	Application::InitIPhoneFileSystem()
@@ -542,19 +537,17 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0001f910	0xb8	game	app	Application.cpp	matched	-	-	compile	_ZN11Application12unknown1f910EPN3irr14IrrlichtDeviceE	_ZN11Application12unknown1f910EPN3irr14IrrlichtDeviceE
 0x0001f9c8	0x90	game	app	Application.cpp	matched	0x002d3c7d	compile	pair	_ZN11Application10InitIPhoneEPN3irr14IrrlichtDeviceEffff	Application::InitIPhone(irr::IrrlichtDevice*, float, float, float, float)
 0x0001fa58	0x17c	game	app	Application.cpp	matched	0x002d4cd1	compile	pair	_ZN11Application4QuitEv	Application::Quit()
-0x0001fbd4	0x114	game	app	Application.cpp	pending	0x002d51f9	compile	pair	_ZN11ApplicationC2Ev	Application::Application()
+0x0001fbd4	0x114	game	app	Application.cpp	matched	0x002d51f9	compile	pair	_ZN11ApplicationC2Ev	Application::Application()
 0x0001fce8	0x78	game	app	Application.cpp	matched	0x002d528d	compile	pair	_ZN11Application11GetInstanceEv	Application::GetInstance()
 0x0001fd60	0x200	game	app	Application.cpp	matched	0x002d5eb9	compile	pair	_ZN11Application7OnEventERKN3irr6SEventE	Application::OnEvent(irr::SEvent const&)
-0x0001ff60	0xa0	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001ff60	func_I_0001ff60
-0x00020000	0x3c	game	app	Application.cpp	pending	-	-	neighbours	func_I_00020000	func_I_00020000
-0x0002003c	0x4	game	app	Application.cpp	pending	-	-	neighbours	func_I_0002003c	func_I_0002003c
-0x00020040	0x6c	game	app	Application.cpp	pending	-	-	neighbours	func_I_00020040	func_I_00020040
+0x0001ff60	0x14c	game	app	Application.cpp	matched	0x002d4e89	compile	pair	_ZN11Application6ResumeEv	Application::Resume()
 0x000200ac	0x64	game	app	Application.cpp	matched	-	-	compile	_ZN11Application12unknown200acEv	_ZN11Application12unknown200acEv
 0x00020110	0x1e4	game	app	Application.cpp	pending	0x002d5591	compile	pair	_ZN11Application4InitEPN3irr14IrrlichtDeviceE	Application::Init(irr::IrrlichtDevice*)
 0x000202f4	0x128	game	app	Application.cpp	matched	0x002d50f1	compile	pair	_ZN11Application6UpdateEv	Application::Update()
-0x0002041c	0x74	game	app	Application.cpp	pending	0x002d5c65	compile	pair	_ZN11ApplicationD0Ev	Application::~Application()
-0x00020490	0x6c	game	app	Application.cpp	pending	0x002d5cf9	compile	pair	_ZN11ApplicationD2Ev	Application::~Application()
-0x000204fc	0x14	-	-	-	pending	-	-	-	func_I_000204fc	func_I_000204fc
+0x0002041c	0x74	game	app	Application.cpp	matched	0x002d5c65	compile	pair	_ZN11ApplicationD0Ev	Application::~Application()
+0x00020490	0x6c	game	app	Application.cpp	matched	0x002d5cf9	compile	pair	_ZN11ApplicationD2Ev	Application::~Application()
+0x000204fc	0x4	game	app	Application.cpp	matched	0x002d5cf9	compile	pair	_ZN11ApplicationD1Ev	Application::~Application()
+0x00020500	0x10	-	-	-	pending	-	-	-	func_I_00020500	func_I_00020500
 0x00020510	0x20	irrlicht	-	Application.cpp	matched	-	-	compile	_ZN3irr5video6SColorC2Ej	_ZN3irr5video6SColorC2Ej
 0x00020530	0x48	irrlicht	-	CDefaultGUIElementFactory.cpp	pending	0x001c5499	compile	pair	_ZNK3irr17IReferenceCounted4dropEv	irr::IReferenceCounted::drop() const
 0x00020578	0x4	irrlicht	-	CGUITTFont.cpp	pending	0x001c54bd	vtable	pair	_ZN3irr17IReferenceCounted8onDeleteEv	irr::IReferenceCounted::onDelete()
@@ -805,7 +798,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0002767c	0xec	game	persistence	FileSystemWin32.cpp	pending	0x0034e269	vtable	pair	_ZN15FileSystemWin3211_FileHandleD0Ev	FileSystemWin32::_FileHandle::~_FileHandle()
 0x00027768	0x3c	game	persistence	FileSystemWin32.cpp	pending	-	-	neighbours	func_I_00027768	func_I_00027768
 0x000277a4	0x4	game	persistence	FileSystemWin32.cpp	pending	-	-	neighbours	func_I_000277a4	func_I_000277a4
-0x000277a8	0x2c8	game	persistence	FileSystemWin32.cpp	pending	-	-	neighbours	func_I_000277a8	func_I_000277a8
+0x000277a8	0x234	game	persistence	FileSystemWin32.cpp	pending	-	-	neighbours	func_I_000277a8	func_I_000277a8
+0x000279dc	0x94	game	persistence	FileSystemWin32.cpp	pending	-	-	neighbours	func_I_000279dc	func_I_000279dc
 0x00027a70	0x8	game	persistence	FileSystemWin32.cpp	matched	0x0034e035	compile	pair	_ZN15FileSystemWin3211_FileHandleC1EPKcS2_b	FileSystemWin32::_FileHandle::_FileHandle(char const*, char const*, bool)
 0x00027a78	0x8	game	persistence	FileSystemWin32.cpp	matched	0x0034df2d	compile	pair	_ZNK15FileSystemWin3211_FileHandle7canReadEv	FileSystemWin32::_FileHandle::canRead() const
 0x00027a80	0x8	game	persistence	FileSystemWin32.cpp	matched	0x0034df31	compile	pair	_ZNK15FileSystemWin3211_FileHandle8canWriteEv	FileSystemWin32::_FileHandle::canWrite() const
@@ -1405,7 +1399,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0003e950	0x40	-	-	-	pending	-	-	-	func_I_0003e950	func_I_0003e950
 0x0003e990	0x4	-	-	-	pending	-	-	-	func_I_0003e990	func_I_0003e990
 0x0003e994	0x24	-	-	-	pending	-	-	-	func_I_0003e994	func_I_0003e994
-0x0003e9b8	0x70	game	world	World.cpp	pending	0x003228dd	call	pair	_ZN5World17AddFromDescriptorERK15WorldDescriptorb	World::AddFromDescriptor(WorldDescriptor const&, bool)
+0x0003e9b8	0x60	game	world	World.cpp	matched	0x003228dd	compile	pair	_ZN5World17AddFromDescriptorERK15WorldDescriptorb	World::AddFromDescriptor(WorldDescriptor const&, bool)
+0x0003ea18	0x10	game	world	World.cpp	pending	-	-	neighbours	func_I_0003ea18	func_I_0003ea18
 0x0003ea28	0x78	game	world	World.cpp	pending	0x00322889	compile	pair	_ZN5World11GetInstanceEv	World::GetInstance()
 0x0003eaa0	0x50	game	world	WorldDescriptor.cpp	matched	0x00322a91	compile	pair	_ZN15WorldDescriptorD2Ev	WorldDescriptor::~WorldDescriptor()
 0x0003eaf0	0x4	game	world	WorldDescriptor.cpp	matched	0x00322a91	compile	pair	_ZN15WorldDescriptorD1Ev	WorldDescriptor::~WorldDescriptor()
@@ -1452,9 +1447,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0003f698	0x90	game	vehicles	Vehicle.cpp	matched	0x003083a5	compile	pair	_ZN7Vehicle26RegisterCarSoundsCallbacksEv	Vehicle::RegisterCarSoundsCallbacks()
 0x0003f728	0x3e0	game	vehicles	Vehicle.cpp	matched	0x0030840d	compile	pair	_ZN7Vehicle15InitV8Z06SoundsEv	Vehicle::InitV8Z06Sounds()
 0x0003fb08	0x384	game	vehicles	Vehicle.cpp	matched	0x00308701	compile	pair	_ZN7Vehicle17InitV6TurboSoundsEv	Vehicle::InitV6TurboSounds()
-0x0003fe8c	0x178	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0003fe8c	func_I_0003fe8c
-0x00040004	0x4	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_00040004	func_I_00040004
-0x00040008	0x144	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_00040008	func_I_00040008
+0x0003fe8c	0x2c0	game	vehicles	Vehicle.cpp	matched	0x00308999	compile	pair	_ZN7Vehicle14InitV6naSoundsEv	Vehicle::InitV6naSounds()
 0x0004014c	0x388	game	vehicles	Vehicle.cpp	matched	0x00308bb1	compile	pair	_ZN7Vehicle16Init4CylNaSoundsEv	Vehicle::Init4CylNaSounds()
 0x000404d4	0x40	game	vehicles	Vehicle.cpp	matched	0x00308e49	compile	pair	_ZN7Vehicle9setDriverEP9Character	Vehicle::setDriver(Character*)
 0x00040514	0x3c	game	vehicles	Vehicle.cpp	matched	0x0030a1fd	compile	pair	_ZN7Vehicle11resetDriverEv	Vehicle::resetDriver()
@@ -1507,7 +1500,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00042508	0xe0	game	vehicles	Vehicle.cpp	matched	0x00310dcd	compile	pair	_ZN7Vehicle5cleanEv	Vehicle::clean()
 0x000425e8	0x54	game	vehicles	Vehicle.cpp	matched	0x0030b649	compile	pair	_ZN7Vehicle11SetRotationERKN3irr4core10quaternionE	Vehicle::SetRotation(irr::core::quaternion const&)
 0x0004263c	0x1fc	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004263c	func_I_0004263c
-0x00042838	0x324	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_00042838	func_I_00042838
+0x00042838	0x304	game	vehicles	Vehicle.cpp	pending	0x00311251	compile	pair	_ZN7VehicleD0Ev	Vehicle::~Vehicle()
+0x00042b3c	0x20	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_00042b3c	func_I_00042b3c
 0x00042b5c	0x90	game	vehicles	Vehicle.cpp	matched	0x0030b22d	compile	pair	_ZN7Vehicle19getNearestDoorDummyEN3irr4core8vector3dIfEE	Vehicle::getNearestDoorDummy(irr::core::vector3d<float>)
 0x00042bec	0xc8	game	vehicles	Vehicle.cpp	matched	0x00311cdd	compile	pair	_ZN7Vehicle11getVelDirecEv	Vehicle::getVelDirec()
 0x00042cb4	0xbc	game	vehicles	Vehicle.cpp	matched	0x00311da9	compile	pair	_ZN7Vehicle11_shiftGearsEj	Vehicle::_shiftGears(unsigned int)
@@ -1670,8 +1664,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004de40	0x4	game	input	COnFootControlHandler.cpp	matched	0x0032f0a5	compile	pair	_ZN21COnFootControlHandlerD1Ev	COnFootControlHandler::~COnFootControlHandler()
 0x0004de44	0x48	game	input	COnFootControlHandler.cpp	matched	0x0032e665	compile	pair	_ZN21COnFootControlHandler8activateEv	COnFootControlHandler::activate()
 0x0004de8c	0x2c0	game	input	COnFootControlHandler.cpp	matched	0x0032ed5d	compile	pair	_ZN21COnFootControlHandler7onEventEPK6IEventPK12EventManager	COnFootControlHandler::onEvent(IEvent const*, EventManager const*)
-0x0004e14c	0x74	-	-	-	pending	-	-	-	func_I_0004e14c	func_I_0004e14c
-0x0004e1c0	0x4	-	-	-	pending	-	-	-	func_I_0004e1c0	func_I_0004e1c0
+0x0004e14c	0x44	game	input	COnFootControlHandler.cpp	pending	0x0032f06d	compile	pair	_ZN21COnFootControlHandlerD0Ev	COnFootControlHandler::~COnFootControlHandler()
+0x0004e190	0x30	game	hud	CDrivingHud.cpp	pending	0x00322f59	compile	pair	_ZN11CDrivingHudC2EP11CHudManager	CDrivingHud::CDrivingHud(CHudManager*)
+0x0004e1c0	0x4	game	hud	CDrivingHud.cpp	matched	0x00322f59	compile	pair	_ZN11CDrivingHudC1EP11CHudManager	CDrivingHud::CDrivingHud(CHudManager*)
 0x0004e1c4	0x18	game	hud	CDrivingHud.cpp	pending	0x00322f89	compile	pair	_ZN11CDrivingHudD1Ev	CDrivingHud::~CDrivingHud()
 0x0004e1dc	0x58	game	hud	CDrivingHud.cpp	matched	0x00322fa1	compile	pair	_ZN11CDrivingHud12showSpyGaugeEb	CDrivingHud::showSpyGauge(bool)
 0x0004e234	0x1c	game	hud	CDrivingHud.cpp	matched	0x00322fdd	compile	pair	_ZN11CDrivingHud8showCashEb	CDrivingHud::showCash(bool)
@@ -1720,9 +1715,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004fe8c	0x44	game	hud	CHudManager.cpp	matched	-	-	compile	_ZN11CHudManager12unknown4fe8cEv	_ZN11CHudManager12unknown4fe8cEv
 0x0004fed0	0x50	game	hud	CHudManager.cpp	matched	-	-	compile	_ZN11CHudManager12unknown4fed0Eb	_ZN11CHudManager12unknown4fed0Eb
 0x0004ff20	0x50	game	hud	CHudManager.cpp	matched	0x00323cdd	compile	pair	_ZN11CHudManager13limitToWeaponEi	CHudManager::limitToWeapon(int)
-0x0004ff70	0x90	game	hud	CHudManager.cpp	pending	-	-	neighbours	func_I_0004ff70	func_I_0004ff70
-0x00050000	0x4	game	hud	CHudManager.cpp	pending	-	-	neighbours	func_I_00050000	func_I_00050000
-0x00050004	0x454	game	hud	CHudManager.cpp	pending	-	-	neighbours	func_I_00050004	func_I_00050004
+0x0004ff70	0x4e8	game	hud	CHudManager.cpp	pending	0x00324399	order	pair	_ZN11CHudManager6updateEd	CHudManager::update(double)
 0x00050458	0x1a8	game	hud	CHudManager.cpp	pending	0x00324669	compile	pair	_ZN11CHudManagerD0Ev	CHudManager::~CHudManager()
 0x00050600	0x2c	game	hud	CHudManager.cpp	matched	-	-	compile	_Z10SafeDeleteI5WheelEvRPT_	_Z10SafeDeleteI5WheelEvRPT_
 0x0005062c	0x2c	game	hud	CHudManager.cpp	matched	-	-	compile	_Z10SafeDeleteI12SlideControlEvRPT_	_Z10SafeDeleteI12SlideControlEvRPT_
@@ -2064,16 +2057,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0005e164	0x70	game	scripting	ScriptManager.cpp	matched	0x0033d141	compile	pair	_ZN13ScriptManager12playerDrivesEP7Vehicle	ScriptManager::playerDrives(Vehicle*)
 0x0005e1d4	0x50	game	scripting	ScriptManager.cpp	matched	0x0033d3f1	compile	pair	_ZN13ScriptManager12skipCutsceneEv	ScriptManager::skipCutscene()
 0x0005e224	0x7d8	game	scripting	ScriptManager.cpp	matched	0x0033f511	compile	pair	_ZN13ScriptManager6updateEi	ScriptManager::update(int)
-0x0005e9fc	0x1608	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_0005e9fc	func_I_0005e9fc
-0x00060004	0x20	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_00060004	func_I_00060004
-0x00060024	0x24	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_00060024	func_I_00060024
-0x00060048	0x24	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_00060048	func_I_00060048
-0x0006006c	0x38	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_0006006c	func_I_0006006c
-0x000600a4	0x38	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_000600a4	func_I_000600a4
-0x000600dc	0x30	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_000600dc	func_I_000600dc
-0x0006010c	0x24	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_0006010c	func_I_0006010c
-0x00060130	0x3c	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_00060130	func_I_00060130
-0x0006016c	0x1a0	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_0006016c	func_I_0006016c
+0x0005e9fc	0x1770	game	scripting	ScriptManager.cpp	matched	0x0033ddd5	compile	pair	_ZN13ScriptManager11loadCommandER10DataStream	ScriptManager::loadCommand(DataStream&)
+0x0006016c	0x190	game	scripting	ScriptManager.cpp	matched	0x0033ef8d	compile	pair	_ZN13ScriptManager10loadScriptEPKcb	ScriptManager::loadScript(char const*, bool)
+0x000602fc	0x10	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_000602fc	func_I_000602fc
 0x0006030c	0xe8	game	scripting	ScriptManager.cpp	matched	0x0033fda9	compile	pair	_ZN13ScriptManager8tearDownEv	ScriptManager::tearDown()
 0x000603f4	0x2a0	game	scripting	ScriptManager.cpp	matched	0x0033fe71	compile	pair	_ZN13ScriptManager4drawEv	ScriptManager::draw()
 0x00060694	0x324	game	scripting	ScriptManager.cpp	matched	0x0033ffc1	compile	pair	_ZN13ScriptManager12cleanCommandEPN7Structs13ScriptCommandE	ScriptManager::cleanCommand(Structs::ScriptCommand*)
@@ -3201,7 +3187,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0008f308	0x8c	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f308	func_I_0008f308
 0x0008f394	0xa4	game	ui	MenuManager.cpp	matched	0x002e4a15	compile	pair	_ZN11MenuManager11freeTextureEPKc	MenuManager::freeTexture(char const*)
 0x0008f438	0x130	game	ui	MenuManager.cpp	pending	0x002e48e9	string	pair	_Z12get_fontfilePKcbbPci	get_fontfile(char const*, bool, bool, char*, int)
-0x0008f568	0x150	game	ui	MenuManager.cpp	pending	0x002e6149	call	pair	_ZN11MenuManager8tearDownEv	MenuManager::tearDown()
+0x0008f568	0x140	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f568	func_I_0008f568
+0x0008f6a8	0x10	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f6a8	func_I_0008f6a8
 0x0008f6b8	0x64	game	ui	MenuManager.cpp	pending	0x002e4c85	vtable	pair	_ZN11MenuManagerD0Ev	MenuManager::~MenuManager()
 0x0008f71c	0xa8	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f71c	func_I_0008f71c
 0x0008f7c4	0x3e0	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f7c4	func_I_0008f7c4
@@ -3210,22 +3197,22 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00090198	0xcc	game	ui	MenuManager.cpp	pending	0x002e56b1	order	pair	_ZN11MenuManager18updateLocalizationEv	MenuManager::updateLocalization()
 0x00090264	0xa90	game	ui	MenuManager.cpp	pending	0x002e574d	compile	pair	_ZN11MenuManager5setupEb	MenuManager::setup(bool)
 0x00090cf4	0x20c	game	ui	MenuManager.cpp	pending	0x002e5e4d	compile	pair	_ZN11MenuManager13preloadGlyphsEb	MenuManager::preloadGlyphs(bool)
-0x00090f00	0x2c	game	ui	MenuWidget.cpp	pending	0x002ebe1d	call	pair	_ZN10MenuWidgetD1Ev	MenuWidget::~MenuWidget()
+0x00090f00	0x2c	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00090f00	func_I_00090f00
 0x00090f2c	0x10	game	ui	MenuManager.cpp	matched	-	-	compile	_ZNK17MenuTextureVector4sizeEv	_ZNK17MenuTextureVector4sizeEv
-0x00090f3c	0x1c	-	-	-	pending	-	-	-	func_I_00090f3c	func_I_00090f3c
-0x00090f58	0x20	-	-	-	pending	-	-	-	func_I_00090f58	func_I_00090f58
-0x00090f78	0x54	-	-	-	pending	-	-	-	func_I_00090f78	func_I_00090f78
-0x00090fcc	0x38	-	-	-	pending	-	-	-	func_I_00090fcc	func_I_00090fcc
-0x00091004	0x50	-	-	-	pending	-	-	-	func_I_00091004	func_I_00091004
-0x00091054	0x28	-	-	-	pending	-	-	-	func_I_00091054	func_I_00091054
-0x0009107c	0x30	-	-	-	pending	-	-	-	func_I_0009107c	func_I_0009107c
-0x000910ac	0x50	-	-	-	pending	-	-	-	func_I_000910ac	func_I_000910ac
+0x00090f3c	0x1c	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00090f3c	func_I_00090f3c
+0x00090f58	0x20	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00090f58	func_I_00090f58
+0x00090f78	0x54	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00090f78	func_I_00090f78
+0x00090fcc	0x38	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00090fcc	func_I_00090fcc
+0x00091004	0x50	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00091004	func_I_00091004
+0x00091054	0x28	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00091054	func_I_00091054
+0x0009107c	0x30	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_0009107c	func_I_0009107c
+0x000910ac	0x50	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_000910ac	func_I_000910ac
 0x000910fc	0x20	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN19menu_texture_detail9Allocator8allocateEmPKv	_ZN19menu_texture_detail9Allocator8allocateEmPKv
-0x0009111c	0x20	-	-	-	pending	-	-	-	func_I_0009111c	func_I_0009111c
-0x0009113c	0x48	-	-	-	pending	-	-	-	func_I_0009113c	func_I_0009113c
-0x00091184	0x84	-	-	-	pending	-	-	-	func_I_00091184	func_I_00091184
-0x00091208	0x74	-	-	-	pending	-	-	-	func_I_00091208	func_I_00091208
-0x0009127c	0x64	-	-	-	pending	-	-	-	func_I_0009127c	func_I_0009127c
+0x0009111c	0x20	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_0009111c	func_I_0009111c
+0x0009113c	0x48	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_0009113c	func_I_0009113c
+0x00091184	0x84	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00091184	func_I_00091184
+0x00091208	0x74	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00091208	func_I_00091208
+0x0009127c	0x64	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_0009127c	func_I_0009127c
 0x000912e0	0x74	gameswf	-	MenuManager.cpp	pending	0x002e43cd	order	pair	_ZN7gameswf5arrayIP10MenuWidgetE7reserveEi	gameswf::array<MenuWidget*>::reserve(int)
 0x00091354	0x64	gameswf	-	MenuManager.cpp	pending	0x002e4415	order	pair	_ZN7gameswf5arrayIP10MenuWidgetE6resizeEi	gameswf::array<MenuWidget*>::resize(int)
 0x000913b8	0x44	game	ui	MenuManager.cpp	matched	0x002e4459	compile	pair	_ZN7Structs9CarRental4ReadER10DataStream	Structs::CarRental::Read(DataStream&)
@@ -3505,8 +3492,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00099d5c	0x4	game	input	SniperControlHandler.cpp	matched	0x0032f5e1	compile	pair	_ZN20SniperControlHandlerD1Ev	SniperControlHandler::~SniperControlHandler()
 0x00099d60	0x48	game	input	SniperControlHandler.cpp	matched	0x0032f1ad	compile	pair	_ZN20SniperControlHandler8activateEv	SniperControlHandler::activate()
 0x00099da8	0xa8	game	input	SniperControlHandler.cpp	matched	0x0032f391	compile	pair	_ZN20SniperControlHandler7onEventEPK6IEventPK12EventManager	SniperControlHandler::onEvent(IEvent const*, EventManager const*)
-0x00099e50	0x74	-	-	-	pending	-	-	-	func_I_00099e50	func_I_00099e50
-0x00099ec4	0x4	-	-	-	pending	-	-	-	func_I_00099ec4	func_I_00099ec4
+0x00099e50	0x44	game	input	SniperControlHandler.cpp	pending	0x0032f5a9	compile	pair	_ZN20SniperControlHandlerD0Ev	SniperControlHandler::~SniperControlHandler()
+0x00099e94	0x30	game	hud	SniperHud.cpp	matched	0x00325add	compile	pair	_ZN10CSniperHudC2EP11CHudManager	CSniperHud::CSniperHud(CHudManager*)
+0x00099ec4	0x4	game	hud	SniperHud.cpp	matched	0x00325add	compile	pair	_ZN10CSniperHudC1EP11CHudManager	CSniperHud::CSniperHud(CHudManager*)
 0x00099ec8	0x18	game	hud	SniperHud.cpp	matched	0x00325b0d	compile	pair	_ZN10CSniperHudD1Ev	CSniperHud::~CSniperHud()
 0x00099ee0	0x234	game	hud	SniperHud.cpp	pending	0x00325b25	order	pair	_ZN10CSniperHud4showEv	CSniperHud::show()
 0x0009a114	0x180	game	hud	SniperHud.cpp	pending	0x00325c79	order	pair	_ZN10CSniperHud4hideEv	CSniperHud::hide()
@@ -3569,7 +3557,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0009bf5c	0x68	game	world	SceneNodeManager.cpp	pending	0x00322155	order	pair	_ZN16SceneNodeManager4PoolD1Ev	SceneNodeManager::Pool::~Pool()
 0x0009bfc4	0x74	game	world	SceneNodeManager.cpp	pending	0x003221ad	call	pair	_ZN16SceneNodeManager8tearDownEv	SceneNodeManager::tearDown()
 0x0009c038	0x28	game	world	SceneNodeManager.cpp	pending	-	-	neighbours	func_I_0009c038	func_I_0009c038
-0x0009c060	0x13c	game	world	SceneNodeManager.cpp	pending	-	-	neighbours	func_I_0009c060	func_I_0009c060
+0x0009c060	0x12c	game	world	SceneNodeManager.cpp	pending	-	-	neighbours	func_I_0009c060	func_I_0009c060
+0x0009c18c	0x10	game	world	SceneNodeManager.cpp	pending	-	-	neighbours	func_I_0009c18c	func_I_0009c18c
 0x0009c19c	0x78	game	world	SceneNodeManager.cpp	matched	0x00321b21	compile	pair	_ZN16SceneNodeManager11getInstanceEv	SceneNodeManager::getInstance()
 0x0009c214	0x15c	game	world	SceneNodeManager.cpp	pending	0x0032268d	compile	pair	_ZN16SceneNodeManager16findOrCreatePoolEPKciPN3irr7collada15CColladaFactoryE	SceneNodeManager::findOrCreatePool(char const*, int, irr::collada::CColladaFactory*)
 0x0009c370	0x10	stlport	-	SceneNodeManager.cpp	matched	-	-	compile	_ZNKSt6vectorIPN16SceneNodeManager4NodeESaIS2_EE4sizeEv	_ZNKSt6vectorIPN16SceneNodeManager4NodeESaIS2_EE4sizeEv
@@ -5052,9 +5041,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000d5534	0x34	game	meta	Factions.cpp	matched	0x002fbf79	compile	pair	_ZN8Factions4initEv	Factions::init()
 0x000d5568	0x18	game	meta	Factions.cpp	matched	0x002fbfcd	compile	pair	_ZN8Factions17setFactionAsEnemyEi	Factions::setFactionAsEnemy(int)
 0x000d5580	0x20	game	meta	Factions.cpp	matched	0x002fc009	compile	pair	_ZN8Factions17isFactionFriendlyEi	Factions::isFactionFriendly(int)
-0x000d55a0	0x3c	game	meta	Factions.cpp	pending	0x002fc02d	compile	pair	_ZN8Factions14isFactionEnemyEi	Factions::isFactionEnemy(int)
-0x000d55dc	0x4	-	-	-	pending	-	-	-	func_I_000d55dc	func_I_000d55dc
-0x000d55e0	0x1c8	-	-	-	pending	-	-	-	func_I_000d55e0	func_I_000d55e0
+0x000d55a0	0x20	game	meta	Factions.cpp	matched	0x002fc02d	compile	pair	_ZN8Factions14isFactionEnemyEi	Factions::isFactionEnemy(int)
+0x000d55c0	0x1c	game	world	MeshCollision.cpp	matched	0x00318eed	compile	pair	_ZN13MeshCollisionC2EPKN3irr5scene5IMeshEPKNS1_10ISceneNodeE	MeshCollision::MeshCollision(irr::scene::IMesh const*, irr::scene::ISceneNode const*)
+0x000d55dc	0x4	game	world	MeshCollision.cpp	matched	0x00318eed	compile	pair	_ZN13MeshCollisionC1EPKN3irr5scene5IMeshEPKNS1_10ISceneNodeE	MeshCollision::MeshCollision(irr::scene::IMesh const*, irr::scene::ISceneNode const*)
+0x000d55e0	0x1c8	game	world	MeshCollision.cpp	pending	-	-	neighbours	func_I_000d55e0	func_I_000d55e0
 0x000d57a8	0x450	game	world	MeshCollision.cpp	matched	0x00319119	compile	pair	_ZNK13MeshCollision16isRayCollideMeshERKN3irr4core6line3dIfEE	MeshCollision::isRayCollideMesh(irr::core::line3d<float> const&) const
 0x000d5bf8	0x94	irrlicht	-	MeshCollision.cpp	matched	-	-	compile	_ZNK3irr4core8CMatrix4IfE13transformVectERNS0_8vector3dIfEE	_ZNK3irr4core8CMatrix4IfE13transformVectERNS0_8vector3dIfEE
 0x000d5c8c	0x74	irrlicht	-	MeshCollision.cpp	matched	-	-	compile	_ZNK3irr5video24S3DVertexComponentArrays11SAccessorExINS_4core8vector3dEsE3getEjRNS4_IfEE	_ZNK3irr5video24S3DVertexComponentArrays11SAccessorExINS_4core8vector3dEsE3getEjRNS4_IfEE
@@ -5160,7 +5150,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000dcab8	0xb0	-	-	-	pending	-	-	-	func_I_000dcab8	func_I_000dcab8
 0x000dcb68	0x188	-	-	-	pending	-	-	-	func_I_000dcb68	func_I_000dcb68
 0x000dccf0	0x64	-	-	-	pending	-	-	-	func_I_000dccf0	func_I_000dccf0
-0x000dcd54	0x98	-	-	-	pending	-	-	-	func_I_000dcd54	func_I_000dcd54
+0x000dcd54	0x94	-	-	-	pending	-	-	-	func_I_000dcd54	func_I_000dcd54
+0x000dcde8	0x4	-	-	-	pending	-	-	-	func_I_000dcde8	func_I_000dcde8
 0x000dcdec	0x38c	-	-	-	pending	-	-	-	func_I_000dcdec	func_I_000dcdec
 0x000dd178	0x3a8	-	-	-	pending	-	-	-	func_I_000dd178	func_I_000dd178
 0x000dd520	0x43c	-	-	-	pending	-	-	-	func_I_000dd520	func_I_000dd520
@@ -5174,7 +5165,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000deb4c	0x24c	-	-	-	pending	-	-	-	func_I_000deb4c	func_I_000deb4c
 0x000ded98	0x170	-	-	-	pending	-	-	-	func_I_000ded98	func_I_000ded98
 0x000def08	0xa5c	-	-	-	pending	-	-	-	func_I_000def08	func_I_000def08
-0x000df964	0x154	-	-	-	pending	-	-	-	func_I_000df964	func_I_000df964
+0x000df964	0x100	-	-	-	pending	-	-	-	func_I_000df964	func_I_000df964
+0x000dfa64	0x54	-	-	-	pending	-	-	-	func_I_000dfa64	func_I_000dfa64
 0x000dfab8	0x114	-	-	-	pending	-	-	-	func_I_000dfab8	func_I_000dfab8
 0x000dfbcc	0xd0	-	-	-	pending	-	-	-	func_I_000dfbcc	func_I_000dfbcc
 0x000dfc9c	0xa0	-	-	-	pending	-	-	-	func_I_000dfc9c	func_I_000dfc9c
@@ -5216,7 +5208,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000e6744	0x50	-	-	-	pending	-	-	-	func_I_000e6744	func_I_000e6744
 0x000e6794	0x258	-	-	-	pending	-	-	-	func_I_000e6794	func_I_000e6794
 0x000e69ec	0x2b4	-	-	-	pending	-	-	-	func_I_000e69ec	func_I_000e69ec
-0x000e6ca0	0x2ec	-	-	-	pending	-	-	-	func_I_000e6ca0	func_I_000e6ca0
+0x000e6ca0	0x2e8	-	-	-	pending	-	-	-	func_I_000e6ca0	func_I_000e6ca0
+0x000e6f88	0x4	-	-	-	pending	-	-	-	func_I_000e6f88	func_I_000e6f88
 0x000e6f8c	0x98	-	-	-	pending	-	-	-	func_I_000e6f8c	func_I_000e6f8c
 0x000e7024	0x230	-	-	-	pending	-	-	-	func_I_000e7024	func_I_000e7024
 0x000e7254	0x94	-	-	-	pending	-	-	-	func_I_000e7254	func_I_000e7254
@@ -5232,18 +5225,21 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000e805c	0x114	libjpeg	-	jdapimin.c	pending	0x001ec7c9	call	pair	jpeg_CreateDecompress	jpeg_CreateDecompress
 0x000e8170	0x100	libjpeg	-	jdapistd.c	pending	0x001ec881	order	pair	output_pass_setup	output_pass_setup
 0x000e8270	0xe8	-	-	-	pending	-	-	-	func_I_000e8270	func_I_000e8270
-0x000e8358	0x134	-	-	-	pending	-	-	-	func_I_000e8358	func_I_000e8358
+0x000e8358	0x12c	-	-	-	pending	-	-	-	func_I_000e8358	func_I_000e8358
+0x000e8484	0x8	-	-	-	pending	-	-	-	func_I_000e8484	func_I_000e8484
 0x000e848c	0x204	-	-	-	pending	-	-	-	func_I_000e848c	func_I_000e848c
 0x000e8690	0x1ec	-	-	-	pending	-	-	-	func_I_000e8690	func_I_000e8690
 0x000e887c	0x1c4	-	-	-	pending	-	-	-	func_I_000e887c	func_I_000e887c
 0x000e8a40	0x33c	-	-	-	pending	-	-	-	func_I_000e8a40	func_I_000e8a40
-0x000e8d7c	0x830	-	-	-	pending	-	-	-	func_I_000e8d7c	func_I_000e8d7c
+0x000e8d7c	0x7d0	-	-	-	pending	-	-	-	func_I_000e8d7c	func_I_000e8d7c
+0x000e954c	0x60	-	-	-	pending	-	-	-	func_I_000e954c	func_I_000e954c
 0x000e95ac	0x268	-	-	-	pending	-	-	-	func_I_000e95ac	func_I_000e95ac
 0x000e9814	0x100	-	-	-	pending	-	-	-	func_I_000e9814	func_I_000e9814
 0x000e9914	0x128	-	-	-	pending	-	-	-	func_I_000e9914	func_I_000e9914
 0x000e9a3c	0x8c	-	-	-	pending	-	-	-	func_I_000e9a3c	func_I_000e9a3c
 0x000e9ac8	0x70	-	-	-	pending	-	-	-	func_I_000e9ac8	func_I_000e9ac8
-0x000e9b38	0x15c	-	-	-	pending	-	-	-	func_I_000e9b38	func_I_000e9b38
+0x000e9b38	0x158	-	-	-	pending	-	-	-	func_I_000e9b38	func_I_000e9b38
+0x000e9c90	0x4	-	-	-	pending	-	-	-	func_I_000e9c90	func_I_000e9c90
 0x000e9c94	0x23c	-	-	-	pending	-	-	-	func_I_000e9c94	func_I_000e9c94
 0x000e9ed0	0x3c	-	-	-	pending	-	-	-	func_I_000e9ed0	func_I_000e9ed0
 0x000e9f0c	0x394	-	-	-	pending	-	-	-	func_I_000e9f0c	func_I_000e9f0c
@@ -5253,7 +5249,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000ea5c8	0x6c	-	-	-	pending	-	-	-	func_I_000ea5c8	func_I_000ea5c8
 0x000ea634	0x808	-	-	-	pending	-	-	-	func_I_000ea634	func_I_000ea634
 0x000eae3c	0x19c	-	-	-	pending	-	-	-	func_I_000eae3c	func_I_000eae3c
-0x000eafd8	0x894	-	-	-	pending	-	-	-	func_I_000eafd8	func_I_000eafd8
+0x000eafd8	0x87c	-	-	-	pending	-	-	-	func_I_000eafd8	func_I_000eafd8
+0x000eb854	0x18	-	-	-	pending	-	-	-	func_I_000eb854	func_I_000eb854
 0x000eb86c	0x58	-	-	-	pending	-	-	-	func_I_000eb86c	func_I_000eb86c
 0x000eb8c4	0x7c	-	-	-	pending	-	-	-	func_I_000eb8c4	func_I_000eb8c4
 0x000eb940	0x1e4	-	-	-	pending	-	-	-	func_I_000eb940	func_I_000eb940
@@ -5271,13 +5268,15 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000ed2c8	0xdc	-	-	-	pending	-	-	-	func_I_000ed2c8	func_I_000ed2c8
 0x000ed3a4	0x154	-	-	-	pending	-	-	-	func_I_000ed3a4	func_I_000ed3a4
 0x000ed4f8	0xc8	-	-	-	pending	-	-	-	func_I_000ed4f8	func_I_000ed4f8
-0x000ed5c0	0x198	-	-	-	pending	-	-	-	func_I_000ed5c0	func_I_000ed5c0
+0x000ed5c0	0x170	-	-	-	pending	-	-	-	func_I_000ed5c0	func_I_000ed5c0
+0x000ed730	0x28	-	-	-	pending	-	-	-	func_I_000ed730	func_I_000ed730
 0x000ed758	0x11c	-	-	-	pending	-	-	-	func_I_000ed758	func_I_000ed758
 0x000ed874	0x1354	-	-	-	pending	-	-	-	func_I_000ed874	func_I_000ed874
 0x000eebc8	0x200	-	-	-	pending	-	-	-	func_I_000eebc8	func_I_000eebc8
 0x000eedc8	0x30	-	-	-	pending	-	-	-	func_I_000eedc8	func_I_000eedc8
 0x000eedf8	0x318	-	-	-	pending	-	-	-	func_I_000eedf8	func_I_000eedf8
-0x000ef110	0x454	-	-	-	pending	-	-	-	func_I_000ef110	func_I_000ef110
+0x000ef110	0x43c	-	-	-	pending	-	-	-	func_I_000ef110	func_I_000ef110
+0x000ef54c	0x18	-	-	-	pending	-	-	-	func_I_000ef54c	func_I_000ef54c
 0x000ef564	0x4c	-	-	-	pending	-	-	-	func_I_000ef564	func_I_000ef564
 0x000ef5b0	0x1c4	-	-	-	pending	-	-	-	func_I_000ef5b0	func_I_000ef5b0
 0x000ef774	0x294	-	-	-	pending	-	-	-	func_I_000ef774	func_I_000ef774
@@ -5293,15 +5292,19 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000f0f64	0x9c	-	-	-	pending	-	-	-	func_I_000f0f64	func_I_000f0f64
 0x000f1000	0x104	-	-	-	pending	-	-	-	func_I_000f1000	func_I_000f1000
 0x000f1104	0xf0	-	-	-	pending	-	-	-	func_I_000f1104	func_I_000f1104
-0x000f11f4	0xfc	-	-	-	pending	-	-	-	func_I_000f11f4	func_I_000f11f4
-0x000f12f0	0x14c	-	-	-	pending	-	-	-	func_I_000f12f0	func_I_000f12f0
+0x000f11f4	0xe4	-	-	-	pending	-	-	-	func_I_000f11f4	func_I_000f11f4
+0x000f12d8	0x18	-	-	-	pending	-	-	-	func_I_000f12d8	func_I_000f12d8
+0x000f12f0	0x138	-	-	-	pending	-	-	-	func_I_000f12f0	func_I_000f12f0
+0x000f1428	0x8	-	-	-	pending	-	-	-	func_I_000f1428	func_I_000f1428
+0x000f1430	0xc	-	-	-	pending	-	-	-	func_I_000f1430	func_I_000f1430
 0x000f143c	0x6c	-	-	-	pending	-	-	-	func_I_000f143c	func_I_000f143c
 0x000f14a8	0x124	-	-	-	pending	-	-	-	func_I_000f14a8	func_I_000f14a8
 0x000f15cc	0x1dc	-	-	-	pending	-	-	-	func_I_000f15cc	func_I_000f15cc
 0x000f17a8	0x328	-	-	-	pending	-	-	-	func_I_000f17a8	func_I_000f17a8
 0x000f1ad0	0x9c	-	-	-	pending	-	-	-	func_I_000f1ad0	func_I_000f1ad0
 0x000f1b6c	0xdc	-	-	-	pending	-	-	-	func_I_000f1b6c	func_I_000f1b6c
-0x000f1c48	0x74	-	-	-	pending	-	-	-	func_I_000f1c48	func_I_000f1c48
+0x000f1c48	0x5c	-	-	-	pending	-	-	-	func_I_000f1c48	func_I_000f1c48
+0x000f1ca4	0x18	-	-	-	pending	-	-	-	func_I_000f1ca4	func_I_000f1ca4
 0x000f1cbc	0x88	libjpeg	-	jerror.c	pending	0x001f2f09	order	pair	jpeg_std_error	jpeg_std_error
 0x000f1d44	0xf8	libjpeg	-	jerror.c	pending	0x001f2f65	order	pair	format_message	format_message
 0x000f1e3c	0x48	libjpeg	-	jerror.c	pending	0x001f2ff1	string	pair	output_message	output_message
@@ -5336,7 +5339,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000f62a4	0x1b8	-	-	-	pending	-	-	-	func_I_000f62a4	func_I_000f62a4
 0x000f645c	0xd0	-	-	-	pending	-	-	-	func_I_000f645c	func_I_000f645c
 0x000f652c	0xa0	-	-	-	pending	-	-	-	func_I_000f652c	func_I_000f652c
-0x000f65cc	0x14c	-	-	-	pending	-	-	-	func_I_000f65cc	func_I_000f65cc
+0x000f65cc	0x130	-	-	-	pending	-	-	-	func_I_000f65cc	func_I_000f65cc
+0x000f66fc	0x4	-	-	-	pending	-	-	-	func_I_000f66fc	func_I_000f66fc
+0x000f6700	0x18	-	-	-	pending	-	-	-	func_I_000f6700	func_I_000f6700
 0x000f6718	0x47c	-	-	-	pending	-	-	-	func_I_000f6718	func_I_000f6718
 0x000f6b94	0x26c	-	-	-	pending	-	-	-	func_I_000f6b94	func_I_000f6b94
 0x000f6e00	0x134	-	-	-	pending	-	-	-	func_I_000f6e00	func_I_000f6e00
@@ -5346,7 +5351,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000f7978	0x510	-	-	-	pending	-	-	-	func_I_000f7978	func_I_000f7978
 0x000f7e88	0x100	-	-	-	pending	-	-	-	func_I_000f7e88	func_I_000f7e88
 0x000f7f88	0x3d0	-	-	-	pending	-	-	-	func_I_000f7f88	func_I_000f7f88
-0x000f8358	0x480	-	-	-	pending	-	-	-	func_I_000f8358	func_I_000f8358
+0x000f8358	0x46c	-	-	-	pending	-	-	-	func_I_000f8358	func_I_000f8358
+0x000f87c4	0x4	-	-	-	pending	-	-	-	func_I_000f87c4	func_I_000f87c4
+0x000f87c8	0x10	-	-	-	pending	-	-	-	func_I_000f87c8	func_I_000f87c8
 0x000f87d8	0x344	-	-	-	pending	-	-	-	func_I_000f87d8	func_I_000f87d8
 0x000f8b1c	0x368	-	-	-	pending	-	-	-	func_I_000f8b1c	func_I_000f8b1c
 0x000f8e84	0x18	-	-	-	pending	-	-	-	func_I_000f8e84	func_I_000f8e84
@@ -5382,9 +5389,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000ffa10	0x2c	irrlicht	-	CImageLoaderPNG.cpp	pending	0x002bd761	order	pair	_ZN3irr5video18png_cpexcept_errorEP14png_struct_defPKc	irr::video::png_cpexcept_error(png_struct_def*, char const*)
 0x000ffa3c	0x5c	irrlicht	-	CImageLoaderPNG.cpp	pending	0x002bd785	string	pair	_ZNK3irr5video15CImageLoaderPng24isALoadableFileExtensionEPKc	irr::video::CImageLoaderPng::isALoadableFileExtension(char const*) const
 0x000ffa98	0x40	irrlicht	-	CImageLoaderPNG.cpp	pending	0x002bd7d5	order	pair	_ZN3irr5video18user_read_data_fcnEP14png_struct_defPhj	irr::video::user_read_data_fcn(png_struct_def*, unsigned char*, unsigned int)
-0x000ffad8	0x530	irrlicht	-	CImageLoaderPNG.cpp	pending	0x002bd805	string	pair	_ZNK3irr5video15CImageLoaderPng9loadImageEPNS_2io9IReadFileE	irr::video::CImageLoaderPng::loadImage(irr::io::IReadFile*) const
-0x00100008	0x8	irrlicht	-	CImageLoaderPNG.cpp	pending	-	-	neighbours	func_I_00100008	func_I_00100008
-0x00100010	0x84	irrlicht	-	CImageLoaderPNG.cpp	pending	-	-	neighbours	func_I_00100010	func_I_00100010
+0x000ffad8	0x5bc	irrlicht	-	CImageLoaderPNG.cpp	pending	0x002bd805	string	pair	_ZNK3irr5video15CImageLoaderPng9loadImageEPNS_2io9IReadFileE	irr::video::CImageLoaderPng::loadImage(irr::io::IReadFile*) const
 0x00100094	0x1c	irrlicht	-	CImageLoaderPNG.cpp	pending	0x002bdc19	symbol	pair	_ZTv0_n12_N3irr5video15CImageLoaderPngD1Ev	virtual thunk to irr::video::CImageLoaderPng::~CImageLoaderPng()
 0x001000b0	0x58	irrlicht	-	CImageLoaderPNG.cpp	pending	0x002bdc2d	order	pair	_ZN3irr5video15CImageLoaderPngD1Ev	irr::video::CImageLoaderPng::~CImageLoaderPng()
 0x00100108	0x1c	irrlicht	-	CImageLoaderPNG.cpp	pending	0x002bdbb9	symbol	pair	_ZTv0_n12_N3irr5video15CImageLoaderPngD0Ev	virtual thunk to irr::video::CImageLoaderPng::~CImageLoaderPng()
@@ -5677,7 +5682,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00113a7c	0x14c	irrlicht	-	CNullDriver.cpp	pending	-	-	neighbours	func_I_00113a7c	func_I_00113a7c
 0x00113bc8	0x1230	irrlicht	-	CNullDriver.cpp	pending	-	-	neighbours	func_I_00113bc8	func_I_00113bc8
 0x00114df8	0x158	irrlicht	-	CNullDriver.cpp	pending	-	-	neighbours	func_I_00114df8	func_I_00114df8
-0x00114f50	0x1254	irrlicht	-	CNullDriver.cpp	pending	-	-	neighbours	func_I_00114f50	func_I_00114f50
+0x00114f50	0xf80	irrlicht	-	CNullDriver.cpp	pending	-	-	neighbours	func_I_00114f50	func_I_00114f50
+0x00115ed0	0x2d4	irrlicht	-	CNullDriver.cpp	pending	-	-	neighbours	func_I_00115ed0	func_I_00115ed0
 0x001161a4	0x1048	irrlicht	-	CNullDriver.cpp	pending	-	-	neighbours	func_I_001161a4	func_I_001161a4
 0x001171ec	0x710	irrlicht	-	CNullDriver.cpp	pending	0x002c22fd	string	pair	_ZN3irr5video11CNullDriver28createAttributesFromMaterialERKNS0_9SMaterialE	irr::video::CNullDriver::createAttributesFromMaterial(irr::video::SMaterial const&)
 0x001178fc	0x154	irrlicht	-	CNullDriver.cpp	pending	0x002c263d	order	pair	_ZN3irr4core5arrayINS_5video11CNullDriver17SMaterialRendererENS0_12irrAllocatorIS4_EEE10reallocateEj	irr::core::array<irr::video::CNullDriver::SMaterialRenderer, irr::core::irrAllocator<irr::video::CNullDriver::SMaterialRenderer> >::reallocate(unsigned int)
@@ -7415,8 +7421,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x001ffc7c	0x1c	-	-	-	pending	-	-	-	func_I_001ffc7c	func_I_001ffc7c
 0x001ffc98	0x370	-	-	-	pending	-	-	-	func_I_001ffc98	func_I_001ffc98
 0x00200008	0x4	-	-	-	pending	-	-	-	func_I_00200008	func_I_00200008
-0x0020000c	0x14	irrlicht	-	-	pending	-	-	symbol	_ZTv0_n12_N3irr3gui10IGUIButtonD0Ev	virtual thunk to irr::gui::IGUIButton::~IGUIButton()
-0x00200020	0x8	-	-	-	pending	-	-	-	func_I_00200020	func_I_00200020
+0x0020000c	0x1c	irrlicht	-	-	pending	-	-	symbol	_ZTv0_n12_N3irr3gui10IGUIButtonD0Ev	virtual thunk to irr::gui::IGUIButton::~IGUIButton()
 0x00200028	0x1c	irrlicht	-	-	pending	-	-	symbol	_ZTv0_n24_N3irr3gui10IGUIButtonD0Ev	virtual thunk to irr::gui::IGUIButton::~IGUIButton()
 0x00200044	0x1b0	-	-	-	pending	-	-	-	func_I_00200044	func_I_00200044
 0x002001f4	0x1c	irrlicht	-	-	pending	-	-	symbol	_ZTv0_n12_N3irr3gui10IGUIButtonD1Ev	virtual thunk to irr::gui::IGUIButton::~IGUIButton()
@@ -8377,7 +8382,11 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00245d64	0x1c	irrlicht	-	CMeshCache.cpp	pending	0x00212685	symbol	pair	_ZTv0_n12_N3irr5scene10IMeshCacheD0Ev	virtual thunk to irr::scene::IMeshCache::~IMeshCache()
 0x00245d80	0x40	irrlicht	-	CMeshCache.cpp	pending	0x00212699	order	pair	_ZN3irr5scene10IMeshCacheD0Ev	irr::scene::IMeshCache::~IMeshCache()
 0x00245dc0	0x1c	irrlicht	-	CMeshCache.cpp	pending	0x00212519	symbol	pair	_ZTv0_n12_N3irr5scene10IMeshCacheD1Ev	virtual thunk to irr::scene::IMeshCache::~IMeshCache()
-0x00245ddc	0x6c	-	-	-	pending	-	-	-	func_I_00245ddc	func_I_00245ddc
+0x00245ddc	0x34	irrlicht	-	CMeshCache.cpp	pending	0x0021252d	order	pair	_ZN3irr5scene10IMeshCacheD1Ev	irr::scene::IMeshCache::~IMeshCache()
+0x00245e10	0x4	-	-	-	pending	-	-	-	func_I_00245e10	func_I_00245e10
+0x00245e14	0x8	-	-	-	pending	-	-	-	func_I_00245e14	func_I_00245e14
+0x00245e1c	0x28	-	-	-	pending	-	-	-	func_I_00245e1c	func_I_00245e1c
+0x00245e44	0x4	-	-	-	pending	-	-	-	func_I_00245e44	func_I_00245e44
 0x00245e48	0x94	-	-	-	pending	-	-	-	func_I_00245e48	func_I_00245e48
 0x00245edc	0x284	irrlicht	-	CImageLoaderJPG.cpp	pending	0x002bcf11	string	pair	_ZNK3irr5video15CImageLoaderJPG9loadImageEPNS_2io9IReadFileE	irr::video::CImageLoaderJPG::loadImage(irr::io::IReadFile*) const
 0x00246160	0x3c	irrlicht	-	CImageLoaderJPG.cpp	pending	0x002bd0e9	string	pair	_ZN3irr5video15CImageLoaderJPG14output_messageEP18jpeg_common_struct	irr::video::CImageLoaderJPG::output_message(jpeg_common_struct*)
@@ -8468,7 +8477,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00255b3c	0x24	irrlicht	-	CImageWriterBMP.cpp	pending	-	-	neighbours	func_I_00255b3c	func_I_00255b3c
 0x00255b60	0x18	irrlicht	-	CImageWriterBMP.cpp	pending	-	-	neighbours	func_I_00255b60	func_I_00255b60
 0x00255b78	0x2c	irrlicht	-	CImageWriterBMP.cpp	pending	0x002c35c9	vtable	pair	_ZN3irr5video15CImageWriterBMPD1Ev	irr::video::CImageWriterBMP::~CImageWriterBMP()
-0x00255ba4	0x50	irrlicht	-	CImageWriterBMP.cpp	pending	0x002c359d	vtable	pair	_ZN3irr5video15CImageWriterBMPD0Ev	irr::video::CImageWriterBMP::~CImageWriterBMP()
+0x00255ba4	0x38	irrlicht	-	CImageWriterBMP.cpp	pending	0x002c359d	vtable	pair	_ZN3irr5video15CImageWriterBMPD0Ev	irr::video::CImageWriterBMP::~CImageWriterBMP()
+0x00255bdc	0x18	-	-	-	pending	-	-	-	func_I_00255bdc	func_I_00255bdc
 0x00255bf4	0x64	-	-	-	pending	-	-	-	func_I_00255bf4	func_I_00255bf4
 0x00255c58	0x58	-	-	-	pending	-	-	-	func_I_00255c58	func_I_00255c58
 0x00255cb0	0x22c	irrlicht	-	CImageWriterJPG.cpp	pending	0x002c3671	order	pair	_ZNK3irr5video15CImageWriterJPG10writeImageEPNS_2io10IWriteFileEPNS0_6IImageEj	irr::video::CImageWriterJPG::writeImage(irr::io::IWriteFile*, irr::video::IImage*, unsigned int) const
@@ -8724,9 +8734,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0027b82c	0x80	irrlicht	-	CIrrMeshFileLoader.cpp	pending	0x0022ca41	order	pair	_ZN3irr5scene18CIrrMeshFileLoaderC1EPNS0_13ISceneManagerEPNS_2io11IFileSystemE	irr::scene::CIrrMeshFileLoader::CIrrMeshFileLoader(irr::scene::ISceneManager*, irr::io::IFileSystem*)
 0x0027b8ac	0x1460	irrlicht	-	CIrrMeshFileLoader.cpp	pending	-	-	neighbours	func_I_0027b8ac	func_I_0027b8ac
 0x0027cd0c	0x1888	irrlicht	-	CIrrMeshFileLoader.cpp	pending	-	-	neighbours	func_I_0027cd0c	func_I_0027cd0c
-0x0027e594	0x1a6c	irrlicht	-	CIrrMeshFileLoader.cpp	pending	-	-	neighbours	func_I_0027e594	func_I_0027e594
-0x00280000	0x64c	irrlicht	-	CIrrMeshFileLoader.cpp	pending	-	-	neighbours	func_I_00280000	func_I_00280000
-0x0028064c	0xc	irrlicht	-	CIrrMeshFileLoader.cpp	pending	-	-	neighbours	func_I_0028064c	func_I_0028064c
+0x0027e594	0x20c4	irrlicht	-	CIrrMeshFileLoader.cpp	pending	-	-	neighbours	func_I_0027e594	func_I_0027e594
 0x00280658	0x54c	irrlicht	-	CIrrMeshFileLoader.cpp	pending	-	-	neighbours	func_I_00280658	func_I_00280658
 0x00280ba4	0x1c64	irrlicht	-	CIrrMeshFileLoader.cpp	pending	0x0022d3ed	string	pair	_ZN3irr5scene18CIrrMeshFileLoader14readMeshBufferEPNS_2io13IIrrXMLReaderIwNS_17IReferenceCountedEEE	irr::scene::CIrrMeshFileLoader::readMeshBuffer(irr::io::IIrrXMLReader<wchar_t, irr::IReferenceCounted>*)
 0x00282808	0x101c	irrlicht	-	CIrrMeshFileLoader.cpp	pending	-	-	neighbours	func_I_00282808	func_I_00282808
@@ -9721,7 +9729,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x002d0930	0x44	-	-	-	pending	-	-	-	func_I_002d0930	func_I_002d0930
 0x002d0974	0x5c	-	-	-	pending	-	-	-	func_I_002d0974	func_I_002d0974
 0x002d09d0	0x24	-	-	-	pending	-	-	-	func_I_002d09d0	func_I_002d09d0
-0x002d09f4	0xdc	-	-	-	pending	-	-	-	func_I_002d09f4	func_I_002d09f4
+0x002d09f4	0xbc	-	-	-	pending	-	-	-	func_I_002d09f4	func_I_002d09f4
+0x002d0ab0	0x20	-	-	-	pending	-	-	-	func_I_002d0ab0	func_I_002d0ab0
 0x002d0ad0	0x1c	-	-	-	pending	-	-	-	func_I_002d0ad0	func_I_002d0ad0
 0x002d0aec	0x150	-	-	-	pending	-	-	-	func_I_002d0aec	func_I_002d0aec
 0x002d0c3c	0x140	-	-	-	pending	-	-	-	func_I_002d0c3c	func_I_002d0c3c
@@ -10757,7 +10766,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0030b7d8	0x1c	irrlicht	-	CColladaAnimationTrackTransparency.cpp	pending	0x00290429	symbol	pair	_ZTv0_n12_N3irr7collada15animation_track13CTransparencyD1Ev	virtual thunk to irr::collada::animation_track::CTransparency::~CTransparency()
 0x0030b7f4	0x58	irrlicht	-	CColladaAnimationTrackTransparency.cpp	pending	0x0029043d	order	pair	_ZN3irr7collada15animation_track13CTransparencyD1Ev	irr::collada::animation_track::CTransparency::~CTransparency()
 0x0030b84c	0x1c	irrlicht	-	CColladaAnimationTrackTransparency.cpp	pending	0x002903c9	symbol	pair	_ZTv0_n12_N3irr7collada15animation_track13CTransparencyD0Ev	virtual thunk to irr::collada::animation_track::CTransparency::~CTransparency()
-0x0030b868	0x68	irrlicht	-	CColladaAnimationTrackTransparency.cpp	pending	0x002903dd	order	pair	_ZN3irr7collada15animation_track13CTransparencyD0Ev	irr::collada::animation_track::CTransparency::~CTransparency()
+0x0030b868	0x64	irrlicht	-	CColladaAnimationTrackTransparency.cpp	pending	0x002903dd	order	pair	_ZN3irr7collada15animation_track13CTransparencyD0Ev	irr::collada::animation_track::CTransparency::~CTransparency()
+0x0030b8cc	0x4	-	-	-	pending	-	-	-	func_I_0030b8cc	func_I_0030b8cc
 0x0030b8d0	0x50	-	-	-	pending	-	-	-	func_I_0030b8d0	func_I_0030b8d0
 0x0030b920	0x30	-	-	-	pending	-	-	-	func_I_0030b920	func_I_0030b920
 0x0030b950	0x1f8	irrlicht	-	CColladaParticleSystemSceneNode.cpp	pending	0x002a7f15	call	pair	_ZN3irr7collada24CParticleSystemSceneNodeC1ERKNS0_16CColladaDatabaseERNS0_8SEmitterEPNS_3res6vectorINS7_6StringEEEPNS0_14IRootSceneNodeE	irr::collada::CParticleSystemSceneNode::CParticleSystemSceneNode(irr::collada::CColladaDatabase const&, irr::collada::SEmitter&, irr::res::vector<irr::res::String>*, irr::collada::IRootSceneNode*)
@@ -12085,7 +12095,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00358668	0xf4	-	-	-	pending	-	-	-	func_I_00358668	func_I_00358668
 0x0035875c	0x120	-	-	-	pending	-	-	-	func_I_0035875c	func_I_0035875c
 0x0035887c	0x120	-	-	-	pending	-	-	-	func_I_0035887c	func_I_0035887c
-0x0035899c	0x594	-	-	-	pending	-	-	-	func_I_0035899c	func_I_0035899c
+0x0035899c	0x140	-	-	-	pending	-	-	-	func_I_0035899c	func_I_0035899c
+0x00358adc	0x454	-	-	-	pending	-	-	-	func_I_00358adc	func_I_00358adc
 0x00358f30	0x164	gameswf	-	as_textformat.cpp	pending	0x003eaf7d	call	pair	_ZN7gameswf25as_global_textformat_ctorERKNS_7fn_callE	gameswf::as_global_textformat_ctor(gameswf::fn_call const&)
 0x00359094	0x18	gameswf	-	as_textformat.cpp	pending	0x003eade9	symbol	pair	_ZNK7gameswf13as_textformat2isEi	gameswf::as_textformat::is(int) const
 0x003590ac	0x30	gameswf	-	as_textformat.cpp	pending	0x003eaf35	symbol	pair	_ZN7gameswf13as_textformatD0Ev	gameswf::as_textformat::~as_textformat()
@@ -12115,7 +12126,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0035a8f0	0xc4	-	-	-	pending	-	-	-	func_I_0035a8f0	func_I_0035a8f0
 0x0035a9b4	0x44	-	-	-	pending	-	-	-	func_I_0035a9b4	func_I_0035a9b4
 0x0035a9f8	0x1bc	gameswf	-	ear_clip_triangulate_float.cpp	pending	0x0038ad51	symbol	pair	_ZSt13__adjust_heapIPiiiN7gameswf16ear_clip_wrapperIfNS1_20ear_clip_triangulate17ear_clip_array_ioIfEES5_E17vert_index_sorterEEvT_T0_S9_T1_T2_	void std::__adjust_heap<int*, int, int, gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::vert_index_sorter>(int*, int, int, int, gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::vert_index_sorter)
-0x0035abb4	0x360	gameswf	-	ear_clip_triangulate_float.cpp	pending	-	-	neighbours	_ZSt16__introsort_loopIPiiN7gameswf16ear_clip_wrapperIfNS1_20ear_clip_triangulate17ear_clip_array_ioIfEES5_E17vert_index_sorterEEvT_S8_T0_T1_	void std::__introsort_loop<int*, int, gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::vert_index_sorter>(int*, int*, int, gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::vert_index_sorter)
+0x0035abb4	0x190	gameswf	-	ear_clip_triangulate_float.cpp	pending	-	-	neighbours	_ZSt16__introsort_loopIPiiN7gameswf16ear_clip_wrapperIfNS1_20ear_clip_triangulate17ear_clip_array_ioIfEES5_E17vert_index_sorterEEvT_S8_T0_T1_	void std::__introsort_loop<int*, int, gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::vert_index_sorter>(int*, int*, int, gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::vert_index_sorter)
+0x0035ad44	0x1d0	gameswf	-	ear_clip_triangulate_float.cpp	pending	-	-	neighbours	func_I_0035ad44	func_I_0035ad44
 0x0035af14	0x538	gameswf	-	ear_clip_triangulate_float.cpp	pending	-	-	neighbours	_ZSt16__introsort_loopIPN7gameswf16ear_clip_wrapperIfNS0_20ear_clip_triangulate17ear_clip_array_ioIfEES4_E9path_infoEiEvT_S8_T0_	void std::__introsort_loop<gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::path_info*, int>(gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::path_info*, gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::path_info*, int)
 0x0035b44c	0xd8	gameswf	-	ear_clip_triangulate_float.cpp	pending	-	-	neighbours	_ZN7gameswf5arrayIfE9push_backERKf	gameswf::array<float>::push_back(float const&)
 0x0035b524	0x118c	gameswf	-	ear_clip_triangulate_float.cpp	pending	0x0038c521	symbol	pair	_ZN7gameswf16ear_clip_wrapperIfNS_20ear_clip_triangulate17ear_clip_array_ioIfEES3_E24join_paths_into_one_polyEPNS4_8tristateE	gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::join_paths_into_one_poly(gameswf::ear_clip_wrapper<float, gameswf::ear_clip_triangulate::ear_clip_array_io<float>, gameswf::ear_clip_triangulate::ear_clip_array_io<float> >::tristate*)
@@ -12382,9 +12394,11 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00388ad4	0x14	-	-	-	pending	-	-	-	func_I_00388ad4	func_I_00388ad4
 0x00388ae8	0x24	game	world	GameObjectList.cpp	pending	0x00314ab9	compile	pair	_ZN14GameObjectListC2Ev	GameObjectList::GameObjectList()
 0x00388b0c	0x10	game	core	Memory.cpp	pending	0x002d3349	call	pair	_Z7SwfFreePv	SwfFree(void*)
-0x00388b1c	0x24	gameswf	-	gameswf_impl.cpp	pending	0x003b4c0d	compile	pair	_ZN7gameswf11ref_counted8drop_refEv	gameswf::ref_counted::drop_ref()
+0x00388b1c	0x20	gameswf	-	gameswf_impl.cpp	pending	0x003b4c0d	compile	pair	_ZN7gameswf11ref_counted8drop_refEv	gameswf::ref_counted::drop_ref()
+0x00388b3c	0x4	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00388b3c	func_I_00388b3c
 0x00388b40	0x10	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00388b40	func_I_00388b40
-0x00388b50	0xac	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00388b50	func_I_00388b50
+0x00388b50	0xa8	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00388b50	func_I_00388b50
+0x00388bf8	0x4	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00388bf8	func_I_00388bf8
 0x00388bfc	0x28	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00388bfc	func_I_00388bfc
 0x00388c24	0x10	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00388c24	func_I_00388c24
 0x00388c34	0x1c	gameswf	-	gameswf_impl.cpp	pending	-	-	neighbours	func_I_00388c34	func_I_00388c34
@@ -12857,7 +12871,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003ba104	0xe4	-	-	-	pending	-	-	-	func_I_003ba104	func_I_003ba104
 0x003ba1e8	0x14	-	-	-	pending	-	-	-	func_I_003ba1e8	func_I_003ba1e8
 0x003ba1fc	0x78	-	-	-	pending	-	-	-	func_I_003ba1fc	func_I_003ba1fc
-0x003ba274	0x2c4	-	-	-	pending	-	-	-	func_I_003ba274	func_I_003ba274
+0x003ba274	0x298	-	-	-	pending	-	-	-	func_I_003ba274	func_I_003ba274
+0x003ba50c	0x2c	-	-	-	pending	-	-	-	func_I_003ba50c	func_I_003ba50c
 0x003ba538	0x84	-	-	-	pending	-	-	-	func_I_003ba538	func_I_003ba538
 0x003ba5bc	0x7c	-	-	-	pending	-	-	-	func_I_003ba5bc	func_I_003ba5bc
 0x003ba638	0x114	-	-	-	pending	-	-	-	func_I_003ba638	func_I_003ba638
@@ -13077,9 +13092,11 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003cab0c	0xbc	gameswf	-	gameswf_styles.cpp	pending	-	-	neighbours	func_I_003cab0c	func_I_003cab0c
 0x003cabc8	0xb8	gameswf	-	gameswf_styles.cpp	pending	-	-	neighbours	func_I_003cabc8	func_I_003cabc8
 0x003cac80	0x34	gameswf	-	gameswf_styles.cpp	pending	0x003d68b1	symbol	pair	_ZN7gameswf10line_styleD0Ev	gameswf::line_style::~line_style()
-0x003cacb4	0x6c	gameswf	-	gameswf_canvas.cpp	pending	0x003a9611	symbol	pair	_ZN7gameswf10line_styleD1Ev	gameswf::line_style::~line_style()
+0x003cacb4	0x18	gameswf	-	gameswf_canvas.cpp	pending	0x003a9611	symbol	pair	_ZN7gameswf10line_styleD1Ev	gameswf::line_style::~line_style()
+0x003caccc	0x54	-	-	-	pending	-	-	-	func_I_003caccc	func_I_003caccc
 0x003cad20	0x48	-	-	-	pending	-	-	-	func_I_003cad20	func_I_003cad20
-0x003cad68	0xb0	-	-	-	pending	-	-	-	func_I_003cad68	func_I_003cad68
+0x003cad68	0x54	-	-	-	pending	-	-	-	func_I_003cad68	func_I_003cad68
+0x003cadbc	0x5c	-	-	-	pending	-	-	-	func_I_003cadbc	func_I_003cadbc
 0x003cae18	0x180	-	-	-	pending	-	-	-	func_I_003cae18	func_I_003cae18
 0x003caf98	0x55c	-	-	-	pending	-	-	-	func_I_003caf98	func_I_003caf98
 0x003cb4f4	0x2c0	-	-	-	pending	-	-	-	func_I_003cb4f4	func_I_003cb4f4
@@ -13366,7 +13383,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003e4d38	0x10	gameswf	-	tu_types.cpp	pending	0x0039c3a1	order	pair	_ZnajN3swf7MemHintE	operator new[](unsigned int, swf::MemHint)
 0x003e4d48	0x10	gameswf	-	tu_types.cpp	pending	0x0039c3ad	call	pair	_ZnwjN3swf7MemHintE	operator new(unsigned int, swf::MemHint)
 0x003e4d58	0x360	gameswf	-	utf8.cpp	pending	0x0039c3b9	order	pair	_ZN7gameswf29decode_next_unicode_characterEPPKc	gameswf::decode_next_unicode_character(char const**)
-0x003e50b8	0x194	gameswf	-	utf8.cpp	pending	0x0039c639	order	pair	_ZN7gameswf24encode_unicode_characterEPcPij	gameswf::encode_unicode_character(char*, int*, unsigned int)
+0x003e50b8	0x17c	gameswf	-	utf8.cpp	pending	0x0039c639	order	pair	_ZN7gameswf24encode_unicode_characterEPcPij	gameswf::encode_unicode_character(char*, int*, unsigned int)
+0x003e5234	0x8	-	-	-	pending	-	-	-	func_I_003e5234	func_I_003e5234
+0x003e523c	0x8	-	-	-	pending	-	-	-	func_I_003e523c	func_I_003e523c
+0x003e5244	0x8	-	-	-	pending	-	-	-	func_I_003e5244	func_I_003e5244
 0x003e524c	0x11c	-	-	-	pending	-	-	-	func_I_003e524c	func_I_003e524c
 0x003e5368	0x68	-	-	-	pending	-	-	-	func_I_003e5368	func_I_003e5368
 0x003e53d0	0xdc	-	-	-	pending	-	-	-	func_I_003e53d0	func_I_003e53d0
@@ -13444,8 +13464,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003f09dc	0xa8	freetype	-	bdf.c	pending	0x003584c9	call	pair	_bdf_list_join	_bdf_list_join
 0x003f0a84	0xe4	freetype	-	bdf.c	pending	0x00358531	order	pair	_bdf_atoul	_bdf_atoul
 0x003f0b68	0x100	freetype	-	bdf.c	pending	0x003585e9	call	pair	_bdf_atol	_bdf_atol
-0x003f0c68	0x12c	freetype	-	bdf.c	pending	0x003586c1	order	pair	_bdf_atos	_bdf_atos
-0x003f0d94	0x20	freetype	-	bdf.c	pending	0x003587a9	order	pair	by_encoding	by_encoding
+0x003f0c68	0x10c	freetype	-	bdf.c	pending	0x003586c1	order	pair	_bdf_atos	_bdf_atos
+0x003f0d74	0x20	freetype	-	bdf.c	pending	0x003587a9	order	pair	by_encoding	by_encoding
+0x003f0d94	0x20	freetype	-	bdf.c	pending	0x003587c5	order	pair	bdf_cmap_init	bdf_cmap_init
 0x003f0db4	0x10	freetype	-	bdf.c	pending	-	-	neighbours	func_I_003f0db4	func_I_003f0db4
 0x003f0dc4	0x5c	freetype	-	bdf.c	pending	-	-	neighbours	func_I_003f0dc4	func_I_003f0dc4
 0x003f0e20	0x84	freetype	-	bdf.c	pending	-	-	neighbours	func_I_003f0e20	func_I_003f0e20
@@ -13501,7 +13522,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003f4a9c	0x20	freetype	-	cff.c	pending	0x0035b1f5	order	pair	cff_index_forget_element	cff_index_forget_element
 0x003f4abc	0x10	freetype	-	cff.c	pending	-	-	neighbours	func_I_003f4abc	func_I_003f4abc
 0x003f4acc	0x84	freetype	-	cff.c	pending	0x0035b225	call	pair	cff_index_get_name	cff_index_get_name
-0x003f4b50	0x9c	freetype	-	cff.c	pending	-	-	neighbours	func_I_003f4b50	func_I_003f4b50
+0x003f4b50	0x80	freetype	-	cff.c	pending	0x0035b275	order	pair	cff_index_get_sid_string	cff_index_get_sid_string
+0x003f4bd0	0x1c	freetype	-	cff.c	pending	-	-	neighbours	func_I_003f4bd0	func_I_003f4bd0
 0x003f4bec	0xac	freetype	-	cff.c	pending	-	-	neighbours	func_I_003f4bec	func_I_003f4bec
 0x003f4c98	0x11c	freetype	-	cff.c	pending	0x0035b38d	order	pair	cff_ps_get_font_info	cff_ps_get_font_info
 0x003f4db4	0x58	freetype	-	cff.c	pending	0x0035b475	order	pair	cff_slot_init	cff_slot_init
@@ -13589,7 +13611,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003fc1f8	0x50	freetype	-	ftbase.c	pending	0x0036074d	call	pair	FT_Outline_Translate	FT_Outline_Translate
 0x003fc248	0x78	freetype	-	ftbase.c	pending	0x00360801	call	pair	FT_Vector_Transform	FT_Vector_Transform
 0x003fc2c0	0x48	freetype	-	ftbase.c	pending	0x00360849	call	pair	FT_Outline_Transform	FT_Outline_Transform
-0x003fc308	0x334	freetype	-	ftbase.c	pending	-	-	neighbours	func_I_003fc308	func_I_003fc308
+0x003fc308	0x314	freetype	-	ftbase.c	pending	-	-	neighbours	func_I_003fc308	func_I_003fc308
+0x003fc61c	0x20	freetype	-	ftbase.c	pending	0x00360ab1	order	pair	ft_raccess_sort_ref_by_id	ft_raccess_sort_ref_by_id
 0x003fc63c	0x18	freetype	-	ftbase.c	pending	0x00360acd	call	pair	FT_Stream_OpenMemory	FT_Stream_OpenMemory
 0x003fc654	0x14	freetype	-	ftbase.c	pending	-	-	neighbours	func_I_003fc654	func_I_003fc654
 0x003fc668	0x4c	freetype	-	ftbase.c	pending	-	-	neighbours	func_I_003fc668	func_I_003fc668
@@ -13716,7 +13739,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00401af0	0x158	zlib	-	ftgzip.c	pending	0x0036752d	order	pair	inflate_flush	inflate_flush
 0x00401c48	0x1d4c	freetype	-	ftgzip.c	pending	0x00367601	string	pair	ft_gzip_file_fill_output	ft_gzip_file_fill_output
 0x00403994	0x194	freetype	-	ftgzip.c	pending	0x00368a35	order	pair	ft_gzip_file_io	ft_gzip_file_io
-0x00403b28	0x3d4	freetype	-	ftgzip.c	pending	0x00368b41	order	pair	FT_Stream_OpenGzip	FT_Stream_OpenGzip
+0x00403b28	0x3cc	freetype	-	ftgzip.c	pending	0x00368b41	order	pair	FT_Stream_OpenGzip	FT_Stream_OpenGzip
+0x00403ef4	0x8	-	-	-	pending	-	-	-	func_I_00403ef4	func_I_00403ef4
 0x00403efc	0x2c	-	-	-	pending	-	-	-	func_I_00403efc	func_I_00403efc
 0x00403f28	0x170	-	-	-	pending	-	-	-	func_I_00403f28	func_I_00403f28
 0x00404098	0x7c	-	-	-	pending	-	-	-	func_I_00404098	func_I_00404098
@@ -13753,7 +13777,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x004067a8	0x98	-	-	-	pending	-	-	-	func_I_004067a8	func_I_004067a8
 0x00406840	0x38	freetype	-	truetype.c	pending	0x0037c3d5	order	pair	tt_get_kerning	tt_get_kerning
 0x00406878	0x100	freetype	-	truetype.c	pending	0x0037c3fd	call	pair	tt_face_get_location	tt_face_get_location
-0x00406978	0xe0	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406978	func_I_00406978
+0x00406978	0x68	freetype	-	truetype.c	pending	0x0037c4b1	order	pair	translate_array	translate_array
+0x004069e0	0x78	freetype	-	truetype.c	pending	0x0037c4f1	order	pair	TT_Load_Glyph_Header	TT_Load_Glyph_Header
 0x00406a58	0x70	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406a58	func_I_00406a58
 0x00406ac8	0x20	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406ac8	func_I_00406ac8
 0x00406ae8	0x34	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406ae8	func_I_00406ae8
@@ -13761,13 +13786,29 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00406b38	0x1c	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406b38	func_I_00406b38
 0x00406b54	0x58	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406b54	func_I_00406b54
 0x00406bac	0x5c	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406bac	func_I_00406bac
-0x00406c08	0xd4	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406c08	func_I_00406c08
+0x00406c08	0xa8	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406c08	func_I_00406c08
+0x00406cb0	0xc	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406cb0	func_I_00406cb0
+0x00406cbc	0xc	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406cbc	func_I_00406cbc
+0x00406cc8	0x14	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406cc8	func_I_00406cc8
 0x00406cdc	0x2c	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406cdc	func_I_00406cdc
-0x00406d08	0xfc	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406d08	func_I_00406d08
-0x00406e04	0x18c	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406e04	func_I_00406e04
+0x00406d08	0x6c	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406d08	func_I_00406d08
+0x00406d74	0x28	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406d74	func_I_00406d74
+0x00406d9c	0x30	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406d9c	func_I_00406d9c
+0x00406dcc	0x18	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406dcc	func_I_00406dcc
+0x00406de4	0x20	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406de4	func_I_00406de4
+0x00406e04	0x30	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406e04	func_I_00406e04
+0x00406e34	0x48	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406e34	func_I_00406e34
+0x00406e7c	0x44	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406e7c	func_I_00406e7c
+0x00406ec0	0x40	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406ec0	func_I_00406ec0
+0x00406f00	0x48	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406f00	func_I_00406f00
+0x00406f48	0x48	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406f48	func_I_00406f48
 0x00406f90	0x7c	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00406f90	func_I_00406f90
 0x0040700c	0x88	freetype	-	truetype.c	pending	-	-	neighbours	func_I_0040700c	func_I_0040700c
-0x00407094	0x188	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00407094	func_I_00407094
+0x00407094	0x130	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00407094	func_I_00407094
+0x004071c4	0x24	freetype	-	truetype.c	pending	-	-	neighbours	func_I_004071c4	func_I_004071c4
+0x004071e8	0x24	freetype	-	truetype.c	pending	-	-	neighbours	func_I_004071e8	func_I_004071e8
+0x0040720c	0x8	freetype	-	truetype.c	pending	-	-	neighbours	func_I_0040720c	func_I_0040720c
+0x00407214	0x8	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00407214	func_I_00407214
 0x0040721c	0x2cc	freetype	-	truetype.c	pending	-	-	neighbours	func_I_0040721c	func_I_0040721c
 0x004074e8	0x90	freetype	-	truetype.c	pending	-	-	neighbours	func_I_004074e8	func_I_004074e8
 0x00407578	0xcc	freetype	-	truetype.c	pending	-	-	neighbours	func_I_00407578	func_I_00407578
@@ -13831,7 +13872,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00410278	0x8	-	-	-	pending	-	-	-	func_I_00410278	func_I_00410278
 0x00410280	0x24	-	-	-	pending	-	-	-	func_I_00410280	func_I_00410280
 0x004102a4	0x64	-	-	-	pending	-	-	-	func_I_004102a4	func_I_004102a4
-0x00410308	0x3c	-	-	-	pending	-	-	-	func_I_00410308	func_I_00410308
+0x00410308	0x1c	-	-	-	pending	-	-	-	func_I_00410308	func_I_00410308
+0x00410324	0x20	-	-	-	pending	-	-	-	func_I_00410324	func_I_00410324
 0x00410344	0xa8	-	-	-	pending	-	-	-	func_I_00410344	func_I_00410344
 0x004103ec	0x54	-	-	-	pending	-	-	-	func_I_004103ec	func_I_004103ec
 0x00410440	0x50	-	-	-	pending	-	-	-	func_I_00410440	func_I_00410440
@@ -14032,11 +14074,15 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0041f46c	0x1b0	-	-	-	pending	-	-	-	func_I_0041f46c	func_I_0041f46c
 0x0041f61c	0x34	-	-	-	pending	-	-	-	func_I_0041f61c	func_I_0041f61c
 0x0041f650	0x30	-	-	-	pending	-	-	-	func_I_0041f650	func_I_0041f650
-0x0041f680	0xe0	-	-	-	pending	-	-	-	func_I_0041f680	func_I_0041f680
+0x0041f680	0xa0	-	-	-	pending	-	-	-	func_I_0041f680	func_I_0041f680
+0x0041f720	0x40	-	-	-	pending	-	-	-	func_I_0041f720	func_I_0041f720
 0x0041f760	0x128	-	-	-	pending	-	-	-	func_I_0041f760	func_I_0041f760
-0x0041f888	0x19c	-	-	-	pending	-	-	-	func_I_0041f888	func_I_0041f888
+0x0041f888	0x184	-	-	-	pending	-	-	-	func_I_0041f888	func_I_0041f888
+0x0041fa0c	0x14	-	-	-	pending	-	-	-	func_I_0041fa0c	func_I_0041fa0c
+0x0041fa20	0x4	-	-	-	pending	-	-	-	func_I_0041fa20	func_I_0041fa20
 0x0041fa24	0x8c	-	-	-	pending	-	-	-	func_I_0041fa24	func_I_0041fa24
-0x0041fab0	0x18c	-	-	-	pending	-	-	-	func_I_0041fab0	func_I_0041fab0
+0x0041fab0	0x188	-	-	-	pending	-	-	-	func_I_0041fab0	func_I_0041fab0
+0x0041fc38	0x4	-	-	-	pending	-	-	-	func_I_0041fc38	func_I_0041fc38
 0x0041fc3c	0x58	-	-	-	pending	-	-	-	func_I_0041fc3c	func_I_0041fc3c
 0x0041fc94	0x4	-	-	-	pending	-	-	-	func_I_0041fc94	func_I_0041fc94
 0x0041fc98	0x30	-	-	-	pending	-	-	-	func_I_0041fc98	func_I_0041fc98
@@ -14063,31 +14109,33 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x004218cc	0x54	freetype	-	psaux.c	pending	-	-	neighbours	func_I_004218cc	func_I_004218cc
 0x00421920	0x4	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421920	func_I_00421920
 0x00421924	0x34	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421924	func_I_00421924
-0x00421958	0x84	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421958	func_I_00421958
+0x00421958	0x84	freetype	-	psaux.c	pending	0x00370a5d	order	pair	t1_builder_add_point	t1_builder_add_point
 0x004219dc	0xe0	freetype	-	psaux.c	pending	-	-	neighbours	func_I_004219dc	func_I_004219dc
 0x00421abc	0x8	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421abc	func_I_00421abc
 0x00421ac4	0x4	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421ac4	func_I_00421ac4
-0x00421ac8	0x34	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421ac8	func_I_00421ac8
+0x00421ac8	0x34	freetype	-	psaux.c	pending	0x00370b6d	order	pair	t1_cmap_std_init	t1_cmap_std_init
 0x00421afc	0x18	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421afc	func_I_00421afc
-0x00421b14	0x18	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421b14	func_I_00421b14
-0x00421b2c	0x18	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421b2c	func_I_00421b2c
-0x00421b44	0x2c	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421b44	func_I_00421b44
+0x00421b14	0x18	freetype	-	psaux.c	pending	0x00370ba5	order	pair	t1_cmap_standard_init	t1_cmap_standard_init
+0x00421b2c	0x18	freetype	-	psaux.c	pending	0x00370bb5	order	pair	t1_cmap_expert_init	t1_cmap_expert_init
+0x00421b44	0x2c	freetype	-	psaux.c	pending	0x00370bc5	order	pair	t1_cmap_custom_init	t1_cmap_custom_init
 0x00421b70	0x14	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421b70	func_I_00421b70
-0x00421b84	0x34	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421b84	func_I_00421b84
-0x00421bb8	0x70	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421bb8	func_I_00421bb8
-0x00421c28	0x48	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421c28	func_I_00421c28
+0x00421b84	0x34	freetype	-	psaux.c	pending	0x00370bf5	order	pair	t1_cmap_custom_char_index	t1_cmap_custom_char_index
+0x00421bb8	0x64	freetype	-	psaux.c	pending	0x00370c11	order	pair	t1_cmap_custom_char_next	t1_cmap_custom_char_next
+0x00421c1c	0xc	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421c1c	func_I_00421c1c
+0x00421c28	0x48	freetype	-	psaux.c	pending	0x00370c65	order	pair	t1_cmap_unicode_init	t1_cmap_unicode_init
 0x00421c70	0x10	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421c70	func_I_00421c70
 0x00421c80	0x10	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421c80	func_I_00421c80
 0x00421c90	0x70	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421c90	func_I_00421c90
 0x00421d00	0x84	freetype	-	psaux.c	pending	0x00370d15	order	pair	afm_stream_read_one	afm_stream_read_one
 0x00421d84	0x68	freetype	-	psaux.c	pending	0x00370d71	order	pair	afm_stream_read_string	afm_stream_read_string
-0x00421dec	0xdc	freetype	-	psaux.c	pending	0x00370dad	call	pair	afm_parser_next_key	afm_parser_next_key
+0x00421dec	0xbc	freetype	-	psaux.c	pending	0x00370dad	call	pair	afm_parser_next_key	afm_parser_next_key
+0x00421ea8	0x20	freetype	-	psaux.c	pending	0x00370e31	order	pair	afm_compare_kern_pairs	afm_compare_kern_pairs
 0x00421ec8	0xe0	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421ec8	func_I_00421ec8
-0x00421fa8	0x54	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421fa8	func_I_00421fa8
-0x00421ffc	0x20	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00421ffc	func_I_00421ffc
+0x00421fa8	0x54	freetype	-	psaux.c	pending	0x00370f2d	order	pair	PS_Conv_ToInt	PS_Conv_ToInt
+0x00421ffc	0x20	freetype	-	psaux.c	pending	0x00370f61	order	pair	ps_parser_to_int	ps_parser_to_int
 0x0042201c	0x130	freetype	-	psaux.c	pending	-	-	neighbours	func_I_0042201c	func_I_0042201c
-0x0042214c	0x4c	freetype	-	psaux.c	pending	-	-	neighbours	func_I_0042214c	func_I_0042214c
-0x00422198	0x20	freetype	-	psaux.c	pending	-	-	neighbours	func_I_00422198	func_I_00422198
+0x0042214c	0x4c	freetype	-	psaux.c	pending	0x00371079	order	pair	t1_decrypt	t1_decrypt
+0x00422198	0x20	freetype	-	psaux.c	pending	0x003710b1	order	pair	afm_parser_done	afm_parser_done
 0x004221b8	0x2c	freetype	-	psaux.c	pending	-	-	neighbours	func_I_004221b8	func_I_004221b8
 0x004221e4	0x60	freetype	-	psaux.c	pending	0x003710dd	order	pair	ps_table_release	ps_table_release
 0x00422244	0x88	freetype	-	psaux.c	pending	0x00371115	order	pair	t1_cmap_std_char_index	t1_cmap_std_char_index
@@ -14116,7 +14164,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00423cac	0x1000	-	-	-	pending	-	-	-	func_I_00423cac	func_I_00423cac
 0x00424cac	0x74	-	-	-	pending	-	-	-	func_I_00424cac	func_I_00424cac
 0x00424d20	0x24	-	-	-	pending	-	-	-	func_I_00424d20	func_I_00424d20
-0x00424d44	0x6c	-	-	-	pending	-	-	-	func_I_00424d44	func_I_00424d44
+0x00424d44	0x1c	-	-	-	pending	-	-	-	func_I_00424d44	func_I_00424d44
+0x00424d60	0x40	-	-	-	pending	-	-	-	func_I_00424d60	func_I_00424d60
+0x00424da0	0x8	-	-	-	pending	-	-	-	func_I_00424da0	func_I_00424da0
+0x00424da8	0x8	-	-	-	pending	-	-	-	func_I_00424da8	func_I_00424da8
 0x00424db0	0x174	-	-	-	pending	-	-	-	func_I_00424db0	func_I_00424db0
 0x00424f24	0x1e0	-	-	-	pending	-	-	-	func_I_00424f24	func_I_00424f24
 0x00425104	0xac	-	-	-	pending	-	-	-	func_I_00425104	func_I_00425104
@@ -14142,20 +14193,22 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x004263ec	0x30	freetype	-	pshinter.c	pending	0x00373ee1	order	pair	ps_dimension_reset_mask	ps_dimension_reset_mask
 0x0042641c	0x64	freetype	-	pshinter.c	pending	0x00373efd	order	pair	ps_hints_t1reset	ps_hints_t1reset
 0x00426480	0x50	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_00426480	func_I_00426480
-0x004264d0	0x7c	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_004264d0	func_I_004264d0
-0x0042654c	0xd8	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_0042654c	func_I_0042654c
-0x00426624	0x8c	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_00426624	func_I_00426624
+0x004264d0	0x7c	freetype	-	pshinter.c	pending	0x00373f5d	order	pair	ps_mask_ensure	ps_mask_ensure
+0x0042654c	0xd8	freetype	-	pshinter.c	pending	0x00373fa5	order	pair	ps_dimension_set_mask_bits	ps_dimension_set_mask_bits
+0x00426624	0x8c	freetype	-	pshinter.c	pending	0x00374031	order	pair	ps_hints_t2counter	ps_hints_t2counter
 0x004266b0	0x88	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_004266b0	func_I_004266b0
-0x00426738	0x5c	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_00426738	func_I_00426738
-0x00426794	0x15c	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_00426794	func_I_00426794
-0x004268f0	0x198	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_004268f0	func_I_004268f0
-0x00426a88	0xa0	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_00426a88	func_I_00426a88
-0x00426b28	0xd8	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_00426b28	func_I_00426b28
+0x00426738	0x5c	freetype	-	pshinter.c	pending	0x003740f5	order	pair	ps_mask_set_bit	ps_mask_set_bit
+0x00426794	0x15c	freetype	-	pshinter.c	pending	0x0037412d	order	pair	ps_dimension_add_t1stem	ps_dimension_add_t1stem
+0x004268f0	0x198	freetype	-	pshinter.c	pending	0x00374241	order	pair	ps_hints_t1stem3	ps_hints_t1stem3
+0x00426a88	0xa0	freetype	-	pshinter.c	pending	0x00374351	order	pair	ps_hints_stem	ps_hints_stem
+0x00426b28	0xcc	freetype	-	pshinter.c	pending	0x003743b1	order	pair	t2_hints_stems	t2_hints_stems
+0x00426bf4	0xc	freetype	-	pshinter.c	pending	-	-	neighbours	func_I_00426bf4	func_I_00426bf4
 0x00426c00	0x244	freetype	-	pshinter.c	pending	0x0037444d	order	pair	ps_dimension_end	ps_dimension_end
 0x00426e44	0x48	freetype	-	pshinter.c	pending	0x003745e5	order	pair	ps_hints_close	ps_hints_close
 0x00426e8c	0x10d8	freetype	-	pshinter.c	pending	0x00374611	order	pair	ps_hints_apply	ps_hints_apply
 0x00427f64	0x14c	freetype	-	psmodule.c	pending	0x0037525d	order	pair	ft_get_adobe_glyph_index	ft_get_adobe_glyph_index
-0x004280b0	0x16c	freetype	-	psmodule.c	pending	0x00375375	call	pair	ps_unicode_value	ps_unicode_value
+0x004280b0	0x14c	freetype	-	psmodule.c	pending	0x00375375	call	pair	ps_unicode_value	ps_unicode_value
+0x004281fc	0x20	freetype	-	psmodule.c	pending	-	-	neighbours	func_I_004281fc	func_I_004281fc
 0x0042821c	0x78	freetype	-	psmodule.c	pending	0x00375475	order	pair	ps_unicodes_char_index	ps_unicodes_char_index
 0x00428294	0xb4	freetype	-	psmodule.c	pending	0x003754d5	order	pair	ps_unicodes_char_next	ps_unicodes_char_next
 0x00428348	0x38	freetype	-	psmodule.c	pending	0x00375569	order	pair	ps_get_macintosh_name	ps_get_macintosh_name
@@ -14310,7 +14363,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0042f8f0	0x40	-	-	-	pending	-	-	-	func_I_0042f8f0	func_I_0042f8f0
 0x0042f930	0x30	-	-	-	pending	-	-	-	func_I_0042f930	func_I_0042f930
 0x0042f960	0x40	-	-	-	pending	-	-	-	func_I_0042f960	func_I_0042f960
-0x0042f9a0	0x70	-	-	-	pending	-	-	-	func_I_0042f9a0	func_I_0042f9a0
+0x0042f9a0	0x40	-	-	-	pending	-	-	-	func_I_0042f9a0	func_I_0042f9a0
+0x0042f9e0	0x30	-	-	-	pending	-	-	-	func_I_0042f9e0	func_I_0042f9e0
 0x0042fa10	0x40	-	-	-	pending	-	-	-	func_I_0042fa10	func_I_0042fa10
 0x0042fa50	0x40	-	-	-	pending	-	-	-	func_I_0042fa50	func_I_0042fa50
 0x0042fa90	0x40	-	-	-	pending	-	-	-	func_I_0042fa90	func_I_0042fa90
@@ -14354,7 +14408,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x004303ec	0x40	-	-	-	pending	-	-	-	func_I_004303ec	func_I_004303ec
 0x0043042c	0x40	-	-	-	pending	-	-	-	func_I_0043042c	func_I_0043042c
 0x0043046c	0x1c	-	-	-	pending	-	-	-	func_I_0043046c	func_I_0043046c
-0x00430488	0x64	-	-	-	pending	-	-	-	func_I_00430488	func_I_00430488
+0x00430488	0x40	-	-	-	pending	-	-	-	func_I_00430488	func_I_00430488
+0x004304c8	0x20	-	-	-	pending	-	-	-	func_I_004304c8	func_I_004304c8
+0x004304e8	0x4	-	-	-	pending	-	-	-	func_I_004304e8	func_I_004304e8
 0x004304ec	0x40	-	-	-	pending	-	-	-	func_I_004304ec	func_I_004304ec
 0x0043052c	0x40	-	-	-	pending	-	-	-	func_I_0043052c	func_I_0043052c
 0x0043056c	0x40	-	-	-	pending	-	-	-	func_I_0043056c	func_I_0043056c
@@ -14444,8 +14500,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00431e3c	0x40	-	-	-	pending	-	-	-	func_I_00431e3c	func_I_00431e3c
 0x00431e7c	0x40	-	-	-	pending	-	-	-	func_I_00431e7c	func_I_00431e7c
 0x00431ebc	0x40	-	-	-	pending	-	-	-	func_I_00431ebc	func_I_00431ebc
-0x00431efc	0x60	-	-	-	pending	-	-	-	func_I_00431efc	func_I_00431efc
-0x00431f5c	0x144	-	-	-	pending	-	-	-	func_I_00431f5c	func_I_00431f5c
+0x00431efc	0x40	-	-	-	pending	-	-	-	func_I_00431efc	func_I_00431efc
+0x00431f3c	0x20	-	-	-	pending	-	-	-	func_I_00431f3c	func_I_00431f3c
+0x00431f5c	0x124	irrlicht	-	irrProcessBufferHeap.cpp	pending	0x001e0d21	string	pair	_ZN3irr18CProcessBufferHeapD2Ev	irr::CProcessBufferHeap::~CProcessBufferHeap()
+0x00432080	0x20	irrlicht	-	irrProcessBufferHeap.cpp	pending	0x001e0d6d	order	pair	__tcf_0	__tcf_0
 0x004320a0	0xac	-	-	-	pending	-	-	-	func_I_004320a0	func_I_004320a0
 0x0043214c	0x17c	-	-	-	pending	-	-	-	func_I_0043214c	func_I_0043214c
 0x004322c8	0xac	-	-	-	pending	-	-	-	func_I_004322c8	func_I_004322c8
@@ -14456,7 +14514,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00432674	0x2c	-	-	-	pending	-	-	-	func_I_00432674	func_I_00432674
 0x004326a0	0xac	-	-	-	pending	-	-	-	func_I_004326a0	func_I_004326a0
 0x0043274c	0xac	-	-	-	pending	-	-	-	func_I_0043274c	func_I_0043274c
-0x004327f8	0x1bc	-	-	-	pending	-	-	-	func_I_004327f8	func_I_004327f8
+0x004327f8	0x1b8	-	-	-	pending	-	-	-	func_I_004327f8	func_I_004327f8
+0x004329b0	0x4	-	-	-	pending	-	-	-	func_I_004329b0	func_I_004329b0
 0x004329b4	0x168	-	-	-	pending	-	-	-	func_I_004329b4	func_I_004329b4
 0x00432b1c	0x9c	-	-	-	pending	-	-	-	func_I_00432b1c	func_I_00432b1c
 0x00432bb8	0xa8	-	-	-	pending	-	-	-	func_I_00432bb8	func_I_00432bb8

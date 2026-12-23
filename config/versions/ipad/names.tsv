@@ -1061,3 +1061,6 @@ address	symbol	evidence
 0x002cd62c	_ZN3irr5scene10ISceneNode21getSceneNodesFromTypeENS0_16ESCENE_NODE_TYPEERNS_4core5arrayIPS1_NS3_12irrAllocatorIS5_EEEE	callee of matched bodies in GS3DStuff.cpp
 0x003430ac	_ZN7b2World4StepEfi	callee of matched bodies in GS3DStuff.cpp
 0x00306f24	_ZN3irr7collada10CSceneNodeC1ERKNS0_16CColladaDatabaseEPNS0_5SNodeE	coordinator: called by CGameFactory::createNode and CCarFactory::createNode at +0x7c, both otherwise exact
+0x0004e190	_ZN11CDrivingHudC2EP11CHudManager	coordinator: compiled bytes identical (CDrivingHud.cpp); nothing in retail calls it
+0x00099e94	_ZN10CSniperHudC2EP11CHudManager	coordinator: compiled bytes identical (SniperHud.cpp); nothing in retail calls it
+0x000d55c0	_ZN13MeshCollisionC2EPKN3irr5scene5IMeshEPKNS1_10ISceneNodeE	coordinator: compiled bytes identical (MeshCollision.cpp); nothing in retail calls it

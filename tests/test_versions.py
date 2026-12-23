@@ -5,8 +5,9 @@ from tools import versions
 from tools.bytematch import add_unattributed, report, validate
 from tools.macho import MachOError, MachOFile
 from tools.project import read_tsv
-from tools.version_catalogue import (Function, Pairing, bl_target, branch_starts, is_prologue,
-                                     is_terminator, neighbour_files)
+from tools.version_catalogue import (Function, Pairing, bl_target, branch_starts, falls_into,
+                                     is_prologue, is_terminator, neighbour_files,
+                                     taken_addresses)
 
 
 def tiny_macho() -> bytes:
@@ -68,6 +69,25 @@ class ArmTests(unittest.TestCase):
         word = lambda address: words[address // 4]  # noqa: E731
         starts = {0x00: "", 0x10: ""}
         self.assertEqual(branch_starts(0, len(words) * 4, word, starts), {0x08})
+
+    def test_integer_equal_to_a_code_address_is_no_start(self):
+        # mov r0,#4; mov r0,#8; bx lr; mov r0,#0; push {r7, lr}
+        words = [0xE3A00004, 0xE3A00008, 0xE12FFF1E, 0xE3A00000, 0xE92D4080]
+        word = lambda address: words[address // 4]  # noqa: E731
+        self.assertTrue(falls_into(0x04, 0, word))
+        self.assertFalse(falls_into(0x0C, 0, word))     # after bx lr
+        self.assertFalse(falls_into(0x10, 0, word))     # a prologue
+        self.assertFalse(falls_into(0x00, 0, word))
+
+    def test_callback_whose_address_only_code_takes_is_a_start(self):
+        def taker(first: int) -> list[int]:
+            # ldr r3,[pc,#4]; add r3,pc,r3; bx lr; .word target-0xC; target
+            return [0xE59F3004, 0xE08F3003, 0xE12FFF1E, 0x10 - 0x0C, first, 0xE12FFF1E]
+        for first, expected in ((0xE59F0004, {0x10}),   # ldr r0,[pc,#4]
+                                (0xE59D3010, set())):   # landing pad: ldr r3,[sp,#16]
+            words = taker(first)
+            word = lambda address: words[address // 4]  # noqa: E731, B023
+            self.assertEqual(taken_addresses(0, len(words) * 4, word), expected)
 
 
 def functions(*sizes, start=0x1000):

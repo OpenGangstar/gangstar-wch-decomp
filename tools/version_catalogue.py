@@ -12,8 +12,9 @@ The iPad binary is stripped of everything but exported and weak symbols, so
 its functions are found from the code itself:
 
 * starts: defined symbols, pointers in ``__DATA`` into ``__text`` (vtables,
-  initializers, callbacks), ``BL`` targets, and ``push {..., lr}`` prologues
-  that follow the end of a function or literal data;
+  initializers, callbacks), ``BL`` targets, addresses that code takes
+  PC-relatively (atexit callbacks), and ``push {..., lr}`` prologues that
+  follow the end of a function or literal data;
 * ends: the next start.
 
 Pairs are made by evidence, never by guessing, and each row says how:
@@ -107,6 +108,50 @@ def bl_target(address: int, word: int) -> int | None:
     return None
 
 
+def falls_into(address: int, lo: int, word) -> bool:
+    """Whether execution runs into ``address`` from the word before it.
+
+    An integer in the data can equal a code address (0x60004, a pair of
+    halfwords). It is no pointer when the code before it neither ends a
+    function nor is padding, and no prologue starts there.
+    """
+    if address <= lo or is_prologue(word(address)):
+        return False
+    previous = word(address - 4)
+    return previous >> 28 == 0xE and previous != 0xE1A00000 and not is_terminator(previous)
+
+
+def taken_addresses(lo: int, hi: int, word) -> set[int]:
+    """Functions whose address only code takes: ``ldr rX, =d; add rX, pc, rX``.
+
+    The atexit callbacks of static objects are such functions. They follow a
+    terminator or a literal pool. An exception landing pad is taken the same
+    way, but its first instruction already reads the frame (sp or r7).
+    """
+    found: set[int] = set()
+    for address in range(lo, hi - 4, 4):
+        load = word(address)
+        if load & 0xFF7F0000 != 0xE51F0000:
+            continue
+        offset = load & 0xFFF
+        literal = address + 8 + (offset if load & 0x00800000 else -offset)
+        if literal % 4 or not lo <= literal < hi - 3:
+            continue
+        register = (load >> 12) & 15
+        for use in range(address + 4, min(address + 64, hi), 4):
+            add = word(use)
+            if add & 0xFFFF0FFF == 0xE08F0000 | register:
+                target = (word(literal) + use + 8) & 0xFFFFFFFF
+                if lo + 4 <= target < hi and target % 4 == 0:
+                    first, previous = word(target), word(target - 4)
+                    frame = first & 0x0C000000 == 0x04000000 and (first >> 16) & 15 in (7, 13)
+                    if not frame and first >> 28 == 0xE \
+                            and (is_terminator(previous) or previous >> 28 != 0xE):
+                        found.add(target)
+                break
+    return found
+
+
 def branch_starts(lo: int, hi: int, word, starts: dict[int, str]) -> set[int]:
     """Starts reached only by a ``b`` from another function.
 
@@ -160,7 +205,7 @@ def macho_functions(image: MachOFile, extra: dict[int, str] | None = None) \
             continue
         for address in range(section.addr, section.end, 4):
             value = image.word(address)
-            if lo <= value < hi and value % 4 == 0:
+            if lo <= value < hi and value % 4 == 0 and not falls_into(value, lo, word):
                 starts.setdefault(value, "")
     for address in range(lo, hi, 4):
         target = bl_target(address, word(address))
@@ -172,6 +217,9 @@ def macho_functions(image: MachOFile, extra: dict[int, str] | None = None) \
             previous = word(address - 4)
             if is_terminator(previous) or previous >> 28 != 0xE:
                 starts.setdefault(address, "")
+
+    for address in taken_addresses(lo, hi, word):
+        starts.setdefault(address, "")
 
     # Functions identified by analysis (names.tsv) start where they are listed.
     for address in extra or ():
