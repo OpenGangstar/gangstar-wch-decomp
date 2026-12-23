@@ -1078,6 +1078,7 @@ address	symbol	evidence
 0x0035a6b4	_ZNK7gameswf9tu_string14utf8_substringEii	sret call (0, 17) in Volumes::UpdateLocalization
 0x003db9a0	_ZN7gameswf8as_valueC1Ev	correction: catalogue pairs set_bool; called with this only before get_member
 0x003dcc38	_ZNK7gameswf8as_value9to_numberEv	correction: catalogue pairs as_property::set; switch on the value type returning a double
+0x003db9bc	_ZN7gameswf8as_valueC1EPNS_9as_objectE	called at +0x12c by the byte-identical caller _ZN8RenderFX16InvokeASCallback, on a stack object
 0x003dba24	_ZN7gameswf8as_value9drop_refsEv	drops object/property refs for types 4 and 5; called by as_value D1
 0x0035a570	_ZN7gameswf9tu_string15utf8_char_countEPKci	called by tu_string::utf8_length (0xd44f4)
 0x003df8b4	_ZN8RenderFX6RenderEv	correction: catalogue pairs EndDisplay; called by MenuManager::draw where Render stands
@@ -1770,3 +1771,9 @@ address	symbol	evidence
 0x0001d294	_ZN3irr11CIrrFactoryC2Ev	stores CIrrFactory's vtable and the factory pointer; its only caller is CCustomIrrFactory's static initialiser at +0x198
 0x002d0360	_ZTv0_n12_N3irr5scene10ISceneNodeD0Ev	adjusts this by the vtable word at -0xc and calls ISceneNode's D0 (0x2d037c), which follows it
 0x00090f3c	_ZN19menu_texture_detail10VectorBaseD2Ev	frees the texture vector's storage; called by the exit callback 0x430010 that MenuManager's initialiser registers for s_textures; compiled bytes identical
+0x0037dae8	_ZN7gameswf4fontC1EPNS_6playerE	calls ref_counted C2 and keeps a weak pointer to its player argument; called after operator new by RenderFX::PreloadGlyphs (+0x40)
+0x00383ca4	_ZN7gameswf19glyph_texture_cache16get_glyph_regionEtPviRNS0_11filter_infoERNS_4rectE	hashes the code, font entity, size and the three filter bytes; called by RenderFX::PreloadGlyphs (+0x28c)
+0x00389690	_ZN7gameswf11ref_countedD2Ev	stores the ref_counted vtable and releases the weak proxy at +8; called by derived gameswf destructors; the deleting copy follows at 0x3896e0
+0x003e8348	_ZN7gameswf26bitmap_glyph_texture_cache16get_glyph_regionEtPviRNS_4rectE	same lookup as 0x383ca4 without a filter; called by RenderFX::PreloadGlyphs (+0x1d0)
+0x003b8ac4	_ZN7gameswf4root18notify_mouse_stateEiii	stores its three arguments at +0x3c, +0x40 and +0x44, like Android 0x3cdcc1; called by RenderFX::UpdateCursor (+0x184)
+0x003da994	_ZN7gameswf6matrix11set_inverseERKS0_	correction: catalogue pairs matrix::read by order; inverts a 2x3 matrix with a zero-determinant fallback and reads no stream

@@ -29,6 +29,10 @@ public:
     }
     static CGameFactory* getInstance() __attribute__((weak, used))
     {
+#if defined(__APPLE__) && defined(WCH_GAME_FACTORY_INSTANCE_HOOK)
+        // Only Vehicle.cpp defines this. It generates no code.
+        WCH_GAME_FACTORY_INSTANCE_HOOK;
+#endif
         static CGameFactory gf;
         return &gf;
     }

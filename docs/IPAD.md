@@ -272,12 +272,16 @@ other code. The units therefore include that header first on the iPad.
 The order of two slots is the order of GCC's hash table of symbol pointers. It
 depends on how many symbols the unit refers to and, when two names share a
 bucket, on which one was used first. That follows the order of the unit's
-definitions, so two units are arranged for it:
+definitions and of the inliner's work (GCC expands last the function that
+received the newest inlined copy), so three units are arranged for it:
 - `MenuManager_Map.cpp` holds the map code (0x91630-0x92668) on the iPad, as in
   retail. Android compiles the same headers inside `MenuManager.cpp`.
 - `SideMission.cpp` has seven functions moved, and `enableCheckpoints` in a
   header that each version includes at its own place. The order that gives
   retail's slots is not known to be retail's own source order.
+- `Vehicle.cpp` gives `CGameFactory::getInstance` 18 calls of a small helper
+  that leave no code. They make GCC expand it after `Vehicle::step`. A large
+  change in the unit's inlining can undo this; check the slots after one.
 
 ### Linking
 
@@ -1246,7 +1250,7 @@ form `Unknown<address>` are placeholders: the class is proven, its name is not.
 `GameObjectList`'s. 0x332d38 to 0x332e28 is a library class, not
 `GSGameloftLogo`. 0x395060 is a library allocation callback, not `irr_free`.
 
-## Fourteenth and fifteenth matching waves (2026-12-23)
+## Fourteenth to sixteenth matching waves (2026-12-23 and 24)
 
 **Objective-C++.** `cc1objplus`, built from the same source, compiles the `.mm`
 units (`OBJC_FLAGS` in `tools/ipad_reuse.py`: exceptions on, the 2.0 ABI,
@@ -1273,26 +1277,22 @@ They follow its constants, and the decoder reaches them through
 | `GetHeight` 0x6fe60 | out-of-SSA shared a temporary | a named buffer index |
 | `Vehicle::isDoorClear` 0x4263c | `update_equiv_regs` doubled the live length of 1.0f | the segment tests written in both branches; cross-jumping merges them |
 | `Vehicle::_adjustEnginePitch` 0x3ebec | out-of-SSA moved a constant, then cross-jumping merged its two copies | the numbers held in unions, which SRA does not split |
+| `PreloadGlyphs(char const*, ...)` 0x3e092c | SSA version numbers ordered an address's operands | a chain of struct copies that emits no code; an end flag rotates the loop |
+| `PreloadGlyphs(unsigned short*, ...)` 0x3e0614 | loop optimisation merged two offsets | a dead store that reads the code a second time |
+| `InvokeASCallback` 0x3e0c38 | branch prediction ordered the blocks | zero tests hidden in one-member structs, which fold away later |
+| `UpdateCursor` 0x3e3490 | branch probabilities ordered the blocks and registers; locals are packed into the stack by size | the same tests with their probability set (`CURSOR_TEST_*`), and spare bytes in two locals |
 
 Retail's own source for `OptionControls::Notify` probably lacked a return
 statement. That is undefined behaviour, so it is not used here.
 
-**Result.** 4,067 of 4,072 functions (648,160 of 653,492 bytes, 99.18%) and
-235,908 of 235,924 stored data bytes match. Linked: 628,444 code bytes
-(96.17%) and 229,720 data bytes (97.37%). Android is unchanged: 5,700 OK.
+**Result.** 4,071 of 4,072 functions (653,188 of 653,492 bytes, 99.95%) match,
+and all 235,924 stored data bytes match and are linked. Linked code: 648,680
+bytes (99.26%); the rest is `Item.cpp`, held back by its one open function.
+Android is unchanged: 5,700 OK.
 
-**Still open.**
-- `menufx.cpp`: `UpdateCursor` 0x3e3490, `PreloadGlyphs` 0x3e0614 and 0x3e092c,
-  `InvokeASCallback` 0x3e0c38, and the string at 0x449bf8 that they use.
-- `Item::drop` 0x970e4 (304 bytes). For type 70 retail stores through a null
-  pointer, a deliberate crash. That is undefined behaviour, which the project
-  does not use to match.
-- The guard slots 0x4ee56c and 0x4ee574 of `Vehicle.cpp`. Retail's order is
-  `CGameFactory`, `CCarFactory`, `AIManager`; ours is `CCarFactory`,
-  `AIManager`, `CGameFactory`. In the 509-entry table `CGameFactory` must come
-  after `b2RevoluteJoint::GetJointAngle` and the `LevelObject` constructor, so
-  after about entry 200 of 255. 330 include orders did not give that. Next:
-  move the functions that call `CGameFactory::getInstance`.
+**Still open: `Item::drop` 0x970e4** (304 bytes). For type 70 retail stores 0
+through a null pointer, a deliberate crash. That is undefined behaviour, which
+the project does not use to match. The rest of the function is written.
 
 ## Phase 5: source layout (done)
 
@@ -1315,9 +1315,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (4,067 of 4,072
-   after the fifteenth wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (4,071 of 4,072
+   after the sixteenth wave; only `Item::drop` is open). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (235,908 of
-   235,924 stored bytes matched, 229,720 linked). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data: done
+   (235,924 stored bytes matched and linked). The tooling is done;
    rows match as the functions that reference them verify.

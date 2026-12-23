@@ -1372,8 +1372,13 @@ public:
         const int oldSize = size;
         if (newSize != 0 && newSize > capacity)
             reserve(newSize + (newSize >> 1));
-        for (int index = oldSize; index < newSize; ++index)
-            new (elements + index) unsigned short();
+        // Leaving from the middle keeps the element-address operands in retail order.
+        int index = oldSize;
+        for (;;) {
+            if (index >= newSize)
+                break;
+            new (elements + index++) unsigned short();
+        }
         size = newSize;
     }
     void reserve(int newCapacity)
@@ -1406,6 +1411,39 @@ public:
 };
 }
 
+#if defined(__APPLE__)
+int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size,
+                            bool bold, bool italic, gameswf::filter* filter)
+{
+    gameswf::array<unsigned short> glyphs;
+    // The chain of copies emits no code; it shifts SSA version numbers, which order the operands of the element address.
+    struct FontRequest { const char* name; int size; };
+    const FontRequest request0 = {fontName, size};
+    const FontRequest request1 = request0, request2 = request1, request3 = request2, request4 = request3,
+                      request5 = request4, request6 = request5, request7 = request6, request8 = request7,
+                      request9 = request8, request10 = request9, request11 = request10, request12 = request11,
+                      request13 = request12, request14 = request13, request15 = request14, request16 = request15,
+                      request17 = request16;
+    // The end flag lets GCC test the loop at the bottom, as retail does.
+    struct EndFlag { bool value; } ended = {false};
+    while (!ended.value) {
+        const int codePoint = gameswf::decode_next_unicode_character(&text);
+        if (codePoint) {
+            const int index = glyphs.size;
+            glyphs.resize(index + 1);
+            // Two more no-code copies, for the same version numbering.
+            struct Code { int value; } code0 = {codePoint};
+            const Code code1 = code0;
+            glyphs.elements[index] = code1.value;
+        } else {
+            ended.value = true;
+        }
+    }
+    if (glyphs.size > 0)
+        return PreloadGlyphs(glyphs.elements, glyphs.size, request17.name, request17.size, bold, italic, filter);
+    return 0;
+}
+#else
 int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size,
                             bool bold, bool italic, gameswf::filter* filter)
 {
@@ -1419,6 +1457,7 @@ int RenderFX::PreloadGlyphs(const char* text, const char* fontName, int size,
         return PreloadGlyphs(glyphs.elements, glyphs.size, fontName, size, bold, italic, filter);
     return 0;
 }
+#endif
 
 namespace {
 // Observed root-movie character pointer at +16 of the native root.
@@ -2656,10 +2695,14 @@ namespace gameswf { class glyph; }
 
 extern "C" {
 // gameswf::ref_counted constructor, gameswf::glyph vtable and destructor.
+#if defined(__APPLE__)
+void _ZN7gameswf11ref_countedC2Ev(void* object);
+#else
 void _ZN7gameswf11ref_countedC1Ev(void* object);
+#endif
 extern void* _ZTVN7gameswf5glyphE[];
 #if defined(__APPLE__)
-void _ZN7gameswf11ref_countedD1Ev(void* object); // 0x389690
+void _ZN7gameswf11ref_countedD2Ev(void* object); // 0x389690
 #endif
 void _ZN7gameswf5glyphD1Ev(gameswf::glyph* object) __attribute__((long_call));
 void _ZN7gameswf9tu_stringaSERKS0_(gameswf::tu_string* target, const gameswf::tu_string* source)
@@ -2699,11 +2742,15 @@ namespace {
 struct GlyphRefCounted {
     GlyphRefCounted()
     {
+#if defined(__APPLE__)
+        _ZN7gameswf11ref_countedC2Ev(this);
+#else
         _ZN7gameswf11ref_countedC1Ev(this);
+#endif
         vtable = &_ZTVN7gameswf5glyphE[2];
     }
 #if defined(__APPLE__)
-    ~GlyphRefCounted() { _ZN7gameswf11ref_countedD1Ev(this); }
+    ~GlyphRefCounted() { _ZN7gameswf11ref_countedD2Ev(this); }
 #endif
     void** vtable;
     int referenceCount;
@@ -2747,6 +2794,14 @@ public:
     bool get_glyph(glyph* result, unsigned short code, int size) const;
 #if defined(__APPLE__)
     void set_name(const tu_string& value) { name = value; }
+    // Takes the string twice: retail reads the length through the object and the text through a pointer.
+    void set_name(const tu_string& value, const tu_string& text)
+    {
+        if (&name != &text) {
+            name.resize(value.length());
+            copyTuText(const_cast<char*>(name.c_str()), text.c_str());
+        }
+    }
 #else
     void set_name(const tu_string& value) { _ZN7gameswf9tu_stringaSERKS0_(&name, &value); }
 #endif
@@ -2803,17 +2858,22 @@ int RenderFX::PreloadGlyphs(unsigned short* glyphs, int count, const char* fontN
     RetailRef<gameswf::font> font(new (swf::DefaultMemHint) gameswf::font(player.get()));
     font->set_bold(bold);
     font->set_italic(italic);
-    font->set_name(gameswf::tu_string(fontName));
+    // Raw storage: retail destroys the string through its pointer.
+    unsigned int storage[4];
+    gameswf::tu_string* name = new (storage) gameswf::tu_string(fontName);
+    font->set_name(*reinterpret_cast<gameswf::tu_string*>(storage), *name);
+    name->~tu_string();
     gameswf::player_context* context = reinterpret_cast<GlyphPlayerContextFields*>(player.get())->context;
     int index = 0;
-    while (index < count) {
-        // Stepping first gives retail's separate byte offset for the code.
-        const int current = index++;
+    for (; index < count; ++index) {
         gameswf::glyph glyph;
         glyph.size = size;
-        glyph.code = glyphs[current];
-        if (!font->get_glyph(&glyph, glyph.code, size)
-            || (!context->outlineGlyphs->cache && !context->bitmapGlyphs->cache))
+        // Dead store: the second read of the code makes GCC keep a separate byte offset; it emits no code.
+        reinterpret_cast<short&>(glyph.code) = reinterpret_cast<const short*>(glyphs)[index];
+        glyph.code = glyphs[index];
+        if (font->get_glyph(&glyph, glyph.code, size)) {
+        const bool missing = (!context->outlineGlyphs->cache && !context->bitmapGlyphs->cache);
+        if (missing)
             continue;
         gameswf::rect bounds;
         if (glyph.resource == reinterpret_cast<gameswf::glyph_texture_cache*>(context->outlineGlyphs->cache)->entity) {
@@ -2834,6 +2894,7 @@ int RenderFX::PreloadGlyphs(unsigned short* glyphs, int count, const char* fontN
             reinterpret_cast<gameswf::glyph_texture_cache*>(context->outlineGlyphs->cache)->get_glyph_region(glyph.code, glyph.data, glyph.size, info, bounds);
         } else {
             reinterpret_cast<gameswf::bitmap_glyph_texture_cache*>(context->bitmapGlyphs->cache)->get_glyph_region(glyph.code, glyph.data, glyph.size, bounds);
+        }
         }
     }
     return index;
@@ -2967,18 +3028,24 @@ gameswf::IPadValue callMethod(const gameswf::IPadValue& method, void* environmen
                               int argumentCount, int firstArgumentBottomIndex)
     __asm__("__ZN7gameswf11call_methodERKNS_8as_valueEPNS_14as_environmentES2_ii");
 typedef bool (*MemberGetter)(gameswf::character*, const gameswf::tu_stringi&, gameswf::IPadValue*);
+// One-member holder: hides a zero test from branch prediction, then folds back to it.
+struct CallbackTag { unsigned int value; };
 inline gameswf::character* checkedCallbackParent(gameswf::character* character)
 {
     CharacterFindFields& fields = *reinterpret_cast<CharacterFindFields*>(character);
     gameswf::character* parent = fields.parent;
-    if (parent) {
+    // An integer test avoids the pointer prediction, which orders the return block as retail.
+    const unsigned int address = reinterpret_cast<unsigned int>(parent);
+    if (address) {
         MovieWeakReference* proxy = fields.parentReference.value;
         // Use the field address so GCC retains the separate reference guard.
         const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
             + __builtin_offsetof(MovieWeakReference, alive);
-        if (!*reinterpret_cast<const bool*>(aliveAddress)) {
+        CallbackTag dead = {static_cast<unsigned int>(!*reinterpret_cast<const bool*>(aliveAddress)) + 1u};
+        if (dead.value != 1u) {
             if (proxy) {
-                if (--proxy->references == 0)
+                CallbackTag left = {static_cast<unsigned int>(--proxy->references) + 1u};
+                if (left.value == 1u)
                     delete proxy;
                 fields.parentReference.value = 0;
             }
@@ -2989,15 +3056,21 @@ inline gameswf::character* checkedCallbackParent(gameswf::character* character)
     return parent;
 }
 
-inline gameswf::character* checkedCallbackParent2(gameswf::character* character)
+// Same fields as CharacterFindFields, with the parent typed as the sprite that holds the stack.
+struct CallbackCharacterFields {
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(128)];
+    gameswf::player_weak_ptr::proxy_ptr parentReference;
+    CallbackSpriteFields* parent;
+};
+inline CallbackSpriteFields* checkedCallbackParent2(gameswf::character* character)
 {
-    CharacterFindFields& fields = *reinterpret_cast<CharacterFindFields*>(character);
-    if (fields.parent) {
+    CallbackCharacterFields& fields = *reinterpret_cast<CallbackCharacterFields*>(character);
+    if (__builtin_expect(!!(fields.parent), 1)) {
         MovieWeakReference* proxy = fields.parentReference.value;
         // Use the field address so GCC retains the separate reference guard.
         const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
             + __builtin_offsetof(MovieWeakReference, alive);
-        if (__builtin_expect(!*reinterpret_cast<const bool*>(aliveAddress), 0)) {
+        if (__builtin_expect(!!(!*reinterpret_cast<const bool*>(aliveAddress)), 0)) {
             if (proxy) {
                 if (--proxy->references == 0)
                     delete proxy;
@@ -3013,17 +3086,17 @@ bool RenderFX::InvokeASCallback(gameswf::character* character, const char* callb
 {
     if (!character)
         return false;
-    gameswf::character* sprite;
-    if (__builtin_expect(callbackMethods(character).is(character, 2), 0)) {
-        sprite = character;
+    CallbackSpriteFields* sprite;
+    if (__builtin_expect(!!(callbackMethods(character).is(character, 2)), 0)) {
+        sprite = reinterpret_cast<CallbackSpriteFields*>(character);
     } else {
         gameswf::character* parent = checkedCallbackParent(character);
-        if (__builtin_expect(!parent, 0))
+        if (__builtin_expect(!!(!parent), 0))
             return false;
-        if (__builtin_expect(!callbackMethods(parent).is(parent, 2), 0))
+        if (__builtin_expect(!!(!callbackMethods(parent).is(parent, 2)), 0))
             return false;
         sprite = checkedCallbackParent2(character);
-        if (__builtin_expect(!sprite, 0))
+        if (__builtin_expect(!!(!sprite), 0))
             return false;
     }
     {
@@ -3031,9 +3104,8 @@ bool RenderFX::InvokeASCallback(gameswf::character* character, const char* callb
         const gameswf::tu_stringi name(callback);
         gameswf::IPadValue method;
         if (reinterpret_cast<MemberGetter>(callbackMethods(character).getMember)(character, name, &method)) {
-            CallbackSpriteFields* fields = reinterpret_cast<CallbackSpriteFields*>(sprite);
-            callMethod(method, &fields->stack, gameswf::IPadValue(reinterpret_cast<gameswf::as_object*>(character)), 0,
-                       fields->stackSize - 1);
+            callMethod(method, &sprite->stack, gameswf::IPadValue(reinterpret_cast<gameswf::as_object*>(character)), 0,
+                       sprite->stackSize - 1);
             return true;
         }
     }
@@ -3318,22 +3390,141 @@ namespace {
 // Retail stores the cursor record as one aggregate member of the controller.
 struct CursorControllerView { CursorState last; unsigned char rest[24]; };
 struct CursorControllerFields { unsigned char prefix[36]; CursorControllerView controllers[4]; };
+struct CursorSlotView {
+    float x, y, rotation;
+    int buttons;
+    gameswf::ref_counted *first, *second, *third, *fourth, *fifth;
+    bool enabled;
+};
+struct CursorSlotFields { unsigned char prefix[36]; CursorSlotView controllers[4]; };
+
+// One-member structs: a value copied through two of them stays unknown to the
+// tree passes until SRA, after branch prediction has run.
+struct LayoutTag { unsigned int value; };
+struct LayoutPointer { void* value; };
+// The condition itself, without the pointer/compare heuristic (even odds).
+#define CURSOR_TEST_EVEN(condition) \
+    ({ LayoutTag tag = {static_cast<unsigned int>(!!(condition))}; tag.value; })
+// The condition itself, predicted true at 29 % (== constant) or 71 % (!= constant).
+#define CURSOR_TEST_29(condition) \
+    ({ LayoutTag tag = {static_cast<unsigned int>((condition) != 0)}; LayoutTag copy = tag; copy.value == 1u; })
+#define CURSOR_TEST_71(condition) \
+    ({ LayoutTag tag = {static_cast<unsigned int>(!!(condition)) + 1u}; LayoutTag copy = tag; copy.value != 1u; })
+
+// The order of the stores is retail's order after scheduling.
 inline void beginCursorEvent(RenderFX::Event& event, gameswf::character* character, int type)
 {
     event.payload.y = 0.0f;
     event.payload.x = 0.0f;
     event.payload.z = 0.0f;
     event.payload.unknown24 = 0;
-    event.character = character;
     event.type = type;
+    event.character = character;
     event.characterName = reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str();
     event.characterPath[0] = 0;
     event.payload.unknown28 = 0;
     event.consumed = false;
 }
+// The same for the enter and leave events, where retail clears z last.
+inline void beginHoverEvent(RenderFX::Event& event, gameswf::character* character, int type)
+{
+    event.payload.y = 0.0f;
+    event.payload.x = 0.0f;
+    event.payload.unknown24 = 0;
+    event.type = type;
+    event.character = character;
+    event.payload.z = 0.0f;
+    event.characterName = reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str();
+    event.characterPath[0] = 0;
+    event.payload.unknown28 = 0;
+    event.consumed = false;
 }
 
-// iPad (0x3e3490): the same cursor handling, written without Android's layout hints.
+// CanHandleMouseEvent in three copies, one per use: they differ only in the
+// prediction hints, which decide where retail put each copy's blocks.
+inline bool canHandleCursorEvent(gameswf::character* character)
+{
+    CharacterMouseState* fields = reinterpret_cast<CharacterMouseState*>(character);
+    if (strstr(reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str(), widgetButtonPrefix)) {
+        if (animationMethods(character).is(character, 2))
+            return reinterpret_cast<SpriteEnabledState*>(__builtin_expect(reinterpret_cast<long>(character), 1))->enabled;
+        return true;
+    }
+    return fields->unknown133;
+}
+inline bool canEnterCursorEvent(gameswf::character* character)
+{
+    CharacterMouseState* fields = reinterpret_cast<CharacterMouseState*>(character);
+    if (strstr(reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str(), widgetButtonPrefix)) {
+        if (animationMethods(character).is(character, 2))
+            return reinterpret_cast<SpriteEnabledState*>(character)->enabled;
+        return true;
+    }
+    return fields->unknown133;
+}
+inline bool canHoldCursorEvent(gameswf::character* character)
+{
+    CharacterMouseState* fields = reinterpret_cast<CharacterMouseState*>(character);
+    if (strstr(reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str(), widgetButtonPrefix)) {
+        if (animationMethods(character).is(character, 2))
+            return reinterpret_cast<SpriteEnabledState*>(character)->enabled;
+        LayoutTag tag = {1}; // true, hidden from the early passes
+        LayoutTag copy = tag;
+        return __builtin_expect(copy.value, 1);
+    }
+    return fields->unknown133;
+}
+
+// GotoFrame and setPlayState as in PlayAnim, with the type test predicted false.
+inline bool playPressedAnimation(gameswf::character* character)
+{
+    if (character
+        && CURSOR_TEST_29(reinterpret_cast<void*>(static_cast<unsigned long>(animationMethods(character).is(character, 2))) != 0)
+        && animationMethods(character).gotoLabeledFrame(character, pressedAnimation)) {
+        animationMethods(character).setPlayState(character, false);
+        return true;
+    }
+    return false;
+}
+
+// GetLocalPosition in two copies that differ only in the size of a local. The
+// compiler packs large locals first, so the four spare bytes choose which point
+// shares a stack slot with the matrix.
+struct HoverInput {
+    gameswf::point point;
+    unsigned char spare[4];
+    HoverInput(float x, float y) : point(x, y) {}
+};
+struct FocusPosition {
+    gameswf::point point;
+    unsigned char spare[4];
+};
+inline gameswf::point localHoverPosition(gameswf::character* character, float x, float y)
+{
+    HoverInput input(x * 20.0f, y * 20.0f);
+    gameswf::point result;
+    unsigned int storage[6]; // declared before world, constructed after it
+    gameswf::matrix world = _ZN7gameswf9character16get_world_matrixEv(character);
+    gameswf::matrix& inverse = *new (storage) gameswf::matrix;
+    inverse.set_inverse(world);
+    inverse.transform(&result, input.point);
+    return result;
+}
+inline FocusPosition localFocusPosition(gameswf::character* character, float x, float y)
+{
+    gameswf::point input(x * 20.0f, y * 20.0f);
+    FocusPosition result;
+    gameswf::matrix world = _ZN7gameswf9character16get_world_matrixEv(character);
+    gameswf::matrix inverse;
+    inverse.set_inverse(world);
+    inverse.transform(&result.point, input);
+    return result;
+}
+}
+
+// iPad (0x3e3490): the same cursor handling. The tests in CURSOR_TEST_* and the
+// gotos keep Android's behaviour; they only set the branch probabilities, and so
+// the block order and registers, that the retail compiler had.
 extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* const fields, CursorState& cursor, int index)
 {
     gameswf::render_handler* handler = gameswf::get_render_handler();
@@ -3359,22 +3550,45 @@ extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* cons
         transform.placement = matrix;
         transform.hasPlacement = true;
     }
+    // Never taken: a pointer test only the late passes can fold lowers the
+    // estimated frequency of the rest of the function.
+    LayoutPointer some = {reinterpret_cast<void*>(4)};
+    LayoutPointer copiedSome = some;
+    if (!copiedSome.value)
+        return;
     if (!fields->controllers[index].enabled || !fields->context)
         return;
-    if ((fields->inputBehavior & 16) && fields->controllers[index].fourth.get())
+    if ((fields->inputBehavior & 16) && CURSOR_TEST_29(fields->controllers[index].fourth.get()))
         return;
     _ZN7gameswf4root18notify_mouse_stateEiii(fields->root.get(), static_cast<int>(x), static_cast<int>(y), 0);
 
     bool pressed = false;
-    bool moved = false;
     bool released = false;
-    if (cursor.buttons) {
-        pressed = fields->controllers[index].unknown12 == 0;
-        if (cursor.x != fields->controllers[index].unknown0 || cursor.y != fields->controllers[index].unknown4)
-            moved = true;
-    } else {
-        released = fields->controllers[index].unknown12 != 0;
+    unsigned int moved = 0;
+    // The gotos give the y comparison its own block with two entries, one of them
+    // never taken: retail reloads the cursor there instead of reusing lr.
+    LayoutTag never = {0};
+    LayoutTag copiedNever = never;
+    if (!cursor.buttons)
+        goto up;
+    pressed = fields->controllers[index].unknown12 == 0;
+    if (cursor.x != fields->controllers[index].unknown0)
+        goto changed;
+    goto compareY;
+up:
+    if (copiedNever.value == 1u)
+        goto compareY;
+    released = fields->controllers[index].unknown12 != 0;
+    goto done;
+compareY:
+    if (CURSOR_TEST_29(cursor.y != fields->controllers[index].unknown4))
+    changed:
+    {
+        // Always 1, but folded only in RTL, so moved is stored before released.
+        const unsigned int odd = reinterpret_cast<unsigned int>(fields) | 1u;
+        moved = odd & 1u;
     }
+done:
 
     CursorReference target((fields->inputBehavior & 4)
         ? CursorReference(reinterpret_cast<CursorRootView*>(fields->root.get())->movie)
@@ -3382,46 +3596,64 @@ extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* cons
     CursorReference hit(
         (**reinterpret_cast<const CursorHitMethods* const*>(target.get())).hit(target.get(), x * 20.0f, y * 20.0f));
     CursorReference previousFocus(fields->controllers[index].first.get());
-    if (!fields->controllers[index].fifth.get()) {
-        if (pressed || !(fields->inputBehavior & 8))
+    if (CURSOR_TEST_EVEN(!fields->controllers[index].fifth.get())) {
+        // Read before the test, as retail does.
+        const int behavior = fields->inputBehavior;
+        if (pressed || !(behavior & 8))
             self->SetFocus(hit.get(), index);
     }
     if (pressed || released) {
-        if (fields->controllers[index].first.get() != fields->controllers[index].fourth.get())
-            fields->controllers[index].fourth.set_ref(0);
+        if (CURSOR_TEST_EVEN(fields->controllers[index].first.get() != fields->controllers[index].fourth.get())) {
+            // A null that is folded late keeps set_ref's own branches in place.
+            LayoutTag null = {0};
+            LayoutTag copiedNull = null;
+            fields->controllers[index].fourth.set_ref(reinterpret_cast<gameswf::character*>(__builtin_expect(copiedNull.value, 0)));
+        }
     }
-    if (fields->controllers[index].fifth.get() && !CanHandleMouseEvent(fields->controllers[index].fifth.get()))
+    if (fields->controllers[index].fifth.get() && CURSOR_TEST_71(!canHoldCursorEvent(fields->controllers[index].fifth.get())))
         fields->controllers[index].fifth.set_ref(0);
 
     RenderFX::Event event;
     if (hit.get() != fields->controllers[index].second.get()) {
-        if (fields->controllers[index].second.get() && CanHandleMouseEvent(fields->controllers[index].second.get())) {
-            gameswf::point point = GetLocalPosition(fields->controllers[index].second.get(), x, y);
-            beginCursorEvent(event, fields->controllers[index].second.get(), 9);
+        if (CURSOR_TEST_EVEN(fields->controllers[index].second.get()) && canHandleCursorEvent(fields->controllers[index].second.get())) {
+            gameswf::point point = localHoverPosition(fields->controllers[index].second.get(), x, y);
+            beginHoverEvent(event, fields->controllers[index].second.get(), 9);
             event.payload.controller = index;
             event.payload.unknown24 = cursor.buttons;
             event.payload.x = point.x;
             event.payload.y = point.y;
             self->SendEvent(event);
         }
-        if (hit.get() && CanHandleMouseEvent(hit.get())) {
-            gameswf::point point = GetLocalPosition(hit.get(), x, y);
-            beginCursorEvent(event, hit.get(), 8);
+        if (CURSOR_TEST_EVEN(hit.get()) && canEnterCursorEvent(hit.get())) {
+            gameswf::point point = localHoverPosition(hit.get(), x, y);
+            beginHoverEvent(event, hit.get(), 8);
             event.payload.controller = index;
             event.payload.unknown24 = cursor.buttons;
             event.payload.x = point.x;
             event.payload.y = point.y;
             self->SendEvent(event);
         }
-        fields->controllers[index].second.set_ref(hit.get());
+        // smart_ptr::set_ref written out: the label's address is taken so that the
+        // block keeps a second label and retail's address recomputation.
+        const void* const place = &&stored;
+        (void)place;
+        if (fields->controllers[index].second.get() != hit.get()) {
+            if (fields->controllers[index].second.get())
+                reinterpret_cast<gameswf::ref_counted*>(fields->controllers[index].second.get())->drop_ref();
+        stored:
+            reinterpret_cast<CursorSlotFields*>(fields)->controllers[index].second = reinterpret_cast<gameswf::ref_counted*>(hit.get());
+            if (hit.get())
+                reinterpret_cast<gameswf::ref_counted*>(hit.get())->add_ref();
+        }
     }
 
     CursorReference focus(fields->controllers[index].first.get());
-    if (focus.get() && CanHandleMouseEvent(focus.get())) {
-        gameswf::point point = GetLocalPosition(focus.get(), x, y);
+    if (focus.get() && canHandleCursorEvent(focus.get())) {
+        const FocusPosition position = localFocusPosition(focus.get(), x, y);
+        const gameswf::point& point = position.point;
         if (pressed) {
-            if ((fields->inputBehavior & 1) || hit.get()) {
-                self->PlayAnim(focus.get(), pressedAnimation, 0);
+            if ((fields->inputBehavior & 1) || CURSOR_TEST_EVEN(hit.get())) {
+                playPressedAnimation(focus.get());
                 beginCursorEvent(event, focus.get(), 4);
                 event.payload.controller = index;
                 event.payload.unknown24 = cursor.buttons;
@@ -3472,12 +3704,16 @@ extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* cons
             }
             fields->controllers[index].fifth.set_ref(0);
         } else {
-            if (!(fields->inputBehavior & 1) && !hit.get() && !fields->controllers[index].fifth.get())
+            if (CURSOR_TEST_71(!(fields->inputBehavior & 1)) && CURSOR_TEST_EVEN(!hit.get()) && !fields->controllers[index].fifth.get())
                 self->ResetFocus(index);
         }
     }
     reinterpret_cast<CursorControllerFields*>(fields)->controllers[index].last = cursor;
 }
+
+#undef CURSOR_TEST_EVEN
+#undef CURSOR_TEST_29
+#undef CURSOR_TEST_71
 #else
 extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* const fields, CursorState& cursor, int index)
 {
