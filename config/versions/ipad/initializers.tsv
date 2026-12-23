@@ -136,3 +136,4 @@ index	source
 188	src/game/ui/MenuState.cpp
 189	src/game/ui/MenuWidget.cpp
 190	src/game/ui/GSInGameMenu.cpp
+211	src/game/app/Irrlicht.cpp

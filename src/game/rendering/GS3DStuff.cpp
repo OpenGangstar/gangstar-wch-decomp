@@ -4701,14 +4701,28 @@ OctTreeAABB::OctTreeAABB(irr::scene::ISceneNode* node, unsigned int maxDepth)
 
 #if defined(__APPLE__)
 // Declarations without code of their own: this order of instantiation and the
-// 42 enumerators number the temporaries of the array templates so that every
+// 21 enumerators number the temporaries of the array templates so that every
 // loop compare keeps retail's operand order.
 template void irr::core::array<b2PolygonDef*>::reallocate(unsigned int);
 template void irr::core::array<CollisionBodyDef*>::reallocate(unsigned int);
 #define WCH_PAD6(n) WCH_EOF_PAD##n##0, WCH_EOF_PAD##n##1, WCH_EOF_PAD##n##2, \
     WCH_EOF_PAD##n##3, WCH_EOF_PAD##n##4, WCH_EOF_PAD##n##5
 enum {
-    WCH_PAD6(0), WCH_PAD6(1), WCH_PAD6(2), WCH_PAD6(3), WCH_PAD6(4), WCH_PAD6(5), WCH_PAD6(6)
+    WCH_PAD6(0), WCH_PAD6(1), WCH_PAD6(2), WCH_EOF_PAD90, WCH_EOF_PAD91, WCH_EOF_PAD92
 };
 #undef WCH_PAD6
+#endif
+
+#if defined(__APPLE__)
+// iPad 1.0.0: assigns a counted texture reference (0x2f30c). Only the engine's
+// weak SMaterialLayer::operator= (0x318c4) and SMaterial::setTexture (0x4b19c)
+// call it; its name is not recovered.
+extern "C" void func_I_0002f30c(irr::video::ITexture** reference, irr::video::ITexture* texture)
+{
+    if (texture)
+        ++texture->references;
+    if (*reference)
+        (*reference)->drop();
+    *reference = texture;
+}
 #endif

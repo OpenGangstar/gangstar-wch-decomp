@@ -477,11 +477,14 @@ class Matcher:
         self.conflicts: list[str] = []
         self.unverified: list[str] = []
         self.followers: set[tuple[str, int]] = set()        # slots placed by the variable before
+        #: Pieces placed by a function of the unit's own row, not by an inline copy.
+        self.settled: set[tuple[str, int]] = set()
         self.library: dict[str, int] = {}       # variables of libraries, located by their users
 
     # placement
 
-    def place(self, source: str, obj, compiled_target: int, retail_target: int) -> None:
+    def place(self, source: str, obj, compiled_target: int, retail_target: int,
+              own: bool = True) -> None:
         image = obj.image
         section = image.section_for_address(compiled_target)
         if section is None:
@@ -506,7 +509,8 @@ class Matcher:
         key = (source, start)
         piece = self.pieces.get(key)
         if piece is not None:
-            if piece.address != address and key not in self.followers:
+            if piece.address != address and key not in self.followers \
+                    and (own or key not in self.settled):
                 self.conflicts.append(f"{source} {compiled_name}+{start - section.addr:#x}: "
                                       f"{piece.address:#x} and {address:#x}")
                 piece.reason = "conflicting placements"
@@ -519,6 +523,8 @@ class Matcher:
         elif actual != retail_section or section_of(self.sections, piece.end - 1) != retail_section:
             piece.reason = f"compiled {compiled_name} placed in retail {actual}"
         self.pieces[key] = piece
+        if own:
+            self.settled.add(key)
         # The slots after a variable follow it in retail too. That decides
         # their place: a function another unit supplied uses that unit's slot.
         for slot in slots:
@@ -721,6 +727,7 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     verified = {Path(r["source"]).name for r in reuse
                 if r["reuse"] in ("shared", "refs") and r["address"] != "-"}
     # A static callback's name says which function it is only in the unit its row names.
+    owners = {r["symbol"]: r["source"] for r in reuse if r["source"] != "-"}
     callbacks = {r["symbol"]: r["source"] for r in reuse if r["symbol"].startswith("__tcf_")}
     init_rows = {matcher.image.word(a): a for a in range(*_range(matcher.sections[INIT_SECTION]), 4)}
     # A verified function's local pointer slot that retail fills with an
@@ -741,7 +748,10 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
         if base not in verified and not experiment:
             continue        # no function of its own row is verified: no evidence from it
         confirmed = {}
-        for index, (_, name) in enumerate(obj.functions):
+        # An inline copy that the image kept from another unit uses that unit's
+        # data: this unit's own functions decide first where a piece lies.
+        for index, (_, name) in sorted(enumerate(obj.functions),
+                                       key=lambda item: owners.get(item[1][1], source) != source):
             if callbacks.get(name, source) != source:
                 continue
             address = found.get(name, target.by_name.get(name))
@@ -767,7 +777,8 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
                 if obj.describe(compiled)[0] in CHECKED_KINDS:
                     continue
                 stats["literals of verified functions"] += 1
-                matcher.place(base, obj, compiled, retail_target)
+                matcher.place(base, obj, compiled, retail_target,
+                              own=owners.get(name, source) == source)
         for entry, initializer in initializer_pairs(obj, confirmed):
             if initializer in init_rows:
                 matcher.place(base, obj, entry, init_rows[initializer])

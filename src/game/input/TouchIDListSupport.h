@@ -193,22 +193,34 @@ struct TouchIDList : touch_id_list_detail::ListBase {
         if (_M_impl._M_node._M_next != &_M_impl._M_node &&
             _M_impl._M_node._M_next->_M_next != &_M_impl._M_node) {
             TouchIDList carry;
-            TouchIDList tmp[64];
-            TouchIDList* fill = &tmp[0];
-            TouchIDList* counter;
+            // The 64 buckets are raw nodes, constructed and destroyed here: a named
+            // pointer in the last loop makes ivopts keep it (retail counts it down
+            // from the end; the implicit array destructor starts one element lower).
+            NodeBase tmp[64];
+            NodeBase* list = &tmp[0];
+            do
+                new (list) TouchIDList;
+            while (++list != &tmp[64]);
+            NodeBase* fill = &tmp[0];
+            NodeBase* counter;
             do {
                 carry.splice(carry.begin(), *this, begin());
-                for (counter = &tmp[0]; counter != fill && !counter->empty(); ++counter) {
-                    counter->merge(carry);
-                    carry.swap(*counter);
+                for (counter = &tmp[0]; counter != fill && !reinterpret_cast<TouchIDList*>(counter)->empty(); ++counter) {
+                    reinterpret_cast<TouchIDList*>(counter)->merge(carry);
+                    carry.swap(*reinterpret_cast<TouchIDList*>(counter));
                 }
-                carry.swap(*counter);
+                carry.swap(*reinterpret_cast<TouchIDList*>(counter));
                 if (counter == fill)
                     ++fill;
             } while (!empty());
             for (counter = &tmp[1]; counter != fill; ++counter)
-                counter->merge(*(counter - 1));
-            swap(*(fill - 1));
+                reinterpret_cast<TouchIDList*>(counter)->merge(*reinterpret_cast<TouchIDList*>(counter - 1));
+            swap(*reinterpret_cast<TouchIDList*>(fill - 1));
+            NodeBase* last = &tmp[64];
+            do {
+                --last;
+                reinterpret_cast<TouchIDList*>(last)->~TouchIDList();
+            } while (last != &tmp[0]);
         }
     }
 

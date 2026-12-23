@@ -2388,7 +2388,13 @@ gameswf::character* RenderFX::Find(const char* name, gameswf::character* parent)
         gameswf::character* result = 0;
         int bestDepth = 1000;
         for (int i = 0; i < candidates.size; ++i) {
+#if defined(__APPLE__)
+            // A byte offset held in a local of this block: its stack slot then follows bestDepth.
+            const unsigned int offset = i * sizeof(gameswf::character*);
+            CharacterFindFields* character = reinterpret_cast<CharacterFindFields*>(*reinterpret_cast<gameswf::character**>(reinterpret_cast<unsigned int>(candidates.elements) + offset));
+#else
             CharacterFindFields* character = reinterpret_cast<CharacterFindFields*>(candidates.elements[i]);
+#endif
             const char* candidateName = character->name.c_str();
             if (!*candidateName)
                 continue;
@@ -2399,25 +2405,35 @@ gameswf::character* RenderFX::Find(const char* name, gameswf::character* parent)
 #if defined(__APPLE__)
             int depth = 0;
             if (parent != reinterpret_cast<gameswf::character*>(character)) {
+                // The end test is carried by copies of one-member structures: the compiler splits them
+                // after it has copied loop headers, so the loop keeps one entry and depth its zero start.
+                struct EndFlag { bool value; } ended, going, finished;
                 for (;;) {
                     ++depth;
-                    if (!character->parent)
-                        break;
-                    MovieWeakReference* proxy = character->parentReference.value;
-                    const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
-                        + __builtin_offsetof(MovieWeakReference, alive);
-                    if (!*reinterpret_cast<const bool*>(aliveAddress)) {
-                        if (proxy) {
-                            if (--proxy->references == 0)
-                                delete proxy;
-                            character->parentReference.value = 0;
+                    going.value = false;
+                    finished.value = true;
+                    if (character->parent) {
+                        MovieWeakReference* proxy = character->parentReference.value;
+                        const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
+                            + __builtin_offsetof(MovieWeakReference, alive);
+                        if (!*reinterpret_cast<const bool*>(aliveAddress)) {
+                            if (proxy) {
+                                if (--proxy->references == 0)
+                                    delete proxy;
+                                character->parentReference.value = 0;
+                            }
+                            // Same address formed from the member before it: the load below stays separate
+                            // in the tree passes and shares one register with the first load afterwards.
+                            char* bytes = reinterpret_cast<char*>(&character->parentReference);
+                            reinterpret_cast<CharacterFindFields*>(bytes - __builtin_offsetof(CharacterFindFields, parentReference))->parent = 0;
                         }
-                        // Stored as an integer: the compiler then reloads it and the
-                        // dead parent leaves through the common loop test.
-                        *reinterpret_cast<unsigned int*>(&character->parent) = 0;
+                        ended = going;
+                    } else {
+                        ended = finished;
                     }
+                    const bool stop = ended.value;
                     gameswf::character* next = character->parent;
-                    if (parent == next || !next)
+                    if (stop || !next || parent == next)
                         break;
                     character = reinterpret_cast<CharacterFindFields*>(next);
                 }
@@ -2437,7 +2453,11 @@ gameswf::character* RenderFX::Find(const char* name, gameswf::character* parent)
 #endif
             if (depth < bestDepth) {
                 bestDepth = depth;
+#if defined(__APPLE__)
+                result = *reinterpret_cast<gameswf::character**>(reinterpret_cast<unsigned int>(candidates.elements) + offset);
+#else
                 result = candidates.elements[i];
+#endif
             }
         }
         if (!result)

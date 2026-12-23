@@ -756,9 +756,11 @@ inline Menus::IGControlsMenu::~IGControlsMenu()
 }
 #endif
 
+#if !defined(__APPLE__)
 inline Menus::ServiceCarRental::~ServiceCarRental()
 {
 }
+#endif
 
 inline Menus::ServiceWeaponShop::~ServiceWeaponShop()
 {
@@ -794,9 +796,11 @@ inline Menus::InGameMenu::~InGameMenu()
 {
 }
 
+#if !defined(__APPLE__)
 inline Menus::Infos::~Infos()
 {
 }
+#endif
 
 inline Menus::Options::~Options()
 {
@@ -856,6 +860,13 @@ IPAD_DTOR Menus::OptionLanguage::~OptionLanguage()
 {
 }
 
+#if defined(__APPLE__)
+// iPad: these two are defined here because the inliner breaks ties by definition order.
+inline Menus::ServiceCarRental::~ServiceCarRental()
+{
+}
+#endif
+
 IPAD_DTOR Menus::OptionControls::~OptionControls()
 {
 }
@@ -863,6 +874,12 @@ IPAD_DTOR Menus::OptionControls::~OptionControls()
 IPAD_DTOR Menus::OptionVolumes::~OptionVolumes()
 {
 }
+
+#if defined(__APPLE__)
+inline Menus::Infos::~Infos()
+{
+}
+#endif
 
 IPAD_DTOR Menus::ServiceCorruption::~ServiceCorruption()
 {

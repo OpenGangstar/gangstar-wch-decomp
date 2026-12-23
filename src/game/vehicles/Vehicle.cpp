@@ -3669,6 +3669,27 @@ static GearProfileStorage car0;
 static GearProfileStorage car1;
 static GearProfileStorage car2;
 static GearProfileStorage truck1;
+#if defined(__APPLE__)
+// iPad 1.0.0: the profiles are built by an out-of-line constructor (0x7c48,
+// complete object form 0x7c94) that derives the value at +12.
+struct GearProfileStartup : GearProfileStorage {
+    __attribute__((__long_call__)) // no tail call, as in Application.cpp
+    GearProfileStartup(unsigned int count, float low, float high, const unsigned int* changeSpeeds,
+                       const float* powers, const unsigned int* peakSpeeds);
+};
+GearProfileStartup::GearProfileStartup(unsigned int count, float low, float high,
+                                       const unsigned int* changeSpeeds, const float* powers,
+                                       const unsigned int* peakSpeeds)
+{
+    gearCount = count;
+    unknown4 = low;
+    unknown8 = high;
+    unknown12 = low + (high - low) * 0.2f;
+    gearChangeSpeeds = changeSpeeds;
+    gearPowers = powers;
+    peakPowerSpeeds = peakSpeeds;
+}
+#endif
 } } }
 
 extern void* __dso_handle;
@@ -3716,6 +3737,12 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         scripted_vehicle.count = 21;
 
         using namespace gameloft::vehicle::gear_profiles;
+#if defined(__APPLE__)
+        new (&car0) GearProfileStartup(5, 0.28f, 1.0f, car0_gearChangeSpeeds, car0_gearPowers, car0_peakPowerSpeeds);
+        new (&car1) GearProfileStartup(5, 0.28f, 1.0f, car1_gearChangeSpeeds, car1_gearPowers, car1_peakPowerSpeeds);
+        new (&car2) GearProfileStartup(4, 0.28f, 2.0f, car2_gearChangeSpeeds, car2_gearPowers, car2_peakPowerSpeeds);
+        new (&truck1) GearProfileStartup(5, 0.28f, 2.0f, truck1_gearChangeSpeeds, truck1_gearPowers, truck1_peakPowerSpeeds);
+#else
         // Retail stores 0x3ed91688, one ulp above the nearest float to 0.424.
         car0.gearCount = 5;
         car0.unknown4 = 0.28f;
@@ -3745,6 +3772,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         truck1.gearChangeSpeeds = truck1_gearChangeSpeeds;
         truck1.gearPowers = truck1_gearPowers;
         truck1.peakPowerSpeeds = truck1_peakPowerSpeeds;
+#endif
 
         GearProfileStorage* table = reinterpret_cast<GearProfileStorage*>(profiles);
         table[0] = car0;

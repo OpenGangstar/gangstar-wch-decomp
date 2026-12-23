@@ -663,7 +663,8 @@ public:
 #if defined(__APPLE__)
     // iPad 1.0.0: Irrlicht's own bodies, which -Os keeps out of line (weak
     // copies at 0x38888 and 0x38858).
-    __attribute__((noinline)) ~array() { if (free_when_destroyed) ::operator delete(data); }
+    // The destructor (D1, the one getAttackableTarget calls) is defined below under its mangled name.
+    ~array();
     __attribute__((noinline)) void clear() { ::operator delete(data); data = 0; used = 0; allocated = 0; is_sorted = true; }
 #else
     ~array() { if (free_when_destroyed) { is_sorted = true; allocated = 0; used = 0; data = 0; ::operator delete(data); } }
@@ -678,6 +679,19 @@ public:
     void reallocate(unsigned int new_size) __attribute__((weak));
 #endif
 };
+} }
+#if defined(__APPLE__)
+// Written as a member, GCC builds D1 as a 16-byte call to D2; retail's D1 (0x38888) holds the body itself.
+// The array read through its storage: these declarations also settle the operand order in reallocate (0x386cc).
+struct NpcListStorage { NPC** data; unsigned int allocated; unsigned int used; bool free_when_destroyed; };
+extern "C" __attribute__((weak)) void _ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEED1Ev(NpcListStorage* self)
+{
+    if (self->free_when_destroyed)
+        ::operator delete(self->data);
+}
+#endif
+
+namespace irr { namespace core {
 #if defined(__APPLE__)
 // iPad 1.0.0: the same fork bodies as Array.h's generic ones (reallocate 0x386cc, push_back 0x38788).
 inline void array<NPC*, irrAllocator<NPC*> >::reallocate(unsigned int new_size)
@@ -715,7 +729,9 @@ inline void array<NPC*, irrAllocator<NPC*> >::push_back(NPC* const& element)
 extern "C" bool _ZN3NPC12isTargetableEv(NPC*) __attribute__((weak));
 LevelObject* PlayerTest::getAttackableTarget(LevelObject* source, Weapon* weapon, LevelObject* fallback)
 {
+#if !defined(__APPLE__)
     LevelObject* best = 0;
+#endif
     bool melee = weapon->getWeaponType() == 0;
     irr::core::array<NPC*> candidates;
     for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
@@ -734,8 +750,17 @@ LevelObject* PlayerTest::getAttackableTarget(LevelObject* source, Weapon* weapon
         range += range;
     range *= range;
     irr::core::vector3d<float> position = source->GetPosition();
+#if defined(__APPLE__)
+    // `i` is declared before bestScore and best: GCC orders the loop's PHI copies by declaration, and only
+    // with i's zero first does `best` rank below `source` for a register (retail r8 against r6).
+    int i = 0;
+    float bestScore = 0.0f;
+    LevelObject* best = 0;
+    for (; (unsigned int)i < candidates.size(); ++i) {
+#else
     float bestScore = 0.0f;
     for (int i = 0; (unsigned int)i < candidates.size(); ++i) {
+#endif
         irr::core::vector3d<float> targetPosition = candidates[i]->GetPosition();
         float distanceSq = position.getDistanceFromSQ(targetPosition);
         if (melee && distanceSq > range)

@@ -85,6 +85,9 @@ PREFIX_DEFINERS = {"Memory.cpp"}
 UNIT_FLAGS = {"MenuState.cpp": ["-fno-builtin-strcpy", "-fno-builtin-strcat"],
               # FileSystemIPhone::_getPaths calls strcat for "/" (0x2763c).
               "FileSystemIPhoneFiles.mm": ["-fno-builtin-strcat"],
+              # The engine's allocation unit loads 0xffff from its pool (0x1cd2c, 0x1cde0)
+              # where the game's armv7 units use movw.
+              "Irrlicht.cpp": ["-mcpu=arm1136jf-s", "-mfpu=vfp"],
               "menufx.cpp": ["-O3", "-mcpu=arm1136jf-s", "-mfpu=vfp", "-ffixed-r9"]}
 #: Flags for an experiment (--flags); the committed table always uses FLAGS.
 FLAGS_OVERRIDE: list[str] = []
@@ -465,6 +468,11 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     for relative, obj in units:
         for index, (_, name) in enumerate(obj.functions):
             copies.setdefault(name, []).append((relative, obj, index))
+    # The placed functions that only one unit can define: where each unit lies.
+    own = {relative: [target.by_name[name] for symbol in obj.image.symbols
+                      if symbol.defined and symbol.external and not symbol.weak
+                      for name in [plain(symbol.name)] if target.by_name.get(name) in target.sizes]
+           for relative, obj in units}
     for relative, obj in units:
         for index, (_, name) in enumerate(obj.functions):
             # Solved callees and listed names outside the game's functions get
@@ -491,21 +499,26 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
                 # Several units emit an inline or template function and the
                 # linker kept one copy, not always the first unit's: the row
                 # names the first unit whose copy is exact at the address, or
-                # else the first whose code is and only data is unverified.
+                # else, of those with only data unverified, the unit whose own
+                # functions lie nearest to the address.
+                nearest = None
                 for other, other_obj, other_index in copies[name]:
                     copy = check_function(other_obj, other_index, target, address)
                     if copy.verdict == "EXACT":
                         result, origin = copy, other
                         break
-                    if copy.verdict == "REFS" and result.verdict == "DIFFERS":
-                        result, origin = copy, other
+                    if copy.verdict == "REFS" and len(copies[name]) > 1:
+                        distance = min((abs(a - address) for a in own.get(other, ())),
+                                       default=1 << 32)
+                        if nearest is None or distance < nearest:
+                            nearest, result, origin = distance, copy, other
             reuse = {"EXACT": "shared", "REFS": "refs", "DIFFERS": "differs",
                      "UNPLACED": "unplaced"}[result.verdict]
             stats[reuse] += 1
             rows.append([name, origin, result.size, reuse,
                          f"0x{address:08x}" if address is not None and reuse != "unplaced" else "-",
                          found_by if reuse != "unplaced" else "-",
-                         result.detail.replace("\t", " ")[:160] or "-"])
+                         result.detail.replace("\t", " ")[:160].rstrip() or "-"])
     # Callees placed only through their callers' calls (no compiled body:
     # inline library methods) get rows too, so the catalogue names them.
     for name, address in sorted(located.items()):

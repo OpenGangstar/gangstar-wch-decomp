@@ -346,6 +346,10 @@ class Pairing:
         self.forward: dict[int, int] = {}
         self.backward: dict[int, int] = {}
         self.how: dict[int, str] = {}
+        #: Identified functions of ours (names.tsv) -> the counterpart of that
+        #: name, or None: no other one is accepted, whatever order, calls or
+        #: strings suggest.
+        self.identified: dict[int, int | None] = {}
 
     def plausible(self, mine: int, other: int) -> bool:
         ratio = self.ours[mine].size / max(1, self.theirs[other].size)
@@ -373,6 +377,8 @@ class Pairing:
             if len(others) != 1 or mine in self.forward:
                 continue
             other = next(iter(others))
+            if self.identified.get(mine, other) != other:
+                continue
             if claimed[other] != 1 or other in self.backward:
                 continue
             if check_size and not self.plausible(mine, other):
@@ -606,6 +612,11 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
                 and address not in compiled_symbol and sources.get(symbol, "-") != "-":
             ipad_only[address] = symbol
     pairing.by_symbol(names, by_name)
+    for address, name in versions.names(version).items():
+        android = name if name in by_name else structor_alias(name, by_name)
+        pairing.identified[address] = by_name[android] if android is not None else None
+    pairing.accept({address: {other} for address, other in pairing.identified.items()
+                    if other is not None and address in ours}, "symbol", check_size=False)
     ours_tables, theirs_tables = macho_vtables(image, ours), elf_vtables(elf, theirs)
     while True:
         added = (pairing.by_unique_string() + pairing.by_string_set() + pairing.by_order()

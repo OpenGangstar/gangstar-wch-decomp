@@ -1086,7 +1086,12 @@ void _ZN9stlp_priv12_Vector_baseIPN3irr5video8ITextureESaIS4_EED1Ev(MenuTextureS
 static void __tcf_9() __attribute__((used));
 static void __tcf_9()
 {
+#if defined(__APPLE__)
+    // The library vector's destructor is inline; the storage's is not (0x90f3c).
+    reinterpret_cast<MenuTextureVector&>(s_textures).~MenuTextureVector();
+#else
     _ZN9stlp_priv12_Vector_baseIPN3irr5video8ITextureESaIS4_EED1Ev(&s_textures);
+#endif
 }
 }
 

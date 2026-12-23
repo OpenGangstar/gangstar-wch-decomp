@@ -213,7 +213,7 @@ address	symbol	evidence
 0x000386cc	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE10reallocateEj	wave 9 C: called by push_back at 0x38788
 0x00038788	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE9push_backERKS3_	wave 9 C: called by PlayerTest::getAttackableTarget; compiled bytes identical
 0x00038858	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE5clearEv	wave 9 C: PlayerTest weak run; compiled bytes identical
-0x00038888	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEED2Ev	wave 9 C: array<NPC*> destructor (0x1cc51c was a system-delete caller); compiled bytes identical
+0x00038888	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEED1Ev	complete-object destructor: PlayerTest::getAttackableTarget (0x36464) calls it for its local array; compiled bytes identical
 0x0003b1f0	_ZN12EvNPCDespawnD1Ev	wave 9 C: vtable 0x4b1f54 used by GameObjectManager::despawn
 0x000a4ac0	_ZN11SideMission8getTimerEv	wave 9 C: SideMission accessor; compiled bytes identical
 0x00099bdc	_ZN20SniperControlHandlerC2EP15CControlManager	wave 9 C: stores the vtable and manager at +8 (12-byte iPad layout)
@@ -1767,3 +1767,6 @@ address	symbol	evidence
 0x00109e60	_ZN3irr5scene13CSceneManager17clearDeletionListEv	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
 0x0010f854	_ZN3irr5scene13CSceneManagerD2Ev	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
 0x00332860	_ZN3irr2os5Timer7getTimeEv	called by CCustomSceneManager.cpp bodies whose bytes match; name from the Android library's caller, no compiled body
+0x0001d294	_ZN3irr11CIrrFactoryC2Ev	stores CIrrFactory's vtable and the factory pointer; its only caller is CCustomIrrFactory's static initialiser at +0x198
+0x002d0360	_ZTv0_n12_N3irr5scene10ISceneNodeD0Ev	adjusts this by the vtable word at -0xc and calls ISceneNode's D0 (0x2d037c), which follows it
+0x00090f3c	_ZN19menu_texture_detail10VectorBaseD2Ev	frees the texture vector's storage; called by the exit callback 0x430010 that MenuManager's initialiser registers for s_textures; compiled bytes identical
