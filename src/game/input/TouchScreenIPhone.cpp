@@ -142,6 +142,9 @@ extern "C" {
 extern bool unknown4ee140;
 bool unknown4ee140 = false;
 }
+// 0x4ee141, the next byte: set by Menus::Infos::GotFocus.
+extern bool g_infosGotFocus;
+bool g_infosGotFocus = false;
 
 // 0x213a8 (Objective-C): whether the application takes input.
 extern "C" bool unknown213a8();

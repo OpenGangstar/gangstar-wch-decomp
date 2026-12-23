@@ -1305,7 +1305,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0043979c	0x10	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x004397ac	0x14	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x004397c0	0x14	__TEXT,__cstring	string	8	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
-0x004397d4	0x4	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp,menufx.cpp	-	-	-
+0x004397d4	0x4	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuState.cpp,MenuWidget.cpp,menufx.cpp	-	-	-
 0x004397d8	0xc	__TEXT,__cstring	string	8	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x004397e4	0x28	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp,MenuWidget.cpp	-	-	-
 0x0043980c	0x20	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp,MenuWidget.cpp	-	-	-
@@ -25106,7 +25106,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b1940	0x14	__DATA,__const	object	8	Application.cpp	game	app	-	matched	linked	Application.cpp	-	-	-
 0x004b1954	0x14	__DATA,__const	vtable	4	-	-	-	-	excluded	excluded	-	_ZTVN3irr17IReferenceCountedE	-	vtable for irr::IReferenceCounted
 0x004b1968	0x14	__DATA,__const	object	8	Application.cpp	game	app	-	matched	linked	Application.cpp	-	-	-
-0x004b197c	0x5c	__DATA,__const	object	4	StateMachine.cpp	game	ai	-	pending	unlinked	-	-	-	-
+0x004b197c	0x5c	__DATA,__const	object	4	StateMachine.cpp	game	ai	-	matched	linked	StateMachine.cpp	-	-	-
 0x004b19d8	0x10	__DATA,__const	object	8	ASprite.cpp	game	rendering	-	matched	linked	ASprite.cpp	-	-	-
 0x004b19e8	0x10	__DATA,__const	object	8	Mission.cpp	game	missions	-	matched	linked	Mission.cpp,ScriptManager.cpp	-	-	-
 0x004b19f8	0xc	__DATA,__const	object	8	AnimObject.cpp	game	characters	-	matched	linked	AnimObject.cpp	-	-	-
@@ -25137,7 +25137,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b1ebc	0x2c	__DATA,__const	object	4	ResStream.cpp	game	world	-	matched	linked	ResStream.cpp	-	-	-
 0x004b1ee8	0x2c	__DATA,__const	object	8	Stream.cpp	game	persistence	-	matched	linked	Stream.cpp	-	-	-
 0x004b1f14	0xc	__DATA,__const	object	4	GameObjectList.cpp	game	world	-	matched	linked	GameObjectList.cpp	-	-	-
-0x004b1f20	0x1c	__DATA,__const	object	8	GameObjectList.cpp	game	world	-	pending	unlinked	-	-	-	-
+0x004b1f20	0x1c	__DATA,__const	object	8	GameObjectList.cpp	game	world	-	matched	linked	GameObjectList.cpp	-	-	-
 0x004b1f3c	0x18	__DATA,__const	object	4	GameObjectManager.cpp	game	world	-	matched	linked	GameObjectManager.cpp	-	-	-
 0x004b1f54	0x14	__DATA,__const	object	4	Character.cpp	game	characters	-	matched	linked	Character.cpp,GameObjectManager.cpp,Script.cpp	-	-	-
 0x004b1f68	0xa8	__DATA,__const	object	8	LevelObject.cpp	game	world	-	matched	linked	LevelObject.cpp	-	-	-
@@ -25180,7 +25180,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b2cc8	0x18	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x004b2ce0	0x34	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x004b2d14	0xc	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
-0x004b2d20	0x14	__DATA,__const	object	8	VirtualButton.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x004b2d20	0x14	__DATA,__const	object	8	VirtualButton.cpp	game	ui	-	matched	linked	CControlManager.cpp,VirtualButton.cpp	-	-	-
 0x004b2d34	0x1c	__DATA,__const	object	4	CDrivingControlHandler.cpp	game	input	-	matched	linked	CDrivingControlHandler.cpp	-	-	-
 0x004b2d50	0x1c	__DATA,__const	object	8	CDrivingControlHandler.cpp	game	input	-	matched	linked	CControlManager.cpp,CDrivingControlHandler.cpp,CDrivingHud.cpp,COnFootControlHandler.cpp,SniperControlHandler.cpp	-	-	-
 0x004b2d6c	0x1c	__DATA,__const	object	4	COnFootControlHandler.cpp	game	input	-	matched	linked	COnFootControlHandler.cpp	-	-	-
@@ -25390,7 +25390,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b778c	0x34	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004b77c0	0xc	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b77cc	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
-0x004b77d8	0x90	__DATA,__const	object	8	GSGameloftLogo.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004b77d8	0x90	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004b7868	0xc	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b7874	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004b7890	0x34	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
@@ -28025,7 +28025,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004e4308	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4328	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4334	0x18	__DATA,__const	object	4	IBatchSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e434c	0x44	__DATA,__const	object	4	GSGameloftLogo.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004e434c	0x44	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e4390	0x98	__DATA,__const	object	8	IrrlichtDevice.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4428	0x28	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e4450	0x28	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
@@ -28060,7 +28060,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004e4b78	0x34	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e4bac	0xc	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4bb8	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004e4bc4	0xa0	__DATA,__const	object	4	GSGameloftLogo.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004e4bc4	0xa0	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e4c64	0xc	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4c70	0x24	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e4c94	0x4c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
@@ -28158,7 +28158,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004e6608	0x6c	__DATA,__const	object	8	gameswf_function.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004e6674	0x6c	__DATA,__const	object	4	gameswf_function.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004e66e0	0x6c	__DATA,__const	vtable	8	gameswf_object.cpp	gameswf	-	-	excluded	excluded	-	_ZTVN7gameswf11as_functionE	-	vtable for gameswf::as_function
-0x004e674c	0x10	__DATA,__const	object	4	GameObjectList.cpp	game	world	-	pending	unlinked	-	-	-	-
+0x004e674c	0x10	__DATA,__const	object	4	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004e675c	0x34	__DATA,__const	object	4	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
 0x004e6790	0x28	__DATA,__const	vtable	8	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	_ZTVN7gameswf15remove_object_2E	-	vtable for gameswf::remove_object_2
 0x004e67b8	0x28	__DATA,__const	vtable	8	gameswf_impl.cpp	gameswf	-	-	excluded	excluded	-	_ZTVN7gameswf14place_object_2E	-	vtable for gameswf::place_object_2
@@ -28339,8 +28339,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ee0e4	0x2c	__DATA,__data	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004ee110	0x30	__DATA,__data	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004ee140	0x1	__DATA,__data	object	8	TouchScreenIPhone.cpp	game	input	-	matched	linked	TouchScreenIPhone.cpp	-	-	-
-0x004ee141	0x3	__DATA,__data	object	1	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
-0x004ee144	0x8	__DATA,__data	object	4	AIManager.cpp	game	ai	-	matched	unlinked	Character.cpp,GS3DStuff.cpp,MenuWidget.cpp,Script.cpp,SideMission.cpp,SpawnPoint.cpp,TaxiSideMission.cpp,VehicleController.cpp	-	-	-
+0x004ee141	0x3	__DATA,__data	object	1	TouchScreenIPhone.cpp	game	input	-	matched	linked	TouchScreenIPhone.cpp	-	-	-
+0x004ee144	0x8	__DATA,__data	object	4	AIManager.cpp	game	ai	-	matched	unlinked	Character.cpp,GS3DStuff.cpp,Script.cpp,SideMission.cpp,SpawnPoint.cpp,TaxiSideMission.cpp,VehicleController.cpp	-	-	-
 0x004ee14c	0x8	__DATA,__data	object	4	WantedLevelManager.cpp	game	missions	-	matched	unlinked	CopController.cpp,CopVehicleController.cpp,GS3DStuff.cpp,MenuState.cpp,MiniMap.cpp,Mission.cpp,MissionConditionDriveWell.cpp,PlayerTest.cpp,Revive.cpp,ScriptManager.cpp,SpawnPoint.cpp,WantedMeter.cpp	-	-	-
 0x004ee154	0x8	__DATA,__data	object	4	Map.cpp	game	world	-	matched	unlinked	GS3DStuff.cpp,MenuManager.cpp,MiniMap.cpp,PlayerTest.cpp	-	-	-
 0x004ee15c	0x50	__DATA,__data	object	4	WantedLevelManager.cpp	game	missions	-	matched	unlinked	CopController.cpp,GS3DStuff.cpp,MenuState.cpp,MiniMap.cpp,Mission.cpp,MissionConditionDriveWell.cpp,PlayerTest.cpp,Revive.cpp,Script.cpp,SpawnPoint.cpp,WantedMeter.cpp	-	-	-

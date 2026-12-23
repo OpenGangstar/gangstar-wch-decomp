@@ -2,6 +2,9 @@
 #define WCH_UI_VIRTUAL_BUTTON_EVENT_H
 
 #include "../core/GameEvents.h"
+#if defined(__APPLE__)
+#include "../core/GameEventMethods.h" // retail inlines ~IEvent in every copy
+#endif
 #include "VirtualButton.h"
 class EvVirtualButton : public IEvent {
 public:

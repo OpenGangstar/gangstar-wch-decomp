@@ -57,7 +57,7 @@ report id: [iPad HD 1.0.0](https://bytematch.dev/Virjoinga/gangstar-wch-decomp/i
 | Version | Report id | Functions | Game functions | Game code | Matched |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Android | `android-arm` | 17703 | 4550 | 561716 | 100.00% |
-| iPad HD 1.0.0 | `ipad-hd-1.0.0` | 14520 | 3541 | 551384 | 93.44% |
+| iPad HD 1.0.0 | `ipad-hd-1.0.0` | 14520 | 3540 | 551552 | 94.04% |
 <!-- versions:end -->
 
 ---

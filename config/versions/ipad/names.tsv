@@ -1611,3 +1611,7 @@ address	symbol	evidence
 0x000c6228	_ZN3irr5video25CCommonGLMaterialRendererD2Ev	40 bytes exact; called by 0xc626c and 0xc62f0
 0x0046fd18	_ZN12AdpcmDecoder16cAdpcmIndexTableE	16 bytes equal; pointer 0x4b0a90 used by 0x8a32c; weak linkage inferred
 0x0046fd28	_ZN12AdpcmDecoder19cAdpcmStepSizeTableE	178 bytes equal; pointer 0x4b0a94 used by 0x8a32c; weak linkage inferred
+0x00388ae8	_ZN7gameswf11ref_countedC2Ev	stores vtable 0x4e674c (gameswf functions only) and clears the two fields at +4 and +8; add_ref at 0x388b0c, right after it, counts at +4; not GameObjectList, whose vtable is 0x4b1f20
+0x00332d38	func_I_00332d38	library class without a known name, vtable 0x4e434c (15 slots); listed so that nothing pairs it with GSGameloftLogo
+0x00332e04	func_I_00332e04	deleting destructor of vtable 0x4e434c; frees through the import stub 0x4afbfc, not the game's 0xe238; not GSGameloftLogo
+0x0008c064	_ZN11PersistenceC2Ev	base constructor called at +0xc by the otherwise identical SaveGame and Preferences constructors; compiled bytes identical apart from the vtable

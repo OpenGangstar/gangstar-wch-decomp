@@ -49,16 +49,23 @@ __attribute__((noinline)) inline StateBase** copy_backward(StateBase** first, St
     memmove(result - count, first, sizeof(StateBase*) * count);
     return result - count;
 }
-struct ReverseIterator {
+// __normal_iterator: the class around the pointer keeps the loop's reloads.
+struct NormalIterator {
     StateBase** current;
+    explicit NormalIterator(StateBase** const& value) : current(value) {}
+    StateBase*& operator*() const { return *current; }
+    NormalIterator& operator--() { --current; return *this; }
+};
+struct ReverseIterator {
+    NormalIterator current;
     explicit ReverseIterator(StateBase** value) : current(value) {}
-    StateBase** base() const { return current; }
-    StateBase*& operator*() const { StateBase** copy = current; return *--copy; }
+    NormalIterator base() const { return current; }
+    StateBase*& operator*() const { NormalIterator copy = current; return *--copy; }
     ReverseIterator& operator++() { --current; return *this; }
 };
 __attribute__((noinline)) inline bool operator==(const ReverseIterator& x, const ReverseIterator& y)
 {
-    return x.base() == y.base();
+    return x.base().current == y.base().current;
 }
 inline bool operator!=(const ReverseIterator& x, const ReverseIterator& y) { return !(x == y); }
 // _Vector_base<StateBase*>: owns the storage.

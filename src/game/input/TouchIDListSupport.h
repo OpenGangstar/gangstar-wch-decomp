@@ -170,11 +170,12 @@ struct TouchIDList : touch_id_list_detail::ListBase {
     __attribute__((noinline)) void merge(TouchIDList& other)
     {
         if (this != &other) {
-            iterator first1 = begin();
+            // last1 first and the plain sentinel test give retail's compare operands.
             iterator last1 = end();
+            iterator first1 = begin();
             iterator first2 = other.begin();
             iterator last2 = other.end();
-            while (first1 != last1 && first2 != last2)
+            while (first1._M_node != &_M_impl._M_node && first2 != last2)
                 if (*first2 < *first1) {
                     iterator next = first2;
                     _M_transfer(first1, first2, ++next);

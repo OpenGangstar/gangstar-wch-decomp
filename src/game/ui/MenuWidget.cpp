@@ -50,7 +50,8 @@ void MenuWidget::SetListener(MenuState* state)
 }
 
 #if defined(__APPLE__)
-bool g_infosGotFocus = false;
+// 0x4ee141: defined beside 0x4ee140 in TouchScreenIPhone.cpp; retail reads it through a pointer here.
+extern bool g_infosGotFocus;
 #endif
 
 namespace {
@@ -800,17 +801,16 @@ void Widgets::IGMenu::HideButtons()
 }
 
 #if defined(__APPLE__)
-extern "C" bool unknown4ee141; // GS3DStuff.cpp
 static const char igMenuBackButton[] = "widgetMapMenu.btnBack";
 static const char igMenuTwitterButton[] = "widgetMapMenu.groupBoutons.btntwitter";
 // iPad (0xcf40c): four buttons per page; page 1 also shows the twitter button
-// when the __data flag 0x4ee141 is set.
+// when the flag at 0x4ee141 is set.
 void Widgets::IGMenu::ShowButtons()
 {
     char name[64];
     const bool mapPage = ipadUnknown74 == 0;
     const bool menuPage = ipadUnknown74 == 1;
-    const bool twitter = ipadUnknown74 == 1 && unknown4ee141;
+    const bool twitter = ipadUnknown74 == 1 && g_infosGotFocus;
     for (int button = 0; button < 4; ++button) {
         sprintf(name, igMenuMapButtonFormat, button);
         renderFX->SetVisible(name, mapPage);
