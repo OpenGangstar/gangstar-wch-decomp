@@ -1168,14 +1168,49 @@ over every table. `0x2f8e1c` is `CColladaMeshSceneNode::setVisible`, not
 | Game data matched | 23,912 of 39,995 bytes (59.79%) | 34,024 of 37,154 bytes (91.58%) |
 | Fully linked units | 77 | 106 of 163 |
 
-**Code without an owner.** 1,330 functions (303,384 bytes) below 0xd7000 have
-no owner yet, so the totals above leave them out. By their strings and
-selectors, the two largest runs are Gameloft's IGP advertising SDK in
-Objective-C (0xa8f20 to 0xc6250, about 119 KB, with some game functions
-between) and gameswf's players (0x29e0 to 0x1f0c4, about 115 KB). A smaller
-part is iPad-only game code without an Android body: the in-game controls
-menu (0xd5efc to 0xd7150) and the application shell (0x20bf4 to 0x24260). It
-joins the game's total when its unit gets a source.
+**Code without an owner.** After this wave 1,330 functions (303,384 bytes)
+below 0xd7000 had no owner. The thirteenth wave sorted them, see below.
+
+## Thirteenth matching wave (2026-12-23)
+
+**Owners below 0xd7000.** By vtables, Objective-C method lists, strings,
+callers and link order the 1,330 rows are:
+
+| Owner | Rows | Bytes |
+| --- | ---: | ---: |
+| Gameloft's IGP advertising SDK | 393 | 128,656 |
+| Game code | 510 | 119,056 |
+| Irrlicht templates and inline functions | 300 | 31,052 |
+| Objective-C application shell | 98 | 18,300 |
+| gameswf | 20 | 4,968 |
+| libstdc++ templates | 9 | 1,352 |
+
+**Static initialisers.** 0x29e0 to 0x1f0c4 is not gameswf, as this document
+first said. It holds one static initialiser per unit, in link order: 206 of
+game, IGP and shell units, 42 of Irrlicht, 11 of gameswf. On the iPad every
+game unit builds the engine's empty string, the half vector and all ten AI
+transition lists (`core/IPadSdkStartup.h`); Android's units keep only some.
+Their bodies are the same in most units, so bytes cannot name the unit. Text
+and `__mod_init_func` are laid out in the same unit order:
+`config/versions/ipad/initializers.tsv` lists the 102 units whose place follows
+from that order, with no gap between two units of a distinctive size.
+`tools/ipad_reuse.py` stops if a unit's own functions contradict the order.
+The entries still without a unit are 1-27, 56-62, 89-111, 116-122, 143, 145,
+146 and 189-205; 159-178 belong to the IGP SDK.
+
+**Names of unit-local functions.** `__tcf_N` and
+`__static_initialization_and_destruction_0` exist in every unit, so their names
+now carry the unit (`__tcf_0@World`). An atexit callback is placed only
+through a verified function that registers it, never by its few bytes.
+
+**iPad-only units.** `config/versions/ipad/units.tsv` lists the sources that
+Android does not have: the radio's volume slider, the sound thread and its
+thread wrapper, the in-game controls state, `DestTargetMarker`. Names of the
+form `Unknown<address>` are placeholders: the class is proven, its name is not.
+
+**Corrected pairings.** 0x388ae8 is gameswf's `ref_counted` constructor, not
+`GameObjectList`'s. 0x332d38 to 0x332e28 is a library class, not
+`GSGameloftLogo`. 0x395060 is a library allocation callback, not `irr_free`.
 
 ## Phase 5: source layout (done)
 

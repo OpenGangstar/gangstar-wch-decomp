@@ -862,7 +862,7 @@ address	symbol	evidence
 0x000255e4	_ZNK3irr4core8CMatrix4IfE13getTransposedERS2_	compiled bytes identical (ASprite.cpp)
 0x00025670	_ZN3irr4core8CMatrix4IfE20setbyproduct_nocheckERKS2_S4_	compiled bytes identical (ASprite.cpp)
 0x00025f38	_ZN3irr4core8CMatrix4IfEmLERKS2_	compiled bytes identical (ASprite.cpp); replaces the catalogue name _ZN3irr2io11CAttributes12setAttributeEiRKNS_4core8CMatrix4IfEE
-0x0002677c	unknown2677c	callee of matched bodies in StringManager.cpp
+0x0002677c	_Z9swapBytesItEvPT_	byte swap called by StringManager and by the ASpriteData Swap methods at every two-byte field; helper name is ours
 0x000271e4	_ZN16FileSystemIPhoneC1Ev	callee of matched bodies in Application.cpp
 0x00028ac0	_ZN17TouchScreenIPhoneC1Effff	compiled bytes identical, data references pending (TouchScreenIPhone.cpp)
 0x00028dec	unknown28dec	callee of matched bodies in Application.cpp
@@ -1689,3 +1689,7 @@ address	symbol	evidence
 0x000d63ec	_ZThn4_N13Unknown4b9fc4D0Ev	compiled bytes identical (GSIGControlsMenu.cpp); placeholder class or method name
 0x000d63f4	_ZN13Unknown4b9fc4D0Ev	compiled bytes identical, data references pending (GSIGControlsMenu.cpp); placeholder class or method name
 0x000d6288	_ZN16DestTargetMarkerD0Ev	deleting destructor slot of the vtable stored by 0xd61e4; ends where the controls state constructor 0xd62b8 starts
+0x00026690	_Z9swapBytesIiEvPT_	byte swap called by the ASpriteData Swap methods at every int field; helper name is ours
+0x000266dc	_Z9swapBytesIjEvPT_	byte swap called by the ASpriteData Swap methods at every unsigned field; helper name is ours
+0x00029ad8	_ZN9GS3DStuffC2Ev	target of the C1 thunk 0x29b20; stores the GS3DStuff vtable 0x4b1bfc
+0x000267d0	_Z9swapBytesIhEvPT_	empty one-byte swap called by AFrame::Swap and FModule::Swap; helper name is ours

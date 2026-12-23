@@ -721,18 +721,18 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00025e7c	0xbc	irrlicht	-	CAttributes.cpp	matched	0x001ceb29	compile	pair	_ZN3irr4core8CMatrix4IfEC1ERKS2_NS2_12eConstructorE	irr::core::CMatrix4<float>::CMatrix4(irr::core::CMatrix4<float> const&, irr::core::CMatrix4<float>::eConstructor)
 0x00025f38	0x6c	irrlicht	-	CAnimatedMeshSceneNode.cpp	matched	0x002505cd	compile	pair	_ZN3irr4core8CMatrix4IfEmLERKS2_	irr::core::CMatrix4<float>::operator*=(irr::core::CMatrix4<float> const&)
 0x00025fa4	0x18	game	missions	Mission.cpp	matched	0x00335d75	compile	pair	_ZN3RctIiED1Ev	Rct<int>::~Rct()
-0x00025fbc	0x90	-	-	-	pending	-	-	-	func_I_00025fbc	func_I_00025fbc
-0x0002604c	0x90	-	-	-	pending	-	-	-	func_I_0002604c	func_I_0002604c
-0x000260dc	0x78	game	rendering	ASpriteData.cpp	pending	0x0034a3c9	compile	pair	_ZN11ASpriteData4Anim4SwapEv	ASpriteData::Anim::Swap()
-0x00026154	0xf0	game	rendering	ASpriteData.cpp	pending	0x0034a491	compile	pair	_ZN11ASpriteData5Frame4SwapEv	ASpriteData::Frame::Swap()
-0x00026244	0xac	game	rendering	ASpriteData.cpp	pending	0x0034a655	compile	pair	_ZN11ASpriteData6Module4SwapEv	ASpriteData::Module::Swap()
-0x000262f0	0x78	game	rendering	ASpriteData.cpp	pending	0x0034acd1	compile	pair	_ZN11ASpriteData5Image4SwapEv	ASpriteData::Image::Swap()
-0x00026368	0x328	game	rendering	ASpriteData.cpp	pending	0x0034ae61	compile	pair	_ZN11ASpriteData4SwapEv	ASpriteData::Swap()
-0x00026690	0x4c	-	-	-	pending	-	-	-	func_I_00026690	func_I_00026690
-0x000266dc	0x4c	-	-	-	pending	-	-	-	func_I_000266dc	func_I_000266dc
+0x00025fbc	0x90	game	rendering	ASpriteData.cpp	matched	0x0034ad9d	compile	pair	_ZN11ASpriteData6AFrame4SwapEv	ASpriteData::AFrame::Swap()
+0x0002604c	0x90	game	rendering	ASpriteData.cpp	matched	0x0034ac39	compile	pair	_ZN11ASpriteData7FModule4SwapEv	ASpriteData::FModule::Swap()
+0x000260dc	0x78	game	rendering	ASpriteData.cpp	matched	0x0034a3c9	compile	pair	_ZN11ASpriteData4Anim4SwapEv	ASpriteData::Anim::Swap()
+0x00026154	0xf0	game	rendering	ASpriteData.cpp	matched	0x0034a491	compile	pair	_ZN11ASpriteData5Frame4SwapEv	ASpriteData::Frame::Swap()
+0x00026244	0xac	game	rendering	ASpriteData.cpp	matched	0x0034a655	compile	pair	_ZN11ASpriteData6Module4SwapEv	ASpriteData::Module::Swap()
+0x000262f0	0x78	game	rendering	ASpriteData.cpp	matched	0x0034acd1	compile	pair	_ZN11ASpriteData5Image4SwapEv	ASpriteData::Image::Swap()
+0x00026368	0x328	game	rendering	ASpriteData.cpp	matched	0x0034ae61	compile	pair	_ZN11ASpriteData4SwapEv	ASpriteData::Swap()
+0x00026690	0x4c	game	rendering	ASpriteData.cpp	matched	-	-	compile	_Z9swapBytesIiEvPT_	_Z9swapBytesIiEvPT_
+0x000266dc	0x4c	game	rendering	ASpriteData.cpp	matched	-	-	compile	_Z9swapBytesIjEvPT_	_Z9swapBytesIjEvPT_
 0x00026728	0x54	game	rendering	ASpriteData.cpp	matched	-	-	compile	_Z9swapBytesIsEvPT_	_Z9swapBytesIsEvPT_
-0x0002677c	0x54	-	-	-	pending	-	-	-	func_I_0002677c	func_I_0002677c
-0x000267d0	0x4	-	-	-	pending	-	-	-	func_I_000267d0	func_I_000267d0
+0x0002677c	0x54	game	rendering	ASpriteData.cpp	matched	-	-	compile	_Z9swapBytesItEvPT_	_Z9swapBytesItEvPT_
+0x000267d0	0x4	game	rendering	ASpriteData.cpp	matched	-	-	compile	_Z9swapBytesIhEvPT_	_Z9swapBytesIhEvPT_
 0x000267d4	0x3c	game	persistence	StreamReader.cpp	matched	0x002d3449	compile	pair	_ZN12StreamReader12readStringExEP11IStreamBasePcy	StreamReader::readStringEx(IStreamBase*, char*, unsigned long long)
 0x00026810	0x4	game	rendering	GS3DStuff.cpp	matched	0x002daca1	compile	pair	_ZN9StateBase5pauseEPK12StateMachine	StateBase::pause(StateMachine const*)
 0x00026814	0x4	game	rendering	GS3DStuff.cpp	matched	0x002daca5	compile	pair	_ZN9StateBase6resumeEPK12StateMachine	StateBase::resume(StateMachine const*)
@@ -907,8 +907,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00029988	0x7c	stlport	-	EventManager.cpp	matched	-	-	compile	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE5eraseESt17_Rb_tree_iteratorIS7_ESF_	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE5eraseESt17_Rb_tree_iteratorIS7_ESF_
 0x00029a04	0x48	stlport	-	EventManager.cpp	matched	-	-	compile	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE5eraseERS1_	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE5eraseERS1_
 0x00029a4c	0x8c	stlport	-	EventManager.cpp	matched	-	-	compile	_ZNSt3mapIiSt4listIP14IEventReceiverSaIS2_EESt4lessIiESaISt4pairIKiS4_EEEixERS8_	_ZNSt3mapIiSt4listIP14IEventReceiverSaIS2_EESt4lessIiESaISt4pairIKiS4_EEEixERS8_
-0x00029ad8	0x48	-	-	-	pending	-	-	-	func_I_00029ad8	func_I_00029ad8
-0x00029b20	0x4	game	rendering	GS3DStuff.cpp	pending	0x002dc6d9	compile	pair	_ZN9GS3DStuffC1Ev	GS3DStuff::GS3DStuff()
+0x00029ad8	0x48	game	rendering	GS3DStuff.cpp	matched	0x002dc6d9	compile	pair	_ZN9GS3DStuffC2Ev	GS3DStuff::GS3DStuff()
+0x00029b20	0x4	game	rendering	GS3DStuff.cpp	matched	0x002dc6d9	compile	pair	_ZN9GS3DStuffC1Ev	GS3DStuff::GS3DStuff()
 0x00029b24	0x10	game	rendering	GS3DStuff.cpp	matched	0x002dacd9	compile	pair	_ZN9GS3DStuff16GetBulletManagerEv	GS3DStuff::GetBulletManager()
 0x00029b34	0x10	game	rendering	GS3DStuff.cpp	matched	0x002daced	compile	pair	_ZN9GS3DStuff11GetTrailMgrEv	GS3DStuff::GetTrailMgr()
 0x00029b44	0x4	game	rendering	GS3DStuff.cpp	matched	0x002dad05	compile	pair	_ZN9GS3DStuff4dtorEPK12StateMachine	GS3DStuff::dtor(StateMachine const*)

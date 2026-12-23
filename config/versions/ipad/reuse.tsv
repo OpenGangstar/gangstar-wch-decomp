@@ -2858,16 +2858,20 @@ _ZNK7ASprite7GetAnimEi	src/game/rendering/ASprite.cpp	32	unplaced	-	-	no catalog
 _ZNK7ASprite8GetFrameEi	src/game/rendering/ASprite.cpp	32	shared	0x000249fc	solve	-
 _ZNK7ASprite9GetAFrameEi	src/game/rendering/ASprite.cpp	28	unplaced	-	-	no catalogued function of this name
 _ZNK7ASprite9GetModuleEi	src/game/rendering/ASprite.cpp	32	shared	0x00024a34	solve	-
+_Z9swapBytesIhEvPT_	src/game/rendering/ASpriteData.cpp	4	shared	0x000267d0	name	-
+_Z9swapBytesIiEvPT_	src/game/rendering/ASpriteData.cpp	76	shared	0x00026690	name	-
+_Z9swapBytesIjEvPT_	src/game/rendering/ASpriteData.cpp	76	shared	0x000266dc	name	-
 _Z9swapBytesIsEvPT_	src/game/rendering/ASpriteData.cpp	84	shared	0x00026728	solve	-
-_ZN11ASpriteData4Anim4SwapEv	src/game/rendering/ASpriteData.cpp	120	refs	0x000260dc	name	+0x6c: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26690; +0x54: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26690
-_ZN11ASpriteData4SwapEv	src/game/rendering/ASpriteData.cpp	808	refs	0x00026368	name	+0x24c: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26690; +0x234: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26690; +0x21c: calls unlocated _Z9swapBytesIiEvPT_ -> 0
+_Z9swapBytesItEvPT_	src/game/rendering/ASpriteData.cpp	84	shared	0x0002677c	name	-
+_ZN11ASpriteData4Anim4SwapEv	src/game/rendering/ASpriteData.cpp	120	shared	0x000260dc	name	-
+_ZN11ASpriteData4SwapEv	src/game/rendering/ASpriteData.cpp	808	shared	0x00026368	name	-
 _ZN11ASpriteData5DebugEv	src/game/rendering/ASpriteData.cpp	1504	unplaced	-	-	no catalogued function of this name
-_ZN11ASpriteData5Frame4SwapEv	src/game/rendering/ASpriteData.cpp	240	refs	0x00026154	name	+0xe4: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26690; +0x9c: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26690; +0x84: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26
-_ZN11ASpriteData5Image4SwapEv	src/game/rendering/ASpriteData.cpp	120	refs	0x000262f0	name	+0x6c: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26690; +0x54: calls unlocated _Z9swapBytesIjEvPT_ -> 0x266dc; +0x3c: calls unlocated _Z9swapBytesIjEvPT_ -> 0x26
-_ZN11ASpriteData6AFrame4SwapEv	src/game/rendering/ASpriteData.cpp	144	differs	0x00025fbc	name	+0x3c calls _Z9swapBytesItEvPT_, retail calls 0x2677c
-_ZN11ASpriteData6Module4SwapEv	src/game/rendering/ASpriteData.cpp	172	refs	0x00026244	name	+0x34: calls unlocated _Z9swapBytesIiEvPT_ -> 0x26690
+_ZN11ASpriteData5Frame4SwapEv	src/game/rendering/ASpriteData.cpp	240	shared	0x00026154	name	-
+_ZN11ASpriteData5Image4SwapEv	src/game/rendering/ASpriteData.cpp	120	shared	0x000262f0	name	-
+_ZN11ASpriteData6AFrame4SwapEv	src/game/rendering/ASpriteData.cpp	144	shared	0x00025fbc	name	-
+_ZN11ASpriteData6Module4SwapEv	src/game/rendering/ASpriteData.cpp	172	shared	0x00026244	name	-
 _ZN11ASpriteData6__rect14isIntersectingEii	src/game/rendering/ASpriteData.cpp	104	unplaced	-	-	no catalogued function of this name
-_ZN11ASpriteData7FModule4SwapEv	src/game/rendering/ASpriteData.cpp	144	differs	0x0002604c	name	+0x24 calls _Z9swapBytesItEvPT_, retail calls 0x2677c
+_ZN11ASpriteData7FModule4SwapEv	src/game/rendering/ASpriteData.cpp	144	shared	0x0002604c	name	-
 _ZN11ASpriteDataC1Ev	src/game/rendering/ASpriteData.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN11ASpriteDataC2Ev	src/game/rendering/ASpriteData.cpp	36	unplaced	-	-	no catalogued function of this name
 _GLOBAL__I__ZN24CustomBillboardSceneNodeC2ERKN3irr7collada16CColladaDatabaseEPNS1_5SNodeE	src/game/rendering/CustomBillboardSceneNode.cpp	12	shared	0x0000be30	solve	-
@@ -2984,70 +2988,70 @@ _ZN3irr4core8heapsortIPNS_5scene10ISceneNodeEEEvPT_i	src/game/rendering/GS3DStuf
 _ZN7Structs23PhonePerformanceProfile4ReadER10DataStream	src/game/rendering/GS3DStuff.cpp	56	shared	0x00030b7c	name	-
 _ZN9GS3DStuff10SetCullingEPN3irr5scene10ISceneNodeENS1_14E_CULLING_TYPEE	src/game/rendering/GS3DStuff.cpp	72	shared	0x0002a9dc	solve	-
 _ZN9GS3DStuff10isDrawableEv	src/game/rendering/GS3DStuff.cpp	8	shared	0x0002f590	solve	-
-_ZN9GS3DStuff11GetTrailMgrEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b34	solve	data verified in place; +0xc: __data:0xafb0 -> retail __data:0x4ee21c
+_ZN9GS3DStuff11GetTrailMgrEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b34	solve	data verified in place; +0xc: __data:0xafbc -> retail __data:0x4ee21c
 _ZN9GS3DStuff11SetMaterialEPN3irr5scene10ISceneNodeEPNS0_5video9SMaterialE	src/game/rendering/GS3DStuff.cpp	132	unplaced	-	-	no catalogued function of this name
 _ZN9GS3DStuff11getPropertyEPKvPKcPc	src/game/rendering/GS3DStuff.cpp	156	shared	0x00029e14	solve	-
-_ZN9GS3DStuff11setSkyColorEb	src/game/rendering/GS3DStuff.cpp	32	shared	0x0002a860	solve	data verified in place; +0x1c: __common:0xbcd0 -> retail __common:0x4f1abc
-_ZN9GS3DStuff12forceDespawnEP11LevelObject	src/game/rendering/GS3DStuff.cpp	32	shared	0x00029df4	solve	data verified in place; +0x1c: __common:0xbcd8 -> retail __common:0x4f1aa8
-_ZN9GS3DStuff12forceDespawnEi	src/game/rendering/GS3DStuff.cpp	164	shared	0x00029d50	name	data verified in place; +0xa0: __common:0xbcd8 -> retail __common:0x4f1aa8; +0x9c: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x98: __common:0xbcd8 -> retail __common:0x4f
+_ZN9GS3DStuff11setSkyColorEb	src/game/rendering/GS3DStuff.cpp	32	shared	0x0002a860	solve	data verified in place; +0x1c: __common:0xbcdc -> retail __common:0x4f1abc
+_ZN9GS3DStuff12forceDespawnEP11LevelObject	src/game/rendering/GS3DStuff.cpp	32	shared	0x00029df4	solve	data verified in place; +0x1c: __common:0xbce4 -> retail __common:0x4f1aa8
+_ZN9GS3DStuff12forceDespawnEi	src/game/rendering/GS3DStuff.cpp	164	shared	0x00029d50	name	data verified in place; +0xa0: __common:0xbce4 -> retail __common:0x4f1aa8; +0x9c: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x98: __common:0xbce4 -> retail __common:0x4f
 _ZN9GS3DStuff12freeGameDataEPN3irr5scene10ISceneNodeE	src/game/rendering/GS3DStuff.cpp	120	shared	0x00029eb0	name	-
 _ZN9GS3DStuff12loadCityDescEPKcRPPc	src/game/rendering/GS3DStuff.cpp	164	shared	0x00029c88	solve	-
 _ZN9GS3DStuff12loadCityPartEPKc	src/game/rendering/GS3DStuff.cpp	100	unplaced	-	-	no catalogued function of this name
 _ZN9GS3DStuff12loadCityPartERK15WorldDescriptorRPN3irr5scene10ISceneNodeE	src/game/rendering/GS3DStuff.cpp	476	shared	0x0002c14c	solve	-
-_ZN9GS3DStuff12unknown2a504Ev	src/game/rendering/GS3DStuff.cpp	280	shared	0x0002a504	name	data verified in place; +0x114: pointer to unknown4ee140 -> retail @4ee140; +0x110: pointer to _ZN13ScriptManager12s_playerTestE -> retail @4ee5c0; +0x10c: __common:0xbd0c -> retail __
+_ZN9GS3DStuff12unknown2a504Ev	src/game/rendering/GS3DStuff.cpp	280	shared	0x0002a504	name	data verified in place; +0x114: pointer to unknown4ee140 -> retail @4ee140; +0x110: pointer to _ZN13ScriptManager12s_playerTestE -> retail @4ee5c0; +0x10c: __common:0xbd18 -> retail __
 _ZN9GS3DStuff12unknown2a61cEv	src/game/rendering/GS3DStuff.cpp	108	shared	0x0002a61c	name	-
 _ZN9GS3DStuff12unknown2a688Ev	src/game/rendering/GS3DStuff.cpp	156	shared	0x0002a688	name	data verified in place; +0x98: pointer to unknown4ee140 -> retail @4ee140
-_ZN9GS3DStuff12unknown2a724Ev	src/game/rendering/GS3DStuff.cpp	216	shared	0x0002a724	name	data verified in place; +0xd4: __data:0xafd0 -> retail __data:0x4ee228
+_ZN9GS3DStuff12unknown2a724Ev	src/game/rendering/GS3DStuff.cpp	216	shared	0x0002a724	name	data verified in place; +0xd4: __data:0xafdc -> retail __data:0x4ee228
 _ZN9GS3DStuff12unknown2ab5cEv	src/game/rendering/GS3DStuff.cpp	104	shared	0x0002ab5c	name	-
-_ZN9GS3DStuff12unknown2edb8Ev	src/game/rendering/GS3DStuff.cpp	1360	shared	0x0002edb8	name	data verified in place; +0x54c: __const:0xb728 -> retail __const:0x455550; +0x548: __const:0xb710 -> retail __const:0x455538; +0x540: __common:0xbce4 -> retail __common:0x4f1ab8
+_ZN9GS3DStuff12unknown2edb8Ev	src/game/rendering/GS3DStuff.cpp	1360	shared	0x0002edb8	name	data verified in place; +0x54c: __const:0xb734 -> retail __const:0x455550; +0x548: __const:0xb71c -> retail __const:0x455538; +0x540: __common:0xbcf0 -> retail __common:0x4f1ab8
 _ZN9GS3DStuff13AddToSceneMgrEPN3irr5scene10ISceneNodeES3_	src/game/rendering/GS3DStuff.cpp	476	unplaced	-	-	no catalogued function of this name
 _ZN9GS3DStuff13SetVisibilityEPN3irr5scene10ISceneNodeEb	src/game/rendering/GS3DStuff.cpp	104	shared	0x0002a37c	solve	-
 _ZN9GS3DStuff14AddRenderablesEPN3irr5scene10ISceneNodeERNS0_4core5arrayIS3_NS4_12irrAllocatorIS3_EEEENS1_16ESCENE_NODE_TYPEE	src/game/rendering/GS3DStuff.cpp	172	shared	0x0002a020	solve	-
-_ZN9GS3DStuff14loadCityVisualERK15WorldDescriptor	src/game/rendering/GS3DStuff.cpp	16	shared	0x0002c328	solve	data verified in place; +0xc: __common:0xbcd4 -> retail __common:0x4f1b14
+_ZN9GS3DStuff14loadCityVisualERK15WorldDescriptor	src/game/rendering/GS3DStuff.cpp	16	shared	0x0002c328	solve	data verified in place; +0xc: __common:0xbce0 -> retail __common:0x4f1b14
 _ZN9GS3DStuff15SetMaterialFlagEPN3irr5scene10ISceneNodeENS0_5video15E_MATERIAL_FLAGEb	src/game/rendering/GS3DStuff.cpp	120	shared	0x0002a910	solve	-
 _ZN9GS3DStuff15SetMaterialTypeEPN3irr5scene10ISceneNodeENS0_5video15E_MATERIAL_TYPEE	src/game/rendering/GS3DStuff.cpp	116	shared	0x0002a89c	solve	-
-_ZN9GS3DStuff15checkForDespawnEP11LevelObject	src/game/rendering/GS3DStuff.cpp	676	shared	0x0002de2c	name	data verified in place; +0x2a0: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x29c: __common:0xbcd8 -> retail __common:0x4f1aa8; +0x298: pointer to _ZN11LevelObject6s_typeE 
-_ZN9GS3DStuff15getSceneOctTreeEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b7c	name	data verified in place; +0xc: __common:0xbce0 -> retail __common:0x4f1aac
-_ZN9GS3DStuff16GetBulletManagerEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b24	solve	data verified in place; +0xc: __data:0xafac -> retail __data:0x4ee218
-_ZN9GS3DStuff16getSkyBoxTextureEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b58	name	data verified in place; +0xc: __common:0xbcdc -> retail __common:0x4f1ac0
-_ZN9GS3DStuff16updateVisibilityEj	src/game/rendering/GS3DStuff.cpp	2836	shared	0x0002c338	name	data verified in place; +0xb10: __common:0xbce8 -> retail __common:0x4f1aec; +0xb0c: pointer to unknown4f1a2c -> retail @4f1a2c; +0xb08: __common:0xbce8 -> retail __common:0x4f1aec
+_ZN9GS3DStuff15checkForDespawnEP11LevelObject	src/game/rendering/GS3DStuff.cpp	676	shared	0x0002de2c	name	data verified in place; +0x2a0: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x29c: __common:0xbce4 -> retail __common:0x4f1aa8; +0x298: pointer to _ZN11LevelObject6s_typeE 
+_ZN9GS3DStuff15getSceneOctTreeEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b7c	name	data verified in place; +0xc: __common:0xbcec -> retail __common:0x4f1aac
+_ZN9GS3DStuff16GetBulletManagerEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b24	solve	data verified in place; +0xc: __data:0xafb8 -> retail __data:0x4ee218
+_ZN9GS3DStuff16getSkyBoxTextureEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b58	name	data verified in place; +0xc: __common:0xbce8 -> retail __common:0x4f1ac0
+_ZN9GS3DStuff16updateVisibilityEj	src/game/rendering/GS3DStuff.cpp	2836	shared	0x0002c338	name	data verified in place; +0xb10: __common:0xbcf4 -> retail __common:0x4f1aec; +0xb0c: pointer to unknown4f1a2c -> retail @4f1a2c; +0xb08: __common:0xbcf4 -> retail __common:0x4f1aec
 _ZN9GS3DStuff17OptimizeHierarchyEPN3irr5scene10ISceneNodeE	src/game/rendering/GS3DStuff.cpp	8	unplaced	-	-	no catalogued function of this name
-_ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_	src/game/rendering/GS3DStuff.cpp	1964	shared	0x0002b40c	name	data verified in place; +0x524: __bss:0xbde0 -> retail __bss:0x4f306d
+_ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_	src/game/rendering/GS3DStuff.cpp	1964	shared	0x0002b40c	name	data verified in place; +0x524: __bss:0xbdec -> retail __bss:0x4f306d
 _ZN9GS3DStuff18SetMaterialTextureEPN3irr5scene10ISceneNodeEPNS0_5video8ITextureE	src/game/rendering/GS3DStuff.cpp	104	unplaced	-	-	no catalogued function of this name
-_ZN9GS3DStuff18setPerformanceTypeEPKc	src/game/rendering/GS3DStuff.cpp	256	shared	0x0002ae60	solve	data verified in place; +0xfc: __data:0xafb4 -> retail __data:0x4ee224; +0xf8: __data:0xafb4 -> retail __data:0x4ee224
+_ZN9GS3DStuff18setPerformanceTypeEPKc	src/game/rendering/GS3DStuff.cpp	256	shared	0x0002ae60	solve	data verified in place; +0xfc: __data:0xafc0 -> retail __data:0x4ee224; +0xf8: __data:0xafc0 -> retail __data:0x4ee224
 _ZN9GS3DStuff19PrintNodePropertiesEPN3irr5scene10ISceneNodeEbi	src/game/rendering/GS3DStuff.cpp	688	unplaced	-	-	no catalogued function of this name
 _ZN9GS3DStuff19loadCityGameObjectsERK15WorldDescriptorb	src/game/rendering/GS3DStuff.cpp	36	shared	0x00029d2c	solve	-
 _ZN9GS3DStuff20SetMaterialFilteringEPN3irr5scene10ISceneNodeEbb	src/game/rendering/GS3DStuff.cpp	400	shared	0x0002bfbc	solve	-
-_ZN9GS3DStuff20getTextureNameSuffixEv	src/game/rendering/GS3DStuff.cpp	20	shared	0x00029b68	solve	data verified in place; +0x10: __common:0xbcfc -> retail __common:0x4f1b28
+_ZN9GS3DStuff20getTextureNameSuffixEv	src/game/rendering/GS3DStuff.cpp	20	shared	0x00029b68	solve	data verified in place; +0x10: __common:0xbd08 -> retail __common:0x4f1b28
 _ZN9GS3DStuff20parseSceneNodeForLODEPN3irr5scene10ISceneNodeEP12LODSceneNode	src/game/rendering/GS3DStuff.cpp	456	shared	0x0002b1d0	name	-
-_ZN9GS3DStuff21SetCurrentOrientationEN3irr5video19E_ORTHO_ORIENTATIONE	src/game/rendering/GS3DStuff.cpp	88	shared	0x0002aa7c	solve	data verified in place; +0x54: __data:0xafbc -> retail __data:0x4ee22c
-_ZN9GS3DStuff21checkVehicleProximityERSt6vectorIP7VehicleSaIS2_EE	src/game/rendering/GS3DStuff.cpp	692	shared	0x0002e25c	name	data verified in place; +0x2b0: __common:0xbd0c -> retail __common:0x4f1aa4; +0x2ac: __common:0xbd0c -> retail __common:0x4f1aa4; +0x2a8: __common:0xbd0c -> retail __common:0x4f1aa4
-_ZN9GS3DStuff22checkPickableProximityERSt6vectorIP4ItemSaIS2_EE	src/game/rendering/GS3DStuff.cpp	396	shared	0x0002e0d0	name	data verified in place; +0x188: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x184: __common:0xbd0c -> retail __common:0x4f1aa4
-_ZN9GS3DStuff22loadPerformanceProfileEPKc	src/game/rendering/GS3DStuff.cpp	196	shared	0x00029bc4	name	data verified in place; +0xc0: __common:0xbcfc -> retail __common:0x4f1b28; +0xbc: __data:0xafb4 -> retail __data:0x4ee224
+_ZN9GS3DStuff21SetCurrentOrientationEN3irr5video19E_ORTHO_ORIENTATIONE	src/game/rendering/GS3DStuff.cpp	88	shared	0x0002aa7c	solve	data verified in place; +0x54: __data:0xafc8 -> retail __data:0x4ee22c
+_ZN9GS3DStuff21checkVehicleProximityERSt6vectorIP7VehicleSaIS2_EE	src/game/rendering/GS3DStuff.cpp	692	shared	0x0002e25c	name	data verified in place; +0x2b0: __common:0xbd18 -> retail __common:0x4f1aa4; +0x2ac: __common:0xbd18 -> retail __common:0x4f1aa4; +0x2a8: __common:0xbd18 -> retail __common:0x4f1aa4
+_ZN9GS3DStuff22checkPickableProximityERSt6vectorIP4ItemSaIS2_EE	src/game/rendering/GS3DStuff.cpp	396	shared	0x0002e0d0	name	data verified in place; +0x188: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x184: __common:0xbd18 -> retail __common:0x4f1aa4
+_ZN9GS3DStuff22loadPerformanceProfileEPKc	src/game/rendering/GS3DStuff.cpp	196	shared	0x00029bc4	name	data verified in place; +0xc0: __common:0xbd08 -> retail __common:0x4f1b28; +0xbc: __data:0xafc0 -> retail __data:0x4ee224
 _ZN9GS3DStuff24SetMaterialTypeConditionEPN3irr5scene10ISceneNodeENS0_5video15E_MATERIAL_TYPEEPNS4_8ITextureE	src/game/rendering/GS3DStuff.cpp	212	shared	0x0002a3e4	solve	-
 _ZN9GS3DStuff4ctorEPK12StateMachine	src/game/rendering/GS3DStuff.cpp	84	shared	0x0002a988	name	-
 _ZN9GS3DStuff4drawEPK12StateMachine	src/game/rendering/GS3DStuff.cpp	20	shared	0x0002a4b8	solve	-
 _ZN9GS3DStuff4dtorEPK12StateMachine	src/game/rendering/GS3DStuff.cpp	4	shared	0x00029b44	name	-
-_ZN9GS3DStuff4loadEiRi	src/game/rendering/GS3DStuff.cpp	4064	shared	0x0002ce4c	solve	data verified in place; +0xdc0: __common:0xbcfc -> retail __common:0x4f1b28; +0xdb8: __data:0xafc4 -> retail __data:0x4ee22c; +0xdb0: __data:0xafb0 -> retail __data:0x4ee21c
+_ZN9GS3DStuff4loadEiRi	src/game/rendering/GS3DStuff.cpp	4064	shared	0x0002ce4c	solve	data verified in place; +0xdc0: __common:0xbd08 -> retail __common:0x4f1b28; +0xdb8: __data:0xafd0 -> retail __data:0x4ee22c; +0xdb0: __data:0xafbc -> retail __data:0x4ee21c
 _ZN9GS3DStuff6draw2dEPK12StateMachine	src/game/rendering/GS3DStuff.cpp	4	shared	0x0002f308	name	-
-_ZN9GS3DStuff6resumeEPK12StateMachine	src/game/rendering/GS3DStuff.cpp	68	shared	0x0002ab18	name	data verified in place; +0x40: __common:0xbd08 -> retail __common:0x4f1ab0
-_ZN9GS3DStuff6unloadEv	src/game/rendering/GS3DStuff.cpp	668	shared	0x0002abc4	name	data verified in place; +0x298: __common:0xbcf8 -> retail __common:0x4f1b10; +0x294: __common:0xbcf4 -> retail __common:0x4f1b0c; +0x290: __common:0xbcf0 -> retail __common:0x4f1b08
-_ZN9GS3DStuff6updateEP12StateMachine	src/game/rendering/GS3DStuff.cpp	2216	shared	0x0002e510	name	data verified in place; +0x89c: __common:0xbd08 -> retail __common:0x4f1ab0; +0x898: __data:0xafb0 -> retail __data:0x4ee21c; +0x890: __bss:0xbdc8 -> retail __bss:0x4f3054
-_ZN9GS3DStuff6wakeupEPK12StateMachine	src/game/rendering/GS3DStuff.cpp	68	shared	0x0002aad4	name	data verified in place; +0x40: __common:0xbd08 -> retail __common:0x4f1ab0
+_ZN9GS3DStuff6resumeEPK12StateMachine	src/game/rendering/GS3DStuff.cpp	68	shared	0x0002ab18	name	data verified in place; +0x40: __common:0xbd14 -> retail __common:0x4f1ab0
+_ZN9GS3DStuff6unloadEv	src/game/rendering/GS3DStuff.cpp	668	shared	0x0002abc4	name	data verified in place; +0x298: __common:0xbd04 -> retail __common:0x4f1b10; +0x294: __common:0xbd00 -> retail __common:0x4f1b0c; +0x290: __common:0xbcfc -> retail __common:0x4f1b08
+_ZN9GS3DStuff6updateEP12StateMachine	src/game/rendering/GS3DStuff.cpp	2216	shared	0x0002e510	name	data verified in place; +0x89c: __common:0xbd14 -> retail __common:0x4f1ab0; +0x898: __data:0xafbc -> retail __data:0x4ee21c; +0x890: __bss:0xbdd4 -> retail __bss:0x4f3054
+_ZN9GS3DStuff6wakeupEPK12StateMachine	src/game/rendering/GS3DStuff.cpp	68	shared	0x0002aad4	name	data verified in place; +0x40: __common:0xbd14 -> retail __common:0x4f1ab0
 _ZN9GS3DStuff7AddXRefEPN3irr5scene10ISceneNodeE	src/game/rendering/GS3DStuff.cpp	996	shared	0x0002bbb8	solve	-
 _ZN9GS3DStuff7onEventEPK6IEventPK12EventManager	src/game/rendering/GS3DStuff.cpp	92	shared	0x0002a804	solve	-
 _ZN9GS3DStuff8DrawBodyEP6b2BodyN3irr5video6SColorE	src/game/rendering/GS3DStuff.cpp	1032	unplaced	-	-	no catalogued function of this name
 _ZN9GS3DStuff8SetAlphaEPN3irr5scene10ISceneNodeEhNS_10eColorTypeE	src/game/rendering/GS3DStuff.cpp	164	shared	0x0002a2d8	solve	-
 _ZN9GS3DStuff8SetColorEPN3irr5scene10ISceneNodeENS0_5video6SColorENS_10eColorTypeE	src/game/rendering/GS3DStuff.cpp	524	shared	0x0002a0cc	solve	-
-_ZN9GS3DStuff8tearDownEv	src/game/rendering/GS3DStuff.cpp	528	shared	0x0002af60	name	data verified in place; +0x20c: __common:0xbcf8 -> retail __common:0x4f1b10; +0x208: __common:0xbcf4 -> retail __common:0x4f1b0c; +0x204: __common:0xbcf0 -> retail __common:0x4f1b08
+_ZN9GS3DStuff8tearDownEv	src/game/rendering/GS3DStuff.cpp	528	shared	0x0002af60	name	data verified in place; +0x20c: __common:0xbd04 -> retail __common:0x4f1b10; +0x208: __common:0xbd00 -> retail __common:0x4f1b0c; +0x204: __common:0xbcfc -> retail __common:0x4f1b08
 _ZN9GS3DStuff9CleanNodeEPN3irr5scene10ISceneNodeE	src/game/rendering/GS3DStuff.cpp	116	shared	0x0002b398	solve	-
 _ZN9GS3DStuff9FindAMeshEPN3irr5scene10ISceneNodeE	src/game/rendering/GS3DStuff.cpp	248	shared	0x00029f28	solve	-
-_ZN9GS3DStuff9getSkyBoxEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b48	name	data verified in place; +0xc: __common:0xbcd0 -> retail __common:0x4f1abc
-_ZN9GS3DStuffC1Ev	src/game/rendering/GS3DStuff.cpp	4	refs	0x00029b20	name	+0x0: calls unlocated _ZN9GS3DStuffC2Ev -> 0x29ad8
-_ZN9GS3DStuffC2Ev	src/game/rendering/GS3DStuff.cpp	60	unplaced	-	-	no catalogued function of this name
-_ZN9GS3DStuffD0Ev	src/game/rendering/GS3DStuff.cpp	88	shared	0x0002b178	name	data verified in place; +0x54: __const:0xafe8 -> retail __const:0x4b1bfc; +0x50: __const:0xafe8 -> retail __const:0x4b1bfc
+_ZN9GS3DStuff9getSkyBoxEv	src/game/rendering/GS3DStuff.cpp	16	shared	0x00029b48	name	data verified in place; +0xc: __common:0xbcdc -> retail __common:0x4f1abc
+_ZN9GS3DStuffC1Ev	src/game/rendering/GS3DStuff.cpp	4	shared	0x00029b20	name	-
+_ZN9GS3DStuffC2Ev	src/game/rendering/GS3DStuff.cpp	72	shared	0x00029ad8	name	data verified in place; +0x44: __const:0xaff4 -> retail __const:0x4b1bfc; +0x40: __const:0xaff4 -> retail __const:0x4b1bfc
+_ZN9GS3DStuffD0Ev	src/game/rendering/GS3DStuff.cpp	88	shared	0x0002b178	name	data verified in place; +0x54: __const:0xaff4 -> retail __const:0x4b1bfc; +0x50: __const:0xaff4 -> retail __const:0x4b1bfc
 _ZN9GS3DStuffD1Ev	src/game/rendering/GS3DStuff.cpp	4	shared	0x0002aa78	solve	-
-_ZN9GS3DStuffD2Ev	src/game/rendering/GS3DStuff.cpp	76	shared	0x0002aa24	name	data verified in place; +0x48: __const:0xafe8 -> retail __const:0x4b1bfc; +0x44: __const:0xafe8 -> retail __const:0x4b1bfc
+_ZN9GS3DStuffD2Ev	src/game/rendering/GS3DStuff.cpp	76	shared	0x0002aa24	name	data verified in place; +0x48: __const:0xaff4 -> retail __const:0x4b1bfc; +0x44: __const:0xaff4 -> retail __const:0x4b1bfc
 _ZNK11OctTreeAABB15OctTreeAABBNode12getPolysIterERKN3irr4core8aabbox3dIfEEPNS2_5arrayIP16CollisionBodyDefNS2_12irrAllocatorIS9_EEEEPNS7_IP10SpawnPointNSA_ISF_EEEEPNS7_IPNS1_5scene10ISceneNodeENSA_ISL_EEEE	src/game/rendering/GS3DStuff.cpp	672	shared	0x00031af4	name	-
 _ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE	src/game/rendering/GS3DStuff.cpp	68	shared	0x0002f66c	name	-
 _ZNK3irr4core8CMatrix4IfE10rotateVectERNS0_8vector3dIfEERKS4_	src/game/rendering/GS3DStuff.cpp	132	shared	0x0002f734	solve	-
@@ -3073,8 +3077,8 @@ _ZSt25__ipad_uninitialized_copyIP7VehicleEPT_S3_S3_S3_	src/game/rendering/GS3DSt
 _ZThn4_N9GS3DStuff7onEventEPK6IEventPK12EventManager	src/game/rendering/GS3DStuff.cpp	8	shared	0x0002a7fc	solve	-
 _ZThn4_N9GS3DStuffD0Ev	src/game/rendering/GS3DStuff.cpp	8	shared	0x0002b170	solve	-
 _ZThn4_N9GS3DStuffD1Ev	src/game/rendering/GS3DStuff.cpp	8	shared	0x0002aa70	solve	-
-__tcf_4@GS3DStuff	src/game/rendering/GS3DStuff.cpp	28	shared	0x00029ba8	solve	data verified in place; +0x18: __bss:0xbdd4 -> retail __bss:0x4f3060
-__tcf_5@GS3DStuff	src/game/rendering/GS3DStuff.cpp	28	shared	0x00029b8c	solve	data verified in place; +0x18: __bss:0xbdc8 -> retail __bss:0x4f3054
+__tcf_4@GS3DStuff	src/game/rendering/GS3DStuff.cpp	28	shared	0x00029ba8	solve	data verified in place; +0x18: __bss:0xbde0 -> retail __bss:0x4f3060
+__tcf_5@GS3DStuff	src/game/rendering/GS3DStuff.cpp	28	shared	0x00029b8c	solve	data verified in place; +0x18: __bss:0xbdd4 -> retail __bss:0x4f3054
 _GLOBAL__I__ZN12LODSceneNodeC2EiRKN3irr4core8vector3dIfEERKNS1_10quaternionES5_	src/game/rendering/LODSceneNode.cpp	12	shared	0x0000b428	solve	-
 _Z12destroyArrayIN12LODSceneNode9SLODLevelEN3irr4core12irrAllocatorIS1_EEEvRNS3_5arrayIT_T0_EE	src/game/rendering/LODSceneNode.cpp	32	shared	0x0006a064	solve	-
 _ZL41__static_initialization_and_destruction_0ii@LODSceneNode	src/game/rendering/LODSceneNode.cpp	496	shared	0x0000b238	solve	data verified in place; +0x1ec: __const:0x18d8 -> retail __const:0x463680; +0x1e8: __bss:0x19f0 -> retail __bss:0x4f4450; +0x1e4: __const:0x1830 -> retail __const:0x4635d8

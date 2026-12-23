@@ -1759,7 +1759,14 @@ struct ApplicationEventView {
     EventManager* eventManager;
 };
 
+#if defined(__APPLE__)
+GS3DStuff::GS3DStuff() : unknownFlag20(false), drawable(false), unknown24(0), lensFlare1(0), lensFlare2(0)
+{
+    unknown28 = false;
+}
+#else
 GS3DStuff::GS3DStuff() : unknownFlag20(false), drawable(false), unknown24(0) {}
+#endif
 GS3DStuff::~GS3DStuff()
 {
     reinterpret_cast<ApplicationEventView*>(Application::GetInstance())->eventManager->detach(4, this);

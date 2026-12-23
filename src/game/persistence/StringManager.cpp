@@ -194,15 +194,15 @@ extern "C" int _ZN11MenuManager19getCharAutoLineFeedEv();
 extern "C" char* strcat(char* destination, const char* source);
 
 #if defined(__APPLE__)
-// Reverses the bytes of a two-byte value (0x2677c).
-extern "C" void unknown2677c(unsigned short* value);
+// Reverses the bytes of a value; ASpriteData.cpp instantiates it (0x2677c).
+template<class T> void swapBytes(T* value);
 
 static inline void swapIfBigEndian(unsigned short& value)
 {
     // Volatile: retail stores and reloads the byte-order probe.
     volatile int endian = 1;
     if (*reinterpret_cast<volatile char*>(&endian) == 0)
-        unknown2677c(&value);
+        swapBytes(&value);
 }
 
 int StringManager::loadPackSheet(unsigned int pack, unsigned int sheet)
