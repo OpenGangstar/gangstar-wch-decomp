@@ -764,6 +764,8 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
                     held_by_slots.append((held_name, int(held, 16)))
                     users[held_name].add(name)
             for compiled, retail_target in literal_pairs(obj, index, address, matcher.image):
+                if obj.describe(compiled)[0] in CHECKED_KINDS:
+                    continue
                 stats["literals of verified functions"] += 1
                 matcher.place(base, obj, compiled, retail_target)
         for entry, initializer in initializer_pairs(obj, confirmed):
@@ -817,6 +819,8 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
 #: cannot settle: unlocated callees, local pointer slots, absolute words.
 UNSETTLED = ("calls unlocated ", "base outside", "absolute reference")
 POINTER_SECTIONS = ("__nl_symbol_ptr", "__la_symbol_ptr", "__pointers")
+#: References ipad_check.py verifies by content, so no placed atom is needed.
+CHECKED_KINDS = ("selector", "class", "cfstring", "exceptions")
 
 
 def confirmed_references(version: versions.Version, work: Path) -> dict[str, int]:
@@ -875,7 +879,7 @@ def confirmed_references(version: versions.Version, work: Path) -> dict[str, int
                     return False
                 continue        # check_function verified the reference itself
             if section.name in POINTER_SECTIONS or section.name == "__cstring" \
-                    or compiled in obj.hidden_slots:
+                    or compiled in obj.hidden_slots or obj.describe(compiled)[0] in CHECKED_KINDS:
                 continue
             if not any(p.compiled <= compiled < p.compiled + p.size
                        and p.address + compiled - p.compiled == retail_target

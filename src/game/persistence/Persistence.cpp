@@ -130,3 +130,8 @@ Persistence::BlockString::~BlockString()
 {
     delete text;
 }
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_Persistence
+#include "../core/IPadSdkStartupUnit.h"
+#endif

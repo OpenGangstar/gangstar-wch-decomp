@@ -28,6 +28,7 @@
 #include "../rendering/GameBillboardFactory.h"
 #include "../core/Array.h"
 #include "../core/Vector3.h"
+#include "../core/IPadArray.h"
 #include "../core/LocalStartupStorage.h"
 
 #if defined(__APPLE__)
@@ -80,8 +81,12 @@ static void __tcf_5(void*)
 static void __tcf_6(void*) __attribute__((used));
 static void __tcf_6(void*)
 {
+#if defined(__APPLE__)
+    irr::core::arrayDestroy(Item::s_placedItems); // out of line on iPad (0x976e0)
+#else
     if (Item::s_placedItems.free_when_destroyed)
         ::operator delete(Item::s_placedItems.data);
+#endif
 }
 }
 

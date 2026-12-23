@@ -320,6 +320,21 @@ void NPC::die(bool flag)
         Item::drop(16, position, cashDrop);
 }
 
+#if defined(__APPLE__)
+bool __attribute__((weak)) NPC::isTargetable()
+{
+    if (!isDead() && !isDying()) {
+        // A switch: the flag test stays a mask, not the bit shift of `!= 0`.
+        bool targetable = true;
+        switch (unknown4 & 4u) {
+        case 0:
+            targetable = false;
+        }
+        return targetable;
+    }
+    return false;
+}
+#else
 bool __attribute__((weak)) NPC::isTargetable()
 {
     if (isDead())
@@ -331,6 +346,7 @@ bool __attribute__((weak)) NPC::isTargetable()
         return true;
     return dying;
 }
+#endif
 
 void operator delete(void*) throw();
 extern "C" {
@@ -1689,7 +1705,11 @@ void operator delete(void*) throw();
 namespace {
 // Partial field view: retail reads offset 320 as a Vehicle pointer; never constructed.
 struct NPCUpdateFields {
+#if defined(__APPLE__)
+    unsigned char beforeAvoidVehicle[344];
+#else
     unsigned char beforeAvoidVehicle[320];
+#endif
     Vehicle* avoidVehicle;
 };
 // Box2D-style inline vector helpers (b2Math operator* and operator+), y component first.
@@ -1699,6 +1719,227 @@ inline b2Vec2 npcVecAdd(const b2Vec2& a,const b2Vec2& b) { float y=a.y+b.y; retu
 extern "C" void _ZN3NPC7_detectEv(NPC*);
 extern "C" bool _ZN9Character6isDownEv(Character*) __attribute__((weak));
 extern "C" bool _ZN9Character15updateAnimationEf(Character*,float);
+#if defined(__APPLE__)
+void NPC::Update(int elapsed)
+{
+    unknown296=irr::core::vector3d<float>(0.0f,0.0f,0.0f);
+    if(flags356&0x2000u) {
+        LevelObject* initialTarget=target;
+        PlayerTest* player;
+        if(!initialTarget ||
+            ((player=PlayerTest::GetPlayer()) && initialTarget==reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(player)) &&
+                !reinterpret_cast<Character&>(static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer())).isInVehicle()) ||
+            (LevelObject::s_type[target->getObjectType()]==5 && !static_cast<Character*>(target)->isInVehicle()) ||
+            (LevelObject::s_type[target->getObjectType()]==3 && !static_cast<Vehicle*>(target)->getDriver())) {
+            flags356&=~0x2000u;
+            Application::GetInstance()->GetEventManager()->raise(EvNPC(static_cast<EvNPC::State>(13),this));
+        }
+    }
+    if(ScriptManager::getInstance()->isInCinematic() && !unknown28 && category428!=3 && (flags356&0x40u)) {
+        flags356&=~0x40u;
+        Application::GetInstance()->GetEventManager()->raise(EvNPC(static_cast<EvNPC::State>(13),this));
+    }
+    if(isOutsideSearchRadius()) {
+        Weapon* current=getWeapon();
+        if(current && current->getWeaponType()!=0) {
+            int range=current->getRange()*2;
+            int cone=current->getCone();
+            if(!isTargetInRange(static_cast<float>(range),static_cast<float>(cone)))
+                Application::GetInstance()->GetEventManager()->raise(EvNPC(static_cast<EvNPC::State>(26),this));
+        }
+    }
+    if(!ScriptManager::getInstance()->isInCinematic() || (flags356&0x2800u)) CheckDestination();
+    else adjustedDestination=destination;
+    Character::Update(elapsed);
+    PlayerTest* player=PlayerTest::GetPlayer();
+    if(!isDead()) {
+        if(flags356&0x80u) _ZN3NPC7_detectEv(this);
+        collisionBody->angularVelocity=0.0f;
+        b2Body* body=collisionBody;
+        body->linearVelocity.y=0.0f;
+        body->linearVelocity.x=0.0f;
+        if(_ZN9Character6isDownEv(this) && health>0) {
+            UpdateCarPosIfUnderWheel();
+            unknown448+=elapsed;
+            if(isUnderCar()) {
+                if(unknown448>999) {
+                    int damage=static_cast<int>(static_cast<float>(getMaxHealth())*0.29999998211860657f);
+                    applyDamage(damage,lastHitVehicle,true);
+                    unknown448=0;
+                }
+            } else if(!isCurrentAnimation(164)) {
+                lastHitVehicle=0;
+                if(unknown448>2999) {
+                    setAnimation(164,1.0f,false,false,false);
+                    unknown448=0;
+                }
+            }
+        }
+    } else {
+        if(collisionBody && isCurrentAnimation(-1)) {
+            if(collisionBody->data) {
+                ::operator delete(collisionBody->data);
+                collisionBody->data=0;
+            }
+            PhysicAttributes::s_world->DestroyBody(collisionBody);
+            collisionBody=0;
+        }
+        if(flags356&0x100000u) {
+            tagForKill(false);
+            ScriptManager::getInstance()->taggedKilled();
+        }
+    }
+    if(currentAnimation!=-1 && unknown164Pointer) {
+        if(_ZN9Character15updateAnimationEf(this,static_cast<float>(elapsed))) switchAnim();
+        if(!(unknown4&2u)) return;
+    }
+    if(!unknown28 && isDead() && _ZN9Character6isDownEv(this)) {
+        cleanTimer+=elapsed;
+        int alpha=static_cast<int>(static_cast<float>(cleanTimer)/3000.0f*-255.0f+255.0f);
+        alpha=irr::core::clamp(alpha,0,255);
+        if(alpha<255) {
+            GS3DStuff::SetMaterialType(sceneNode,static_cast<irr::video::E_MATERIAL_TYPE>(25));
+            GS3DStuff::SetAlpha(sceneNode,static_cast<unsigned char>(alpha),GS3DStuff::Color0);
+        }
+        if(alpha==0) {
+            GS3DStuff::forceDespawn(this);
+            return;
+        }
+    }
+    if(_ZN9Character6isDownEv(this)) {
+        UpdateSceneNode();
+        if(lastHitVehicle) unknown448=0;
+        return;
+    }
+    if(unknown24->info->unknown0==PhysicAttributes::MATERIAL_TYPE_CLIFF) {
+        b2Body* body=collisionBody;
+        const b2Vec2 slope(unknown24->info->vector48.X,unknown24->info->vector48.Y);
+        // The repeated x store is dropped as dead; it keeps both sums in registers of their own.
+        const float pushedX=slope.x*5.0f+body->linearVelocity.x;
+        body->linearVelocity.x=pushedX;
+        const float pushedY=slope.y*5.0f+body->linearVelocity.y;
+        body->linearVelocity.x=pushedX;
+        body->linearVelocity.y=pushedY;
+    }
+    float y,x;
+    {
+        const irr::core::vector3d<float>& position=GetPosition();
+        y=position.Y;
+        x=position.X;
+    }
+    shadowBaseHeight=unknown24->GetHeight(GetPosition(),0,false);
+    sceneNode->setPosition(irr::core::vector3d<float>(x,y,shadowBaseHeight+unknown156));
+    sceneNode->updateAbsolutePosition(false);
+    if(!isDead()) {
+        NPCUpdateFields& fields=*reinterpret_cast<NPCUpdateFields*>(this);
+        if(fields.avoidVehicle && fields.avoidVehicle->isEnabled()) {
+            if(!fields.avoidVehicle->explosionFlag && !fields.avoidVehicle->explosionFinished) {
+                if(!(movementFlags&0x10000u) && !(flags356&0x800u)) {
+                    float distance=GetPosition().getDistanceFromSQ(fields.avoidVehicle->GetPosition());
+                    if(distance>=2250000.0f || (target && target->GetSpeed()>30.0f))
+                        goToVehicle(fields.avoidVehicle,true,true,true,false);
+                }
+            } else flags356|=2u;
+        }
+        if(unknown264 && (unknown264==reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(player)) ||
+            LevelObject::s_type[unknown264->getObjectType()]==1 || LevelObject::s_type[unknown264->getObjectType()]==5)) {
+            // A named flag, as opposed to a direct condition, places the SetTarget block last.
+            const bool followsTarget=(static_cast<Character*>(unknown264)->movementFlags&0x10000000u) &&
+                static_cast<Character*>(unknown264)->target!=target;
+            if(followsTarget)
+                attackTarget(static_cast<Character*>(unknown264)->target);
+            else {
+                SetTarget(0);
+                if(reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(player))==unknown264) {
+                    if(static_cast<SavePrimaryInterface*>(player)->getVehicle()) {
+                        if(reinterpret_cast<Character&>(static_cast<SavePositionInterface&>(*player)).isInVehicle())
+                            goToVehicle(static_cast<SavePrimaryInterface*>(player)->getVehicle(),false,true,true,false);
+                    } else if(getVehicle() && !(unknown4&2u)) getOutOfVehicle(true,false);
+                }
+            }
+        }
+        if(flags356&0x800u) {
+            Vehicle* previous=vehicle;
+            if(previous) {
+                vehicle=0;
+                goToVehicle(previous,entryDoor==previous->leftDoor,(flags356&2u)!=0,true,false);
+            } else flags356&=~0x800u;
+        }
+        if(flags356&0x2000u) {
+            Vehicle* previous=vehicle;
+            if(previous) {
+                vehicle=0;
+                goToVehicle(previous,entryDoor==previous->leftDoor,(flags356&2u)!=0,false,true);
+            } else flags356&=~0x2000u;
+        }
+        if(!(flags356&0x400u)) {
+            if((flags356&0x40u) && !(flags356&0x800u) && !(movementFlags&0x30000u) && !(flags356&0x2000u)) {
+                if(!attackState452 && !_ZN9Character6isDownEv(this)) triggerCombatSFX(unknown412);
+                _ZN3NPC12attackTargetEv(this);
+            } else if((flags356&1u) || (flags356&2u)) {
+                turnToward(irr::core::vector3d<float>(adjustedDestination));
+                animationFlag149=true;
+                float dx=destination.X-x;
+                float dy=destination.Y-y;
+                if(dx*dx+dy*dy<static_cast<float>(destinationLimitSquared)) {
+                    flags356&=~3u;
+                    if(!(flags356&0x400000u)) Stop();
+                    if(flags356&0x800u) {
+                        const bool usable=vehicle && !vehicle->explosionFlag && !vehicle->explosionFinished;
+                        if(usable) {
+                            if(vehicle->GetSpeed()<=10.0f || !vehicle) {
+                                if(vehicle) {
+                                    irr::scene::ISceneNode* door=vehicle->getNearestDoorDummy(GetPosition());
+                                    irr::core::vector3d<float> entryPosition(door->getAbsolutePosition().X,door->getAbsolutePosition().Y,GetPosition().Z);
+                                    SetPosition(entryPosition);
+                                    enterVehicle(door==vehicle->leftDoor,true,false);
+                                }
+                                flags356&=~0x800u;
+                            }
+                        } else flags356&=~0x800u;
+                    } else if(flags356&0x2000u) {
+                        if(vehicle) {
+                            // The hint changes only the register priorities.
+                            if(__builtin_expect(vehicle->GetSpeed()<=10.0f,1) || !vehicle) {
+                                if(vehicle) {
+                                    irr::scene::ISceneNode* door=vehicle->getNearestDoorDummy(GetPosition());
+                                    irr::core::vector3d<float> entryPosition(door->getAbsolutePosition().X,door->getAbsolutePosition().Y,GetPosition().Z);
+                                    SetPosition(entryPosition);
+                                    enterVehicle(door==vehicle->leftDoor,false,true);
+                                }
+                                flags356&=~0x2000u;
+                            }
+                        } else flags356&=~0x2000u;
+                    } else {
+                        flags356|=0x4000u;
+                        EvNPC event(static_cast<EvNPC::State>(1),this);
+                        Application::GetInstance()->GetEventManager()->raise(event);
+                        startTurn(8.0f);
+                    }
+                }
+            } else if(flags356&8u) {
+                b2Body* body=collisionBody;
+                body->linearVelocity.y=0.0f;
+                body->linearVelocity.x=0.0f;
+                waitElapsed+=elapsed;
+                if(waitElapsed/1000>waitDuration) {
+                    Application::GetInstance()->GetEventManager()->raise(EvNPC(static_cast<EvNPC::State>(5),this));
+                    flags356&=~8u;
+                }
+            } else if(flags356&16u) {
+                b2Body* body=collisionBody;
+                body->linearVelocity.y=0.0f;
+                body->linearVelocity.x=0.0f;
+            }
+        }
+        if((flags356&4u) && isCurrentAnimation(getSpecificAnimation(165))) {
+            flags356|=0x8000u;
+            goToNextPoint(false);
+        }
+    }
+    UpdateSceneNode();
+}
+#else
 void NPC::Update(int elapsed)
 {
     unknown296=irr::core::vector3d<float>(0.0f,0.0f,0.0f);
@@ -1952,3 +2193,4 @@ void NPC::Update(int elapsed)
     }
     UpdateSceneNode();
 }
+#endif

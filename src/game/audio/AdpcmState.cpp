@@ -17,3 +17,8 @@ AdpcmState::AdpcmState() : sample(-1), index(255)
 AdpcmState::~AdpcmState()
 {
 }
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_AdpcmState
+#include "../core/IPadSdkStartupUnit.h"
+#endif

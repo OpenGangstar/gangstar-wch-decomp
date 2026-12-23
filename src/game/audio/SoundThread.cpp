@@ -29,4 +29,6 @@ UnknownA2d40::~UnknownA2d40() {}
 
 UnknownA2d40::UnknownA2d40() : paused(false) {}
 
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_SoundThread
+#include "../core/IPadSdkStartupUnit.h"
 #endif

@@ -274,3 +274,8 @@ bool EventManager::_detach(int eventID, IEventReceiver* receiver)
     return false;
 }
 #endif
+
+#if defined(__APPLE__)
+#define WCH_IPAD_STARTUP_ENTRY _GLOBAL__I_EventManager
+#include "../core/IPadSdkStartupUnit.h"
+#endif

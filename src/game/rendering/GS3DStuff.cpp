@@ -1897,9 +1897,9 @@ const char cityPropsAlphaAlt[] = "props_alpha_01.tga";
 }
 
 #if defined(__APPLE__)
-// iPad 0x9d458: an unnamed CCustomSceneManager helper that lazily creates the
+// iPad 0x9d458: CCustomSceneManager::getLowResCitySceneManager, which lazily creates the
 // scene node kept at manager+0x3e0 (its ISceneNode base lies at +4).
-extern "C" char* unknown9d458(irr::scene::ISceneManager* manager);
+extern "C" char* unknown9d458(irr::scene::ISceneManager* manager) __asm__("__ZN19CCustomSceneManager25getLowResCitySceneManagerEv");
 
 void GS3DStuff::loadCityPart(const WorldDescriptor& descriptor, irr::scene::ISceneNode*& parent)
 {
@@ -1980,7 +1980,9 @@ GS3DLightNodes GS3DStuff::lightsNodes;
 void operator delete(void*) throw();
 extern "C" {
 static void __tcf_9() __attribute__((used));
+#if !defined(__APPLE__)
 static void __tcf_10() __attribute__((used));
+#endif
 static void __tcf_9()
 {
     irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
@@ -1997,9 +1999,51 @@ int __aeabi_atexit(void*, void (*)(void*), void*);
 void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const char*) __attribute__((weak));
 }
 
+#if defined(__APPLE__)
+#include "../core/IPadSdkStartup.h"
+// iPad: the two sorted copies are static objects as well.
+// Unused constants: they keep the declaration numbers that decide the operand order of
+// the array<T>::reallocate copies below (0x2fbd4, 0x300fc, 0x2fe84).
+enum {
+    startupPad0, startupPad1, startupPad2, startupPad3, startupPad4, startupPad5, startupPad6,
+    startupPad7, startupPad8, startupPad9, startupPad10, startupPad11, startupPad12,
+    startupPad13, startupPad14, startupPad15, startupPad16, startupPad17, startupPad18,
+    startupPad19, startupPad20, startupPad21, startupPad22, startupPad23, startupPad24,
+    startupPad25, startupPad26, startupPad27, startupPad28, startupPad29, startupPad30,
+    startupPad31, startupPad32, startupPad33, startupPad34, startupPad35, startupPad36,
+    startupPad37, startupPad38, startupPad39
+};
+extern "C" {
+static void __tcf_10() __attribute__((used));
+static void __tcf_10() { irr::core::arrayDestroy(GS3DStuff::lightsNodes); }
+static void __tcf_11() __attribute__((used));
+static void __tcf_11() { irr::core::arrayDestroy(sortedNodes); }
+static void __tcf_12() __attribute__((used));
+static void __tcf_12() { irr::core::arrayDestroy(sortedSceneNodes); }
+}
+template<class T> static inline void startupArray(irr::core::array<T>& nodes)
+{
+    nodes.data = 0;
+    nodes.allocated = 0;
+    nodes.used = 0;
+    nodes.free_when_destroyed = true;
+    nodes.is_sorted = true;
+    nodes.unknown16 = 1;
+}
+#endif
+
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_9,
+        startupArray(GS3DStuff::lightsNodes);
+        __cxa_atexit(reinterpret_cast<void (*)(void*)>(__tcf_10), 0, &__dso_handle);
+        startupArray(sortedNodes);
+        __cxa_atexit(reinterpret_cast<void (*)(void*)>(__tcf_11), 0, &__dso_handle);
+        startupArray(sortedSceneNodes);
+        __cxa_atexit(reinterpret_cast<void (*)(void*)>(__tcf_12), 0, &__dso_handle);)
+#else
     if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
@@ -2028,6 +2072,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         nodes.unknown16 = 1;
         __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_10), &__dso_handle);
     }
+#endif
 }
 
 extern "C" {
@@ -2041,6 +2086,7 @@ static void _GLOBAL__I__ZN9GS3DStuff15s_bulletManagerE()
 }
 }
 
+#if !defined(__APPLE__)
 extern "C" {
 static void __tcf_10()
 {
@@ -2049,6 +2095,7 @@ static void __tcf_10()
         ::operator delete(nodes.data);
 }
 }
+#endif
 
 int GS3DStuff::s_orientation = 3;
 bool GS3DStuff::b_isAutoOri = true;
@@ -3192,7 +3239,7 @@ enum { WCH_OCT_PAD0, WCH_OCT_PAD1, WCH_OCT_PAD2, WCH_OCT_PAD3, WCH_OCT_PAD4 };
 #include "../missions/SideMissionManager.h"
 #include "../persistence/SaveGame.h"
 extern "C" {
-void unknown9ce28(irr::scene::ISceneManager* self, float distance);
+void unknown9ce28(irr::scene::ISceneManager* self, float distance) __asm__("__ZN23CLowResCitySceneManager12setNearPlaneEf");
 }
 irr::video::E_ORTHO_ORIENTATION unknown4ee22c = irr::video::OrthoOrientation3; // screen orientation
 #define WCH_LOAD_TYPE_OFFSET 72

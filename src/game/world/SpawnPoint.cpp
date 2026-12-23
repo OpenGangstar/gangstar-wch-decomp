@@ -535,9 +535,17 @@ void SpawnPoint::Update(int elapsed)
 extern "C" {
 static void __tcf_6() __attribute__((used));
 }
+#if defined(__APPLE__)
+#include "../core/IPadSdkStartup.h"
+#endif
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
+#if defined(__APPLE__)
+    // iPad: the spawn centres and the list are zero already.
+    WCH_IPAD_SDK_STARTUP(__tcf_5,
+        __cxa_atexit(reinterpret_cast<void (*)(void*)>(__tcf_6), 0, &__dso_handle);)
+#else
     if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
@@ -580,6 +588,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         SpawnPoint::s_spawnPoints.count = 0;
         __aeabi_atexit(0, reinterpret_cast<void (*)(void*)>(__tcf_6), &__dso_handle);
     }
+#endif
 }
 
 extern "C" {

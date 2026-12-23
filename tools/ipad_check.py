@@ -10,7 +10,9 @@ Android counterpart's) and compared with the retail bytes at that address:
 * a call (``BR24``) must reach, in the retail binary, the function or symbol
   stub of the name the object calls, or the same offset inside the function;
 * a PC-relative literal (``SECTDIFF`` with its ``PAIR``) must reach the same
-  thing: the same string, the same imported pointer, the same function;
+  thing: the same string, the same imported pointer, the same function, the
+  same Objective-C selector, class or constant string, the same exception
+  table;
 * sizes must be equal.
 
 Verdicts: ``EXACT`` (everything above holds), ``REFS`` (bytes equal, but a
@@ -51,6 +53,102 @@ class Result:
     detail: str = ""
     size: int = 0
     unchecked: list[str] = field(default_factory=list)
+
+
+def exception_table(image: MachOFile, address: int) -> bytes | None:
+    """The bytes of the SjLj exception table at ``address``, None if unreadable.
+
+    The header, the call-site table, every action record a call site reaches
+    and the exception specifications those actions name. A table with a catch
+    type or a nonempty specification refers to type information and is not
+    comparable by its bytes, so it is refused.
+    """
+    section = image.section_for_address(address)
+    if section is None:
+        return None
+    data = image.read(address, section.end - address)
+
+    def leb(position: int, signed: bool = False) -> tuple[int, int]:
+        value = shift = 0
+        while True:
+            byte = data[position]
+            position += 1
+            value |= (byte & 0x7F) << shift
+            shift += 7
+            if not byte & 0x80:
+                return (value - (1 << shift) if signed and byte & 0x40 else value), position
+
+    try:
+        if data[0] != 0xFF:                         # landing pads relative to a base
+            return None
+        types, position = None, 2
+        if data[1] != 0xFF:
+            offset, position = leb(2)
+            types = position + offset
+        if data[position] != 0x03:                  # udata4, what SjLj tables declare
+            return None
+        length, position = leb(position + 1)
+        actions = position + length
+        end, pending = max(actions, types or 0), []
+        while position < actions:
+            _, position = leb(position)
+            action, position = leb(position)
+            if action:
+                pending.append(actions + action - 1)
+        seen: set[int] = set()
+        while pending:
+            record = pending.pop()
+            if record in seen:
+                continue
+            seen.add(record)
+            kind, following = leb(record, True)
+            step, after = leb(following, True)
+            end = max(end, after)
+            if step:
+                pending.append(following + step)
+            if kind > 0:
+                return None
+            if kind < 0:
+                if types is None or data[types - kind - 1]:
+                    return None
+                end = max(end, types - kind)
+    except IndexError:
+        return None
+    return data[:end]
+
+
+def platform_data(image: MachOFile, address: int, extern: dict[int, str]) -> tuple[str, str] | None:
+    """What Objective-C or exception data at ``address`` is, by its content.
+
+    ``extern`` names the word at an address that another image fills. None
+    when the section holds no such data or the content is not decidable.
+    """
+    section = image.section_for_address(address)
+    if section is None:
+        return None
+    if section.name == "__gcc_except_tab":
+        table = exception_table(image, address)
+        return None if table is None else ("exceptions", table.hex())
+    if section.name not in ("__objc_selrefs", "__objc_classrefs", "__cfstring"):
+        return None
+    if section.name == "__objc_classrefs":
+        return ("class", extern[address]) if address in extern else None
+
+    def text(slot: int, length: int | None = None) -> str | None:
+        target = image.word(slot)
+        holder = image.section_for_address(target)
+        if holder is None or holder.name not in ("__cstring", "__objc_methname"):
+            return None
+        value = image.cstring(target).decode("latin-1")
+        return None if length is not None and len(value) != length else value
+
+    if section.name == "__objc_selrefs":
+        selector = text(address)
+        return None if selector is None else ("selector", selector)
+    value = text(address + 8, image.word(address + 12))
+    if value is None or address not in extern:
+        return None
+    return "cfstring", f"{extern[address]}:{image.word(address + 4):#x}:{value}"
 
 
 def plain(name: str) -> str:
@@ -94,6 +192,7 @@ class Retail:
                 self.by_name.setdefault(name[:4] + "m" + name[5:], address)
         self.stubs = {plain(n): a for a, n in self.image.stubs().items()}
         self.names = {address: name for name, address in self.by_name.items()}
+        self.extern = {a: plain(n) for a, (n, addend) in self.image.binds.items() if not addend}
         #: Callee name -> retail addresses that verified callers reach it at.
         self.proposals: dict[str, set[int]] = {}
         #: atexit callback -> retail addresses its registering functions pass.
@@ -149,7 +248,8 @@ class Retail:
             return "pointer", slot
         if section.name == "__text":
             return "code", f"{address:#x}"
-        return "data", f"{section.name}:{address:#x}"
+        return platform_data(self.image, address, self.extern) \
+            or ("data", f"{section.name}:{address:#x}")
 
 
 def branch_target(address: int, word: int) -> int:
@@ -235,8 +335,10 @@ class ObjectFile:
         self.image = MachOFile.load(str(path))
         self.text = self.image.section("__TEXT", "__text")
         # Weak and inline definitions go to the coalesced text section; the
-        # linker places them in __text with the rest.
-        self.code = [s for s in (self.text, self.image.section("__TEXT", "__textcoal_nt"))
+        # linker places them in __text with the rest. Static initialisers and
+        # what only they call go to __StaticInit, which the linker puts first.
+        self.code = [s for s in (self.text, self.image.section("__TEXT", "__textcoal_nt"),
+                                 self.image.section("__TEXT", "__StaticInit"))
                      if s is not None]
         by_index = {section.index: section for section in self.code}
         symbols = [s for s in self.image.symbols
@@ -248,6 +350,10 @@ class ObjectFile:
         self._section_of = {s.value: by_index[s.sect] for s in symbols}
         self._relocations: dict[int, list] = {}
         self.pointers = Retail._pointers(self.image)
+        self.extern = {s.addr + r.address: plain(self.image.symbols[r.symbolnum].name)
+                       for s in self.image.sections for r in s.relocations
+                       if r.extern and not r.scattered and r.type == ARM_RELOC_VANILLA
+                       and s.segment == "__DATA" and not self.image.word(s.addr + r.address)}
         # PIC calls to other units go through the object's own symbol stubs.
         self.stubs = {a: plain(n) for a, n in self.image.stubs().items()}
         self.hidden_slots: dict[int, str] = {}
@@ -294,7 +400,8 @@ class ObjectFile:
             return "pointer", self.pointers.get(address, f"{address:#x}")
         if section.name == "__text":
             return "code", self.name_at(address) or f"{address:#x}"
-        return "data", f"{section.name}:{address:#x}"
+        return platform_data(self.image, address, self.extern) \
+            or ("data", f"{section.name}:{address:#x}")
 
 
 def check_function(obj: ObjectFile, index: int, retail: Retail,
@@ -394,7 +501,7 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
                 # Retail's local pointer holds data no table names yet: the
                 # reference cannot be verified, so it is never credited.
                 unchecked.append(f"+{offset:#x}: pointer to {what_ours} -> retail {what_theirs}")
-            elif kind_ours in ("string", "pointer"):
+            elif kind_ours in ("string", "pointer", "selector", "class", "cfstring", "exceptions"):
                 if (kind_ours, what_ours) != (kind_theirs, what_theirs):
                     return Result(name, "DIFFERS", f"+{offset:#x} refers to {kind_ours} "
                                   f"{what_ours!r}, retail {kind_theirs} {what_theirs!r}", size)

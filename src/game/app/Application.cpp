@@ -83,9 +83,67 @@ static void __tcf_5()
 }
 }
 
+#if defined(__APPLE__)
+#include "../core/IPadSdkStartup.h"
+// iPad: the current performance profile (0x4f1a2c, 16 bytes) and the far
+// values every profile shares. Names of the form unknown<address> are
+// placeholders; GS3DStuff.cpp reads both.
+struct PerformanceProfile {
+    int level;
+    int unknown4;
+    int unknown8;
+    bool lensFlare;
+    bool unknown13;
+    bool collide;
+    __attribute__((__long_call__))
+    PerformanceProfile(int level, int second, int third, bool flare, bool fourth, bool collision);
+};
+struct PerformanceProfileStorage {
+    int unknown0[4];
+};
+extern "C" {
+int* unknown4ee028 = 0;
+int unknown4ee02c = 0;
+PerformanceProfileStorage unknown4f1a2c;
+// Sets the default far values. A long call to a function defined here is a plain bl,
+// but never a tail call: retail has none here, nor in the two constructors.
+__attribute__((__long_call__)) void unknown29e0()
+{
+    unknown4ee028[0] = 35000;
+    unknown4ee028[1] = 30000;
+    unknown4ee028[2] = 25000;
+    unknown4ee028[3] = 5000;
+    unknown4ee028[4] = 2500;
+}
+static void __tcf_6() __attribute__((used));
+static void __tcf_6()
+{
+    delete[] unknown4ee028;
+}
+}
+
+PerformanceProfile::PerformanceProfile(int first, int second, int third, bool flare, bool fourth, bool collision)
+{
+    unknown4ee02c = 5;
+    unknown4ee028 = new int[5];
+    level = first;
+    unknown4 = second;
+    unknown8 = third;
+    lensFlare = flare;
+    unknown13 = fourth;
+    collide = collision;
+    unknown29e0();
+}
+#endif
+
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
+#if defined(__APPLE__)
+    WCH_IPAD_SDK_STARTUP(__tcf_5,
+        new (&unknown4f1a2c) PerformanceProfile(2, 2, 3, true, true, true);
+        __cxa_atexit(reinterpret_cast<void (*)(void*)>(__tcf_6), 0, &__dso_handle);)
+#else
     if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
@@ -106,6 +164,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         new (gameloft::ai::guard) gameloft::ai::LocalTransitionList(gameloft::ai::guard_trans, 42);
         new (gameloft::ai::scripted_vehicle) gameloft::ai::LocalTransitionList(gameloft::ai::scripted_vehicle_trans, 21);
     }
+#endif
 }
 
 extern "C" {
@@ -1545,5 +1604,13 @@ bool Application::OnEvent(const irr::SEvent& event)
         return true;
     }
     return handled;
+}
+#endif
+
+#if defined(__APPLE__)
+// iPad: ASprite's inline width, emitted here, where the rectangle's body is unknown.
+int ASprite::GetFrameWidth(int frame)
+{
+    return GetFrameBoundingRect(frame).right - GetFrameBoundingRect(frame).left;
 }
 #endif

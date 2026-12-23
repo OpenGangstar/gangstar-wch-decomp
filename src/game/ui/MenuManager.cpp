@@ -1109,9 +1109,28 @@ int __aeabi_atexit(void*, void (*)(void*), void*);
 void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const char*) __attribute__((weak));
 }
 
+#if defined(__APPLE__)
+#include "../core/IPadSdkStartup.h"
+#endif
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
 {
+#if defined(__APPLE__)
+    // iPad: the two zones are the halves of the 1024 points wide screen.
+    WCH_IPAD_SDK_STARTUP(__tcf_8,
+        s_textures.begin = 0;
+        s_textures.end = 0;
+        s_textures.capacityEnd = 0;
+        __cxa_atexit(reinterpret_cast<void (*)(void*)>(__tcf_9), 0, &__dso_handle);
+        MenuManager::s_cheatActivationZones[0].left = 0.0f;
+        MenuManager::s_cheatActivationZones[0].top = 0.0f;
+        MenuManager::s_cheatActivationZones[0].right = 512.0f;
+        MenuManager::s_cheatActivationZones[0].bottom = 50.0f;
+        MenuManager::s_cheatActivationZones[1].left = 512.0f;
+        MenuManager::s_cheatActivationZones[1].top = 0.0f;
+        MenuManager::s_cheatActivationZones[1].right = 1024.0f;
+        MenuManager::s_cheatActivationZones[1].bottom = 50.0f;)
+#else
     if (initialize == 1) if (priority == 65535) {
         irr::scene::quake3::LocalStringStorage& value = irr::scene::quake3::irrEmptyStringc;
         value.array = 0;
@@ -1144,6 +1163,7 @@ static void __static_initialization_and_destruction_0(int initialize, int priori
         MenuManager::s_cheatActivationZones[1].right = 480.0f;
         MenuManager::s_cheatActivationZones[1].bottom = 50.0f;
     }
+#endif
 }
 
 extern "C" {
