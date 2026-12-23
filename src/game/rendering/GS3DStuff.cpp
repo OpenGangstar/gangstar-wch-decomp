@@ -3724,8 +3724,11 @@ bool unknown4ee238 = false;
 void unknown29e0();
 void _ZN13ScriptManager8setStateENS_5StateE(ScriptManager* self, int state);
 void unknown28dec(EventManager* manager);
-StateBase* unknown3109c(StateMachine* machine);
-void unknowna5b08(int elapsed);
+// StateMachine::pushState<Unknown4b9fc4>() (GSIGControlsMenuPush.cpp) and
+// SideMissionManager::update, by symbol: the number of declarations here
+// decides other functions' code.
+StateBase* _ZN12StateMachine9pushStateI13Unknown4b9fc4EEPT_v(StateMachine* machine);
+void _ZN18SideMissionManager6updateEj(int elapsed);
 }
 
 // The static vectors' destructor is a weak out-of-line call in retail.
@@ -3884,7 +3887,7 @@ void GS3DStuff::update(StateMachine* state)
 
     if (_ZN12GSInGameMenu15s_unknown4eef45E) {
         _ZN12GSInGameMenu15s_unknown4eef45E = false;
-        unknown3109c(state);
+        _ZN12StateMachine9pushStateI13Unknown4b9fc4EEPT_v(state);
         unknown28dec(Application::GetInstance()->GetEventManager());
         return;
     }
@@ -3928,7 +3931,7 @@ void GS3DStuff::update(StateMachine* state)
     if (static_cast<SavePositionInterface&>(*playerTest).isInVehicle()) {
         int type = playerTest->getVehicle()->GetMetatype();
         if (type == 5 || type == 39 || type == 155)
-            unknowna5b08(elapsed);
+            _ZN18SideMissionManager6updateEj(elapsed);
     }
     UpdateApplicationView* app = reinterpret_cast<UpdateApplicationView*>(application);
     int frameDelta = UpdateMath::clamp(static_cast<int>(elapsed), 0, 250);

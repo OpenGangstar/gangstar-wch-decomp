@@ -1015,7 +1015,13 @@ bool NPC::isUnderCar()
         return false;
     if (d2.Y * e2.X - d2.X * e2.Y < 0.0f)
         return false;
+#if defined(__APPLE__)
+    if (d3.Y * e3.X - d3.X * e3.Y < 0.0f)
+        return false;
+    return true;
+#else
     return !(d3.Y * e3.X - d3.X * e3.Y < 0.0f);
+#endif
 }
 
 #include "../characters/PlayerTest.h"
@@ -1173,12 +1179,19 @@ case2:
 #include "../scripting/ScriptManager.h"
 #include "../core/Geometry.h"
 
+// iPad 1.0.0: Character's members lie 24 bytes later in the views below.
+#if defined(__APPLE__)
+#define NPC_VIEW_SHIFT 24
+#else
+#define NPC_VIEW_SHIFT 0
+#endif
+
 namespace {
 // Partial field views used by the detection pass; never constructed or copied.
 struct NPCDetectFields {
     unsigned char beforeSceneNode[16];
     irr::scene::ISceneNode* sceneNode;
-    unsigned char beforeTarget[240];
+    unsigned char beforeTarget[240 + NPC_VIEW_SHIFT];
     LevelObject* target;
     unsigned char beforeFlags[92];
     unsigned int flags356;
@@ -1191,12 +1204,12 @@ struct NPCDetectFields {
 struct DetectCharacterFields {
     unsigned char beforeSceneNode[16];
     irr::scene::ISceneNode* sceneNode;
-    unsigned char beforeMovementFlags[216];
+    unsigned char beforeMovementFlags[216 + NPC_VIEW_SHIFT];
     unsigned int movementFlags;
 };
 
 struct DetectPlayerFields {
-    unsigned char beforeMovementFlags[240];
+    unsigned char beforeMovementFlags[240 + NPC_VIEW_SHIFT];
     unsigned int movementFlags;
 };
 
@@ -1233,6 +1246,88 @@ inline void markDetectedBits(NPCDetectFields& fields)
 extern "C" float acosf(float);
 extern "C" double sqrt(double);
 
+#if defined(__APPLE__)
+// iPad 0x53bc4. Retail's block order: the target's type is tested after the
+// body, so the test is reached by a jump; the arrest guards are early returns
+// (the quiet float compare needs the negated form).
+extern "C" void _ZN3NPC7_detectEv(NPC* npc)
+{
+    int type;
+    EventManager* events;
+    PlayerTest* player;
+    NPCDetectFields& fields = *reinterpret_cast<NPCDetectFields*>(npc);
+    if (ScriptManager::getInstance()->isInCinematic())
+        fields.flags356 |= 0x800000u;
+    else
+        fields.flags356 &= ~0x800000u;
+    if (!fields.target || !fields.sceneNode)
+        return;
+    if (reinterpret_cast<DetectCharacterFields*>(fields.target)->sceneNode)
+        goto typeTest;
+    return;
+otherType:
+    if (type != 8)
+        goto resolved;
+person:
+    if (static_cast<Character*>(fields.target)->isInVehicle())
+        fields.target = static_cast<Character*>(fields.target)->getVehicle();
+resolved:
+    events = Application::GetInstance()->GetEventManager();
+    player = PlayerTest::GetPlayer();
+    {
+        irr::core::vector3d<float> delta = fields.target->GetPosition() - npc->GetPosition();
+        const float distanceSquared = delta.getLengthSQ();
+        irr::core::vector3d<float> point(0.0f, 0.0f, 0.0f);
+        if (fields.flags356 & 0x100u) {
+            if (distanceSquared <= fields.searchRadiusSquared
+                && npc->canSeeLevelObject(fields.target, point)) {
+                if (!(fields.flags356 & 0x200u)) {
+                    events->raise(EvNPC(static_cast<EvNPC::State>(18), npc));
+                    markDetected(fields);
+                }
+                if (fields.category428 == 3) {
+                    if (fields.target != player)
+                        return;
+                    if (!(distanceSquared <= 40000.0f))
+                        return;
+                    if (static_cast<int>(reinterpret_cast<DetectPlayerFields*>(player)->movementFlags) < 0)
+                        npc->_arrest();
+                }
+            } else if (fields.flags356 & 0x200u) {
+                fields.flags356 &= ~0x240u;
+                events->raise(EvNPC(static_cast<EvNPC::State>(19), npc));
+            }
+        } else if (distanceSquared <= fields.searchRadiusSquared
+            && npc->canSeeLevelObject(fields.target, point)) {
+            if (!(fields.flags356 & 0x200u)) {
+                const float dot = delta.dotProduct(npc->GetFront());
+                const float cosine = dot / (static_cast<float>(sqrt(static_cast<double>(distanceSquared)))
+                    * npc->GetFront().getLength());
+                if (acosf(irr::core::clamp(cosine, -1.0f, 1.0f)) <= 1.5f
+                    || distanceSquared <= 0.0625f * fields.searchRadiusSquared) {
+                    events->raise(EvNPC(static_cast<EvNPC::State>(18), npc));
+                    markDetectedBits(fields);
+                }
+                if (fields.target != player)
+                    return;
+                if (!(distanceSquared <= 40000.0f))
+                    return;
+                if (static_cast<int>(reinterpret_cast<DetectPlayerFields*>(player)->movementFlags) < 0)
+                    npc->_arrest();
+            }
+        } else if (fields.flags356 & 0x200u) {
+            fields.flags356 &= ~0x240u;
+            events->raise(EvNPC(static_cast<EvNPC::State>(19), npc));
+        }
+    }
+    return;
+typeTest:
+    type = LevelObject::s_type[fields.target->getObjectType()];
+    if (type != 5)
+        goto otherType;
+    goto person;
+}
+#else
 extern "C" void _ZN3NPC7_detectEv(NPC* npc)
 {
     NPCDetectFields& fields = *reinterpret_cast<NPCDetectFields*>(npc);
@@ -1298,8 +1393,9 @@ extern "C" void _ZN3NPC7_detectEv(NPC* npc)
         }
     }
 }
+#endif
 // File-local view of NPC+316, the target remembered while attacking a vehicle.
-struct NPCRememberedTargetView { unsigned char unknown0[316]; LevelObject* rememberedTarget; };
+struct NPCRememberedTargetView { unsigned char unknown0[316 + NPC_VIEW_SHIFT]; LevelObject* rememberedTarget; };
 static inline bool isRidingVehicle(unsigned int movementFlags, Character* character)
 {
     return (movementFlags&0x400u) && character->getVehicle();
@@ -1308,7 +1404,7 @@ static inline bool isRidingVehicle(unsigned int movementFlags, Character* charac
 // NPC fields used by attackTarget are private; reach them through a layout view.
 // Character members used here are private to Character.
 struct NPCAttackCharacterView {
-    unsigned char pad0[236];
+    unsigned char pad0[236 + NPC_VIEW_SHIFT];
     unsigned int movementFlags;
     unsigned char pad240[12];
     int unknown252;
@@ -1318,7 +1414,7 @@ struct NPCAttackCharacterView {
 extern "C" void _ZN9Character16turnTowardTargetEf(Character*, float);
 extern "C" bool _ZN9Character14isFacingTargetEP11LevelObject(Character*, LevelObject*);
 struct NPCAttackTargetView {
-    unsigned char pad0[308];
+    unsigned char pad0[308 + NPC_VIEW_SHIFT];
     Weapon* weapon;
     unsigned char pad312[4];
     unsigned int unknown316;
@@ -1344,7 +1440,131 @@ extern "C" void _ZN3NPC11equipWeaponEbb(NPC*, bool, bool);
 extern "C" bool _ZN9Character18isCurrentAnimationEi(Character*, int);
 extern "C" int _ZN9Character20getSpecificAnimationEi(Character*, int);
 extern "C" void _ZN9Character11runToTargetEi(Character* self, int distance);
+#if defined(__APPLE__)
+struct NPCAttackObjectTypeView { unsigned char pad0[68]; unsigned char objectType; };
+#else
 struct NPCAttackObjectTypeView { unsigned char pad0[36]; unsigned char objectType; };
+#endif
+#if defined(__APPLE__)
+// iPad 0x53214: the same logic with isInVehicle out of line and one shared exit.
+extern "C" bool _ZN3NPC12attackTargetEv(NPC* self)
+{
+    NPCAttackCharacterView* c=reinterpret_cast<NPCAttackCharacterView*>(self);
+    NPCAttackTargetView* v=reinterpret_cast<NPCAttackTargetView*>(self);
+    Application* app=Application::GetInstance();
+    EventManager* events=app->GetEventManager();
+    bool attacked;
+    int wait, personType, targetType;
+    LevelObject* current=c->target;
+    if(!current){
+        _ZN3NPC13acquireTargetEv(self);
+        current=c->target;
+        if(!current){self->goToIdle();events->raise(EvNPC(static_cast<EvNPC::State>(13),self));v->flags356&=~0x40u;return false;}
+    }
+    if(v->faction==2 && LevelObject::s_type[current->getObjectType()]!=8 && current->getHealth()<=25){
+        c->target=0;events->raise(EvNPC(static_cast<EvNPC::State>(12),self));return false;
+    }
+    if(c->target->isDead()){c->target=0;return false;}
+    // A person who is already down is left alone (one type read, two tests).
+    personType=LevelObject::s_type[c->target->getObjectType()];
+    if(personType==5)goto downTest;
+    if(personType!=8)goto selfTest;
+downTest:
+    if(_ZN9Character18isCurrentAnimationEi(static_cast<Character*>(c->target),164))return false;
+selfTest:
+    if(_ZN9Character18isCurrentAnimationEi(self,164)||_ZN9Character18isCurrentAnimationEi(self,86)||_ZN9Character18isCurrentAnimationEi(self,175))return false;
+    if(c->movementFlags&0x100000u)return false;
+    targetType=LevelObject::s_type[reinterpret_cast<NPCAttackObjectTypeView*>(c->target)->objectType];
+    if(targetType==3 && v->weapon->getWeaponType()==0){self->goToVehicle(static_cast<Vehicle*>(c->target),true,true,false,true);return false;}
+    if((LevelObject::s_type[c->target->getObjectType()]==5||LevelObject::s_type[c->target->getObjectType()]==8)&&static_cast<Character*>(c->target)->isInVehicle()){
+        if(v->weapon->getWeaponType()==0){self->goToVehicle(static_cast<Character*>(c->target)->getVehicle(),true,true,false,true);return false;}
+        v->unknown316=reinterpret_cast<unsigned int>(c->target);self->SetTarget(static_cast<Character*>(c->target)->getVehicle());
+    }
+    else if(LevelObject::s_type[c->target->getObjectType()]==3 && !static_cast<Vehicle*>(c->target)->getDriver()){
+        NPCRememberedTargetView* memory=reinterpret_cast<NPCRememberedTargetView*>(self);
+        if(memory->rememberedTarget){self->SetTarget(memory->rememberedTarget);v->unknown316=0;}else events->raise(EvNPC(static_cast<EvNPC::State>(13),self));
+    }
+    {
+    const irr::core::vector3d<float> position=self->GetPosition();
+    const irr::core::vector3d<float> targetPosition=c->target->GetPosition();
+    const float distance=position.getDistanceFrom(targetPosition);
+    WeaponManager* weapons=app->GetWeaponManager();
+    if(v->weapon->getWeaponType()==0 && v->weaponType!=0 && distance>weapons->getWeaponInList(0,static_cast<PlayerTest::eContext>(-1))->getRange() && !(v->flags356&0x80u)){
+        _ZN3NPC11equipWeaponEbb(self,false,false);self->goToCombatIdle();
+    }
+    if(v->weapon->getWeaponType()==8){
+        _ZN9Character16turnTowardTargetEf(self,v->unknown432);
+        unsigned int now=app->GetDevice()->getTimer()->getRealTime();
+        const bool facing=_ZN9Character14isFacingTargetEP11LevelObject(self,c->target);
+        if(!facing)goto missed;
+        if(!(now>static_cast<unsigned int>(v->unknown340+v->unknown344)))goto missed;
+        v->unknown432=5.0f;
+        if(v->weapon->getRange()*40<=distance && v->weapon->getRange()*60>=distance)c->unknown252=20;
+        else if(distance>v->weapon->getRange()*40)c->unknown252=13;
+        else if(distance<v->weapon->getRange()*60)c->unknown252=25;
+        else c->unknown252=0;
+        attacked=!(v->flags356&0x800000u);
+        if(attacked)attacked=self->attack();
+        v->unknown340=now;v->unknown344=lrand48()%1000+1500;goto finish;
+    }
+    if(distance>v->weapon->getRange()){
+        if(!self->isOutsideSearchRadius())_ZN9Character11runToTargetEi(self,0);
+        v->unknown436=true;c->unknown252=0;attacked=false;goto finish;
+    }
+    if(v->weapon->getWeaponType()!=0 && distance<=weapons->getWeaponInList(0,static_cast<PlayerTest::eContext>(-1))->getRange()){
+        _ZN3NPC11equipWeaponEbb(self,true,false);self->goToCombatIdle();
+    }
+    v->weapon->getWeaponType();
+    if(v->weapon->getWeaponType()==0){v->unknown396=0;v->unknown400=0;c->unknown252=16;}
+    else if(distance>=static_cast<float>(v->weapon->getRange())*0.4f && distance<=static_cast<float>(v->weapon->getRange())*0.6f){
+        v->unknown396=0;v->unknown400=lrand48()%5;if(v->weapon->getWeaponType()!=8)c->unknown252=16;else c->unknown252=20;
+    }
+    attacked=false;
+    if(v->flags356&0x800000u){v->unknown396=0;v->unknown400=1;attacked=true;}
+    if(v->unknown396<=v->unknown400){
+        if(!(c->movementFlags&0x4000000u)||_ZN9Character18isCurrentAnimationEi(self,_ZN9Character20getSpecificAnimationEi(self,188))||_ZN9Character18isCurrentAnimationEi(self,_ZN9Character20getSpecificAnimationEi(self,202))){self->goToCombatIdle();goto finish;}
+        {
+            _ZN9Character16turnTowardTargetEf(self,v->unknown432);
+            unsigned int now=app->GetDevice()->getTimer()->getRealTime();
+            if(!_ZN9Character14isFacingTargetEP11LevelObject(self,c->target))goto finish;
+            if(!(now>static_cast<unsigned int>(v->unknown340+v->unknown344)))goto finish;
+            {
+                v->unknown432=5.0f;
+                if(!(v->flags356&0x800000u))attacked=self->attack();
+                v->unknown340=now;++v->unknown396;
+                if(v->weapon->getWeaponType()!=0)goto slow;
+                wait=lrand48()%(v->unknown408-v->unknown404)+v->unknown404;
+            store: // both delays share one store
+                v->unknown344=wait;
+                goto finish;
+            slow:
+                wait=lrand48()%1000+1500;
+                goto store;
+            }
+        }
+        goto finish;
+    }
+    if(c->movementFlags&0x10000000u){if(!(c->movementFlags&0x20000000u))goto finish;}
+    if(distance>static_cast<float>(v->weapon->getRange())*0.4f){
+        if(!self->isOutsideSearchRadius())_ZN9Character11runToTargetEi(self,0);
+        if(v->weapon->getWeaponType()==8)c->unknown252=13;else c->unknown252=0;
+        if(lrand48()%1000>990){v->unknown396=0;v->unknown400=1;goto finish;}
+        goto finish;
+    }
+    if(distance<static_cast<float>(v->weapon->getRange())*0.6f){
+        if(!self->isOutsideSearchRadius()){v->weapon->getWeaponType();_ZN9Character11runToTargetEi(self,static_cast<int>(static_cast<float>(v->weapon->getRange())*0.5f));}
+        v->unknown432=10.0f;
+        if(lrand48()%1000>990){v->unknown396=0;v->unknown400=1;}
+        if(v->weapon->getWeaponType()==8){c->unknown252=25;goto finish;}else{c->unknown252=100;goto finish;}
+    }
+    goto finish;
+    }
+missed:
+    attacked=false;
+finish:
+    return attacked;
+}
+#else
 extern "C" bool _ZN3NPC12attackTargetEv(NPC* self)
 {
     NPCAttackCharacterView* c=reinterpret_cast<NPCAttackCharacterView*>(self);
@@ -1462,6 +1682,7 @@ extern "C" bool _ZN3NPC12attackTargetEv(NPC* self)
     }
     return attacked;
 }
+#endif
 #include "../characters/PhysicInfo.h"
 #include "../core/Physics.h"
 void operator delete(void*) throw();

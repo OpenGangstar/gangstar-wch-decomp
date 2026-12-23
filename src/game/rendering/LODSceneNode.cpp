@@ -145,12 +145,41 @@ void LODSceneNode::setLODNodesRotation(const irr::core::quaternion& rotation)
     setLODNodesTransform<irr::core::quaternion, &irr::scene::ISceneNode::setRotation>(rotation);
 }
 
+#if defined(__APPLE__)
+// iPad 0x6a064: the fork's array destructor, weak and out of line here (the
+// shared array declares none).
+template<class T, class A> __attribute__((noinline)) inline void destroyArray(irr::core::array<T, A>& values)
+{
+    if (values.free_when_destroyed)
+        ::operator delete(values.data);
+}
+
+// iPad 0x6a14c: the fork's array insert, instantiated only by addLOD.
+namespace irr { namespace core {
+template<class T, class Alloc>
+void array<T, Alloc>::insert(const T& element, unsigned int index)
+{
+    if (used + 1 > allocated)
+        reallocate(used + 1);
+    for (unsigned int i = used; i > index; --i)
+        arrayConstruct(&data[i], data[i - 1]);
+    arrayConstruct(&data[index], element);
+    is_sorted = false;
+    ++used;
+}
+} }
+#endif
+
 LODSceneNode::~LODSceneNode()
 {
     for (int index = 0; static_cast<unsigned int>(index) < levels.used; ++index)
         levels.data[index].sceneNode->drop();
+#if defined(__APPLE__)
+    destroyArray(levels);
+#else
     if (__builtin_expect(levels.free_when_destroyed, true))
         ::operator delete(levels.data);
+#endif
 }
 
 void LODSceneNode::addAnimator(irr::scene::ISceneNodeAnimator* animator)
@@ -173,7 +202,13 @@ void LODSceneNode::addLOD(irr::scene::ISceneNode* node, float distance)
             break;
     }
 
+#if defined(__APPLE__)
+    SLODLevel level;
+    level.distanceSquared = distance * distance;
+    level.sceneNode = node;
+#else
     const SLODLevel level = { distance * distance, node };
+#endif
     levels.insert(level, index);
     ++node->references;
     irr::scene::ISceneNode* parent = node->getParent();

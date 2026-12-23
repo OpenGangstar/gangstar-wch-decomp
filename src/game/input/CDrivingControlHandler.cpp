@@ -19,6 +19,7 @@
 #include "../ai/StateMachine.h"
 #include "../scripting/ScriptManager.h"
 #include "../audio/SoundManager.h"
+#include "../audio/SoundManagerStopRadio.h"
 #include "../meta/Race.h"
 #include "../ui/VirtualButtonEvent.h"
 #include "../ui/GSInGameMenu.h"

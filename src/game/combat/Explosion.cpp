@@ -90,8 +90,13 @@ struct ExplosionObjectPrefix {
     irr::scene::ISceneNode* sceneNode;
 };
 struct ExplosionCharacterPrefix {
+#if defined(__APPLE__)
+    unsigned char unknown0[200];
+    irr::scene::ISceneNode* secondNode;
+#else
     unsigned char unknown0[176];
     irr::scene::ISceneNode* secondNode;
+#endif
     unsigned char unknown180[56];
     unsigned int flags;
 };
@@ -115,7 +120,11 @@ void Explosion::applyExplosionDamage(LevelObject* source, irr::core::vector3d<fl
         PhysicsBodyData* data = static_cast<PhysicsBodyData*>(shapes[i]->GetBody()->GetUserData());
         if (!data || !data->owner || data->owner == source) continue;
         LevelObject* object = data->owner;
+#if defined(__APPLE__)
+        float factor = (radius - object->GetPosition().getDistanceFrom(source->GetPosition())) / radius;
+#else
         float factor = (radius - (object->GetPosition()-source->GetPosition()).getLength()) / radius;
+#endif
         int amount = static_cast<int>(damage * explosionClamp(factor,0.0f,1.0f));
         object->applyDamage(amount,0,true);
         if (LevelObject::s_type[object->getObjectType()] == 5) {

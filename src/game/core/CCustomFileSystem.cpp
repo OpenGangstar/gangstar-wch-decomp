@@ -61,8 +61,49 @@ static void _GLOBAL__I__ZNK17CCustomFileSystem15getAbsolutePathERKN3irr4core6str
 #include "CCustomFileSystem.h"
 #include "ObservedString.h"
 
+#if defined(__APPLE__)
+#include "../rendering/GS3DStuff.h"
+
+extern "C" {
+char* strstr(const char*, const char*);
+char* strcat(char*, const char*);
+char* realpath(const char*, char*) __asm__("_realpath$DARWIN_EXTSN");
+}
+
+// iPad 1.0.0 resolves the real path. While a texture name suffix is set, an
+// image whose suffixed variant exists is replaced by that variant.
+irr::io::FilePath CCustomFileSystem::getAbsolutePath(
+    const irr::io::FilePath& filename) const
+{
+    char resolved[4096];
+    const char* path = 0;
+    if (GS3DStuff::getTextureNameSuffix()) {
+        const char* name = filename.c_str();
+        const char* extension = strstr(name, ".tga");
+        if (!extension)
+            extension = strstr(name, ".png");
+        if (!extension)
+            extension = strstr(name, ".bmp");
+        if (extension) {
+            char variant[512];
+            memcpy(variant, name, extension - name);
+            variant[extension - name] = 0;
+            strcat(variant, GS3DStuff::getTextureNameSuffix());
+            strcat(variant, extension);
+            path = realpath(variant, resolved);
+        }
+    }
+    if (!path) {
+        path = realpath(filename.c_str(), resolved);
+        if (!path)
+            path = filename.c_str();
+    }
+    return irr::io::FilePath(irr::io::FilePath::FromText(), path);
+}
+#else
 irr::io::FilePath CCustomFileSystem::getAbsolutePath(
     const irr::io::FilePath& filename) const
 {
     return filename;
 }
+#endif

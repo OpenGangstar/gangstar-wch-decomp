@@ -451,6 +451,8 @@ void SoundManager::playRadio(int station)
 }
 #endif
 
+// iPad: these four are weak inlines (SoundManagerStopRadio.h and Radio.cpp).
+#if !defined(__APPLE__)
 void SoundManager::stopRadio()
 {
     if (flags & 1) {
@@ -490,6 +492,7 @@ void SoundManager::nextRadioStation()
         changeRadioStation(station);
     }
 }
+#endif
 
 #if defined(__APPLE__)
 bool SoundManager::isSoundPlaying(int resourceId)

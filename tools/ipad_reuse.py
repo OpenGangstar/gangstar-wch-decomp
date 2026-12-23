@@ -106,8 +106,12 @@ def compile_unit(source: Path, work: Path) -> Path | None:
 
 
 def sources() -> list[Path]:
+    """Every Android unit's source, and the iPad's own units (``units.tsv``)."""
     names = {json.loads(p.read_text(encoding="utf-8"))["source"]
              for p in repo_path("config", "matches").glob("*.json")}
+    own = versions.get("ipad").config / "units.tsv"
+    if own.exists():
+        names |= {row["source"] for row in read_tsv(own)}
     return sorted(ROOT / n for n in names if n.startswith("src/"))
 
 

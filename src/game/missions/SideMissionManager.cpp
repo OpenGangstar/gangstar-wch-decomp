@@ -137,10 +137,14 @@ void SideMissionManager::update(unsigned int elapsed)
     case 1:
         s_nextMissionTimer -= elapsed;
         if (isMissionAvailable()) {
+#if defined(__APPLE__)
+            SoundManager::getInstance()->unknown316fc(116, false, 0, true);
+#else
             SoundManager* sound = SoundManager::getInstance();
             sound->unknown140 = true;
             sound->playEx(116, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
             Application::GetInstance()->GetHudManager()->toggleRadioCB(true);
             s_currentMission->init();
             s_step = 2;

@@ -6,7 +6,11 @@ class IEvent {
 public:
     IEvent() {}
     explicit IEvent(int id) : eventID(id) {}
+#if defined(__APPLE__)
+    inline virtual ~IEvent();
+#else
     virtual ~IEvent() __attribute__((used));
+#endif
     virtual int getEventID() const __attribute__((used));
 
 protected:

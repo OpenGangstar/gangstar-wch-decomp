@@ -82,6 +82,75 @@ static void _GLOBAL__I__ZN12TargetMarkerC2Ev()
 #include "../core/IrrlichtDevice.h"
 #include "../core/ASprite.h"
 #include "../core/Matrix4.h"
+#if defined(__APPLE__)
+#include "../core/Matrix4Rotation.h"
+
+namespace {
+// The iPad reads sprite records unaligned: its ASprite structures are packed.
+struct __attribute__((packed)) PackedFrame {
+    unsigned char unknown0[20];
+    short firstModule;
+};
+struct __attribute__((packed)) PackedFrameModule {
+    unsigned short module;
+};
+struct __attribute__((packed)) PackedModule {
+    unsigned char unknown0[6];
+    short width;
+    short height;
+};
+}
+
+// Same size as retail (0x864b0); still differs in the registers of the two
+// translation sums.
+void TargetMarker::draw() const
+{
+    if (enabled) {
+        Application::GetInstance()->GetDevice()->getVideoDriver();
+        const PackedFrame* targetRecord = reinterpret_cast<const PackedFrame*>(sprite->GetFrame(targetFrame));
+        const PackedFrameModule* targetFrameModule =
+            reinterpret_cast<const PackedFrameModule*>(sprite->GetFModule(targetRecord->firstModule));
+        const PackedModule* targetModule =
+            reinterpret_cast<const PackedModule*>(sprite->GetModule(targetFrameModule->module));
+        int x = offsetX;
+        int y = offsetY;
+        irr::core::matrix4 targetTransform;
+        targetTransform.setRotationRadians(irr::core::vector3d<float>(0, 0, depth));
+        irr::core::vector3d<float> translation(-x, -y, 0);
+        targetTransform.rotateVect(translation);
+        {
+            const irr::core::vector3d<float> offset(x, y, 0);
+            targetTransform.mutableElement(13) = offset.Y + translation.Y;
+            targetTransform.mutableElement(12) = translation.X + offset.X;
+            targetTransform.mutableElement(14) = translation.Z + offset.Z;
+        }
+        ASprite::s_global_transform = targetTransform;
+        sprite->PaintFrame(targetFrame, offsetX + 2 - (targetModule->width >> 1),
+            offsetY + 2 - (targetModule->height >> 1), 0);
+        const PackedFrame* markerRecord = reinterpret_cast<const PackedFrame*>(sprite->GetFrame(markerFrame));
+        const PackedFrameModule* markerFrameModule =
+            reinterpret_cast<const PackedFrameModule*>(sprite->GetFModule(markerRecord->firstModule));
+        const PackedModule* markerModule =
+            reinterpret_cast<const PackedModule*>(sprite->GetModule(markerFrameModule->module));
+        x = offsetX;
+        y = offsetY;
+        irr::core::matrix4 markerTransform;
+        markerTransform.setRotationRadians(irr::core::vector3d<float>(0, 0, depth));
+        translation = irr::core::vector3d<float>(-x, -y, 0);
+        markerTransform.rotateVect(translation);
+        {
+            const irr::core::vector3d<float> offset(x, y, 0);
+            markerTransform.mutableElement(13) = offset.Y + translation.Y;
+            markerTransform.mutableElement(12) = translation.X + offset.X;
+            markerTransform.mutableElement(14) = translation.Z + offset.Z;
+        }
+        ASprite::s_global_transform = markerTransform;
+        sprite->PaintFrame(markerFrame, offsetX - (markerModule->width >> 1),
+            offsetY - (markerModule->height >> 1), 0);
+        ASprite::s_global_transform = irr::core::matrix4();
+    }
+}
+#else
 void TargetMarker::draw() const
 {
     if (enabled) {
@@ -117,3 +186,4 @@ void TargetMarker::draw() const
         ASprite::s_global_transform=irr::core::matrix4();
     }
 }
+#endif

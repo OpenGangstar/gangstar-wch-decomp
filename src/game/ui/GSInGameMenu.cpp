@@ -100,12 +100,6 @@ bool GSInGameMenu::s_skipFadeIn = false;
 // Set by Widgets::Controls::OnEvent when the controls page is accepted.
 bool GSInGameMenu::s_unknown4eef45 = false;
 bool GSInGameMenu::s_unknown4eef46 = false;
-extern "C" {
-// Widgets::ControlsButtons::s_okPressed (0x4eef50). Its unit is the iPad-only
-// controls state at 0xd6260-0xd642c, which has no source yet; this is the
-// nearest defining unit before it in __data.
-bool _ZN7Widgets15ControlsButtons11s_okPressedE = false;
-}
 #endif
 
 void GSInGameMenu::skipFadeIn()
