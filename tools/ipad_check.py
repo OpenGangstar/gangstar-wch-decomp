@@ -96,6 +96,8 @@ class Retail:
         self.names = {address: name for name, address in self.by_name.items()}
         #: Callee name -> retail addresses that verified callers reach it at.
         self.proposals: dict[str, set[int]] = {}
+        #: atexit callback -> retail addresses its registering functions pass.
+        self.callbacks: dict[str, set[int]] = {}
         self.starts_by_word: dict[int, list[int]] = {}
         for address in self.sizes:
             self.starts_by_word.setdefault(self.image.word(address), []).append(address)
@@ -234,7 +236,11 @@ class ObjectFile:
         by_index = {section.index: section for section in self.code}
         symbols = [s for s in self.image.symbols
                    if s.defined and s.sect in by_index and not s.name.startswith("L")]
-        self.functions = sorted({(s.value, plain(s.name)) for s in symbols})
+        # Every unit numbers its own atexit callbacks from __tcf_0: the unit
+        # is part of their name.
+        self.functions = sorted({(s.value, plain(s.name) + (f"@{path.stem}"
+                                  if plain(s.name).startswith("__tcf_") else ""))
+                                 for s in symbols})
         self._section_of = {s.value: by_index[s.sect] for s in symbols}
         self._relocations: dict[int, list] = {}
         self.pointers = Retail._pointers(self.image)
@@ -369,6 +375,7 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
                 if inner.verdict == "DIFFERS":
                     return Result(name, "DIFFERS", f"+{offset:#x} refers to {what_ours}: "
                                   f"{inner.detail}", size)
+                retail.callbacks.setdefault(what_ours, set()).add(target_theirs)
                 unchecked.extend(f"+{offset:#x}: {what_ours} at {target_theirs:#x}: "
                                  f"{item.split(': ', 1)[-1]}" for item in inner.unchecked)
             elif kind_ours == "code":

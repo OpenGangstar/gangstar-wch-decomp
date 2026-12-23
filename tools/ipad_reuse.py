@@ -287,6 +287,33 @@ def android_calls() -> dict[str, tuple[int, set[str]]]:
     return result
 
 
+def registered_callbacks(units: list[tuple[str, ObjectFile]], target) -> dict[str, int]:
+    """atexit callbacks (``__tcf_N@<unit>``), from the functions that register them.
+
+    Their bodies are a few words that many units share, so bytes alone never
+    place one. A function that checks EXACT or REFS at its known address
+    passes the callback's address to ``__cxa_atexit``. An inline function's
+    copies in several units name one callback each; the linker kept one copy,
+    so the first unit gets it.
+    """
+    placed: dict[str, int] = {}
+    held = {a for n, a in target.by_name.items() if not n.startswith("__tcf_")}
+    for _, obj in units:
+        for index, (_, name) in enumerate(obj.functions):
+            address = target.by_name.get(name)
+            if address is None or name.startswith("__tcf_"):
+                continue
+            target.callbacks.clear()
+            if check_function(obj, index, target, address).verdict not in ("EXACT", "REFS"):
+                continue
+            for callback, where in target.callbacks.items():
+                (start,) = where if len(where) == 1 else (None,)
+                if start in target.sizes and start not in held and callback not in placed:
+                    placed[callback] = start
+                    held.add(start)
+    return placed
+
+
 def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]], Counter]:
     rows: list[list[object]] = []
     stats: Counter = Counter()
@@ -316,7 +343,7 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     trusted.update(listed)
     for _, obj in units:
         for index, (_, name) in enumerate(obj.functions):
-            if name not in trusted and name not in candidates:
+            if name not in trusted and name not in candidates and not name.startswith("__tcf_"):
                 candidates[name] = loose_matches(obj, index, target)
     # A name our sources define binds to its own definition (hidden
     # visibility), even where the image also imports it for its libraries:
@@ -353,6 +380,10 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
         if not more:
             break
         slots.update(more)
+    callbacks = registered_callbacks(units, target)
+    solved.update(callbacks)
+    target.place(callbacks)
+    stats["atexit callbacks placed by their registration"] = len(callbacks)
     stats["placement refused by data"] = len(refused)
     stats["named by vtable slot"] = by_slot
     stats["named by one caller and its own body or Android"] = by_caller

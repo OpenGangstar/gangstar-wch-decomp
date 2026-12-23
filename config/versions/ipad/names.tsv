@@ -868,17 +868,12 @@ address	symbol	evidence
 0x00028dec	unknown28dec	callee of matched bodies in Application.cpp
 0x00028e9c	_ZN12EventManagerC1Ev	callee of matched bodies in Application.cpp
 0x00029b7c	_ZN9GS3DStuff15getSceneOctTreeEv	compiled bytes identical, data references pending (GS3DStuff.cpp)
-0x00029b8c	__tcf_5	compiled bytes identical, data references pending (GS3DStuff.cpp)
-0x00029ba8	__tcf_4	compiled bytes identical, data references pending (GS3DStuff.cpp)
-0x0002a4e8	__tcf_3	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002a504	_ZN9GS3DStuff12unknown2a504Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002a61c	_ZN9GS3DStuff12unknown2a61cEv	compiled bytes identical (GS3DStuff.cpp)
 0x0002a688	_ZN9GS3DStuff12unknown2a688Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002a724	_ZN9GS3DStuff12unknown2a724Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
-0x0002a880	__tcf_1	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002a988	_ZN9GS3DStuff4ctorEPK12StateMachine	compiled bytes identical (GS3DStuff.cpp); replaces the catalogue name _ZN9GS3DStuff18SetMaterialTextureEPN3irr5scene10ISceneNodeEPNS0_5video8ITextureE
 0x0002ab5c	_ZN9GS3DStuff12unknown2ab5cEv	compiled bytes identical (GS3DStuff.cpp)
-0x0002bf9c	__tcf_0	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002edb8	_ZN9GS3DStuff12unknown2edb8Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
 0x0002f598	_ZN9GS3DStuff15isObjectVisibleEPK11LevelObject	compiled bytes identical (ScriptManager.cpp)
 0x0002f5b8	_Z19setPlayingFarValuesv	compiled bytes identical, data references pending (GS3DStuff.cpp)
@@ -1615,3 +1610,4 @@ address	symbol	evidence
 0x00332d38	func_I_00332d38	library class without a known name, vtable 0x4e434c (15 slots); listed so that nothing pairs it with GSGameloftLogo
 0x00332e04	func_I_00332e04	deleting destructor of vtable 0x4e434c; frees through the import stub 0x4afbfc, not the game's 0xe238; not GSGameloftLogo
 0x0008c064	_ZN11PersistenceC2Ev	base constructor called at +0xc by the otherwise identical SaveGame and Preferences constructors; compiled bytes identical apart from the vtable
+0x00395060	func_I_00395060	library allocation callback: frees through 0x394e10 and returns 0; not irr_free, which would call the game's IrrFree
