@@ -12,6 +12,16 @@
 #include "../hud/TargetMarkerSingleton.h"
 #include "../world/MapSingleton.h"
 #include "../missions/WantedLevelManagerSingleton.h"
+#if defined(__APPLE__)
+// iPad: this unit holds the map code itself.
+#include "../hud/MenuManager.h"
+#include "../audio/SoundManager.h"
+#include "../app/Application.h"
+#include "../core/NativeStdio.h"
+#include "../core/VideoDriver.h"
+#include "../core/SceneNode.h"
+#include "../core/IrrlichtDevice.h"
+#endif
 
 // Recovered translation-unit SDK and AI startup callbacks.
 #include "../core/LocalStartupStorage.h"
@@ -74,3 +84,13 @@ static void _GLOBAL__I__ZN11MenuManager7initMapEv()
     __static_initialization_and_destruction_0(1, 65535);
 }
 }
+
+#if defined(__APPLE__)
+void MenuManager::cleanupMap()
+{
+    TargetMarker::getInstance()->setEnabled(true);
+}
+
+#include "MenuManagerMapDraw.h"
+#include "MenuManagerMapTouch.h"
+#endif

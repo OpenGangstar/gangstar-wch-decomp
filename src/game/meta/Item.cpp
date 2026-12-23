@@ -11,6 +11,10 @@
 #if defined(__APPLE__)
 // iPad: retail's unit compiled its own copy of these singletons; the guard
 // pointer slots after its data stay (docs/IPAD.md, "Guard slots").
+#include "../core/CCustomIrrFactory.h"
+#include "../persistence/SaveGameInterfaces.h"
+#include "../hud/TargetMarker.h"
+#include "../core/Rect.h"
 #include "../missions/WantedLevelManagerSingleton.h"
 #endif
 #include "../core/Sections.h"

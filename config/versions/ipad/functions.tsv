@@ -3185,8 +3185,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0008f024	0x78	game	ui	MenuManager.cpp	matched	0x002e6419	compile	pair	_ZN11MenuManager5popToEPKcbb	MenuManager::popTo(char const*, bool, bool)
 0x0008f09c	0xac	game	ui	MenuManager.cpp	matched	0x002e64bd	compile	pair	_ZN11MenuManager4pushEPKcb	MenuManager::push(char const*, bool)
 0x0008f148	0x134	game	ui	MenuManager.cpp	matched	0x002e4695	compile	pair	_ZN11MenuManager4drawEPK12StateMachine	MenuManager::draw(StateMachine const*)
-0x0008f27c	0x8c	game	ui	MenuManager.cpp	matched	-	-	compile	_ZNK11MenuManager12unknown8f27cEv	_ZNK11MenuManager12unknown8f27cEv
-0x0008f308	0x8c	game	ui	MenuManager.cpp	matched	-	-	compile	_ZNK11MenuManager12unknown8f308Ev	_ZNK11MenuManager12unknown8f308Ev
+0x0008f27c	0x8c	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZNK11MenuManager12unknown8f27cEv	_ZNK11MenuManager12unknown8f27cEv
+0x0008f308	0x8c	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZNK11MenuManager12unknown8f308Ev	_ZNK11MenuManager12unknown8f308Ev
 0x0008f394	0xa4	game	ui	MenuManager.cpp	matched	0x002e4a15	compile	pair	_ZN11MenuManager11freeTextureEPKc	MenuManager::freeTexture(char const*)
 0x0008f438	0x130	game	ui	MenuManager.cpp	matched	0x002e48e9	compile	pair	_Z12get_fontfilePKcbbPci	get_fontfile(char const*, bool, bool, char*, int)
 0x0008f568	0x140	game	ui	MenuManager.cpp	matched	0x002e6149	compile	pair	_ZN11MenuManager8tearDownEv	MenuManager::tearDown()
@@ -3226,22 +3226,22 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000914b0	0x100	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN17MenuTextureVector13_M_insert_auxEPPN3irr5video8ITextureERKS3_	_ZN17MenuTextureVector13_M_insert_auxEPPN3irr5video8ITextureERKS3_
 0x000915b0	0x3c	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN17MenuTextureVector9push_backERKPN3irr5video8ITextureE	_ZN17MenuTextureVector9push_backERKPN3irr5video8ITextureE
 0x000915ec	0x44	game	ui	MenuManager.cpp	matched	0x002e4485	compile	pair	_ZN8MyMenuFXD0Ev	MyMenuFX::~MyMenuFX()
-0x00091630	0xd8	game	ui	MenuManager.cpp	matched	-	-	compile	_ZNK11MenuManager12unknown91630Eii	_ZNK11MenuManager12unknown91630Eii
+0x00091630	0xd8	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZNK11MenuManager12unknown91630Eii	_ZNK11MenuManager12unknown91630Eii
 0x00091708	0x168	game	ui	MenuManager.cpp	matched	0x002e6731	compile	pair	_ZN11MenuManager19_positionMapOnPointERN3irr4core8vector2dIfEE	MenuManager::_positionMapOnPoint(irr::core::vector2d<float>&)
 0x00091870	0x18	game	ui	MenuManager.cpp	matched	0x002e66b5	compile	pair	_ZN11MenuManager10cleanupMapEv	MenuManager::cleanupMap()
 0x00091888	0x150	game	ui	MenuManager.cpp	matched	0x002e6949	compile	pair	_ZN11MenuManager13updateMarkersEv	MenuManager::updateMarkers()
 0x000919d8	0x170	game	ui	MenuManager.cpp	matched	0x002e6ab1	compile	pair	_ZNK11MenuManager8_drawMapEv	MenuManager::_drawMap() const
-0x00091b48	0x120	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN11MenuManager10_scrollMapERKSt4listI7Point2DIsESaIS2_EE	_ZN11MenuManager10_scrollMapERKSt4listI7Point2DIsESaIS2_EE
-0x00091c68	0x24c	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN11MenuManager8_zoomMapERKSt4listI7Point2DIsESaIS2_EE	_ZN11MenuManager8_zoomMapERKSt4listI7Point2DIsESaIS2_EE
+0x00091b48	0x120	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZN11MenuManager10_scrollMapERKSt4listI7Point2DIsESaIS2_EE	_ZN11MenuManager10_scrollMapERKSt4listI7Point2DIsESaIS2_EE
+0x00091c68	0x24c	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZN11MenuManager8_zoomMapERKSt4listI7Point2DIsESaIS2_EE	_ZN11MenuManager8_zoomMapERKSt4listI7Point2DIsESaIS2_EE
 0x00091eb4	0x214	game	ui	MenuManager.cpp	matched	0x002e7165	compile	pair	_ZN11MenuManager7initMapEv	MenuManager::initMap()
-0x000920c8	0x434	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN11MenuManager9updateMapEi	_ZN11MenuManager9updateMapEi
+0x000920c8	0x434	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZN11MenuManager9updateMapEi	_ZN11MenuManager9updateMapEi
 0x000924fc	0x70	game	world	Map.cpp	matched	0x002e6565	compile	pair	_ZNK3Map13getScaledSizeERN3irr4core11dimension2dIiEE	Map::getScaledSize(irr::core::dimension2d<int>&) const
-0x0009256c	0x20	game	ui	MenuManager.cpp	matched	-	-	compile	_Z16mapPointDistancePKSt15_List_node_baseS1_	_Z16mapPointDistancePKSt15_List_node_baseS1_
-0x0009258c	0x18	game	ui	MenuManager.cpp	matched	-	-	compile	_ZNK9MapPoints4sizeEv	_ZNK9MapPoints4sizeEv
-0x000925a4	0x40	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN9MapPoints5clearEv	_ZN9MapPoints5clearEv
-0x000925e4	0x20	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN17MapPointAllocator8allocateEmPKv	_ZN17MapPointAllocator8allocateEmPKv
-0x00092604	0x48	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN9MapPoints10createNodeERK7Point2DIsE	_ZN9MapPoints10createNodeERK7Point2DIsE
-0x0009264c	0x1c	game	ui	MenuManager.cpp	matched	-	-	compile	_ZN9MapPoints9push_backERK7Point2DIsE	_ZN9MapPoints9push_backERK7Point2DIsE
+0x0009256c	0x20	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_Z16mapPointDistancePKSt15_List_node_baseS1_	_Z16mapPointDistancePKSt15_List_node_baseS1_
+0x0009258c	0x18	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZNK9MapPoints4sizeEv	_ZNK9MapPoints4sizeEv
+0x000925a4	0x40	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZN9MapPoints5clearEv	_ZN9MapPoints5clearEv
+0x000925e4	0x20	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZN17MapPointAllocator8allocateEmPKv	_ZN17MapPointAllocator8allocateEmPKv
+0x00092604	0x48	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZN9MapPoints10createNodeERK7Point2DIsE	_ZN9MapPoints10createNodeERK7Point2DIsE
+0x0009264c	0x1c	game	ui	MenuManager_Map.cpp	matched	-	-	compile	_ZN9MapPoints9push_backERK7Point2DIsE	_ZN9MapPoints9push_backERK7Point2DIsE
 0x00092668	0x4	game	ui	GSWeaponShopMenu.cpp	matched	0x002e3c15	compile	pair	_ZN16GSWeaponShopMenu6updateEP12StateMachine	GSWeaponShopMenu::update(StateMachine*)
 0x0009266c	0x4	game	ui	GSWeaponShopMenu.cpp	matched	0x002e3c19	compile	pair	_ZN16GSWeaponShopMenu4drawEPK12StateMachine	GSWeaponShopMenu::draw(StateMachine const*)
 0x00092670	0x18	game	ui	GSWeaponShopMenu.cpp	matched	0x002e3e59	compile	pair	_ZN16GSWeaponShopMenuD2Ev	GSWeaponShopMenu::~GSWeaponShopMenu()
