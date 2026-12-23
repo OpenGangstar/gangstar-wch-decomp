@@ -17,7 +17,13 @@ public:
         const irr::collada::CColladaDatabase& database, irr::collada::SNode* node)
     {
         char value[256];
+#if defined(__APPLE__)
+        // iPad: the property name is each unit's own literal, so no pointer
+        // slot for a shared constant follows the unit's data (0x4ee254).
+        if (node && GS3DStuff::getProperty(node->properties, "billboard", value) && atoi(value) == 1)
+#else
         if (node && GS3DStuff::getProperty(node->properties, GameFactoryProperties::billboard, value) && atoi(value) == 1)
+#endif
             return new CustomBillboardSceneNode(database, node);
         return new irr::collada::CSceneNode(database, node);
     }

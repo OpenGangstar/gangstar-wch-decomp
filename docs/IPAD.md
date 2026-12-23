@@ -1002,9 +1002,8 @@ Every function matched after wave 9 is still matched. The Android gate gives
 5,700 OK. The last three passes of the pipeline give the same tables.
 
 **Still open:**
-- retail built `CSound`, `CSoundData`, `StaticSound` and `StreamingSound` as
-  one unit (they share the error variable at 0x4eebe4); the build cannot
-  express that yet;
+- the audio classes share the error variable at 0x4eebe4 (solved after this
+  wave: an inline function's static, see below);
 - an inline `IReferenceCounted::onDelete()` may fix the
   `CustomBillboardSceneNode` and `CCarMorphingMesh` constructors; its effect
   on other units is untested;
@@ -1016,6 +1015,60 @@ Every function matched after wave 9 is still matched. The Android gate gives
   `StringManager`, `SceneNodeManager`, `PhysicAttributes`, `SaveGame`,
   `EventManager`, `WantedLevelManager` and the large `Vehicle`, `Character`,
   `PlayerTest`, `CHudManager` and `MenuState` bodies.
+
+## References that held exact code back (2026-12-23)
+
+After the tenth wave about 330 functions had exact code but stayed pending,
+because something they refer to had no confirmed retail address. This pass
+worked on those references instead of on bodies.
+
+**Checker and data rules.** Every rule still needs equal bytes at the
+address; they only decide what a reference is.
+- *Imports in data.* The image's dyld binding records are read
+  (`MachOFile.binds`). A vtable word that ours leaves to `__cxa_pure_virtual`
+  is equal when retail binds the same name there.
+- *Static destructor callbacks.* Every unit has its own `__tcf_0`, so the
+  name proves nothing. The unit's own callback is checked at the address
+  retail registers.
+- *Hidden pointer slots.* The compiler reaches a hidden weak symbol (a
+  guard, an inline function's static) through a word it puts at the end of
+  `__data`. These words are now read as pointers, not as unit data.
+- *Weak data.* A variable that several units define weakly is placed once.
+- *Library variables* no unit of ours defines
+  (`CColladaDatabase::DefaultFactory`) are located when two or more verified
+  functions agree on one address that no other name holds.
+
+**Naming rules** (`tools/ipad_reuse.py`).
+- *Vtable slots.* A vtable that a verified function loads names the
+  functions in its slots, when every slot already known agrees and our body
+  checks at the address.
+- *One caller.* A lone caller still cannot name its callee by itself. It can
+  when our own compiled callee (16 bytes or more) checks there, or when we
+  do not compile the callee and Android's build of the same caller calls the
+  same function, of a fitting size.
+- *Contradictions.* A unit's variable has one address. A function that is
+  outvoted on all the data it shares with its unit is a lookalike and is not
+  placed. This rejected `Persistence`'s C1 constructor, which had landed on
+  a library function.
+
+**Sources.**
+- The audio classes' error variable is the static of an inline function
+  (`checkAlError`, `CSound.h`), merged by the linker. The earlier view that
+  retail built the four audio files as one unit was wrong.
+- `localStartupEmptyText` is a plain `""` on the iPad.
+- `CGameFactory::createNode` uses the literal `"billboard"` on the iPad.
+- Statics that retail keeps in `__data` have an explicit zero: `SpawnPoint`,
+  `Explosion::s_cameraShakeTimer`, `RenderFX::s_default_context`.
+- 24 names were added to `names.tsv`, each with its evidence.
+
+| | After wave 10 | After this pass |
+| --- | ---: | ---: |
+| Game functions matched | 2,252 of 3,083 (204,516 bytes, 40.30%) | 2,546 of 3,171 (251,636 bytes, 49.25%) |
+| Game data matched | 13,400 of 39,384 bytes (34.02%) | 16,544 of 39,500 bytes (41.88%) |
+
+The totals grow because newly named functions are attributed to the game.
+Every function matched before is still matched, the Android gate gives 5,700
+OK, and the last three passes give the same tables.
 
 ## Phase 5: source layout (done)
 
@@ -1038,9 +1091,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (2,252 of 3,083
-   after the tenth wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (2,546 of 3,171
+   after the reference pass). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (13,400 of
-   39,384 stored bytes matched after the tenth wave). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (16,544 of
+   39,500 stored bytes matched after the reference pass). The tooling is done;
    rows match as the functions that reference them verify.

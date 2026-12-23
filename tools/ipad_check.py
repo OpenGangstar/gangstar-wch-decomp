@@ -189,6 +189,33 @@ def indirect_from_assembly(assembly: Path, image: MachOFile) -> tuple[dict[int, 
     return stubs, pointers
 
 
+def hidden_slots(assembly: Path, image: MachOFile) -> dict[int, str]:
+    """Pointer slots the compiler keeps in ``__data``: address -> name.
+
+    A hidden weak symbol (a guard, an inline static) is reached through an
+    ordinary ``.long`` in ``.data`` labelled ``L<name>$non_lazy_ptr``. The
+    label is local, so the object keeps only the words: the last ones of
+    ``__data``, in the order of the labels, each relocated against its name.
+    """
+    names, inside = [], False
+    for line in assembly.read_text(encoding="utf-8", errors="replace").splitlines():
+        text = line.strip()
+        if text == ".data":
+            inside = True
+        elif text.startswith((".section", ".text", ".const", ".cstring", ".non_lazy", ".lazy")):
+            inside = False
+        elif inside and text.startswith("L") and text.endswith("$non_lazy_ptr:"):
+            names.append(plain(text[1:-len("$non_lazy_ptr:")]))
+    section = image.section("__DATA", "__data")
+    if not names or section is None:
+        return {}
+    first = section.end - 4 * len(names)
+    relocated = {section.addr + r.address: plain(image.symbols[r.symbolnum].name)
+                 for r in section.relocations if r.extern and not r.scattered}
+    slots = {first + 4 * k: name for k, name in enumerate(names)}
+    return slots if all(relocated.get(a) == n for a, n in slots.items()) else {}
+
+
 class ObjectFile:
     def __init__(self, path: Path, assembly: Path | None = None) -> None:
         self.image = MachOFile.load(str(path))
@@ -206,7 +233,9 @@ class ObjectFile:
         self.pointers = Retail._pointers(self.image)
         # PIC calls to other units go through the object's own symbol stubs.
         self.stubs = {a: plain(n) for a, n in self.image.stubs().items()}
+        self.hidden_slots: dict[int, str] = {}
         if assembly is not None and assembly.exists():
+            self.hidden_slots = hidden_slots(assembly, self.image)
             stubs, pointers = indirect_from_assembly(assembly, self.image)
             self.stubs.update(stubs)
             self.pointers.update(pointers)
@@ -233,6 +262,8 @@ class ObjectFile:
         return None
 
     def describe(self, address: int) -> tuple[str, str]:
+        if address in self.hidden_slots:
+            return "pointer", self.hidden_slots[address]
         section = self.image.section_for_address(address)
         if section is None:
             return "none", f"{address:#x}"
@@ -317,7 +348,23 @@ def check_function(obj: ObjectFile, index: int, retail: Retail,
             target_theirs = (theirs_word + where + base_ours - start + ARM_PC_BIAS) & 0xFFFFFFFF
             kind_ours, what_ours = obj.describe(target_ours)
             kind_theirs, what_theirs = retail.describe(target_theirs)
-            if kind_ours == "code":
+            if target_ours in obj.hidden_slots and what_theirs.startswith("__data:") \
+                    and target_theirs % 4 == 0:
+                # Retail's slot is a word of __data too: what it holds decides.
+                held = retail.image.word(target_theirs)
+                kind_theirs, what_theirs = "pointer", retail.names.get(held, f"@{held:x}")
+            if kind_ours == "code" and what_ours.startswith("__tcf_"):
+                # The compiler's static destructor callbacks: every unit has
+                # its own function of this name, so the name proves nothing.
+                # This unit's callback must match at the address retail uses.
+                callback = next(i for i, (a, _) in enumerate(obj.functions) if a == target_ours)
+                inner = check_function(obj, callback, retail, target_theirs)
+                if inner.verdict == "DIFFERS":
+                    return Result(name, "DIFFERS", f"+{offset:#x} refers to {what_ours}: "
+                                  f"{inner.detail}", size)
+                unchecked.extend(f"+{offset:#x}: {what_ours} at {target_theirs:#x}: "
+                                 f"{item.split(': ', 1)[-1]}" for item in inner.unchecked)
+            elif kind_ours == "code":
                 expected = retail.by_name.get(what_ours)
                 if expected != target_theirs:
                     return Result(name, "DIFFERS", f"+{offset:#x} refers to {what_ours}", size)
@@ -364,6 +411,10 @@ def find(obj: ObjectFile, index: int, retail: Retail) -> list[int]:
         if hole > position:
             fixed.append((position, ours[position:hole]))
         position = max(position, hole + 4)
+    # A relocated call keeps its condition and opcode byte.
+    fixed += [(r.address - start + 3, ours[r.address - start + 3:r.address - start + 4])
+              for r in obj.relocations(index)
+              if start <= r.address < end and r.type == ARM_RELOC_BR24]
     found = []
     for address in retail.starts_by_word.get(None if relocated else first, ()) if not relocated \
             else retail.sizes:
@@ -497,6 +548,75 @@ def callee_names(placed: dict[str, int], callees: dict[str, int],
                 if callees.get(callee) == target:
                     support.setdefault(callee, set()).add(name)
     return {n: a for n, a in callees.items() if len(support.get(n, ())) >= 2}
+
+
+def vtable_names(units: list[tuple[str, ObjectFile]], known: dict[str, int],
+                 retail: Retail) -> dict[str, int]:
+    """Functions named by their slot in a vtable that is already placed.
+
+    A verified function (EXACT or REFS at its known address) that loads a
+    vtable shows where retail keeps it. Each slot of our vtable names a
+    function and the same retail word holds an address. A vtable counts only
+    if every slot whose function is already known agrees. A new name is
+    accepted when all vtables agree on one function start no other name
+    holds and our compiled body checks EXACT or REFS there.
+    """
+    from .version_data import literal_pairs
+
+    bodies: dict[str, tuple[ObjectFile, int]] = {}
+    tables: dict[tuple[int, int], set[int]] = {}
+    objects = {id(obj): obj for _, obj in units}
+    for _, obj in units:
+        starts = sorted(s.value for s in obj.image.symbols
+                        if s.defined and plain(s.name).startswith("_ZTV"))
+        for index, (_, name) in enumerate(obj.functions):
+            bodies.setdefault(name, (obj, index))
+            address = known.get(name)
+            if address is None or not starts or address not in retail.sizes:
+                continue
+            if check_function(obj, index, retail, address).verdict == "DIFFERS":
+                continue
+            for ours, theirs in literal_pairs(obj, index, address, retail.image):
+                if ours in starts:
+                    tables.setdefault((id(obj), ours), set()).add(theirs)
+    held = set(known.values())
+    votes: dict[str, set[int]] = {}
+    for (which, start), places in tables.items():
+        if len(places) != 1:
+            continue
+        obj, (place,) = objects[which], places
+        image = obj.image
+        section = image.section_for_address(start)
+        end = min((s.value for s in image.symbols if s.defined and s.sect == section.index
+                   and s.value > start and not s.name.startswith("L")), default=section.end)
+        slots: dict[str, set[int]] = {}
+        for reloc in section.relocations:
+            slot = section.addr + reloc.address
+            if not start <= slot < end or reloc.type != ARM_RELOC_VANILLA or reloc.scattered:
+                continue
+            if reloc.extern:
+                name = plain(image.symbols[reloc.symbolnum].name)
+            else:
+                name = obj.name_at(image.word(slot))
+            if name is not None and not name.startswith("__cxa"):
+                slots.setdefault(name, set()).add(retail.image.word(place + slot - start))
+        if any(name in known and addresses != {known[name]} for name, addresses in slots.items()):
+            continue
+        for name, addresses in slots.items():
+            if name not in known:
+                votes.setdefault(name, set()).update(addresses)
+    named: dict[str, int] = {}
+    for name, addresses in votes.items():
+        if len(addresses) != 1 or name not in bodies:
+            continue
+        address, = addresses
+        if address in held or address not in retail.sizes:
+            continue
+        obj, index = bodies[name]
+        if check_function(obj, index, retail, address).verdict != "DIFFERS":
+            named[name] = address
+    taken = list(named.values())
+    return {n: a for n, a in named.items() if taken.count(a) == 1}
 
 
 @lru_cache(maxsize=1)

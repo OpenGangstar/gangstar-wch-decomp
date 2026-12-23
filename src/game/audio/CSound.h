@@ -43,15 +43,18 @@ int printf(const char*, ...);
 #define AL_FORMAT_MONO16 0x1101
 #define AL_FORMAT_STEREO16 0x1103
 
-// The last OpenAL error reported: each audio unit keeps its own copy
-// (retail __data 0x4eebe4, explicitly zero).
-static int s_alLastError = 0;
-#define WCH_AL_CHECK() do { \
-    int wchAlError = alGetError(); \
-    if (wchAlError != 0 && wchAlError != s_alLastError) \
-        printf("ERROR: OpenAL %X\n", wchAlError); \
-    s_alLastError = wchAlError; \
-} while (0)
+// Reports each new OpenAL error once. The last error is this inline function's
+// own static: a weak hidden symbol, which every audio unit addresses directly
+// and the linker merges into one word (retail __data 0x4eebe4).
+__attribute__((always_inline)) inline void checkAlError()
+{
+    static int lastError = 0;
+    int error = alGetError();
+    if (error != 0 && error != lastError)
+        printf("ERROR: OpenAL %X\n", error);
+    lastError = error;
+}
+#define WCH_AL_CHECK() checkAlError()
 
 // A pool of OpenAL sources, laid out like the game's other pools.
 class ALSourcesPool {

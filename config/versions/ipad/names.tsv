@@ -453,3 +453,27 @@ address	symbol	evidence
 0x00073bac	_ZN12SoundManager13stopAllSoundsEv	wave 10 D: called by GSFailure; equal apart from references
 0x00073a30	_ZN12SoundManager14setMusicVolumeEf	wave 10 D: differs only in the clamp select at +0xac
 0x0008abd4	_ZN14StreamingSoundC2Ei	coordinator: target of the C1 branch at 0x8ac58; calls the CSound constructor at 0x88a68
+0x00080738	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEE10reallocateEj	coordinator: called by string::append 0x807c8 and string::subString 0x80860, both exact; our body differs by one swapped compare
+0x0004bef4	_ZN3irr4core10quaternion5slerpES1_S1_f	coordinator: called by Vehicle::stepPhysic, otherwise exact; dot product, sign flip, then acosf and sinf as irr::core::quaternion::slerp
+0x0007baf8	_ZNK3irr4core8CMatrix4IfE10rotateVectERNS0_8vector3dIfEE	coordinator: body multiplies the vector by the 3x3 part of the matrix in place, as irr::core::CMatrix4::rotateVect
+0x00020e78	_ZN7ASprite13GetFrameWidthEi	coordinator: called by Ammo::drawNumber, Ammo::draw2d and Cash::drawCash, each otherwise exact; returns the difference of two fields of one frame rectangle
+0x00024abc	_ZN7ASprite9MakeImageEij	coordinator: empty body like Android's; called by the CHudManager constructor as there
+0x002d99b8	_ZN3irr7collada16CColladaDatabase13constructNodeEPKcS3_PNS0_15CColladaFactoryE	coordinator: loads the file through the resource manager, then finds the node by name (strcmp); the caller is otherwise exact
+0x000959a4	_ZN9Explosion20applyExplosionDamageEP11LevelObjectN3irr4core8vector3dIfEEfi	coordinator: called by Explosion, otherwise exact; four of the five Android callees are called here too
+0x00094440	_ZN4Path4LoadERKN7Structs4PathEPN3irr7collada15CColladaFactoryE	coordinator: called by GameObjectManager::LoadGameObject, otherwise exact; our body has the same size
+0x000a62d8	_ZN5TrailC2Ev	coordinator: target of the C1 branch at 0xa6350; our body has the same size
+0x000a6350	_ZN5TrailC1Ev	coordinator: called by TrailMgr::Init, otherwise exact; branch to the C2 constructor
+0x00097874	_ZN16CarSoundSettingsC2Ev	coordinator: target of the exact C1 branch at 0x978a4; clears the same fields
+0x00092cfc	_ZN8SpyGauge14useDriveWellBGEv	coordinator: copies the field at +0x98 to +0x90; its caller is otherwise exact
+0x00092d08	_ZN8SpyGauge13useDriveBadBGEv	coordinator: copies the field at +0x9c to +0x90; its caller is otherwise exact
+0x00092d14	_ZN8SpyGauge8useSpyBGEv	coordinator: copies the field at +0xa0 to +0x90; its caller is otherwise exact
+0x000a3e40	_ZN23achievement_list_detail8distanceENS_13ConstIteratorES0_	coordinator: counts list nodes between two iterators; called by List::size, otherwise exact
+0x000308ec	_ZN16CollisionBodyDefD2Ev	coordinator: called by SafeDelete of CollisionBodyDef, otherwise exact; size fits Android's
+0x00026368	_ZN11ASpriteData4SwapEv	coordinator: calls the six element Swap functions as Android's body does
+0x000d49a4	unknownd49a4	coordinator: placeholder named by its own address
+0x000d49c0	unknownd49c0	coordinator: placeholder named by its own address
+0x000d49dc	unknownd49dc	coordinator: placeholder named by its own address
+0x000d4c48	unknownd4c48	coordinator: placeholder named by its own address
+0x000210b8	unknown210b8	coordinator: placeholder named by its own address
+0x000210f4	unknown210f4	coordinator: placeholder named by its own address
+0x0009d458	unknown9d458	coordinator: placeholder named by its own address
