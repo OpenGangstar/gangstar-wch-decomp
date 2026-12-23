@@ -1598,3 +1598,16 @@ address	symbol	evidence
 0x0031ba68	_ZNK3irr5video17IMaterialRenderer19getRenderCapabilityEv	slot of 3 engine vtable(s) (0x4b8a34, 0x4b8a94) in the shared class layout
 0x000c6128	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD0Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
 0x000c61ac	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD1Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
+0x00058514	_ZN6Script14executeCommandEPKN7Structs13ScriptCommandEii	15888 bytes equal, only data references open; Script.cpp
+0x0008a064	_ZN18CSoundDecoderADPCM6DecodeEPsib	248 bytes exact; CSoundDecoderADPCM.cpp
+0x0008a32c	_ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState	168 bytes equal; both tables reached through non-lazy pointers; AdpcmDecoder.cpp
+0x0007ab08	_ZN9Character11runToTargetEi	316 bytes exact; the Android runToTarget body with iPad offsets; Character.cpp
+0x000c5fa4	_ZNK42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13isTransparentEv	8 bytes exact; placed by solving
+0x000c5fac	_ZNK42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA22getVertexAttributeMaskEv	8 bytes exact; placed by solving
+0x000c5fb4	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA15onUnsetMaterialEv	24 bytes exact; passes 0x2100 to 0xc6028
+0x000c5fcc	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13onSetMaterialERKN3irr5video9SMaterialES4_bPNS1_25IMaterialRendererServicesE	92 bytes exact; passes 0x2101 to 0xc6028
+0x000c6028	_ZN3irr5video15CCommonGLDriver12unknownc6028Ei	76 bytes exact; retail name unknown, placeholder; called by 0xc5fb4 and 0xc5fcc
+0x000c6110	_ZN3irr5video17IMaterialRendererD2Ev	24 bytes exact; called by 0xc6228, 0xc6144 and 0xc61c8
+0x000c6228	_ZN3irr5video25CCommonGLMaterialRendererD2Ev	40 bytes exact; called by 0xc626c and 0xc62f0
+0x0046fd18	_ZN12AdpcmDecoder16cAdpcmIndexTableE	16 bytes equal; pointer 0x4b0a90 used by 0x8a32c; weak linkage inferred
+0x0046fd28	_ZN12AdpcmDecoder19cAdpcmStepSizeTableE	178 bytes equal; pointer 0x4b0a94 used by 0x8a32c; weak linkage inferred

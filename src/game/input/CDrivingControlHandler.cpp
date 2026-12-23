@@ -258,15 +258,16 @@ void CDrivingControlHandler::onEvent(const IEvent* event, const EventManager*)
             const float g1 = y * 0.3f + 0.7f * unknown24[1];
             const float g2 = z * 0.3f + 0.7f * unknown24[2];
             const float g0 = x * 0.3f + 0.7f * unknown24[0];
+            // unknown24[4] is stored twice: GCC drops the first store after it has fixed the
+            // order of the subtractions, which gives retail's schedule.
             const float d1 = y - g1;
-            const float d0 = x - g0;
-            const float d2 = z - g2;
+            unknown24[3] = x - g0;
             unknown24[0] = g0;
-            unknown24[1] = g1;
-            unknown24[2] = g2;
-            unknown24[3] = d0;
             unknown24[4] = d1;
-            unknown24[5] = d2;
+            unknown24[2] = g2;
+            unknown24[5] = z - g2;
+            unknown24[1] = g1;
+            unknown24[4] = d1;
             float angle = atan2(g0, sqrt(g1 * g1 + g2 * g2));
             if (GS3DStuff::s_orientation == 1)
                 angle = -angle;

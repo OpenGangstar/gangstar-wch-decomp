@@ -76,6 +76,31 @@ unsigned int CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::getVertexAttributeMask(
 }
 
 
+#if defined(__APPLE__)
+extern "C" void glTexEnvi(unsigned int, unsigned int, int);
+// iPad 0xc6028: an inline member of the engine's driver, emitted here.
+inline void irr::video::CCommonGLDriver::unknownc6028(int value)
+{
+    int& mode = textureEnvironment[activeTexture - 0x84c0].mode;
+    if (mode != value) {
+        glTexEnvi(0x2300, 0x2200, value);
+        mode = value;
+    }
+}
+
+void CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onUnsetMaterial()
+{
+    driver->unknownc6028(0x2100);
+}
+
+void CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onSetMaterial(const irr::video::SMaterial& material,
+    const irr::video::SMaterial& previous, bool reset, irr::video::IMaterialRendererServices*)
+{
+    driver->setTexture(0, material.layers[0].texture);
+    driver->setBasicRenderStates(material, previous, reset);
+    driver->unknownc6028(0x2101);
+}
+#else
 extern "C" void glTexEnvi(unsigned int, unsigned int, int);
 void CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onSetMaterial(const irr::video::SMaterial& material,
     const irr::video::SMaterial& previous, bool reset, irr::video::IMaterialRendererServices*)
@@ -98,3 +123,4 @@ void CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onUnsetMaterial()
         mode=0x2100;
     }
 }
+#endif

@@ -1124,7 +1124,12 @@ extern "C" void* memset(void*, int, unsigned int);
 #include "StreamingSound.h"
 extern "C" int strncmp(const char*,const char*,unsigned int);
 extern "C" int strcmp(const char*,const char*);
+#if defined(__APPLE__)
+// Only this return type is GCC's builtin, whose purity changes the schedule around the call.
+extern "C" char* strrchr(const char*,int);
+#else
 extern "C" const char* strrchr(const char*,int);
+#endif
 static const char memorySoundPrefix[] WCH_SECTION(".rodata.memorySoundPrefix")="mem_";
 static const char musicSoundPrefix[] WCH_SECTION(".rodata.musicSoundPrefix")="m_";
 static const char swavSuffix[] WCH_SECTION(".rodata.swavSuffix")="_swav";

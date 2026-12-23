@@ -47,8 +47,9 @@ void StreamingSound::SaturateBuffersAndFlush()
     decodedChunks = 0;
     decodedSamples = 0;
     for (i = 0; i != 4; ++i) { // retail tests i != 4
-        while (!UpdateDecoding())
-            ;
+        bool decoded = UpdateDecoding();
+        while (!decoded)
+            decoded = UpdateDecoding();
         Flush(i);
     }
 }

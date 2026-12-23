@@ -3641,9 +3641,17 @@ extern "C" void _ZN9Character14throwOutDriverEb(Character* self, bool left)
 }
 
 struct CharacterRunToTargetView {
+#if defined(__APPLE__)
+    unsigned char unknown0[0x94];
+    int animation;
+    unsigned char unknown98[0x104 - 0x98];
+    unsigned int movementFlags;
+    unsigned char unknown108[0x11c - 0x108];
+#else
     unsigned char unknown0[0xec];
     unsigned int movementFlags;
     unsigned char unknownF0[0x104 - 0xf0];
+#endif
     LevelObject* target;
 };
 
@@ -3658,12 +3666,22 @@ extern "C" void _ZN9Character11runToTargetEi(Character* self, int distance)
     CharacterRunToTargetView* view = reinterpret_cast<CharacterRunToTargetView*>(self);
     if (!view->target)
         return;
+#if defined(__APPLE__)
+    // iPad 0x7ab08: isCurrentAnimation is inlined.
+    if (view->animation == 83)
+        return;
+    if (view->animation == 84)
+        return;
+    if (view->animation == 85)
+        return;
+#else
     if (_ZN9Character18isCurrentAnimationEi(self, 83))
         return;
     if (_ZN9Character18isCurrentAnimationEi(self, 84))
         return;
     if (_ZN9Character18isCurrentAnimationEi(self, 85))
         return;
+#endif
     if (view->movementFlags & 0x10000000u)
         return;
 

@@ -556,7 +556,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000205c0	0x4c	game	app	Application.cpp	matched	-	-	compile	_ZN10EvKeyboardC2Eiwbbbb	_ZN10EvKeyboardC2Eiwbbbb
 0x0002060c	0x30	game	app	Application.cpp	matched	-	-	compile	_ZN10EvKeyboardC1Eiwbbbb	_ZN10EvKeyboardC1Eiwbbbb
 0x0002063c	0x30	irrlicht	-	Application.cpp	matched	-	-	compile	_ZN3irr5video25CCommonGLMaterialRendererC2EPNS0_15CCommonGLDriverE	_ZN3irr5video25CCommonGLMaterialRendererC2EPNS0_15CCommonGLDriverE
-0x0002066c	0x68	game	app	Application.cpp	pending	-	-	neighbours	func_I_0002066c	func_I_0002066c
+0x0002066c	0x68	game	app	Application.cpp	matched	-	-	compile	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAC1EPN3irr5video15CCommonGLDriverE	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAC1EPN3irr5video15CCommonGLDriverE
 0x000206d4	0x10	game	ai	StateMachine.cpp	matched	-	-	compile	_ZNK16StateStackPrefix4sizeEv	_ZNK16StateStackPrefix4sizeEv
 0x000206e4	0x2c	game	app	Application.cpp	matched	-	-	compile	_Z10SafeDeleteI11AnalogStickEvRPT_	_Z10SafeDeleteI11AnalogStickEvRPT_
 0x00020710	0x2c	game	app	Application.cpp	matched	-	-	compile	_Z10SafeDeleteI17AccelerometerBaseEvRPT_	_Z10SafeDeleteI17AccelerometerBaseEvRPT_
@@ -1176,7 +1176,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00036804	0x50	game	ai	PlayerTest.cpp	matched	0x00302685	compile	pair	_ZN10PlayerTest15UpdateSceneNodeEv	PlayerTest::UpdateSceneNode()
 0x00036854	0x290	game	ai	PlayerTest.cpp	matched	0x00302361	compile	pair	_ZN10PlayerTest6moveToERK7Vehicle	PlayerTest::moveTo(Vehicle const&)
 0x00036ae4	0xabc	game	ai	PlayerTest.cpp	matched	0x003026b9	compile	pair	_ZN10PlayerTest4moveEff	PlayerTest::move(float, float)
-0x000375a0	0xa70	game	ai	PlayerTest.cpp	pending	-	-	neighbours	func_I_000375a0	func_I_000375a0
+0x000375a0	0xa70	game	ai	PlayerTest.cpp	matched	0x00304ec9	compile	pair	_ZN10PlayerTest6UpdateEv	PlayerTest::Update()
 0x00038010	0x2b8	game	ai	PlayerTest.cpp	matched	0x00303079	compile	pair	_ZN10PlayerTest5photoEP6Weapon	PlayerTest::photo(Weapon*)
 0x000382c8	0x218	game	ai	PlayerTest.cpp	matched	0x00305a1d	compile	pair	_ZN10PlayerTest6attackEb	PlayerTest::attack(bool)
 0x000384e0	0x8	game	world	LevelObject.cpp	matched	0x002f1431	compile	pair	_ZNK11LevelObject8GetSpeedEv	LevelObject::GetSpeed() const
@@ -1636,16 +1636,16 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004d0e0	0x2c	game	input	CControlManager.cpp	matched	-	-	compile	_Z10SafeDeleteI20SniperControlHandlerEvRPT_	_Z10SafeDeleteI20SniperControlHandlerEvRPT_
 0x0004d10c	0x18	-	-	-	pending	-	-	-	func_I_0004d10c	func_I_0004d10c
 0x0004d124	0x24	-	-	-	pending	-	-	-	func_I_0004d124	func_I_0004d124
-0x0004d148	0x4c	game	input	CDrivingControlHandler.cpp	pending	0x0032da55	compile	pair	_ZN22CDrivingControlHandlerC2EP15CControlManager	CDrivingControlHandler::CDrivingControlHandler(CControlManager*)
+0x0004d148	0x4c	game	input	CDrivingControlHandler.cpp	matched	0x0032da55	compile	pair	_ZN22CDrivingControlHandlerC2EP15CControlManager	CDrivingControlHandler::CDrivingControlHandler(CControlManager*)
 0x0004d194	0x4	game	input	CDrivingControlHandler.cpp	matched	0x0032da55	compile	pair	_ZN22CDrivingControlHandlerC1EP15CControlManager	CDrivingControlHandler::CDrivingControlHandler(CControlManager*)
 0x0004d198	0x18	game	input	CDrivingControlHandler.cpp	matched	0x0032d911	compile	pair	_ZN22CDrivingControlHandler20handleWeaponSwitchedEv	CDrivingControlHandler::handleWeaponSwitched()
 0x0004d1b0	0x30	game	input	CDrivingControlHandler.cpp	matched	0x0032d945	compile	pair	_ZN22CDrivingControlHandler20disableAccelerometerEv	CDrivingControlHandler::disableAccelerometer()
 0x0004d1e0	0x68	game	input	CDrivingControlHandler.cpp	matched	0x0032d9e5	compile	pair	_ZN22CDrivingControlHandler10deactivateEv	CDrivingControlHandler::deactivate()
 0x0004d248	0x7c	game	input	CDrivingControlHandler.cpp	matched	0x0032d98d	compile	pair	_ZN22CDrivingControlHandler8activateEv	CDrivingControlHandler::activate()
 0x0004d2c4	0x34	game	input	CDrivingControlHandler.cpp	matched	0x0032da31	compile	pair	_ZN22CDrivingControlHandler4initEv	CDrivingControlHandler::init()
-0x0004d2f8	0x650	game	input	CDrivingControlHandler.cpp	pending	-	-	neighbours	func_I_0004d2f8	func_I_0004d2f8
-0x0004d948	0x44	game	input	CDrivingControlHandler.cpp	pending	0x0032e4b9	compile	pair	_ZN22CDrivingControlHandlerD0Ev	CDrivingControlHandler::~CDrivingControlHandler()
-0x0004d98c	0x3c	game	input	CDrivingControlHandler.cpp	pending	0x0032e4f1	compile	pair	_ZN22CDrivingControlHandlerD2Ev	CDrivingControlHandler::~CDrivingControlHandler()
+0x0004d2f8	0x650	game	input	CDrivingControlHandler.cpp	matched	0x0032da91	compile	pair	_ZN22CDrivingControlHandler7onEventEPK6IEventPK12EventManager	CDrivingControlHandler::onEvent(IEvent const*, EventManager const*)
+0x0004d948	0x44	game	input	CDrivingControlHandler.cpp	matched	0x0032e4b9	compile	pair	_ZN22CDrivingControlHandlerD0Ev	CDrivingControlHandler::~CDrivingControlHandler()
+0x0004d98c	0x3c	game	input	CDrivingControlHandler.cpp	matched	0x0032e4f1	compile	pair	_ZN22CDrivingControlHandlerD2Ev	CDrivingControlHandler::~CDrivingControlHandler()
 0x0004d9c8	0x4	game	input	CDrivingControlHandler.cpp	matched	0x0032e4f1	compile	pair	_ZN22CDrivingControlHandlerD1Ev	CDrivingControlHandler::~CDrivingControlHandler()
 0x0004d9cc	0x18	game	input	CDrivingControlHandler.cpp	matched	0x0032e495	compile	pair	_ZN15IControlHandlerD1Ev	IControlHandler::~IControlHandler()
 0x0004d9e4	0x24	game	input	CDrivingControlHandler.cpp	matched	0x0032e469	compile	pair	_ZN15IControlHandlerD0Ev	IControlHandler::~IControlHandler()
@@ -1985,7 +1985,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000583d4	0x30	game	scripting	Script.cpp	matched	0x0033999d	compile	pair	_ZN6Script21setScriptObjectActionEP11LevelObjectNS_13eScriptActionE	Script::setScriptObjectAction(LevelObject*, Script::eScriptAction)
 0x00058404	0x74	game	scripting	Script.cpp	matched	0x003398b5	compile	pair	_ZN6Script23unsetScriptObjectActionEP11LevelObjectNS_13eScriptActionE	Script::unsetScriptObjectAction(LevelObject*, Script::eScriptAction)
 0x00058478	0x9c	game	scripting	Script.cpp	matched	0x0033993d	compile	pair	_ZN6Script10lockScriptEi	Script::lockScript(int)
-0x00058514	0x3e10	game	scripting	Script.cpp	pending	0x00339cb9	compile	pair	_ZN6Script14executeCommandEPKN7Structs13ScriptCommandEii	Script::executeCommand(Structs::ScriptCommand const*, int, int)
+0x00058514	0x3e10	game	scripting	Script.cpp	matched	0x00339cb9	compile	pair	_ZN6Script14executeCommandEPKN7Structs13ScriptCommandEii	Script::executeCommand(Structs::ScriptCommand const*, int, int)
 0x0005c324	0x164	game	scripting	Script.cpp	matched	0x0033ce19	compile	pair	_ZN6Script11nextCommandEi	Script::nextCommand(int)
 0x0005c488	0x5c	game	scripting	Script.cpp	matched	0x0033cf15	compile	pair	_ZN6Script16executeSubScriptEii	Script::executeSubScript(int, int)
 0x0005c4e4	0x8c	game	scripting	Script.cpp	matched	0x0033cf55	compile	pair	_ZN6Script7executeEi	Script::execute(int)
@@ -2368,7 +2368,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000731c4	0x16c	game	audio	SoundManager.cpp	matched	0x00352b69	compile	pair	_ZN12SoundManager6playExEiPKN3irr4core8vector3dIfEEbfibfPFvvE	SoundManager::playEx(int, irr::core::vector3d<float> const*, bool, float, int, bool, float, void (*)())
 0x00073330	0xfc	game	audio	SoundManager.cpp	matched	0x00352775	compile	pair	_ZN12SoundManager4initEv	SoundManager::init()
 0x0007342c	0x48	game	audio	SoundManager.cpp	matched	0x0035294d	compile	pair	_ZN12SoundManager12setSourcePosEiiRKN3irr4core8vector3dIfEE	SoundManager::setSourcePos(int, int, irr::core::vector3d<float> const&)
-0x00073474	0x380	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073474	func_I_00073474
+0x00073474	0x380	game	audio	SoundManager.cpp	matched	0x00353525	compile	pair	_ZN12SoundManagerC2Ev	SoundManager::SoundManager()
 0x000737f4	0x4	game	audio	SoundManager.cpp	matched	0x00353525	compile	pair	_ZN12SoundManagerC1Ev	SoundManager::SoundManager()
 0x000737f8	0x60	game	audio	SoundManager.cpp	matched	0x003537cd	compile	pair	_ZN12SoundManager17playPriorityAudioEib	SoundManager::playPriorityAudio(int, bool)
 0x00073858	0x28	game	audio	SoundManager.cpp	matched	0x00353821	compile	pair	_Z16soundEndCallbackv	soundEndCallback()
@@ -2480,7 +2480,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0007a168	0x88	game	characters	Character.cpp	matched	0x002f50c9	compile	pair	_ZN9Character12enterVehicleEbbb	Character::enterVehicle(bool, bool, bool)
 0x0007a1f0	0x8ac	game	characters	Character.cpp	matched	0x002f661d	compile	pair	_ZN9Character19switchMoveAnimationEv	Character::switchMoveAnimation()
 0x0007aa9c	0x6c	game	characters	Character.cpp	matched	0x002f6af1	compile	pair	_ZN9Character15switchAnimationEv	Character::switchAnimation()
-0x0007ab08	0x13c	game	characters	Character.cpp	pending	-	-	neighbours	func_I_0007ab08	func_I_0007ab08
+0x0007ab08	0x13c	game	characters	Character.cpp	matched	0x002f39e1	compile	pair	_ZN9Character11runToTargetEi	Character::runToTarget(int)
 0x0007ac44	0xeb4	game	characters	Character.cpp	matched	0x002f55d1	compile	pair	_ZN9Character5shootEfb	Character::shoot(float, bool)
 0x0007baf8	0x7c	irrlicht	-	Character.cpp	matched	-	-	compile	_ZNK3irr4core8CMatrix4IfE10rotateVectERNS0_8vector3dIfEE	_ZNK3irr4core8CMatrix4IfE10rotateVectERNS0_8vector3dIfEE
 0x0007bb74	0x48	irrlicht	-	Character.cpp	matched	-	-	compile	_ZN3irr4core10quaternionmLERKS1_	_ZN3irr4core10quaternionmLERKS1_
@@ -2967,7 +2967,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00089dc0	0x110	game	audio	CSoundData.cpp	matched	0x00350aad	compile	pair	_ZN10CSoundData4InitEiiiiPci	CSoundData::Init(int, int, int, int, char*, int)
 0x00089ed0	0x10c	game	audio	CSoundData.cpp	matched	0x00350ba9	compile	pair	_ZN14CSoundDataPool12GetSoundDataEiiiiPci	CSoundDataPool::GetSoundData(int, int, int, int, char*, int)
 0x00089fdc	0x88	game	audio	CSoundData.cpp	matched	0x00350b71	compile	pair	_ZN10CSoundDataD0Ev	CSoundData::~CSoundData()
-0x0008a064	0xf8	game	audio	CSoundDecoderADPCM.cpp	pending	0x00350e99	vtable	pair	_ZN18CSoundDecoderADPCM6DecodeEPsib	CSoundDecoderADPCM::Decode(short*, int, bool)
+0x0008a064	0xf8	game	audio	CSoundDecoderADPCM.cpp	matched	0x00350e99	compile	pair	_ZN18CSoundDecoderADPCM6DecodeEPsib	CSoundDecoderADPCM::Decode(short*, int, bool)
 0x0008a15c	0x50	game	audio	CSoundDecoderADPCM.cpp	matched	0x00351029	compile	pair	_ZN18CSoundDecoderADPCMD2Ev	CSoundDecoderADPCM::~CSoundDecoderADPCM()
 0x0008a1ac	0x4	game	audio	CSoundDecoderADPCM.cpp	matched	0x00351029	compile	pair	_ZN18CSoundDecoderADPCMD1Ev	CSoundDecoderADPCM::~CSoundDecoderADPCM()
 0x0008a1b0	0xa4	game	audio	CSoundDecoderADPCM.cpp	matched	0x00350f71	compile	pair	_ZN18CSoundDecoderADPCMC2EPKc	CSoundDecoderADPCM::CSoundDecoderADPCM(char const*)
@@ -2981,7 +2981,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0008a314	0x8	game	audio	CSoundDecoderADPCM.cpp	matched	0x00350da9	compile	pair	_ZNK13ISoundDecoder21GetNbEffectiveSamplesEv	ISoundDecoder::GetNbEffectiveSamples() const
 0x0008a31c	0x8	game	audio	CSoundDecoderADPCM.cpp	matched	0x00350db1	compile	pair	_ZNK13ISoundDecoder15GetTotalSamplesEv	ISoundDecoder::GetTotalSamples() const
 0x0008a324	0x8	game	audio	CSoundDecoderADPCM.cpp	matched	0x00350db9	compile	pair	_ZNK13ISoundDecoder11HasMoreDataEv	ISoundDecoder::HasMoreData() const
-0x0008a32c	0xa8	game	audio	AdpcmDecoder.cpp	pending	0x00350dbd	compile	pair	_ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState	AdpcmDecoder::DecodeAdpcm(int, AdpcmState*)
+0x0008a32c	0xa8	game	audio	AdpcmDecoder.cpp	matched	0x00350dbd	compile	pair	_ZN12AdpcmDecoder11DecodeAdpcmEiP10AdpcmState	AdpcmDecoder::DecodeAdpcm(int, AdpcmState*)
 0x0008a3d4	0x74	game	audio	StaticSound.cpp	matched	0x00353b81	compile	pair	_ZN17CStaticSoundsPoolD2Ev	CStaticSoundsPool::~CStaticSoundsPool()
 0x0008a448	0x4	game	audio	StaticSound.cpp	matched	0x00353b81	compile	pair	_ZN17CStaticSoundsPoolD1Ev	CStaticSoundsPool::~CStaticSoundsPool()
 0x0008a44c	0x10	game	audio	StaticSound.cpp	matched	0x00353bcd	compile	pair	_ZN11StaticSound4StopEi	StaticSound::Stop(int)
@@ -3011,7 +3011,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0008ad1c	0xc8	game	audio	StreamingSound.cpp	matched	0x00354191	compile	pair	_ZN14StreamingSoundD0Ev	StreamingSound::~StreamingSound()
 0x0008ade4	0x140	game	audio	StreamingSound.cpp	matched	0x00354485	compile	pair	_ZN14StreamingSound4InitEP10CSoundData	StreamingSound::Init(CSoundData*)
 0x0008af24	0xc8	game	audio	StreamingSound.cpp	matched	0x0035453d	compile	pair	_ZN14CStreamingPool17GetStreamingSoundEP10CSoundData	CStreamingPool::GetStreamingSound(CSoundData*)
-0x0008afec	0x98	game	audio	StreamingSound.cpp	pending	-	-	neighbours	func_I_0008afec	func_I_0008afec
+0x0008afec	0x98	game	audio	StreamingSound.cpp	matched	0x00353ea5	compile	pair	_ZN14StreamingSound23SaturateBuffersAndFlushEv	StreamingSound::SaturateBuffersAndFlush()
 0x0008b084	0x80	game	audio	StreamingSound.cpp	matched	0x00353f29	compile	pair	_ZN14StreamingSound4PlayEbfi	StreamingSound::Play(bool, float, int)
 0x0008b104	0x298	game	audio	StreamingSound.cpp	matched	0x00353ea9	compile	pair	_ZN14StreamingSound6UpdateEi	StreamingSound::Update(int)
 0x0008b39c	0x10	game	persistence	FileManager.cpp	matched	0x002d3521	compile	pair	_ZN11FileManager11_GetDvdNameEi	FileManager::_GetDvdName(int)
@@ -4413,25 +4413,25 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000c4124	0x2a8	-	-	-	pending	-	-	-	func_I_000c4124	func_I_000c4124
 0x000c43cc	0x4d4	-	-	-	pending	-	-	-	func_I_000c43cc	func_I_000c43cc
 0x000c48a0	0x1704	-	-	-	pending	-	-	-	func_I_000c48a0	func_I_000c48a0
-0x000c5fa4	0x8	-	-	-	pending	-	-	-	func_I_000c5fa4	func_I_000c5fa4
-0x000c5fac	0x8	-	-	-	pending	-	-	-	func_I_000c5fac	func_I_000c5fac
-0x000c5fb4	0x18	-	-	-	pending	-	-	-	func_I_000c5fb4	func_I_000c5fb4
-0x000c5fcc	0x5c	-	-	-	pending	-	-	-	func_I_000c5fcc	func_I_000c5fcc
-0x000c6028	0x4c	-	-	-	pending	-	-	-	func_I_000c6028	func_I_000c6028
+0x000c5fa4	0x8	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	0x002d6ab9	compile	pair	_ZNK42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13isTransparentEv	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::isTransparent() const
+0x000c5fac	0x8	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	0x002d6abd	compile	pair	_ZNK42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA22getVertexAttributeMaskEv	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::getVertexAttributeMask() const
+0x000c5fb4	0x18	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	0x002d6bcd	compile	pair	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA15onUnsetMaterialEv	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onUnsetMaterial()
+0x000c5fcc	0x5c	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	0x002d6af1	compile	pair	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHA13onSetMaterialERKN3irr5video9SMaterialES4_bPNS1_25IMaterialRendererServicesE	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::onSetMaterial(irr::video::SMaterial const&, irr::video::SMaterial const&, bool, irr::video::IMaterialRendererServices*)
+0x000c6028	0x4c	irrlicht	-	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	-	-	compile	_ZN3irr5video15CCommonGLDriver12unknownc6028Ei	_ZN3irr5video15CCommonGLDriver12unknownc6028Ei
 0x000c6074	0x1c	irrlicht	-	IMaterialRenderer.cpp	matched	0x002b8e01	compile	pair	_ZTv0_n12_N3irr5video17IMaterialRendererD0Ev	virtual thunk to irr::video::IMaterialRenderer::~IMaterialRenderer()
 0x000c6090	0x38	irrlicht	-	IMaterialRenderer.cpp	matched	0x002b8e15	compile	pair	_ZN3irr5video17IMaterialRendererD0Ev	irr::video::IMaterialRenderer::~IMaterialRenderer()
 0x000c60c8	0x1c	irrlicht	-	IMaterialRenderer.cpp	matched	0x002b8e49	compile	pair	_ZTv0_n12_N3irr5video17IMaterialRendererD1Ev	virtual thunk to irr::video::IMaterialRenderer::~IMaterialRenderer()
 0x000c60e4	0x2c	irrlicht	-	IMaterialRenderer.cpp	matched	0x002b8e5d	compile	pair	_ZN3irr5video17IMaterialRendererD1Ev	irr::video::IMaterialRenderer::~IMaterialRenderer()
-0x000c6110	0x18	-	-	-	pending	-	-	-	func_I_000c6110	func_I_000c6110
+0x000c6110	0x18	irrlicht	-	IMaterialRenderer.cpp	matched	0x002b8d35	compile	pair	_ZN3irr5video17IMaterialRendererD2Ev	irr::video::IMaterialRenderer::~IMaterialRenderer()
 0x000c6128	0x1c	irrlicht	-	CCommonGLMaterialRenderer.cpp	matched	0x002cb2bd	compile	pair	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD0Ev	virtual thunk to irr::video::CCommonGLMaterialRenderer::~CCommonGLMaterialRenderer()
-0x000c6144	0x68	irrlicht	-	CCommonGLMaterialRenderer.cpp	pending	0x002cb2d1	order	pair	_ZN3irr5video25CCommonGLMaterialRendererD0Ev	irr::video::CCommonGLMaterialRenderer::~CCommonGLMaterialRenderer()
+0x000c6144	0x68	irrlicht	-	CCommonGLMaterialRenderer.cpp	matched	0x002cb2d1	compile	pair	_ZN3irr5video25CCommonGLMaterialRendererD0Ev	irr::video::CCommonGLMaterialRenderer::~CCommonGLMaterialRenderer()
 0x000c61ac	0x1c	irrlicht	-	CCommonGLMaterialRenderer.cpp	matched	0x002cb31d	compile	pair	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD1Ev	virtual thunk to irr::video::CCommonGLMaterialRenderer::~CCommonGLMaterialRenderer()
-0x000c61c8	0x60	irrlicht	-	CCommonGLMaterialRenderer.cpp	pending	0x002cb331	order	pair	_ZN3irr5video25CCommonGLMaterialRendererD1Ev	irr::video::CCommonGLMaterialRenderer::~CCommonGLMaterialRenderer()
-0x000c6228	0x28	-	-	-	pending	-	-	-	func_I_000c6228	func_I_000c6228
+0x000c61c8	0x60	irrlicht	-	CCommonGLMaterialRenderer.cpp	matched	0x002cb331	compile	pair	_ZN3irr5video25CCommonGLMaterialRendererD1Ev	irr::video::CCommonGLMaterialRenderer::~CCommonGLMaterialRenderer()
+0x000c6228	0x28	irrlicht	-	CCommonGLMaterialRenderer.cpp	matched	0x002cb379	compile	pair	_ZN3irr5video25CCommonGLMaterialRendererD2Ev	irr::video::CCommonGLMaterialRenderer::~CCommonGLMaterialRenderer()
 0x000c6250	0x1c	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	0x002d6c11	compile	pair	_ZTv0_n12_N42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD0Ev	virtual thunk to CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::~CCustomMaterialRenderer_VERTEX_COLOR_ALPHA()
-0x000c626c	0x68	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	pending	0x002d6c25	order	pair	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD0Ev	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::~CCustomMaterialRenderer_VERTEX_COLOR_ALPHA()
+0x000c626c	0x68	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	0x002d6c25	compile	pair	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD0Ev	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::~CCustomMaterialRenderer_VERTEX_COLOR_ALPHA()
 0x000c62d4	0x1c	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	0x002d6c71	compile	pair	_ZTv0_n12_N42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD1Ev	virtual thunk to CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::~CCustomMaterialRenderer_VERTEX_COLOR_ALPHA()
-0x000c62f0	0x60	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	pending	0x002d6c85	order	pair	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD1Ev	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::~CCustomMaterialRenderer_VERTEX_COLOR_ALPHA()
+0x000c62f0	0x60	game	core	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA.cpp	matched	0x002d6c85	compile	pair	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD1Ev	CCustomMaterialRenderer_VERTEX_COLOR_ALPHA::~CCustomMaterialRenderer_VERTEX_COLOR_ALPHA()
 0x000c6350	0x70	game	audio	CSoundDecoderMSWAV.cpp	matched	0x00351835	compile	pair	_ZN18CSoundDecoderMSWAVC2Ev	CSoundDecoderMSWAV::CSoundDecoderMSWAV()
 0x000c63c0	0x1c	game	audio	CSoundDecoderMSWAV.cpp	matched	0x00351879	compile	pair	_ZN18CSoundDecoderMSWAV20InitStaticParametersEP8CPcmPoolP12CMSAdpcmPool	CSoundDecoderMSWAV::InitStaticParameters(CPcmPool*, CMSAdpcmPool*)
 0x000c63dc	0x14	game	audio	CSoundDecoderMSWAV.cpp	matched	0x00351899	compile	pair	_ZN18CSoundDecoderMSWAV6DecodeEPsib	CSoundDecoderMSWAV::Decode(short*, int, bool)

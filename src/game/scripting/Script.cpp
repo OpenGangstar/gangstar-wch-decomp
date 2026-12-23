@@ -1491,11 +1491,15 @@ if(LevelObject::s_type[source->getObjectType()]==13) {
    } else requirements=inVehicle;
   } else requirements=inVehicle;}
   if(!requirements) {
-   if(inside) message=0x3023;
-   else if(command->opcode==110 && !ScriptManager::s_playerTest->getVehicle() && static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=0x3060) {
-    ScriptManager::getInstance()->unknown100=static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText();ScriptManager::getInstance()->missionObjective(0x3060,inside);
-   }
-  requirements=false;break;}
+   // The text assignment sits third among the exits: that order gives retail's registers for `message`.
+   if(inside) goto inside69;
+   if(command->opcode!=110) goto unmet69;
+   if(ScriptManager::s_playerTest->getVehicle()) goto unmet69;
+   goto objective69;
+   inside69: message=0x3023;goto unmet69;
+   objective69: if(static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()==0x3060) goto unmet69;
+   ScriptManager::getInstance()->unknown100=static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText();ScriptManager::getInstance()->missionObjective(0x3060,inside);
+  unmet69: requirements=false;break;}
  if(command->opcode!=110) goto default69; if(ScriptManager::getInstance()->unknown100!=-1 && static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=ScriptManager::getInstance()->unknown100) {ScriptManager::getInstance()->missionObjective(ScriptManager::getInstance()->unknown100,false); goto default69;}
   break;
  case 34:
@@ -1504,7 +1508,8 @@ if(LevelObject::s_type[source->getObjectType()]==13) {
   break;
  default: goto default69;
  }
- if(requirements) goto req69b; goto notmet69;
+ // Tested as a function pointer: GCC threads this test one pass later, which puts the failed-requirement block where retail has it.
+ {void (*const state)()=reinterpret_cast<void (*)()>(static_cast<int>(requirements));if(state!=0) goto req69b; goto notmet69;}
  // bit<2u is always true; it folds late, which keeps this block separate as in retail.
  default69: {const unsigned int bit=inside;requirements=bit<2u;message=-1;}
  req69b: if(inside) goto yes69;
