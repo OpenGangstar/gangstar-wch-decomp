@@ -368,10 +368,11 @@ extern "C" __attribute__((weak, noinline)) void rotateVectOutOfLine(
 extern "C" void rotateVectOutOfLine(const irr::core::matrix4* matrix, irr::core::vector3d<float>& vect)
 {
     const irr::core::matrix4& M = *matrix;
-    const irr::core::vector3d<float> tmp = vect;
-    vect.X = tmp.X*M[0] + tmp.Y*M[4] + tmp.Z*M[8];
-    vect.Y = tmp.X*M[1] + tmp.Y*M[5] + tmp.Z*M[9];
-    vect.Z = tmp.X*M[2] + tmp.Y*M[6] + tmp.Z*M[10];
+    // Three floats, not a vector copy: retail reserves no stack.
+    const float x = vect.X, y = vect.Y, z = vect.Z;
+    vect.X = x*M[0] + y*M[4] + z*M[8];
+    vect.Y = x*M[1] + y*M[5] + z*M[9];
+    vect.Z = x*M[2] + y*M[6] + z*M[10];
 }
 
 // The X and Y of a vector as a Box2D vector (keeps the vector a temporary).
@@ -1624,6 +1625,212 @@ static void __tcf_1()
 
 namespace { struct HitWarningView : HudElement { int timers[4]; int frames[4]; }; }
 
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x7ac44): case and block order follow retail; the gotos share its exits.
+bool Character::shoot(float speed, bool pressed)
+{
+    struct ShootingGuard { unsigned int& flags; ShootingGuard(unsigned int& flags): flags(flags) {} ~ShootingGuard() { flags &= ~0x20000000u; } } guard(movementFlags);
+    {
+        Application* app = Application::GetInstance();
+        app->GetDevice()->getTimer()->getRealTime();
+        Weapon* weapon = getWeapon();
+        int type = weapon->getWeaponType();
+        if (!weapon->isReady(s_type[objectType] == 5))
+            goto fail;
+        movementFlags &= ~0x10000000u;
+        // No-code hint (PRED_CALL on the ready edge): balances the fail-block
+        // prefetch so the isReady branch is predicted even.
+        if (pressed) {
+            movementFlags &= ~0x200000u;
+            goToIdle();
+            ready(1.0f);
+            movementFlags |= 0x4000000u;
+            switchCombatAnimation();
+        }
+        // iPad 1.0.0 block order follows this case order.
+        // Four cases clear the flag themselves, two leave it to the common end: retail reloads the word for the four.
+        if (movementFlags & 0x200000u) {
+            switch (currentAnimation) {
+            case 140:
+                movementFlags |= 0x10000000u;
+                switch (type) {
+                    case 1: setAnimation(53,speed,false,false,false); break;
+                    case 5: setAnimation(52,speed,false,false,false); break;
+                    }
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 141:
+                movementFlags |= 0x10000000u;
+                setAnimation(57,speed,false,false,false);
+                break;
+            case 142:
+                movementFlags |= 0x10000000u;
+                switch (type) {
+                    case 2: setAnimation(62,speed,false,false,false); break;
+                    case 6: setAnimation(61,speed,false,false,false); break;
+                    }
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 146:
+                movementFlags |= 0x10000000u;
+                switch (type) {
+                    case 3: setAnimation(78,speed,false,false,false); break;
+                    case 4: setAnimation(77,speed,false,false,false); break;
+                    }
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 145:
+                movementFlags |= 0x10000000u;
+                switch (type) {
+                    case 8: setAnimation(70,speed,false,false,false); break;
+                    case 7: setAnimation(69,speed,false,false,false); break;
+                    }
+                movementFlags &= ~0x200000u;
+                goto fail;
+            case 138:
+                movementFlags |= 0x10000000u;
+                setAnimation(69,speed,false,false,false);
+                break;
+            }
+            movementFlags &= ~0x200000u;
+            goto fail;
+        }
+        LevelObject* hit;
+        bool result; // one shared exit: retail clears the shooting flag in a single place
+        switch (currentAnimation) {
+        case 50:
+            movementFlags |= 0x10000000u;
+            switch (type) {
+                case 1: setAnimation(53,speed,false,false,false); break;
+                case 5: setAnimation(52,speed,false,false,false); break;
+                }
+            goto fail;
+        case 55:
+            movementFlags |= 0x10000000u;
+            setAnimation(57,speed,false,false,false);
+            goto fail;
+        case 59:
+            movementFlags |= 0x10000000u;
+            switch (type) {
+                case 2: setAnimation(62,speed,false,false,false); break;
+                case 6: setAnimation(61,speed,false,false,false); break;
+                }
+            goto fail;
+        // iPad 1.0.0 block order follows this case order; weapon type 9 is iPad-only.
+        case 73:
+            movementFlags |= 0x10000000u;
+            switch (type) {
+                case 3: setAnimation(78,speed,false,false,false); break;
+                case 4: setAnimation(77,speed,false,false,false); break;
+                case 9: setAnimation(77,speed,false,false,false); break;
+                }
+            goto fail;
+        case 64:
+            movementFlags |= 0x10000000u;
+            switch (type) {
+                case 8: setAnimation(70,speed,false,false,false); break;
+                case 7: setAnimation(69,speed,false,false,false); break;
+                }
+            goto fail;
+        case 36: case 42: case 165: case 166: case 169:
+            movementFlags |= 0x200000u;
+            ready(1.0f);
+            goto fail;
+        fail:
+            movementFlags = movementFlags; // keeps this block separate (emits only the load retail has)
+            result = false;
+            goto done;
+        // Retail places the two shot bodies before the case labels that reach them.
+        gun: {
+                irr::core::vector3d<float> point, direction, rayDirection, normal;
+                irr::core::vector3d<float> source = GetPosition();
+                source.Z = weapon->GetPosition().Z;
+                if (target) {
+                    float randomX=(float(lrand48()%100)-50.0f)/50.0f;
+                    float randomY=(float(lrand48()%100)-50.0f)/50.0f;
+                    float randomZ=(float(lrand48()%100)-50.0f)/50.0f;
+                    irr::core::vector3d<float> noise(randomX,randomY,randomZ);
+                    direction = target->GetPosition()+noise*(200.0f-float(unknown252*2))-weapon->GetPosition();
+                    rayDirection = target->GetPosition()+noise*(200.0f-float(unknown252*2))-source;
+                    if (s_type[target->getObjectType()] == 3) {
+                        direction.Z += 100.0f;
+                        rayDirection.Z += 100.0f;
+                    }
+                    direction.normalize(); rayDirection.normalize();
+                } else {
+                    direction=GetFront(); rayDirection=GetFront();
+                }
+                bool blocked=CastRay(source,rayDirection*float(weapon->getRange()),point,normal,hit,false);
+                if (hit) {
+                    if (s_type[hit->getObjectType()]!=8 && hit!=PlayerTest::GetPlayer()->getVehicle() && !(static_cast<Character*>(hit)->unknown4&4u)) {
+                        blocked=true;
+                    } else if (s_type[hit->getObjectType()]==5) {
+                        if (s_type[objectType]==5) {
+                            int hitFaction=static_cast<NPC*>(hit)->faction;
+                            if (static_cast<NPC*>(this)->faction!=0 && hitFaction==static_cast<NPC*>(this)->faction)
+                                blocked=true;
+                        } else if (s_type[objectType]==8 && Factions::isFactionFriendly(static_cast<NPC*>(hit)->faction)) {
+                            blocked=true;
+                        }
+                    }
+                }
+                if (hit && (s_type[hit->getObjectType()]==8 || s_type[hit->getObjectType()]==5)) {
+                    showBloodSplash(point,normal);
+                    weapon->shoot(true,weapon->GetPosition()+direction*7500.0f,normal);
+                } else {
+                    weapon->shoot(blocked,blocked ? weapon->GetPosition()+direction*7500.0f : point,normal);
+                }
+                if (!blocked && hit) {
+                    if ((s_type[hit->getObjectType()]==8 && PlayerTest::GetPlayer()->unknown372==0)
+                        || s_type[hit->getObjectType()]==5 || s_type[hit->getObjectType()]==3)
+                        hit->shooted(weapon->getDamage(),this);
+                    if (hit) switch (s_type[hit->getObjectType()]) {
+                    case 8: {
+                        irr::core::vector3d<float> incoming=weapon->GetPosition()-point;
+                        incoming.normalize();
+                        irr::core::vector3d<float> camera=CameraManager::getInstance()->getPosition()-CameraManager::getInstance()->getLookAt();
+                        camera.normalize();
+                        float dot=incoming.dotProduct(camera);
+                        CHudManager* hud=app->GetHudManager();
+                        if (dot>0.5f) reinterpret_cast<HitWarningView*>(hud->component168)->timers[1]=255;
+                        else if (dot< -0.5f) reinterpret_cast<HitWarningView*>(hud->component168)->timers[0]=255;
+                        // The sideways vector is built in place: retail's operand order.
+                        else if (incoming.dotProduct(irr::core::vector3d<float>(-camera.Y,camera.X,camera.Z))<0.0f) reinterpret_cast<HitWarningView*>(hud->component168)->timers[2]=255;
+                        else reinterpret_cast<HitWarningView*>(hud->component168)->timers[3]=255;
+                        goto ok;
+                    }
+                    default:
+                        ;
+                    }
+                }
+            }
+            goto ok;
+        notGun:
+            if (weapon->isProjectile()) {
+                irr::core::vector3d<float> direction;
+                if (target) {
+                    direction = target->GetPosition() - GetPosition();
+                    direction.Z -= 25.0f;
+                } else direction=GetFront();
+                direction.normalize();
+                weapon->shootProjectile(direction);
+            }
+        ok:
+            movementFlags = movementFlags; // as above
+            result = true;
+            goto done;
+        case 52: case 53: case 57: case 61: case 62: case 69: case 70: case 77: case 78:
+            hit = 0;
+            if (weapon->isGun())
+                goto gun;
+            goto notGun;
+        default:
+            goto fail;
+        }
+    done: return result;
+    }
+}
+#else
 bool Character::shoot(float speed, bool pressed)
 {
     struct ShootingGuard { unsigned int& flags; ShootingGuard(unsigned int& flags): flags(flags) {} ~ShootingGuard() { flags &= ~0x20000000u; } } guard(movementFlags);
@@ -1911,6 +2118,7 @@ bool Character::shoot(float speed, bool pressed)
         return false;
     }
 }
+#endif
 
 bool Character::attack()
 {

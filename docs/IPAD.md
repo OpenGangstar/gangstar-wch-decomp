@@ -39,6 +39,15 @@ host fixes in `config/arm/arm.c`: it removes a `<ctype.h>` include that
 clashes with GCC's `safe-ctype.h` on newlib, and uses `TOLOWER`/`ISDIGIT`
 instead of `tolower`/`isdigit`. Neither changes code generation.
 
+**32-bit `HOST_WIDE_INT`.** Apple's compiler ran on i386. `config.gcc` sets
+no `need_64bit_hwint` for `arm*-*-darwin*`, so its `HOST_WIDE_INT` was a
+32-bit `long`. An LP64 build of the same source has 64 bits, and orders some
+operands and instructions differently. `config/toolchain/ipad/gcc-hwi32.patch`
+restores the 32-bit type. It changes host integer widths and host-side
+format checks only, not the compiler's logic. On the same source it matches
+7,680 more bytes net (`PhysicAttributes::IntersectSegmentWithHeightMap` and
+`Vehicle::setSpeed`, for example).
+
 **Assembler adapter.** GCC 4.2 prints conditional block transfers in the
 pre-UAL order (`ldmgtfd`). `tools/ipad_asm.py` respells only those, in UAL
 order (`ldmfdgt`): the same instruction with the same encoding. Nothing else
@@ -1130,6 +1139,22 @@ the same, now 76.77%.
 **Atoms reached through data.** A placed atom whose bytes all equal retail's,
 pointers aside, now says where the atoms it points to are: the strings of a
 table, for example. Each of them is still compared byte for byte.
+
+**Earlier declarations.** Some template bodies change operand order with the
+number of declarations ahead of them in the unit. `PlayerTest.cpp` and
+`Achievements.cpp` declare six Box2D classes first on Apple; they emit
+nothing, and `array<LevelObject*>::reallocate` (0x38590) and
+`array<int>::reallocate` (0xa3ea4) are exact with them.
+
+**Prefix header.** `core/IPadPrefix.h` drops `long_call` and
+`__builtin_prefetch` for the iPad: both exist for Android's Thumb code, and on
+ARMv7 the hint would be a real `pld`.
+
+**Engine virtuals.** 170 Irrlicht functions are named from the slots of the
+vtables that hold them: each name has one address and each address one name
+over every table. `0x2f8e1c` is `CColladaMeshSceneNode::setVisible`, not
+`notifyVisibilityChanged` (0x2f8f8c), and `0x26f28`/`0x26f40` are
+`EvAcceleration`'s destructors, not `IUpdatable`'s.
 
 ## Phase 5: source layout (done)
 

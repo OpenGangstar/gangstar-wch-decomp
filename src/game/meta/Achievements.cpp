@@ -8,6 +8,17 @@
  * functions of Achievements.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// Retail's unit saw Box2D's headers too. These declarations emit nothing, but
+// four or more of them ahead of Array.h give array<int>::reallocate (0xa3ea4)
+// retail's load order.
+class b2World;
+class b2Joint;
+class b2Contact;
+class b2BroadPhase;
+class b2Island;
+class b2StackAllocator;
+#endif
 #include "../core/Sections.h"
 #include "Achievements.h"
 #include "AchievementListSupport.h"

@@ -67,8 +67,8 @@ void array<T, Alloc>::reallocate(unsigned int new_size)
 {
     // The local keeps the declaration count that GS3DStuff.cpp's binary search
     // (0x2f95c) needs for retail's compare order.
-    unsigned int granularity = unknown16;
-    if ((int)granularity > 1 && new_size % granularity != 0)
+    int granularity = (int)unknown16;
+    if (granularity > 1 && new_size % granularity != 0)
         new_size = (new_size / granularity + 1) * granularity;
     if (allocated == new_size)
         return;

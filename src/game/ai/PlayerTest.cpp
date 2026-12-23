@@ -9,6 +9,17 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#if defined(__APPLE__)
+// Retail's unit saw Box2D's headers too. These declarations emit nothing, but
+// four or more of them ahead of Array.h give array<LevelObject*>::reallocate (0x38590)
+// retail's load order.
+class b2World;
+class b2Joint;
+class b2Contact;
+class b2BroadPhase;
+class b2Island;
+class b2StackAllocator;
+#endif
 #include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../world/MapSingleton.h"
@@ -22,6 +33,10 @@
 #include "../hud/CHudManager.h"
 #include "../input/CControlManager.h"
 #include "NPC.h"
+#if defined(__APPLE__)
+// Before NPCVehicleEvent.h, as in Vehicle.cpp: ~EvNPCVehicle then stores its own vtable (0x388c0, 0x38af0).
+#include "../core/GameEventMethods.h"
+#endif
 #include "../characters/NPCVehicleEvent.h"
 #include "../vehicles/Vehicle.h"
 #include "../core/GameEventMethods.h"
@@ -490,9 +505,16 @@ void PlayerTest::setVehicle(Vehicle* value)
 
 void PlayerTest::SetSpeed()
 {
+#if defined(__APPLE__)
+    // The iPad computes the length in double precision.
+    const double x = collisionBody->linearVelocity.x;
+    const double y = collisionBody->linearVelocity.y;
+    speed = sqrt(x * x + y * y);
+#else
     const float x = collisionBody->linearVelocity.x;
     const float y = collisionBody->linearVelocity.y;
     speed = sqrtf(x * x + y * y);
+#endif
 }
 
 void PlayerTest::setLastUsedVehicle(Vehicle* replacement)
@@ -661,8 +683,9 @@ public:
 inline void array<NPC*, irrAllocator<NPC*> >::reallocate(unsigned int new_size)
 {
     int granularity = (int)unknown16;
-    if (granularity > 1 && (int)new_size % granularity != 0)
-        new_size = ((int)new_size / granularity) * granularity + granularity;
+    // Unsigned remainder and division: the iPad calls __umodsi3 and __udivsi3.
+    if (granularity > 1 && new_size % granularity != 0)
+        new_size = (new_size / granularity + 1) * granularity;
     if (allocated == new_size)
         return;
     NPC** old_data = data;

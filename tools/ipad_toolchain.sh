@@ -28,31 +28,42 @@ LLVM_MC_SHA256=29951b303c50b4883c7aa3c865035cb870ab1b639c7816be1f7c995f308fd15c
 mkdir -p "$OUT"
 cd "$OUT"
 
-if [ ! -d "gcc-gcc-$V" ]; then
+if [ ! -d "src32-$V" ]; then
     [ -f "gcc-$V.tar.gz" ] || curl -fL --retry 3 -o "gcc-$V.tar.gz" "$GCC_URL"
     echo "$GCC_SHA256  gcc-$V.tar.gz" | sha256sum --check
-    tar xzf "gcc-$V.tar.gz"
+    rm -rf "src32-$V.part"
+    mkdir "src32-$V.part"
+    tar xzf "gcc-$V.tar.gz" -C "src32-$V.part" --strip-components=1
     # Host fixes only (newlib's ctype.h against GCC's safe-ctype.h); no code generation change.
-    patch -d "gcc-gcc-$V" -p1 < "$ROOT/config/toolchain/ipad/gcc-msys2-host.patch"
+    patch -d "src32-$V.part" -p1 < "$ROOT/config/toolchain/ipad/gcc-msys2-host.patch"
+    # Apple's compiler ran on i386, where HOST_WIDE_INT is 32 bits for this target
+    # (config.gcc sets no need_64bit_hwint for arm*-*-darwin*); it shows in the
+    # generated code (docs/IPAD.md).
+    patch -d "src32-$V.part" -p1 < "$ROOT/config/toolchain/ipad/gcc-hwi32.patch"
+    mv "src32-$V.part" "src32-$V"
 fi
 
-mkdir -p "obj-$V"
-cd "obj-$V"
+mkdir -p "obj32-$V"
+cd "obj32-$V"
 export CC=gcc CXX=g++
 if [ ! -f config.status ]; then
     # GCC 4.2 predates MSYS2: describe the host as the LP64 Linux it resembles.
     CFLAGS="-O1 -g0 -std=gnu89 -fcommon -w -fno-strict-aliasing" CXXFLAGS="-O1 -g0 -w" \
-        "../gcc-gcc-$V/configure" --build=x86_64-unknown-linux-gnu --host=x86_64-unknown-linux-gnu \
+        "../src32-$V/configure" --build=x86_64-unknown-linux-gnu --host=x86_64-unknown-linux-gnu \
         --target=arm-apple-darwin10 --enable-languages=c,c++ --disable-nls --disable-bootstrap \
         --disable-multilib --disable-libssp --disable-libgomp --disable-checking --without-headers \
         > configure.log 2>&1
 fi
-make -j8 configure-gcc all-build-libiberty all-libiberty all-libcpp all-libdecnumber > make-libs.log 2>&1
+make -j8 configure-gcc configure-libcpp > make-configure.log 2>&1
+# libcpp's configure measures the host's long; give it the compiler's type.
+sed -i 's/^#define HOST_WIDE_INT .*/#define HOST_WIDE_INT int/' libcpp/config.h
+grep -q '^#define HOST_WIDE_INT int$' libcpp/config.h
+make -j8 all-build-libiberty all-libiberty all-libcpp all-libdecnumber > make-libs.log 2>&1
 # The generators need the default C dialect (newlib's inline stdio); the
 # compiler itself needs GNU89 inline semantics (toplev.h's floor_log2).
 (cd gcc && make -j8 CFLAGS='-O1 -g0 -fcommon -w -fno-strict-aliasing' s-check s-genrtl > ../make-gen.log 2>&1 || true)
 (cd gcc && make -j8 CFLAGS='-O1 -g0 -fcommon -w -fno-strict-aliasing -fgnu89-inline' cc1 cc1plus > ../make-cc1.log 2>&1)
-mkdir -p "$OUT/$V" && cp gcc/cc1.exe gcc/cc1plus.exe "$OUT/$V/"
+mkdir -p "$OUT/$V-hwi32" && cp gcc/cc1.exe gcc/cc1plus.exe "$OUT/$V-hwi32/"
 # toolchain/ipad/cc1plus.exe is the build the iPad used.
 [ "$V" != 5659 ] || cp gcc/cc1.exe gcc/cc1plus.exe "$OUT/"
 cd "$OUT"

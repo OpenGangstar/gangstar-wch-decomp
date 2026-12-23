@@ -29,7 +29,12 @@ private:
 
 bool MissionConditionProtectCar::evaluate(int)
 {
+#if defined(__APPLE__)
+    // The iPad reads the explosion flag (offset 0x1bd) as a bool.
+    return !target->isDead() || !reinterpret_cast<const bool*>(target)[0x1bd];
+#else
     return !target->isDead() || !target->hasExplosionFlag();
+#endif
 }
 
 void MissionConditionProtectCar::draw()

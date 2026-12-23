@@ -1464,94 +1464,77 @@ if(LevelObject::s_type[source->getObjectType()]==13) {
 } else {
  const int metatype=source->GetMetatype();
  const bool inside=distance<static_cast<Checkpoint*>(source)->getRadius();
- bool requirements;int message;bool showMarker;
+ // Declaration order (message before requirements) gives retail's register and stack slot.
+ int message=-1;bool requirements=true;bool showMarker;
  switch(metatype) {
  case 23:
-  {
-  const bool inVehicle=static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).isInVehicle();
+  {const bool inVehicle=static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).isInVehicle();
   if(command->opcode==110) {
-   if(!unknown72)unknown72=reinterpret_cast<int>(ScriptManager::findObject(reinterpret_cast<const Structs::WaitCheckpointCar*>(command)->argument2,false));
-   LevelObject* const car=static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72));
+   // unknown72 holds a LevelObject*; reading it as one keeps retail's second load and test.
+   if(!reinterpret_cast<LevelObject*&>(unknown72))reinterpret_cast<LevelObject*&>(unknown72)=ScriptManager::findObject(reinterpret_cast<const Structs::WaitCheckpointCar*>(command)->argument2,false);
+   LevelObject* const car=reinterpret_cast<LevelObject*&>(unknown72);
    if(car) {
-    if(inVehicle && playerObject==car) {
+    if(inVehicle && playerObject==car) {requirements=true;
      car->showHighlight(-1);ScriptManager::displayOnMinimap(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),false,true);unsetScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),Flag2);unsetScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),MinimapObject);
      if(!source->isEnabled()) {
       source->enable();int type=LevelObject::s_type[source->getObjectType()];
       if(type==5) {NPC* npc=static_cast<NPC*>(source);if(wchNpcCategory(npc)!=0xffffffffu && wchNpcCategory(npc)!=6)AIManager::getInstance()->addAI(static_cast<NPC*>(source),static_cast<gameloft::ai::StateID>(0));}
       else if(type==3 && WCH_VIEW(Vehicle,static_cast<Vehicle*>(source))->unknown240!=-1)AIManager::getInstance()->addAI(static_cast<Vehicle*>(source),static_cast<gameloft::ai::StateID>(0));
      }
-     goto met69;
+    } else {requirements=false;
+     car->showHighlight(1);ScriptManager::displayOnMinimap(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),true,true);setScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),Flag2);setScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),MinimapObject);
+     if(source->isEnabled())source->disable();
     }
-    car->showHighlight(1);ScriptManager::displayOnMinimap(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),true,true);setScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),Flag2);setScriptObjectAction(static_cast<LevelObject*>(reinterpret_cast<void*>(unknown72)),MinimapObject);
-    if(source->isEnabled())source->disable();
-    goto unmet69;
-   }
-  }
-  requirements=inVehicle;
-  if(__builtin_expect(inVehicle,1)) goto req69;
-  }
- unmet69:
-  requirements=false;
-  if(inside) message=0x3023;
-  else {
-   if(command->opcode==110 && !ScriptManager::s_playerTest->getVehicle() && static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=0x3060) {
+   } else requirements=inVehicle;
+  } else requirements=inVehicle;}
+  if(!requirements) {
+   if(inside) message=0x3023;
+   else if(command->opcode==110 && !ScriptManager::s_playerTest->getVehicle() && static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=0x3060) {
     ScriptManager::getInstance()->unknown100=static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText();ScriptManager::getInstance()->missionObjective(0x3060,inside);
    }
-   message=-1;
-  }
-  break;
- met69:
-  requirements=true;
- req69:
-  if(command->opcode==110 && ScriptManager::getInstance()->unknown100!=-1 && static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=ScriptManager::getInstance()->unknown100) {
-   ScriptManager::getInstance()->missionObjective(ScriptManager::getInstance()->unknown100,false);
-  }
-  message=-1;
+  requirements=false;break;}
+ if(command->opcode!=110) goto default69; if(ScriptManager::getInstance()->unknown100!=-1 && static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getLastObjectiveText()!=ScriptManager::getInstance()->unknown100) {ScriptManager::getInstance()->missionObjective(ScriptManager::getInstance()->unknown100,false); goto default69;}
   break;
  case 34:
-  {
-  const bool driving=static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).isInVehicle();
-  requirements=!driving;
-  message=-1;
-  if(driving && inside) message=0x3024;
-  }
+  requirements=!static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).isInVehicle();
+  if(!requirements && inside) message=0x3024;
   break;
- default:
-  requirements=true;message=-1;break;
+ default: goto default69;
  }
- done=(requirements && inside) || ScriptManager::getInstance()->areBlockingCommandsSkipped();
+ if(requirements) goto req69b; goto notmet69;
+ // bit<2u is always true; it folds late, which keeps this block separate as in retail.
+ default69: {const unsigned int bit=inside;requirements=bit<2u;message=-1;}
+ req69b: if(inside) goto yes69;
+ notmet69: if(ScriptManager::getInstance()->areBlockingCommandsSkipped()) {yes69: done=true;} else done=false;
  if(!ScriptManager::getInstance()->areBlockingCommandsSkipped()) {
-  if(done) {
-   const int maximum=WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown92;const int minimum=WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown88;const int wanted=WantedLevelManager::getInstance()->unknown8;
-   if((maximum!=-1 && maximum<wanted) || (minimum!=-1 && minimum>wanted)) {if(minimum>wanted) message=0x3022; else if(maximum<wanted) message=0x3021;}
-   else {ScriptManager::displayOnMinimap(source,false,true);goto stop69;}
-  }
+ // minimum is declared before maximum for retail's registers.
+  if(done) {const int minimum=WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown88;const int maximum=WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown92;const int wanted=WantedLevelManager::getInstance()->unknown8;
+ // Two flags make GCC copy the refused path to the function end, as retail does.
+ const bool accepted=(maximum==-1 || maximum>=wanted) && (minimum==-1 || minimum<=wanted);const bool refused=!accepted;
+ if(refused) {if(minimum>wanted) message=0x3022; else if(maximum<wanted) message=0x3021;} else {showMarker=false;goto marker69;}}
   showMarker=true;
- } else {
-  showMarker=!done;
-  if(done) goto marker69;
- }
+ } else {showMarker=!done;if(!done) goto tail69;goto marker69;}
+ tail69:
  if(command->opcode==110 && !requirements) {unsetScriptObjectAction(source,MinimapObject);ScriptManager::displayOnMinimap(source,requirements,true);goto fail69;}
  done=false;
  marker69:
  if(showMarker)setScriptObjectAction(source,MinimapObject);
  ScriptManager::displayOnMinimap(source,showMarker,true);
  if(!done) goto fail69;
- stop69:
  if(WCH_VIEW(Checkpoint,static_cast<Checkpoint*>(source))->unknown96) ScriptManager::s_playerTest->Stop();
  if(LevelObject::s_type[source->getObjectType()]!=13) {source->disable();unsetScriptObjectAction(source,ActiveObject);}
- goto stopped69;
+ ScriptManager::getInstance()->message(-1);
+ goto end69;
  fail69:
  if(message!=-1)ScriptManager::getInstance()->message(message);
  done=false;
- goto return69;
- stopped69:
- ScriptManager::getInstance()->message(-1);
+ end69: ;
 }
-if(!done) goto return69;
+if(done) {
 ScriptManager::getInstance()->unknown100=-1;ScriptManager::s_playerTest->unknown368=0;ScriptManager::s_playerTest->unknown312=0;ScriptManager::s_playerTest->flags240&=~0x1000;
 if(ScriptManager::s_playerTest->unknown372<5) ScriptManager::s_playerTest->unknown372=0;
 else if(ScriptManager::s_playerTest->unknown372!=5) ScriptManager::s_playerTest->stopDriving(playertest::PlayerCarState::MovingOut,true);
+}
 return69:
 return done;
     }
@@ -1792,7 +1775,7 @@ if(object->isEnabled() && (WCH_VIEW(LevelObject,object)->unknown4&0x400)) object
 object->SetRotation(marker->GetRotation());object->SetPosition(marker->GetPosition());
 object->getPhysicAttributes()->Init(marker->GetMatID(),marker->GetTriID(),object->GetPosition());
 int type=LevelObject::s_type[object->getObjectType()];
-if(type==5) {NPC* npc=static_cast<NPC*>(object);if(WCH_VIEW(NPC,npc)->category428!=0xffffffffu && WCH_VIEW(NPC,npc)->category428!=6) AIManager::getInstance()->addAI(npc,static_cast<gameloft::ai::StateID>(0));}
+if(type==5) {NPC* npc=static_cast<NPC*>(object);if(wchNpcCategory(npc)!=0xffffffffu && wchNpcCategory(npc)!=6) AIManager::getInstance()->addAI(npc,static_cast<gameloft::ai::StateID>(0));}
 else if(type==3 && WCH_VIEW(Vehicle,static_cast<Vehicle*>(object))->unknown240!=-1) AIManager::getInstance()->addAI(static_cast<Vehicle*>(object),static_cast<gameloft::ai::StateID>(0));
 if(LevelObject::s_type[object->getObjectType()]==5 && WCH_VIEW(NPC,static_cast<NPC*>(object))->category428==5) WCH_VIEW(NPC,static_cast<NPC*>(object))->searchOrigin=object->GetPosition();
 setScriptObjectAction(o21,ActiveObject);return true;
@@ -1829,9 +1812,8 @@ LevelObject* target=ScriptManager::findObject(cmd.argument2,false);
 LevelObject* object=ScriptManager::findObject(cmd.argument1,false);LevelObject* const o24=object;LevelObject* const t24=target;
 if(LevelObject::s_type[target->getObjectType()]==5 && LevelObject::s_type[object->getObjectType()]==3) {
  EventManager* events = Application::GetInstance()->GetEventManager();
- unsigned int storage[sizeof(EvNPCDespawn)/sizeof(unsigned int)];
- EvNPCDespawn* event=new(storage) EvNPCDespawn(target);
- events->raise(*event);
+ // A temporary gets its own stack slot, as in retail.
+ events->raise(EvNPCDespawn(target));
  static_cast<Character*>(target)->initInVehicle(static_cast<Vehicle*>(object));
 } else {
  V first=target->GetPosition();V second=object->GetPosition();second.Z=0.0f;first.Z=0.0f;
@@ -1961,7 +1943,9 @@ LevelObject* object=ScriptManager::findObject(cmd.argument1,false);if(LevelObjec
     }
     case 42: {
         const Structs::FadeIn& cmd=*reinterpret_cast<const Structs::FadeIn*>(command);
-if(__builtin_expect(cmd.argument<=0 || ScriptManager::getInstance()->areBlockingCommandsSkipped(),1)) {if(!ScriptManager::getInstance()->isInCinematic())Application::GetInstance()->GetControlManager()->unlock();ScriptManager::s_fadeTime=-999;ScriptManager::s_fadeIntensity=-999;ScriptManager::getInstance()->missionResumeFadeOut();return true;}
+// The flag reproduces retail's layout of the two skip tests.
+bool skip=false;if(cmd.argument<=0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) skip=true;
+if(skip) {if(!ScriptManager::getInstance()->isInCinematic())Application::GetInstance()->GetControlManager()->unlock();ScriptManager::s_fadeTime=-999;ScriptManager::s_fadeIntensity=-999;ScriptManager::getInstance()->missionResumeFadeOut();return true;}
 if(ScriptManager::s_fadeTime==-999) {Application::GetInstance()->GetControlManager()->lock();ScriptManager::s_fadeIntensity=255;ScriptManager::s_fadeTime=cmd.argument;return false;}
 if(ScriptManager::s_fadeTime<=0) {if(!ScriptManager::getInstance()->isInCinematic())Application::GetInstance()->GetControlManager()->unlock();ScriptManager::s_fadeTime=-999;ScriptManager::s_fadeIntensity=-999;ScriptManager::getInstance()->missionResumeFadeOut();return true;}
 Application::GetInstance()->GetControlManager()->lock();ScriptManager::s_fadeTime-=elapsed;ScriptManager::s_fadeIntensity=ScriptManager::s_fadeTime*255/cmd.argument;
@@ -1969,7 +1953,9 @@ return false;
     }
     case 43: {
         const Structs::FadeOut& cmd=*reinterpret_cast<const Structs::FadeOut*>(command);
-if(__builtin_expect(cmd.argument<=0 || ScriptManager::getInstance()->areBlockingCommandsSkipped(),1)) {if(!ScriptManager::getInstance()->isInCinematic())Application::GetInstance()->GetControlManager()->unlock();ScriptManager::s_fadeIntensity=255;ScriptManager::s_fadeTime=-999;ScriptManager::getInstance()->missionSkipFadeOut();return true;}
+// The flag reproduces retail's layout of the two skip tests.
+bool skip=false;if(cmd.argument<=0 || ScriptManager::getInstance()->areBlockingCommandsSkipped()) skip=true;
+if(skip) {if(!ScriptManager::getInstance()->isInCinematic())Application::GetInstance()->GetControlManager()->unlock();ScriptManager::s_fadeIntensity=255;ScriptManager::s_fadeTime=-999;ScriptManager::getInstance()->missionSkipFadeOut();return true;}
 if(ScriptManager::s_fadeIntensity==-999) {Application::GetInstance()->GetControlManager()->lock();ScriptManager::s_fadeIntensity=0;ScriptManager::s_fadeTime=cmd.argument;return false;}
 if(ScriptManager::s_fadeTime<=0) {if(!ScriptManager::getInstance()->isInCinematic())Application::GetInstance()->GetControlManager()->unlock();ScriptManager::s_fadeTime=-999;ScriptManager::s_fadeIntensity=255;ScriptManager::getInstance()->missionSkipFadeOut();return true;}
 Application::GetInstance()->GetControlManager()->lock();ScriptManager::s_fadeTime-=elapsed;ScriptManager::s_fadeIntensity=255-ScriptManager::s_fadeTime*255/cmd.argument;
@@ -1978,8 +1964,8 @@ return false;
     case 44: {
         const Structs::IPadTintIn& cmd=*reinterpret_cast<const Structs::IPadTintIn*>(command);
 if(ScriptManager::s_tintState) return true;
-ScriptManager::s_tintState=1;ScriptManager::s_tintTime=0;ScriptManager::s_tintDuration=cmd.argument2;
-irr::video::SColor color(cmd.argument1);ScriptManager::s_tintColor=color;
+// The SColor temporary gets its own stack slot, as in retail.
+ScriptManager::s_tintTime=0;ScriptManager::s_tintState=1;ScriptManager::s_tintDuration=cmd.argument2;ScriptManager::s_tintColor=irr::video::SColor(cmd.argument1);
 ScriptManager::s_tintColor.a=0;return true;
     }
     case 45: {
@@ -2140,7 +2126,7 @@ if(MenuManager::getInstance()->getDepth()>0) MenuManager::getInstance()->popTo(s
         const Structs::WaitPathEnded& cmd=*reinterpret_cast<const Structs::WaitPathEnded*>(command);
 if(ScriptManager::getInstance()->areBlockingCommandsSkipped()) return true;
 int waypoint;const Path* path;int type;bool r49;
-if(!source) {source=ScriptManager::findObject(cmd.argument,false);if(!source)goto true49;}
+if(!source) source=ScriptManager::findObject(cmd.argument,false);if(!source)goto true49;
 type=LevelObject::s_type[source->getObjectType()];
 switch(type) {case 3: path=static_cast<Vehicle*>(source)->getPathToFollow();waypoint=static_cast<Vehicle*>(source)->getCurrentWaypoint();if(path->getSize()<=waypoint) static_cast<Vehicle*>(source)->setPathToFollow(0); break;
 case 5: path=static_cast<NPC*>(source)->getPathToFollow();waypoint=static_cast<NPC*>(source)->getCurrentWaypoint(); break; default: goto true49;}
@@ -3061,6 +3047,17 @@ bool scriptIsHighlightVisible(LevelObject* object)
 
 // "Drive badly" objective state.
 extern "C" {
+#if defined(__APPLE__)
+// The iPad keeps these in __data (0x4ee594-0x4ee5b0): the zero initialisers are explicit.
+float _ZN6Script16s_driveBadPointsE = 0;
+float _ZN6Script20s_driveBadLastHealthE = 0;
+float _ZN6Script21s_driveBadPointsSpeedE = 0;
+float _ZN6Script23s_driveBadPointsJumpingE = 0;
+float _ZN6Script24s_driveBadPointsDriftingE = 0;
+float _ZN6Script27s_driveBadPointsWantedLevelE = 0;
+int _ZN6Script25s_driveBadLastWantedLevelE = 0;
+Vehicle* _ZN6Script17s_driveBadVehicleE = 0;
+#else
 float _ZN6Script16s_driveBadPointsE;
 float _ZN6Script20s_driveBadLastHealthE;
 float _ZN6Script21s_driveBadPointsSpeedE;
@@ -3069,4 +3066,5 @@ float _ZN6Script24s_driveBadPointsDriftingE;
 float _ZN6Script27s_driveBadPointsWantedLevelE;
 int _ZN6Script25s_driveBadLastWantedLevelE;
 Vehicle* _ZN6Script17s_driveBadVehicleE;
+#endif
 }
