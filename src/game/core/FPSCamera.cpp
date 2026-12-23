@@ -100,6 +100,9 @@ FPSCamera::FPSCamera()
 }
 
 extern "C" float sqrtf(float value);
+#if defined(__APPLE__)
+extern "C" double sqrt(double value);
+#endif
 
 namespace {
 // The retail STLport list starts with an embedded sentinel.
@@ -129,7 +132,12 @@ extern "C" void _ZN9FPSCamera6scrollERKSt4listIP7Point2DIsESaIS3_EE(FPSCamera* s
     x = point->x;
     y = point->y;
     const int dx = f.previousX - x;
+#if defined(__APPLE__)
+    // iPad 1.0.0 takes the vertical step before the FOV calls.
+    const int dy = f.previousY - y;
+#else
     const int oldY = f.previousY;
+#endif
     const int horizontalFov = CameraManager::getInstance()->getFOV();
     const float verticalScale = CameraManager::getInstance()->getFOV() / 480.0f;
 
@@ -138,7 +146,9 @@ extern "C" void _ZN9FPSCamera6scrollERKSt4listIP7Point2DIsESaIS3_EE(FPSCamera* s
     player.SetRotation(static_cast<Character&>(*PlayerTest::GetPlayer()).GetRotation()
         * quaternion(0.0f, 0.0f, (horizontalFov / 320.0f) * dx * -0.017453292f));
 
+#if !defined(__APPLE__)
     const float dy = oldY - y;
+#endif
     const float verticalDelta = verticalScale * dy;
     self->incVerticalAngle(-verticalDelta);
     f.previousX = x;
@@ -151,9 +161,16 @@ void FPSCamera::zoom(const std::list<Point2D<short>*, std::allocator<Point2D<sho
     const TouchPointListView& links = reinterpret_cast<const TouchPointListView&>(points);
     const Point2D<short>* first = links.first->point;
     const Point2D<short>* last = links.last->point;
+#if defined(__APPLE__)
+    // iPad 1.0.0 measures the pinch in double precision.
+    const double x = first->x - last->x;
+    const double y = first->y - last->y;
+    const int distance = static_cast<int>(sqrt(x * x + y * y));
+#else
     const float y = first->y - last->y;
     const float x = first->x - last->x;
     const int distance = static_cast<int>(sqrtf(x * x + y * y));
+#endif
     const int difference = distance - value40;
     const int magnitude = difference < 0 ? -difference : difference;
     const float previousFov = value52;

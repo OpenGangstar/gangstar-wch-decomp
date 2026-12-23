@@ -41,6 +41,99 @@ static void __tcf_4(void*) __attribute__((used));
 
 class GSLoading { public: static bool isGameLoaded(); };
 
+#if defined(__APPLE__)
+// iPad 1.0.0 links Apple's libstdc++ (GCC 4.2): the completed-achievement queue
+// is its std::list<const Achievement*>, adapted from stl_list.h/list.tcc
+// (Copyright (C) 2001-2006 Free Software Foundation, Inc., GPL with the runtime
+// exception). Node hook/unhook and __throw_bad_alloc come from the system
+// library; the template members the iPad keeps out of line are noinline here.
+void* operator new(unsigned long size);
+extern "C" {
+void _ZNSt15_List_node_base4hookEPS_(AchievementManager::CompletedNodeBase*, AchievementManager::CompletedNodeBase*);
+void _ZNSt15_List_node_base6unhookEv(AchievementManager::CompletedNodeBase*);
+void _ZSt17__throw_bad_allocv() __attribute__((noreturn));
+}
+namespace achievement_list_detail {
+typedef AchievementManager::CompletedNodeBase NodeBase;
+typedef AchievementManager::CompletedNode Node;
+struct ConstIterator {
+    const NodeBase* _M_node;
+    explicit ConstIterator(const NodeBase* node) : _M_node(node) {}
+    ConstIterator& operator++() { _M_node = _M_node->next; return *this; }
+    bool operator!=(const ConstIterator& other) const { return _M_node != other._M_node; }
+};
+// std::distance over the list's input iterators (0xa3e40; differs only in
+// retail's operand order cmp last, first).
+inline __attribute__((noinline)) int distance(ConstIterator first, ConstIterator last)
+{
+    int count = 0;
+    while (first != last) {
+        ++first;
+        ++count;
+    }
+    return count;
+}
+// new_allocator<_List_node<const Achievement*> >::allocate (0xa4050).
+struct Allocator {
+    __attribute__((noinline)) Node* allocate(unsigned long count, const void* = 0)
+    {
+        if (count > max_size())
+            _ZSt17__throw_bad_allocv();
+        return static_cast<Node*>(::operator new(count * sizeof(Node)));
+    }
+    unsigned long max_size() const { return static_cast<unsigned long>(-1) / sizeof(Node); }
+};
+struct List : Allocator {
+    NodeBase _M_node;
+    void _M_init()
+    {
+        _M_node.next = &_M_node;
+        _M_node.prev = &_M_node;
+    }
+    // _List_base::_M_clear (0xa3e78).
+    __attribute__((noinline)) void _M_clear()
+    {
+        NodeBase* current = _M_node.next;
+        while (current != &_M_node) {
+            NodeBase* node = current;
+            current = current->next;
+            ::operator delete(node);
+        }
+    }
+    void clear()
+    {
+        _M_clear();
+        _M_init();
+    }
+    bool empty() const { return _M_node.next == &_M_node; }
+    // size (0xa3e60).
+    __attribute__((noinline)) unsigned int size() const
+    {
+        return distance(ConstIterator(_M_node.next), ConstIterator(&_M_node));
+    }
+    const AchievementManager::Achievement*& front() { return static_cast<Node*>(_M_node.next)->value; }
+    // push_back (0xa4080).
+    __attribute__((noinline)) void push_back(const AchievementManager::Achievement* const& value)
+    {
+        Node* node = allocate(1);
+        // The library's placement new is throw(): it tests the address.
+        const AchievementManager::Achievement** data = &node->value;
+        if (data != 0)
+            *data = value;
+        _ZNSt15_List_node_base4hookEPS_(node, &_M_node);
+    }
+    // pop_front (0xa4030).
+    __attribute__((noinline)) void pop_front()
+    {
+        NodeBase* node = _M_node.next;
+        _ZNSt15_List_node_base6unhookEv(node);
+        ::operator delete(node);
+    }
+};
+}
+#define WCH_COMPLETED_LIST (*reinterpret_cast<achievement_list_detail::List*>(&AchievementManager::s_completedAchievements))
+#endif
+
 AchievementManager* AchievementManager::s_achievementManager;
 int AchievementManager::s_statCount;
 int AchievementManager::s_ruleCount;
@@ -201,10 +294,14 @@ void AchievementManager::resetNumMissionStat()
 
 bool AchievementManager::hasNewCompletedAchievements()
 {
+#if defined(__APPLE__)
+    return WCH_COMPLETED_LIST.size() != 0;
+#else
     unsigned int count = 0;
     for (CompletedNodeBase* node = s_completedAchievements.next; node != &s_completedAchievements; node = node->next)
         ++count;
     return count != 0;
+#endif
 }
 
 extern "C" {
@@ -237,6 +334,10 @@ void AchievementManager::init()
 
 void AchievementManager::addCompletedAchievement(Achievement* achievement)
 {
+#if defined(__APPLE__)
+    const Achievement* value = achievement;
+    WCH_COMPLETED_LIST.push_back(value);
+#else
     typedef stlp_priv::_List_node<const Achievement*> Node;
     std::allocator<Node>& allocator = *reinterpret_cast<std::allocator<Node>*>(&s_completedAchievements);
     Node* node = allocator.allocate(1);
@@ -247,6 +348,7 @@ void AchievementManager::addCompletedAchievement(Achievement* achievement)
     node->base.prev = prev;
     prev->next = &node->base;
     position->prev = &node->base;
+#endif
     if (GSLoading::isGameLoaded())
         updateProgressStat();
 }
@@ -303,8 +405,13 @@ void Structs::Achievement::Read(DataStream& stream)
 void AchievementManager::load(const char* name)
 {
     ResStream resource(name, 1);
+#if defined(__APPLE__)
+    // The iPad inlines the empty DataStream destructor.
+    DataStream stream(resource, DataStream::BigEndian);
+#else
     unsigned int streamStorage[sizeof(DataStream) / sizeof(unsigned int)];
     DataStream& stream = *new (streamStorage) DataStream(resource, DataStream::BigEndian);
+#endif
     s_ruleCount = stream.ReadInt();
     s_rules = new AchievementRule[s_ruleCount];
     for (int i = 0; i < s_ruleCount; ++i) {
@@ -323,7 +430,9 @@ void AchievementManager::load(const char* name)
         stream.ReadInt();
         reinterpret_cast<Structs::Stat*>(&s_stats[i])->Read(stream);
     }
+#if !defined(__APPLE__)
     _ZN10DataStreamD1Ev(&stream);
+#endif
 }
 
 #if defined(__APPLE__)
@@ -382,8 +491,12 @@ void AchievementManager::reset()
         s_rules[i].flags &= ~2;
     for (int i = 0; i < s_achievementCount; ++i)
         s_achievements[i].flags &= ~2;
+#if defined(__APPLE__)
+    WCH_COMPLETED_LIST.clear();
+#else
     typedef stlp_priv::_List_base<const Achievement*, std::allocator<const Achievement*> > ListBase;
     reinterpret_cast<ListBase*>(&s_completedAchievements)->clear();
+#endif
 }
 
 void AchievementManager::updateRule(int id)
@@ -620,6 +733,16 @@ void AchievementManager::recordDeath(Character& character)
 
 const AchievementManager::Achievement* AchievementManager::popCompletedAchievement()
 {
+#if defined(__APPLE__)
+    const Achievement* achievement = 0;
+    // The test reads the sentinel, pop_front the list view: retail loads the address twice.
+    CompletedNodeBase* node = s_completedAchievements.next;
+    if (node != &s_completedAchievements) {
+        achievement = static_cast<CompletedNode*>(node)->value;
+        WCH_COMPLETED_LIST.pop_front();
+    }
+    return achievement;
+#else
     const Achievement* achievement = 0;
     CompletedNodeBase* node = s_completedAchievements.next;
     if (node != &s_completedAchievements) {
@@ -631,6 +754,7 @@ const AchievementManager::Achievement* AchievementManager::popCompletedAchieveme
         ::operator delete(node);
     }
     return achievement;
+#endif
 }
 
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));

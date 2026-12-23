@@ -28,6 +28,9 @@ public:
     bool areAmmoUnlimited() const;
     int getAmmo(int type, PlayerTest::eContext context);
     Weapon* getWeaponInList(int id, PlayerTest::eContext context);
+#if defined(__APPLE__)
+    bool ownsWeapon(int type, bool gold, bool silver);
+#endif
     int getWeaponLimitedTo(PlayerTest::eContext context) const;
     void limitToWeapon(int id, PlayerTest::eContext context);
     void lockAllWeapons();

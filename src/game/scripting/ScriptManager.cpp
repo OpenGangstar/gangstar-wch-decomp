@@ -217,10 +217,15 @@ void ScriptManager::missionStart(int id, int duration)
 
 void ScriptManager::missionOver()
 {
+#if defined(__APPLE__)
+    if (mission)
+        mission->end(); // iPad: no cutscene flag
+#else
     if (mission) {
         mission->end();
         bIsInCutscene = false;
     }
+#endif
 }
 
 void ScriptManager::missionRegisterCondition(IMissionCondition* condition)
@@ -1881,7 +1886,7 @@ int ScriptManager::getAvailableMissionScripts(std::vector<Script*>& output) cons
         const Structs::ScriptCommand* command = scripts[i]->peekCommand(0);
         const int missionId = scripts[i]->getMissionId();
         if (missionId != -1 && missionId != mission->currentMissionId &&
-            command && command->opcode == 64) {
+            command && command->opcode == SCRIPT_OPCODE(64)) {
             output.push_back(scripts[i]);
         }
     }
@@ -1889,8 +1894,7 @@ int ScriptManager::getAvailableMissionScripts(std::vector<Script*>& output) cons
 }
 
 #if defined(__APPLE__)
-// iPad 0xa3190: an unnamed AchievementManager helper that clears the per-mission statistics.
-extern "C" void unknowna3190(AchievementManager*);
+// iPad: resetGame also clears the per-mission statistics (AchievementManager::reset, 0xa3190).
 void ScriptManager::resetGame(bool skipAutomaticScripts, int scriptId)
 {
     missionIdle();
@@ -1922,7 +1926,7 @@ void ScriptManager::resetGame(bool skipAutomaticScripts, int scriptId)
     GSFailure::s_bCutsceneMissionFailed = false;
     AchievementManager* achievements = AchievementManager::s_achievementManager;
     achievements->resetNumMissionStat();
-    unknowna3190(achievements);
+    achievements->reset();
     Checkpoint::s_bTutoCallContact = false;
     CControlManager::s_cameraTutorial = false;
     CControlManager::s_sniperTutorial = false;

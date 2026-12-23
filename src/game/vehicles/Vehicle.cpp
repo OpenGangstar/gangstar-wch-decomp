@@ -1181,6 +1181,14 @@ void Vehicle::postExplosion()
     explosionFinished = true;
     immobilize();
     hideWheels();
+#if defined(__APPLE__)
+    // iPad shows the burn spot once the explosion animation ends (repair() hides it again).
+    if (irr::scene::ISceneNode* burnSpot = sceneNode->getSceneNodeFromUID("burn_spot-node")) {
+        burnSpot->setVisible(true);
+        if (enabledSceneNode)
+            enabledSceneNode->setVisible(false);
+    }
+#endif
 }
 
 void VehicleExplosionAnimCallback(irr::scene::ITimelineController*, void* userData)
@@ -3841,7 +3849,8 @@ void Vehicle::stepPhysic()
     roll.fromAngleAxis(-rightAngle, vector3d<float>(0, 1, 0));
     const quaternion rotation = yaw * pitch * roll;
     // Player first: retail compares in this operand order here only.
-    if (reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())) == driver) {
+    Character* const currentDriver = driver; // read before GetPlayer(): retail keeps it in r5 across the call
+    if (reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())) == currentDriver) {
         const quaternion current = sceneNode->getRotation();
         quaternion smoothed;
         smoothed.slerp(current, rotation, 0.1f);
@@ -5485,6 +5494,80 @@ struct VehicleSetupRootView {
     VehicleSetupRootRecord* record40;
 };
 
+#if defined(__APPLE__)
+// iPad 0x41924: per-model texture pair (the 0x3035 model picks by a "pink" name),
+// a hidden burn spot, a guarded shadow and larger smoke/fire pools.
+void Vehicle::setupSceneNode(int id, irr::scene::ISceneNode* node, int count, void** params)
+{
+    using namespace irr;
+    LevelObject::setupSceneNode(id, node, count, params);
+    IrrlichtDevice* device = Application::GetInstance()->GetDevice();
+    video::IVideoDriver* driver = device->getVideoDriver();
+    GS3DStuff::SetColor(node, video::SColor(255, 102, 102, 102), GS3DStuff::Color3);
+    GS3DStuff::SetColor(node, video::SColor(255, 229, 229, 229), GS3DStuff::Color2);
+    params[0] = reinterpret_cast<VehicleSetupRootView*>(static_cast<collada::CRootSceneNode*>(node))->record40->value8;
+    scene::ISceneNodeAnimator* animator =
+        collada::CColladaDatabase::constructAnimator(init768, &collada::CColladaDatabase::DefaultFactory);
+    node->addAnimator(animator);
+    params[1] = animator;
+    animator->drop();
+    animator = collada::CColladaDatabase::constructAnimator(init772, &collada::CColladaDatabase::DefaultFactory);
+    node->addAnimator(animator);
+    params[2] = animator;
+    animator->drop();
+    params[3] = node->getSceneNodeFromUID("dummy_door_front_left-node");
+    params[4] = node->getSceneNodeFromUID("dummy_door_front_right-node");
+    params[5] = node->getSceneNodeFromUID("car_body-mesh-morpher-skin");
+    params[6] = node->getSceneNodeFromUID("interior-node");
+    // Model ids 0x302f + n, compared directly on vehicleIndex.
+    if (vehicleIndex == 0x302f || vehicleIndex == 0x3037 || vehicleIndex == 0x303c || vehicleIndex == 0x303a ||
+        vehicleIndex == 0x303b || vehicleIndex == 0x3032 || vehicleIndex == 0x3031) {
+        params[7] = driver->getTexture("./car_texture_01.tga");
+        params[8] = driver->getTexture("./car_texture_damage_01.tga");
+    } else if (vehicleIndex == 0x3038 || vehicleIndex == 0x3039 ||
+               (vehicleIndex == 0x3035 && unknown28String.find("pink") >= 0) || vehicleIndex == 0x3036) {
+        params[7] = driver->getTexture("./car_texture_02.tga");
+        params[8] = driver->getTexture("./car_texture_damage_02.tga");
+    } else if (vehicleIndex == 0x3033 || (vehicleIndex == 0x3035 && unknown28String.find("pink") < 0) ||
+               vehicleIndex == 0x3030) {
+        params[7] = driver->getTexture("./car_texture_03.tga");
+        params[8] = driver->getTexture("./car_texture_damage_03.tga");
+    } else if (vehicleIndex == 0x3034 || vehicleIndex == 0x303d) {
+        params[7] = driver->getTexture("./car_texture_04.tga");
+        params[8] = driver->getTexture("./car_texture_damage_04.tga");
+    } else {
+        params[7] = driver->getTexture("./car_texture.tga");
+        params[8] = driver->getTexture("./car_texture_damage.tga");
+    }
+    params[9] = node->getSceneNodeFromUID("car_body-mesh-morpher-skin");
+    if (scene::ISceneNode* burnSpot = node->getSceneNodeFromUID("burn_spot-node"))
+        burnSpot->setVisible(false);
+    if (scene::ISceneNode* shadow = node->getSceneNodeFromUID("shadow-node")) {
+        shadow->getChildren().first->value->setRenderingLayer(1);
+        GS3DStuff::SetColor(shadow, video::SColor(255, 0, 0, 0), GS3DStuff::Color3);
+        GS3DStuff::SetColor(shadow, video::SColor(255, 255, 255, 255), GS3DStuff::Color0);
+        GS3DStuff::SetColor(shadow, video::SColor(255, 255, 255, 255), GS3DStuff::Color1);
+        GS3DStuff::SetColor(shadow, video::SColor(255, 255, 255, 255), GS3DStuff::Color2);
+        GS3DStuff::SetMaterialFlag(shadow, video::MaterialFlag1024, false);
+        GS3DStuff::SetMaterialFlag(shadow, video::MaterialFlag512, false);
+        GS3DStuff::SetMaterialFlag(shadow, video::MaterialFlag4, true);
+        device->getSceneManager()->getRootSceneNode()->addChild(shadow);
+        params[10] = shadow;
+    }
+    params[11] = node->getSceneNodeFromUID("wheel_front_left-node");
+    params[12] = node->getSceneNodeFromUID("wheel_front_right-node");
+    params[13] = node->getSceneNodeFromUID("wheel_back_left-node");
+    params[14] = node->getSceneNodeFromUID("wheel_back_right-node");
+    params[15] = node->getSceneNodeFromUID("car_body-node");
+    params[16] = node->getSceneNodeFromUID("dummy_p_smoke_00-node");
+    if (params[16]) {
+        SceneNodeManager* manager = SceneNodeManager::getInstance();
+        params[17] = reinterpret_cast<void*>(manager->findOrCreatePool("./p_smoke_00.bdae", 22, _ZN12CGameFactory11getInstanceEv()));
+        manager = SceneNodeManager::getInstance();
+        params[18] = reinterpret_cast<void*>(manager->findOrCreatePool("./p_fire_00.bdae", 12, _ZN12CGameFactory11getInstanceEv()));
+    }
+}
+#else
 void Vehicle::setupSceneNode(int id, irr::scene::ISceneNode* node, int count, void** params)
 {
     using namespace irr;
@@ -5534,6 +5617,7 @@ void Vehicle::setupSceneNode(int id, irr::scene::ISceneNode* node, int count, vo
         params[18] = reinterpret_cast<void*>(manager->findOrCreatePool(vehicleSetupFireEffect, 5, _ZN12CGameFactory11getInstanceEv()));
     }
 }
+#endif
 
 // Asset name passed to loadExplosion by Vehicle::Load.
 namespace {
@@ -5542,13 +5626,164 @@ const char vehicleLoadExplosionAsset[] = "./anim_car_explode.bdae";
 
 // Observed Vehicle words the header still declares as other types:
 // offset 176 holds a float and offset 928 an int copied from the record.
+#if defined(__APPLE__)
+// iPad 0x4a37c stores these two Load fields at 196 and 952.
+struct VehicleLoadView {
+    unsigned char unknown0[196];
+    float value176;
+    unsigned char unknown200[952 - 200];
+    int value928;
+};
+#else
 struct VehicleLoadView {
     unsigned char unknown0[176];
     float value176;
     unsigned char unknown180[928 - 180];
     int value928;
 };
+#endif
 
+#if defined(__APPLE__)
+// iPad 0x4a37c: Load with setupSceneNode's per-model textures and a guarded shadow.
+void Vehicle::Load(const Structs::Car& data)
+{
+    using namespace irr;
+    VehicleLoadView* view = reinterpret_cast<VehicleLoadView*>(this);
+    LevelObject::Load(data, CCarFactory::getInstance());
+    vehicleIndex = data.unknown80;
+    init768 = data.unknown132;
+    init772 = data.unknown172;
+    view->value928 = data.unknown16;
+    unknown240 = data.unknown72;
+    gearProfile = data.unknown124;
+    init156 = data.unknown104;
+    init160 = data.unknown168;
+    init164 = data.unknown76;
+    mass = data.unknown148;
+    init180 = mass * 9.80665;
+    init184 = data.unknown88;
+    view->value176 = data.unknown212;
+    skidThreshold = data.unknown204;
+    unknown188 = (float)data.unknown160 * 1000.0f / 3600.0f;
+    defaultRadioStation = data.unknown96;
+    init200 = data.unknown224;
+    init204 = data.unknown136;
+    init208 = data.unknown192;
+    init212 = data.unknown180;
+    init216 = data.unknown184;
+    init220 = data.unknown188;
+    tireTrailWidth = data.unknown220;
+    init228 = data.unknown216;
+    repairPrice = data.unknown92;
+    init232 = data.unknown196;
+    init236 = data.unknown200;
+    enterAnim = data.unknown108;
+    exitAnim = data.unknown116;
+    closeDoorAnim = data.unknown84;
+    unknown912 = data.unknown208;
+    maxHealth = data.unknown156;
+    health = data.unknown128;
+    cameraMinDistance = data.unknown164;
+    cameraSideDistance = data.unknown152;
+    cameraPositionHeight = data.unknown100;
+    cameraLookHeight = data.unknown144;
+    cameraLookAhead = data.unknown140;
+    entryAnimationScale = data.unknown112;
+    doorAnimationScale = data.unknown120;
+    if (!hasSceneNodePool()) {
+        GS3DStuff::SetColor(sceneNode, video::SColor(255, 102, 102, 102), GS3DStuff::Color3);
+        GS3DStuff::SetColor(sceneNode, video::SColor(255, 229, 229, 229), GS3DStuff::Color2);
+        IrrlichtDevice* device = Application::GetInstance()->GetDevice();
+        video::IVideoDriver* driver = device->getVideoDriver();
+        core::vector3d<float> angles;
+        GetRotation().toEulerDegree(angles);
+        rotationX = angles.X;
+        rotationY = angles.Y;
+        rotationZ = angles.Z;
+        VehicleSetupRootRecord* record =
+            reinterpret_cast<VehicleSetupRootView*>(static_cast<collada::CRootSceneNode*>(sceneNode))->record40;
+        repairVisualState = reinterpret_cast<VehicleRepairVisualState*>(record->value8);
+        leftDoorAnimator = collada::CColladaDatabase::constructAnimator(init768, &collada::CColladaDatabase::DefaultFactory);
+        rightDoorAnimator = collada::CColladaDatabase::constructAnimator(init772, &collada::CColladaDatabase::DefaultFactory);
+        sceneNode->addAnimator(leftDoorAnimator);
+        leftDoorAnimator->drop();
+        sceneNode->addAnimator(rightDoorAnimator);
+        rightDoorAnimator->drop();
+        leftDoor = sceneNode->getSceneNodeFromUID("dummy_door_front_left-node");
+        rightDoor = sceneNode->getSceneNodeFromUID("dummy_door_front_right-node");
+        skinnedMesh = reinterpret_cast<collada::CSkinnedMeshSceneNode*>(sceneNode->getSceneNodeFromUID("car_body-mesh-morpher-skin"));
+        interior = sceneNode->getSceneNodeFromUID("interior-node");
+        // Same per-model texture pair as setupSceneNode (iPad 0x41924).
+        if (vehicleIndex == 0x302f || vehicleIndex == 0x3037 || vehicleIndex == 0x303c || vehicleIndex == 0x303a ||
+            vehicleIndex == 0x303b || vehicleIndex == 0x3032 || vehicleIndex == 0x3031) {
+            repairTexture = driver->getTexture("./car_texture_01.tga");
+            damageTexture = driver->getTexture("./car_texture_damage_01.tga");
+        } else if (vehicleIndex == 0x3038 || vehicleIndex == 0x3039 ||
+                   (vehicleIndex == 0x3035 && unknown28String.find("pink") >= 0) || vehicleIndex == 0x3036) {
+            repairTexture = driver->getTexture("./car_texture_02.tga");
+            damageTexture = driver->getTexture("./car_texture_damage_02.tga");
+        } else if (vehicleIndex == 0x3033 || (vehicleIndex == 0x3035 && unknown28String.find("pink") < 0) ||
+                   vehicleIndex == 0x3030) {
+            repairTexture = driver->getTexture("./car_texture_03.tga");
+            damageTexture = driver->getTexture("./car_texture_damage_03.tga");
+        } else if (vehicleIndex == 0x3034 || vehicleIndex == 0x303d) {
+            repairTexture = driver->getTexture("./car_texture_04.tga");
+            damageTexture = driver->getTexture("./car_texture_damage_04.tga");
+        } else {
+            repairTexture = driver->getTexture("./car_texture.tga");
+            damageTexture = driver->getTexture("./car_texture_damage.tga");
+        }
+        repairMaterialNode = sceneNode->getSceneNodeFromUID("car_body-mesh-morpher-skin");
+        enabledSceneNode = sceneNode->getSceneNodeFromUID("shadow-node");
+        if (enabledSceneNode) {
+            enabledSceneNode->getChildren().first->value->setRenderingLayer(1);
+            GS3DStuff::SetColor(enabledSceneNode, video::SColor(255, 0, 0, 0), GS3DStuff::Color3);
+            GS3DStuff::SetColor(enabledSceneNode, video::SColor(255, 255, 255, 255), GS3DStuff::Color0);
+            GS3DStuff::SetColor(enabledSceneNode, video::SColor(255, 255, 255, 255), GS3DStuff::Color1);
+            GS3DStuff::SetColor(enabledSceneNode, video::SColor(255, 255, 255, 255), GS3DStuff::Color2);
+            GS3DStuff::SetMaterialFlag(enabledSceneNode, video::MaterialFlag1024, false);
+            GS3DStuff::SetMaterialFlag(enabledSceneNode, video::MaterialFlag512, false);
+            GS3DStuff::SetMaterialFlag(enabledSceneNode, video::MaterialFlag4, true);
+        }
+        wheelNodes[0] = sceneNode->getSceneNodeFromUID("wheel_front_left-node");
+        wheelNodes[1] = sceneNode->getSceneNodeFromUID("wheel_front_right-node");
+        wheelNodes[2] = sceneNode->getSceneNodeFromUID("wheel_back_left-node");
+        wheelNodes[3] = sceneNode->getSceneNodeFromUID("wheel_back_right-node");
+        exterior = sceneNode->getSceneNodeFromUID("car_body-node");
+        if (unknown4 & 1u)
+            CreateBody();
+        enableSkinning(false);
+        enableBackfaceCulling(true);
+        toggleInterior(false);
+        device->getSceneManager()->getRootSceneNode()->addChild(enabledSceneNode);
+    }
+    loadExplosion(vehicleLoadExplosionAsset);
+    carSounds = new CarSounds();
+    if (carSounds) {
+        carSoundParameters = new CarSoundParameters();
+        carSoundMode = 0;
+        carSoundParameters->load = 0;
+        soundMaximumSpeed = data.unknown160;
+        soundLoadCountdown = 0;
+        switch (data.unknown176) {
+        case 0: Init4CylNaSounds(); break;
+        case 2: InitV6TurboSounds(); break; // case order as laid out in iPad 0x4a37c
+        case 3: InitV8Z06Sounds(); break;
+        case 1: InitV6naSounds(); break;
+        }
+    }
+    switch (GetMetatype()) { // case order as laid out in iPad 0x4a37c
+    case 38:
+        driverMetatype = 49;
+        driverBehavior = 0;
+        break;
+    case 5:
+        driverMetatype = 106;
+        driverBehavior = 0;
+        break;
+    }
+}
+#else
 void Vehicle::Load(const Structs::Car& data)
 {
     using namespace irr;
@@ -5669,6 +5904,7 @@ void Vehicle::Load(const Structs::Car& data)
         break;
     }
 }
+#endif
 
 struct VehicleDropSceneView {
     unsigned char pad0[316 + WCH_VEHICLE_VIEW_SHIFT];

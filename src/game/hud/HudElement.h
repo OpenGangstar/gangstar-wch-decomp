@@ -40,6 +40,8 @@ public:
     void unknown56470();
     void unknown564a8();
     void unknown564b4();
+    // CHudManager::unknown4fed0 (0x4fed0) writes ipadUnknown105 directly.
+    friend class CHudManager;
 #endif
     void SetElemRegion(float, float, float, float);
     void blink(bool enabled, bool force);

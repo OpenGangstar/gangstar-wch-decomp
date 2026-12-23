@@ -68,6 +68,18 @@ bool CHudManager::isMinimapVisible() { return minimap->isVisible(); }
 
 bool CHudManager::isWeaponVisible() const { return weaponSelector->isVisible(); }
 
+#if defined(__APPLE__)
+// iPad only (0x4ea0c): shows or hides the armor bar; Item's armor pickup
+// (iPad 0x96b4c) calls it with true. Its name is not known.
+void CHudManager::unknown4ea0c(bool show)
+{
+    if (show)
+        component144->show();
+    else
+        component144->hide();
+}
+#endif
+
 void CHudManager::lock() { locked = true; }
 
 void CHudManager::unlock() { locked = false; }
@@ -308,6 +320,26 @@ static void _GLOBAL__I__ZN11CHudManagerC2Ev()
 }
 }
 
+#if defined(__APPLE__)
+// iPad only (0x4fe8c): restores every reset element (HudElement::unknown564c8).
+void CHudManager::unknown4fe8c()
+{
+    for (unsigned int index = 0; index < resetElements.size(); ++index)
+        resetElements[index]->unknown564c8();
+}
+
+// iPad only (0x4fed0): sets ipadUnknown105 of every reset element whose
+// ipadUnknown104 is set.
+void CHudManager::unknown4fed0(bool value)
+{
+    for (unsigned int index = 0; index < resetElements.size(); ++index) {
+        HudElement* element = resetElements[index];
+        if (element->ipadUnknown104)
+            element->ipadUnknown105 = value;
+    }
+}
+#endif
+
 void CHudManager::retroEffect(bool enabled)
 {
     if (enabled)
@@ -350,6 +382,10 @@ void CHudManager::unregUpdatableComponents()
     app->UnRegisterForUpdate(message172);
     app->UnRegisterForUpdate(message176);
     app->UnRegisterForUpdate(reward);
+#if defined(__APPLE__)
+    // The iPad also (un)registers the radio for updates.
+    app->UnRegisterForUpdate(radio);
+#endif
 }
 
 #include "../missions/WantedMeter.h"
@@ -373,6 +409,10 @@ void CHudManager::regUpdatableComponents()
     app->RegisterForUpdate(message172);
     app->RegisterForUpdate(message176);
     app->RegisterForUpdate(reward);
+#if defined(__APPLE__)
+    // The iPad also (un)registers the radio for updates.
+    app->RegisterForUpdate(radio);
+#endif
 }
 
 #include "../missions/WantedMeter.h"
@@ -380,8 +420,13 @@ void CHudManager::regUpdatableComponents()
 void CHudManager::regDrawableComponents()
 {
     Application* app = Application::GetInstance();
+#if defined(__APPLE__)
+    for (unsigned int index = 0; index < resetElements.size(); ++index)
+        app->RegisterForDrawingOnHUD(resetElements[index]);
+#else
     for (unsigned int index = 0; index < static_cast<unsigned int>(resetElements.end() - resetElements.begin()); ++index)
         app->RegisterForDrawingOnHUD(resetElements.begin()[index]);
+#endif
     app->RegisterForDrawingOnHUD(component140);
     app->RegisterForDrawingOnHUD(component144);
     app->RegisterForDrawingOnHUD(component148);
@@ -400,8 +445,13 @@ void CHudManager::regDrawableComponents()
 void CHudManager::unregDrawableComponents()
 {
     Application* app = Application::GetInstance();
+#if defined(__APPLE__)
+    for (unsigned int index = 0; index < resetElements.size(); ++index)
+        app->UnRegisterForDrawingOnHUD(resetElements[index]);
+#else
     for (unsigned int index = 0; index < static_cast<unsigned int>(resetElements.end() - resetElements.begin()); ++index)
         app->UnRegisterForDrawingOnHUD(resetElements.begin()[index]);
+#endif
     app->UnRegisterForDrawingOnHUD(component140);
     app->UnRegisterForDrawingOnHUD(component144);
     app->UnRegisterForDrawingOnHUD(component148);
@@ -680,11 +730,19 @@ CHudManager::CHudManager()
 class CSniperHud;
 class CCameraHud;
 template<class T> void SafeDelete(T*&) __attribute__((weak));
+#if defined(__APPLE__)
+#include "../core/SafeDelete.h"
+#endif
 namespace {
 template<class T> inline void destroyHudObject(T*& object)
 {
+#if defined(__APPLE__)
+    // The iPad calls the weak out-of-line SafeDelete<T> (0x50600...).
+    SafeDelete(object);
+#else
     delete object;
     object = 0;
+#endif
 }
 }
 CHudManager::~CHudManager()
@@ -733,6 +791,9 @@ CHudManager::~CHudManager()
     destroyHudObject(component60);
     destroyHudObject(component64);
     destroyHudObject(radio);
+#if defined(__APPLE__)
+    destroyHudObject(ipadComponent112);
+#endif
     destroyHudObject(radioToggle);
     destroyHudObject(radioButton);
 

@@ -21,6 +21,10 @@ public:
     void debug(irr::video::IVideoDriver* driver);
     void Load(const Structs::Rocket&);
     void launch(irr::core::vector3d<float> direction);
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x94ea0): weapon type 9's launch; not yet recovered.
+    void unknown94ea0(irr::core::vector3d<float> direction);
+#endif
     void explode(bool drawEffect);
 private:
 #if defined(__APPLE__)

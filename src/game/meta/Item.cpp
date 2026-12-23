@@ -190,6 +190,15 @@ Item::Item(int type) : Transformation(type)
     id = -1;
 }
 
+#if defined(__APPLE__)
+// iPad: Irrlicht accessors and the out-of-line array clear() (0x9783c).
+void Item::removeAllPlacedItems()
+{
+    for (int i = 0; i < s_placedItems.size(); ++i) // int index: retail cmp order
+        GameObjectManager::s_gom->RemoveAndDestroy(s_placedItems[i]);
+    s_placedItems.clear();
+}
+#else
 void Item::removeAllPlacedItems()
 {
     for (int i = 0; i < s_placedItems.used; ++i)
@@ -200,6 +209,7 @@ void Item::removeAllPlacedItems()
     s_placedItems.allocated = 0;
     s_placedItems.is_sorted = true;
 }
+#endif
 
 int Item::isUsable()
 {
@@ -214,11 +224,18 @@ int Item::isUsable()
         value = PlayerTest::GetPlayer()->getHealth() < PlayerTest::GetPlayer()->getMaxHealth();
         break;
     case 3: {
+#if defined(__APPLE__)
+        // iPad: the flag is tested in place (subs/movne).
+        value = WantedLevelManager::getInstance()->unknown8;
+        if (value)
+            value = 1;
+#else
         int wanted = WantedLevelManager::getInstance()->unknown8;
         // The retail code lays out the nonzero path as the fallthrough.
         if (__builtin_expect(wanted != 0, 1))
             wanted = 1;
         value = wanted;
+#endif
         break;
     }
     case 0: case 4: case 5: case 6: case 7: case 8: case 9:
@@ -455,6 +472,12 @@ void Item::animate(bool start, bool loop, bool)
     }
 }
 
+#if defined(__APPLE__)
+// CHudManager iPad helper at 0x4ea0c (not named yet): with true it calls slot
+// 0x10 of the element at +0x94, otherwise slot 0xc (show/hide of the armor gauge).
+extern "C" void unknown4ea0c(CHudManager* hud, bool visible);
+#endif
+
 void Item::add()
 {
     switch (itemType) {
@@ -466,6 +489,9 @@ void Item::add()
         PlayerTest* player = PlayerTest::GetPlayer();
         player->addContextArmor(unknown104);
         AchievementManager::s_achievementManager->recordArmor(*this);
+#if defined(__APPLE__)
+        unknown4ea0c(Application::GetInstance()->GetHudManager(), true);
+#endif
         break;
     }
     case 2: {
@@ -513,6 +539,21 @@ irr::scene::ISceneNode* Item::grabSceneNode(int, void***)
     return root;
 }
 
+#if defined(__APPLE__)
+// iPad: each case calls the out-of-line SoundManager helper (0x316fc).
+void Item::playPickupSound()
+{
+    switch (itemType) {
+    case 0: SoundManager::getInstance()->unknown316fc(147, false, 0, true); break;
+    case 1: SoundManager::getInstance()->unknown316fc(150, false, 0, true); break;
+    case 2: SoundManager::getInstance()->unknown316fc(130, false, 0, true); break;
+    case 3: SoundManager::getInstance()->unknown316fc(156, false, 0, true); break;
+    case 4: case 5: case 6: case 7: case 8: case 9:
+        SoundManager::getInstance()->unknown316fc(143, false, 0, true);
+        break;
+    }
+}
+#else
 void Item::playPickupSound()
 {
     switch (itemType) {
@@ -553,6 +594,7 @@ void Item::playPickupSound()
     }
     }
 }
+#endif
 
 void Item::pickup()
 {

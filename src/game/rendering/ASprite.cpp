@@ -74,7 +74,17 @@ ASprite::ASprite(const ASprite& other)
 }
 
 void ASprite::_trace(const char*) const {}
+#if defined(__APPLE__)
+// iPad (0x24bd4): the loaded blob is byte-swapped in place.
+void ASprite::_setPtr(unsigned char* bytes)
+{
+    data = reinterpret_cast<SpriteData*>(bytes);
+    if (bytes)
+        reinterpret_cast<ASpriteData*>(bytes)->Swap();
+}
+#else
 void ASprite::_setPtr(unsigned char* bytes) { data = reinterpret_cast<SpriteData*>(bytes); }
+#endif
 
 ASprite::ASprite(unsigned char* bytes)
     : data(0), ownsData(false), texture(0), unknown32(false), unknown33(true),
@@ -209,6 +219,19 @@ const SpriteBounds& ASprite::GetFrameBoundingRect(int frame) const
     return GetFrame(frame)->bounds;
 }
 
+#if defined(__APPLE__)
+// iPad: animation and animation-frame records are read through packed views (byte loads).
+struct __attribute__((packed)) PackedSpriteAnimation { short count, firstFrame; };
+struct __attribute__((packed)) PackedSpriteAFrame { unsigned short frame, time; };
+
+int ASprite::GetFrameFromAFrame(int animation, int frame) const
+{
+    const char* bytes = reinterpret_cast<const char*>(data);
+    const PackedSpriteAnimation* entry = reinterpret_cast<const PackedSpriteAnimation*>(bytes + (data->animations + animation * 12));
+    int index = entry->firstFrame + frame;
+    return reinterpret_cast<const PackedSpriteAFrame*>(bytes + (data->animationFrames + index * 9))->frame;
+}
+#else
 int ASprite::GetFrameFromAFrame(int animation, int frame) const
 {
     const char* bytes = reinterpret_cast<const char*>(data);
@@ -216,6 +239,7 @@ int ASprite::GetFrameFromAFrame(int animation, int frame) const
     int index = entry->firstFrame + frame;
     return *reinterpret_cast<const unsigned short*>(bytes + (data->animationFrames + index * 9));
 }
+#endif
 
 const SpriteBounds& ASprite::GetAnimFrameBoundingRect(int animation, int frame) const
 {
@@ -265,6 +289,19 @@ void ASprite::PaintFrame(int frame, int x, int y, int flags) const
         PaintFModule(frame, i, x, y, flags);
 }
 
+#if defined(__APPLE__)
+// iPad (0x25550): packed animation records (byte loads).
+void ASprite::PaintAFrame(int animation, int frame, int x, int y, int flags) const
+{
+    const char* bytes = reinterpret_cast<const char*>(data);
+    const PackedSpriteAnimation* entry = reinterpret_cast<const PackedSpriteAnimation*>(bytes + (data->animations + animation * 12));
+    const int index = entry->firstFrame + frame;
+    const char* frames = bytes + data->animationFrames;
+    const PackedSpriteAFrame* record = reinterpret_cast<const PackedSpriteAFrame*>(frames + index * 9);
+    int frameFlags = reinterpret_cast<const unsigned char*>(record)[8] & 15;
+    PaintFrame(record->frame, x, y, flags ^ (frameFlags << 4));
+}
+#else
 void ASprite::PaintAFrame(int animation, int frame, int x, int y, int flags) const
 {
     const SpriteData* blob = data;
@@ -276,6 +313,7 @@ void ASprite::PaintAFrame(int animation, int frame, int x, int y, int flags) con
     int frameFlags = static_cast<unsigned char>(record[8]) & 15;
     PaintFrame(*reinterpret_cast<const unsigned short*>(record), x, y, flags ^ (frameFlags << 4));
 }
+#endif
 
 // Recovered translation-unit SDK string startup callbacks.
 #include "../core/LocalSdkStartupStorage.h"
@@ -395,6 +433,24 @@ const SpriteBounds* ASprite::GetFrameRect(int frameIndex, int rectangle) const
     return reinterpret_cast<const SpriteBounds*>(rectangles + index);
 }
 
+#if defined(__APPLE__)
+int ASprite::GetAFrame(int animation, int time)
+{
+    const char* bytes = reinterpret_cast<const char*>(data);
+    const char* animations = bytes + data->animations;
+    const PackedSpriteAnimation* entry = reinterpret_cast<const PackedSpriteAnimation*>(animations + animation * 12);
+    Application::GetInstance();
+    int count = entry->count;
+    int total = 0;
+    for (int i = 0; i < count; ++i) {
+        total += reinterpret_cast<const PackedSpriteAFrame*>(
+            reinterpret_cast<const char*>(data) + data->animationFrames + (entry->firstFrame + i) * 9)->time;
+        if (time < total)
+            return i;
+    }
+    return count - 1;
+}
+#else
 int ASprite::GetAFrame(int animation, int time)
 {
     const ASpriteData* blob = reinterpret_cast<const ASpriteData*>(data);
@@ -415,6 +471,7 @@ int ASprite::GetAFrame(int animation, int time)
     }
     return count - 1;
 }
+#endif
 
 
 int ASprite::GetAnimDuration(int animation)

@@ -59,7 +59,12 @@ void GSMainMenu::ctor(const StateMachine*)
     app->startSoundThread();
 }
 
+#if defined(__APPLE__)
+// iPad (C2 0x5150c): the constructor stores only the vtable.
+GSMainMenu::GSMainMenu() {}
+#else
 GSMainMenu::GSMainMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) {}
+#endif
 
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)

@@ -109,6 +109,16 @@ Weapon* WeaponManager::getWeaponInList(int id, PlayerTest::eContext context)
     return weapons[context][id];
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x80b0c, weapon shop): an unlocked weapon with this skin.
+bool WeaponManager::ownsWeapon(int type, bool gold, bool silver)
+{
+    Weapon* weapon = getWeaponInList(type, PlayerTest::AnyContext);
+    weapon->isLocked(); // retail makes this call twice and drops the first result
+    return !weapon->isLocked() && weapon->isGoldSkin() == gold && weapon->isSilverSkin() == silver;
+}
+#endif
+
 void WeaponManager::setAmmo(int type, int count, PlayerTest::eContext context)
 {
     if (context == PlayerTest::AnyContext) context = PlayerTest::GetPlayer()->context;
@@ -488,6 +498,15 @@ void WeaponManager::init()
 }
 #endif
 
+#if defined(__APPLE__)
+// iPad 1.0.0 shop categories (+2).
+#define SHOP_CATEGORY_WEAPON 165
+#define SHOP_CATEGORY_ARMOR 75
+#else
+#define SHOP_CATEGORY_WEAPON 163
+#define SHOP_CATEGORY_ARMOR 73
+#endif
+
 int WeaponManager::getKeepWeaponsWhenBustedCost()
 {
     PlayerTest* value = PlayerTest::GetPlayer();
@@ -498,7 +517,7 @@ int WeaponManager::getKeepWeaponsWhenBustedCost()
     for (; i < count; ++i) {
         unsigned short category = MenuManager::s_WeaponShopData[i].category;
         int index = MenuManager::s_WeaponShopData[i].code >> 16;
-        if (category == 163) {
+        if (category == SHOP_CATEGORY_WEAPON) {
             if (!weapons[context][index]->isLocked()) {
                 int quantity = 1;
                 if (index == 1) {
@@ -508,7 +527,7 @@ int WeaponManager::getKeepWeaponsWhenBustedCost()
                 }
                 total += MenuManager::s_WeaponShopData[i].price * 10 * quantity / 100;
             }
-        } else if (category == 73 && index == 1) {
+        } else if (category == SHOP_CATEGORY_ARMOR && index == 1) {
             int quantity = value->contextValues[value->context];
             if (quantity > 0)
                 total += MenuManager::s_WeaponShopData[i].price * 10 * quantity / 20000;

@@ -166,15 +166,27 @@ void PhysicAttributes::InitWorld()
     s_world->SetContactListener(s_contactListener);
     s_world->SetContactFilter(s_contactFilter);
     b2BodyDef definition;
+#if defined(__APPLE__)
+    // iPad 0x6b010 places the ground body at the origin explicitly.
+    definition.position.x = 0.0f;
+    definition.position.y = 0.0f;
+    definition.angle = 0.0f;
+#endif
     s_groundBody = s_world->CreateBody(&definition);
 }
 
 void PhysicAttributes::CleanWorld()
 {
+#if defined(__APPLE__)
+    // iPad 0x6a4dc: out-of-line SafeDelete instances (0x719b0, 0x719dc).
+    SafeDelete(s_contactListener);
+    SafeDelete(s_contactFilter);
+#else
     delete s_contactListener;
     s_contactListener = 0;
     delete s_contactFilter;
     s_contactFilter = 0;
+#endif
     if (s_world && s_groundBody)
         s_world->DestroyBody(s_groundBody);
     if (s_world)
@@ -265,15 +277,31 @@ irr::core::vector3d<float> PhysicAttributes::GetTriCenter(unsigned short bufferI
     irr::scene::IMeshSceneNode* node = static_cast<irr::scene::IMeshSceneNode*>(s_heightmap);
     irr::scene::IMeshBuffer* buffer = node->getMesh()->getMeshBuffer(bufferIndex);
     unsigned short* indices = buffer->getIndices();
+#if defined(__APPLE__)
+    // iPad 0x6c1e0: corner components held as floats, then the out-of-line vector3d::operator/ (0x2f928).
+    const irr::core::vector3d<float>& pa = buffer->getPosition(indices[triangleOffset]);
+    const float ax = pa.X, ay = pa.Y, az = pa.Z;
+    const irr::core::vector3d<float>& pb = buffer->getPosition(indices[triangleOffset + 1]);
+    const float bx = pb.X, by = pb.Y, bz = pb.Z;
+    const irr::core::vector3d<float>& pc = buffer->getPosition(indices[triangleOffset + 2]);
+    const irr::core::vector3d<float> sum(pc.X + (ax + bx), ay + by + pc.Y, az + bz + pc.Z); // X operands swapped as in retail
+    return sum / 3.0f + s_heightmap->getAbsolutePosition();
+#else
     const irr::core::vector3d<float> a = buffer->getPosition(indices[triangleOffset]);
     const irr::core::vector3d<float> b = buffer->getPosition(indices[triangleOffset + 1]);
     const irr::core::vector3d<float> c = buffer->getPosition(indices[triangleOffset + 2]);
     return (a + b + c) * (1.0f / 3.0f) + s_heightmap->getAbsolutePosition();
+#endif
 }
 
 void PhysicAttributes::CreateNeighborTris(irr::scene::ISceneNode* node, int id)
 {
     node->updateAbsolutePosition(false);
+#if defined(__APPLE__)
+    // iPad 0x6a578 builds two unused triangles through the out-of-line triangle3d() (0x2f6dc).
+    irr::core::triangle3d<float> unusedA;
+    irr::core::triangle3d<float> unusedB;
+#endif
     // The retail fork recognizes these two mesh node types as heightmaps.
     if (node->getType() == 0x6d656164 || node->getType() == 0x73656164) {
         if (!s_heightmap) {
@@ -429,11 +457,24 @@ void PhysicAttributes::SetCurrentJumpShape(b2Shape* shape)
 {
     const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(shape);
     const JumpShapeData* data = static_cast<const JumpShapeData*>(shape->GetBody()->GetUserData());
+#if defined(__APPLE__)
+    // iPad 0x6c634: out-of-line b2Mul (0x2f3ec) per corner and vector3d::operator/ (0x2f928).
+    b2Vec2 world = b2Mul(shape->GetBody()->GetXForm(), polygon->vertices[0]);
+    jumpVertices[0] = irr::core::vector3d<float>(world.x * 100.0f, world.y * 100.0f, data->heights[0]);
+    world = b2Mul(shape->GetBody()->GetXForm(), polygon->vertices[1]);
+    jumpVertices[1] = irr::core::vector3d<float>(world.x * 100.0f, world.y * 100.0f, data->heights[1]);
+    world = b2Mul(shape->GetBody()->GetXForm(), polygon->vertices[2]);
+    jumpVertices[2] = irr::core::vector3d<float>(world.x * 100.0f, world.y * 100.0f, data->heights[2]);
+    world = b2Mul(shape->GetBody()->GetXForm(), polygon->vertices[3]);
+    jumpVertices[3] = irr::core::vector3d<float>(world.x * 100.0f, world.y * 100.0f, data->heights[3]);
+    jumpVertices[4] = (jumpVertices[0] + jumpVertices[1] + jumpVertices[2] + jumpVertices[3]) / 4.0f;
+#else
     setJumpVertex(jumpVertices[0], shape->GetBody(), polygon->vertices[0], data->heights[0]);
     setJumpVertex(jumpVertices[1], shape->GetBody(), polygon->vertices[1], data->heights[1]);
     setJumpVertex(jumpVertices[2], shape->GetBody(), polygon->vertices[2], data->heights[2]);
     setJumpVertex(jumpVertices[3], shape->GetBody(), polygon->vertices[3], data->heights[3]);
     jumpVertices[4] = (jumpVertices[0] + jumpVertices[1] + jumpVertices[2] + jumpVertices[3]) * 0.25f;
+#endif
     hasJumpShape = true;
     jumpFlags = data->flags;
 }
@@ -693,7 +734,12 @@ namespace irr { namespace core {
 enum EIntersectionRelation3D { ISREL3D_FRONT = 0, ISREL3D_BACK, ISREL3D_PLANAR, ISREL3D_SPANNING, ISREL3D_CLIPPED };
 template<class T> class plane3d {
 public:
+#if defined(__APPLE__)
+    // iPad 0x6e29c builds the plane inline; -Os would otherwise keep a weak copy.
+    plane3d(const vector3d<T>& point,const vector3d<T>& normal) __attribute__((always_inline)): Normal(normal),D(-point.dotProduct(Normal)) {}
+#else
     plane3d(const vector3d<T>& point,const vector3d<T>& normal): Normal(normal),D(-point.dotProduct(Normal)) {}
+#endif
     EIntersectionRelation3D classifyPointRelation(const vector3d<T>& point) const
     {
         const T d = Normal.dotProduct(point) + D;
@@ -1199,6 +1245,11 @@ float _ZN16PhysicAttributes13GetJumpHeightERKN3irr4core8vector3dIfEEi(
         for (int i = 0; i < 4; ++i) {
             const irr::core::vector3d<float>& a = self->jumpVertices[i];
             const irr::core::vector3d<float>& b = self->jumpVertices[(i + 1) % 4];
+#if defined(__APPLE__)
+            // iPad 0x6ccac: the plain edge cross product gives retail's VFP order.
+            if ((b.X - a.X) * (py - a.Y) - (b.Y - a.Y) * (px - a.X) < 0.0f)
+                return 999999.0f;
+#else
             // Self-assignments keep TER from sinking the edge X term, the
             // b.Y load and the point X term into the cross product
             // (same-root-variable rule), matching retail evaluation order.
@@ -1211,6 +1262,7 @@ float _ZN16PhysicAttributes13GetJumpHeightERKN3irr4core8vector3dIfEEi(
             dx = ey * dx;
             if (ex - dx < 0.0f)
                 return 999999.0f;
+#endif
         }
         const irr::core::vector3d<float>& a = self->jumpVertices[0];
         const irr::core::vector3d<float>& b = self->jumpVertices[1];
@@ -1261,7 +1313,12 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const irr::core::vector3d<
     const irr::core::vector3d<float>& end,irr::core::vector3d<float>& hit,irr::core::vector3d<float>& normal)
 {
     irr::core::vector3d<float> delta=end-start;
+#if defined(__APPLE__)
+    const irr::core::vector3d<float> side(delta.Y,-delta.X,0.0f); // named: retail's stack slot order
+    irr::core::vector3d<float> planeNormal=side.crossProduct(delta);
+#else
     irr::core::vector3d<float> planeNormal=irr::core::vector3d<float>(delta.Y,-delta.X,0.0f).crossProduct(delta);
+#endif
     planeNormal.normalize();
     irr::core::plane3d<float> plane(start,planeNormal);
     PhysicInfo temporary;
@@ -1277,7 +1334,11 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const irr::core::vector3d<
     temporary.unknown80=info[0].unknown80;
     s_currentUsed+=4;
     if (!IntersectSegmentWithHeightMap(temporary,plane,start,end,hit,normal)) return 1.0f;
+#if defined(__APPLE__)
+    return hit.getDistanceFrom(start)/end.getDistanceFrom(start); // iPad 0x6e29c: weak getDistanceFrom (0x389bc)
+#else
     return (hit-start).getLength()/(end-start).getLength();
+#endif
 }
 
 

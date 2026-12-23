@@ -142,7 +142,8 @@ def branch_starts(lo: int, hi: int, word, starts: dict[int, str]) -> set[int]:
         known = sorted(set(known) | new)
 
 
-def macho_functions(image: MachOFile) -> tuple[dict[int, Function], dict[int, str]]:
+def macho_functions(image: MachOFile, extra: dict[int, str] | None = None) \
+        -> tuple[dict[int, Function], dict[int, str]]:
     text = image.section("__TEXT", "__text")
     lo, hi = text.addr, text.end
     code = image.read(lo, text.size)
@@ -172,6 +173,10 @@ def macho_functions(image: MachOFile) -> tuple[dict[int, Function], dict[int, st
             if is_terminator(previous) or previous >> 28 != 0xE:
                 starts.setdefault(address, "")
 
+    # Functions identified by analysis (names.tsv) start where they are listed.
+    for address in extra or ():
+        if lo <= address < hi:
+            starts.setdefault(address, "")
     starts.update(dict.fromkeys(branch_starts(lo, hi, word, starts), ""))
     ordered = sorted(starts)
     functions = {a: Function(a, (ordered[i + 1] if i + 1 < len(ordered) else hi) - a)
@@ -514,7 +519,7 @@ def build(version: versions.Version) -> tuple[list[list[object]], Counter]:
     primary_path = versions.binary(versions.PRIMARY)
     elf = ElfFile.load(str(primary_path))
     rows = read_tsv(repo_path("config", "functions.tsv"))
-    ours, names = macho_functions(image)
+    ours, names = macho_functions(image, versions.names(version))
     theirs = elf_functions(elf, rows)
     by_address: dict[int, dict] = {}
     by_name: dict[str, int] = {}

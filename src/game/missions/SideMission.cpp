@@ -179,7 +179,11 @@ void SideMission::getRange(float& minimum, float& maximum, int level,
 float SideMission::calculateMoney(irr::core::vector3d<float> start,
     irr::core::vector3d<float> destination, int baseRate, int multiplier)
 {
+#if defined(__APPLE__)
+    const float distance = start.getDistanceFrom(destination); // iPad calls the weak helper
+#else
     const float distance = (start - destination).getLength();
+#endif
     return baseRate * (distance / 100000.0f) * multiplier;
 }
 
@@ -236,8 +240,22 @@ void SideMission::start()
     ScriptManager::getInstance()->freezeRunningScripts(0, PlayerTest::AnyContext);
 }
 
+#if defined(__APPLE__)
+bool SideMission::checkPassenger()
+{
+    if (passenger && !passenger->isDead())
+        return true;
+    stopReason = 2;
+    passenger = 0;
+    return false;
+}
+#endif
+
 void SideMission::removeNPC()
 {
+#if defined(__APPLE__)
+    PlayerTest::GetPlayer()->_SetTarget(0, false); // iPad: first clears the target
+#endif
     GameObjectManager::s_gom->RemoveAndDestroy(passenger);
     passenger = 0;
 }
@@ -355,14 +373,26 @@ bool SideMission::isInCheckpointsRange(irr::core::vector3d<float> position,
 Checkpoint* SideMission::enableCheckpoints(irr::core::array<Checkpoint*>& checkpoints,
     irr::core::vector3d<float> position)
 {
+#if defined(__APPLE__)
+    int nearest = 0;
+    float best = position.getDistanceFromSQ(checkpoints.data[0]->GetPosition()); // iPad: weak helper
+#else
     int nearest = 0;
     float best = (position - checkpoints.data[0]->GetPosition()).getLengthSQ();
+#endif
     checkpoints[0]->enable();
     ScriptManager::displayOnMinimap(checkpoints[0], true, true);
+#if defined(__APPLE__)
+    for (int i = 0; i < checkpoints.size(); ++i) { // iPad: implicit unsigned compare, operator[]
+        checkpoints[i]->enable();
+        ScriptManager::displayOnMinimap(checkpoints[i], true, true);
+        float distance = position.getDistanceFromSQ(checkpoints[i]->GetPosition());
+#else
     for (int i = 0; static_cast<unsigned int>(i) < checkpoints.size(); ++i) {
         checkpoints.data[i]->enable();
         ScriptManager::displayOnMinimap(checkpoints.data[i], true, true);
         float distance = position.getDistanceFromSQ(checkpoints.data[i]->GetPosition());
+#endif
         if (distance < best) {
             best = distance;
             nearest = i;

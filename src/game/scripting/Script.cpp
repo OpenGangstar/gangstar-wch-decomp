@@ -28,7 +28,11 @@
 #include "../core/CameraManager.h"
 
 Script::Script(int capacity)
-    : commandCapacity(capacity), commandCount(0), commandIndex(0), commands(0),
+    : commandCapacity(capacity), commandCount(0), commandIndex(0),
+#if defined(__APPLE__)
+      ipadUnknown36(-1),
+#endif
+      commands(0),
       unknown40(-1), unknown44(false), state(State0), contextWord(-1),
       parent(0), missionId(-1), source(0), unknown72(0)
 {
@@ -44,7 +48,7 @@ void Script::addCommand(Structs::ScriptCommand* command)
 {
     if (commandCount < commandCapacity) {
         commands[commandCount++] = command;
-        if (command->opcode == 65)
+        if (command->opcode == SCRIPT_OPCODE(65))
             missionId = reinterpret_cast<const Structs::MissionStart*>(command)->argument;
     }
 }
@@ -94,7 +98,7 @@ void Script::lockScript(int id)
 {
     Script* script = ScriptManager::getInstance()->findScript(id);
     int opcode = script->peekCommand(0)->opcode;
-    if ((opcode == 64 || opcode == 105) && script->source) {
+    if ((opcode == SCRIPT_OPCODE(64) || opcode == SCRIPT_OPCODE(105)) && script->source) {
         ScriptManager::displayOnMinimap(script->source, false, true);
         script->unsetScriptObjectAction(script->source, MinimapObject);
         script->source->disable();
@@ -231,7 +235,11 @@ inline void ScriptActionTree::clear()
 
 inline ScriptActionTree::~ScriptActionTree()
 {
+#if defined(__APPLE__)
+    eraseScriptActionNodes(this, root); // libstdc++ ~_Rb_tree: _M_erase(_M_begin())
+#else
     clear();
+#endif
 }
 
 Script::~Script()
@@ -414,6 +422,57 @@ extern "C" unsigned int eraseUniqueScriptAction(
     __asm__("_ZN9stlp_priv8_Rb_treeIP11LevelObjectSt4lessIS2_ESt4pairIKS2_iENS_10_Select1stIS7_EENS_11_MapTraitsTIS7_EESaIS7_EE12erase_uniqueERS6_")
     __attribute__((weak));
 
+#if defined(__APPLE__)
+// libstdc++ helpers: std::less, _S_key, _S_left, _S_right, _M_lower_bound.
+struct ScriptActionLess {
+    bool operator()(LevelObject* const& x, LevelObject* const& y) const { return x < y; }
+};
+static inline LevelObject* const& scriptActionKey(stlp_priv::_Rb_tree_node_base* x)
+{
+    return static_cast<ScriptActionNode*>(x)->first;
+}
+static inline stlp_priv::_Rb_tree_node_base* scriptActionLeft(stlp_priv::_Rb_tree_node_base* x)
+{
+    return x->_M_left;
+}
+static inline stlp_priv::_Rb_tree_node_base* scriptActionRight(stlp_priv::_Rb_tree_node_base* x)
+{
+    return x->_M_right;
+}
+static inline stlp_priv::_Rb_tree_node_base* lowerBoundScriptAction(
+    stlp_priv::_Rb_tree_node_base* x, stlp_priv::_Rb_tree_node_base* y, LevelObject* const& key)
+{
+    while (x != 0)
+        if (!ScriptActionLess()(scriptActionKey(x), key))
+            y = x, x = scriptActionLeft(x);
+        else
+            x = scriptActionRight(x);
+    return y;
+}
+
+// iPad: libstdc++ map::find stays out of line (0x5c590).
+__attribute__((noinline)) inline stlp_priv::_Rb_tree_node_base* findScriptAction(
+    const ScriptActionTree& tree, LevelObject* const& key)
+{
+    struct Iterator {
+        stlp_priv::_Rb_tree_node_base* node;
+        explicit Iterator(stlp_priv::_Rb_tree_node_base* x) : node(x) {}
+        bool operator==(const Iterator& other) const { return node == other.node; }
+    };
+    // _Link_type: the derived node pointer.
+    ScriptActionNode* x = static_cast<ScriptActionNode*>(tree.root);
+    ScriptActionNode* y = static_cast<ScriptActionNode*>(
+        reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(const_cast<unsigned char*>(&tree.headerColor)));
+    while (x != 0)
+        if (!ScriptActionLess()(x->first, key))
+            y = x, x = static_cast<ScriptActionNode*>(x->_M_left);
+        else
+            x = static_cast<ScriptActionNode*>(x->_M_right);
+    Iterator j(y);
+    const Iterator end(reinterpret_cast<stlp_priv::_Rb_tree_node_base*>(const_cast<unsigned char*>(&tree.headerColor)));
+    return ((j == end) || ScriptActionLess()(key, scriptActionKey(j.node))) ? end.node : j.node;
+}
+#else
 static inline stlp_priv::_Rb_tree_node_base* findScriptAction(
     const ScriptActionTree& tree, LevelObject* const& key)
 {
@@ -432,6 +491,7 @@ static inline stlp_priv::_Rb_tree_node_base* findScriptAction(
     }
     return y;
 }
+#endif
 
 struct ScriptActionIterator {
     stlp_priv::_Rb_tree_node_base* _M_node;

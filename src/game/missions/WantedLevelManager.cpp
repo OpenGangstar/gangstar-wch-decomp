@@ -11,6 +11,11 @@
 #include "../core/Sections.h"
 #include "WantedLevelManager.h"
 #include "WantedMeter.h"
+#if defined(__APPLE__)
+// iPad 1.0.0: the inline IEvent members are seen first (the event temporaries'
+// destructors inline away, as in retail).
+#include "../core/GameEventMethods.h"
+#endif
 #include "WantedLevelEvents.h"
 #include "../app/Application.h"
 #include "../core/EventManager.h"
@@ -26,9 +31,23 @@
 #include "../characters/PlayerTest.h"
 #include "../core/NativeStdio.h"
 
+#if defined(__APPLE__)
+// iPad 1.0.0 text ids (+7).
+#define WANTED_TUTORIAL_TEXT0 0x3087
+#define WANTED_TUTORIAL_TEXT1 0x3088
+#else
+#define WANTED_TUTORIAL_TEXT0 0x3080
+#define WANTED_TUTORIAL_TEXT1 0x3081
+#endif
+
 class EvWantedEscaped : public IEvent {
 public:
+#if defined(__APPLE__)
+    // iPad 1.0.0: the id is stored before the vtable (base initialiser).
+    EvWantedEscaped() : IEvent(24) {}
+#else
     EvWantedEscaped() { eventID = 24; }
+#endif
     virtual ~EvWantedEscaped() __attribute__((used)) {}
 };
 
@@ -66,10 +85,18 @@ void WantedLevelManager::restoreWantedLevel()
 
 void WantedLevelManager::resetWantedLevel()
 {
+#if defined(__APPLE__)
+    // iPad 1.0.0: the flag is cleared after the counters.
+    unknown8 = 0;
+    unknown16 = 0;
+    unknown20 = 0;
+    unknown76 = false;
+#else
     unknown76 = false;
     unknown8 = 0;
     unknown16 = 0;
     unknown20 = 0;
+#endif
     Application::GetInstance()->GetHudManager()->wantedMeter->resetTimer();
     Application* application = Application::GetInstance();
     unsigned int level = unknown8;
@@ -167,7 +194,7 @@ void WantedLevelManager::_processWantedLevel()
     if (unknown8 > lockedLevel && !s_bTutoWantedLevel &&
         !ScriptManager::getInstance()->isInCinematic() && ScriptManager::getInstance()->unknown78) {
         s_bTutoWantedLevel = true;
-        MenuManager::getInstance()->setTutorialIds(0x3080, 0x3081);
+        MenuManager::getInstance()->setTutorialIds(WANTED_TUTORIAL_TEXT0, WANTED_TUTORIAL_TEXT1);
         StateMachine::getInstance()->pushState<GSBlockingTutorial>();
     }
 
@@ -190,6 +217,12 @@ void WantedLevelManager::_processWantedLevel()
         }
     }
     AchievementManager::s_achievementManager->recordWantedLevel(unknown8);
+#if defined(__APPLE__)
+    // iPad 1.0.0: escaping the police reports mission objective 65 when the
+    // script flag at 0x6d asks for it.
+    if (lockedLevel > 0 && unknown8 == 0 && ScriptManager::getInstance()->ipadUnknown109)
+        ScriptManager::getInstance()->missionObjective(65, false);
+#endif
 }
 
 static const char footArrived[] = "%i cops: +1 foot cop\n";

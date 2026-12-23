@@ -21,7 +21,12 @@ private:
 
 class EvNPCDeath : public IEvent {
 public:
+#if defined(__APPLE__)
+    // iPad 1.0.0: NPC::die stores the id before the target (base initialiser).
+    explicit EvNPCDeath(NPC* npc) : IEvent(17), npc(npc) {}
+#else
     explicit EvNPCDeath(NPC* npc) : npc(npc) { eventID = 17; }
+#endif
     NPC* getTarget() const { return npc; }
     virtual ~EvNPCDeath() {}
 

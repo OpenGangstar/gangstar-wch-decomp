@@ -282,7 +282,7 @@ against it. That is the same limitation as Android's anchor attribution.
 | `__DATA,__common` | 121 | 1,876 | 58 | 592 | 184 | 184 |
 | `__DATA,__bss` | 2,597 | 43,388 | 39 | 13,548 | 3,248 | 3,248 |
 
-The report counts stored bytes only: 10,509 of 39,152 matched (26.84%). Its
+After the seventh wave the report counted 10,509 of 39,152 stored bytes matched (26.84%). Its
 `complete_data` (1,352 bytes) counts only data in units whose every row is
 linked. Most rows still have no origin because many functions are
 unattributed; game data grows as attribution does.
@@ -834,6 +834,70 @@ same tables.
   `Infos` D1, `ASprite::PaintFrame`, `CameraManager::processTouch` (a dead
   store).
 
+## Eighth matching wave (2026-12-23)
+
+Four workers took the unnamed `func_I` rows file by file: vehicles and
+physics; menus and HUD; characters, AI and combat; and scripting, world and
+rendering.
+
+**Names found by analysis.** Many compiled functions were byte-identical
+to a row the catalogue left unnamed or named wrongly: destructors filed
+under another class, a C2 catalogued as C1, rows holding two or three
+functions. `config/versions/ipad/names.tsv` lists 84 such names, each with
+its evidence. A listed address inside a row splits it (`postExplosion` and
+`VehicleExplosionAnimCallback`, `SoundFade::Update` and the `CarSounds`
+constructor, `GSInGameMenu::skipFadeIn` and its destructors). Pass 1 gave
+1,882 functions; once the catalogue took the names, 1,932.
+
+**New iPad code** (all under `__APPLE__`):
+- vehicles and physics: `Vehicle::Load`, `setupSceneNode`, the
+  `PhysicAttributes` world setup and height-map helpers;
+- menus: `MainMenu::Update` and `GotFocus`, `Confirm::Notify` and
+  `GotFocus`, `Achievement::SetAchievement`, `IGMenu::Show`,
+  `Shop::Disable`, the menu C2s, `GSInGameMenu` and `GSMainMenu`
+  constructors, three new `CHudManager` members, `AnalogStick` touch
+  release;
+- `AchievementManager` lists and `reset` (0xa3190, which replaces the
+  `unknowna3190` placeholder in `ScriptManager::resetGame`);
+- characters: `Character::startTurn`, `hitByCar`, `punched`, `hijacked`,
+  `PlayerTest::switchAnim` (558 instructions), `NPC::isCop`, `freeze`,
+  `flee`, the `CControlManager` car and sniper transitions, camera
+  updates, `WantedLevelManager::resetWantedLevel`;
+- combat: `Weapon::shootProjectile`, `getSilverAnimation` and
+  `getGoldAnimation` (which replace the `unknown7f290` and `unknown7f2dc`
+  placeholders in `AnimatedButton.cpp`), `WeaponManager::ownsWeapon`;
+- scripting and data: libstdc++ forms of the `Script` action map and the
+  `StringManager` style vector, `Mission::draw`, `SideMission` checkpoint
+  and money helpers, `Item` pickup helpers, `ASprite` frame lookups (packed
+  structs for byte loads), the scene node CRC.
+
+**Tried without result.** `menufx.cpp` with `-mfpu=vfp` instead of
+`-mfpu=neon`: retail uses scalar `vmul.f32 s` where we emit NEON forms, but
+the flag changes no verdict, so the flags stay.
+
+| | After wave 7 | After wave 8 |
+| --- | ---: | ---: |
+| Game functions matched | 1,724 of 2,978 (29.27%) | 1,932 of 3,004 (171,052 bytes, 34.19%) |
+| Data matched | 10,509 of 39,152 bytes (26.84%) | 12,218 of 39,304 bytes (31.09%) |
+
+The Android gate gives 5,700 OK. Passes 2 and 3 of the pipeline give the
+same tables.
+
+**Still open:**
+- placeholders: `unknownd49dc` (radio helper), `unknown9d458` (scene
+  manager helper), `unknown4ea0c` in `Item::add`;
+- iPad layouts: `CDrivingControlHandler` (44 bytes) and
+  `SniperControlHandler` (12), `MenuManager::WeaponShopData` (24),
+  `SceneNodeManager` pools;
+- three iPad-only widget classes made by `MenuManager::setup`;
+- stalls: `Character::switchCombatAnimation` (branch sense in four cases),
+  `checkForWeaponReload`, `Item::add` (scheduling), the libstdc++ map
+  `find` (a temporary register), `IGMenu::ShowButtons` (4 bytes),
+  `FPSCamera::scroll`, `TouchIDList` merge and sort;
+- not started: `GS3DStuff`, `SoundManager`, `Application`, `CSound`,
+  `SpawnPoint`, `FileSystemWin32`, `CustomSkyBoxSceneNode`, most of
+  `MenuManager.cpp` and `menufx.cpp`.
+
 ## Phase 5: source layout (done)
 
 The iPad builds from the shared source, following rac1-decomp's rule for
@@ -855,9 +919,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (1,724 of 2,978
-   after the seventh wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (1,932 of 3,004
+   after the eighth wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (10,509 of
-   39,152 stored bytes matched after the seventh wave). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (12,218 of
+   39,304 stored bytes matched after the eighth wave). The tooling is done;
    rows match as the functions that reference them verify.

@@ -29,6 +29,13 @@
 #include "../core/CameraManager.h"
 #include "../core/NativeStrings.h"
 #include "../persistence/SaveGame.h"
+#include "SideMissionManager.h"
+
+#if defined(__APPLE__)
+#define PLATFORM_SOUND_ID(android) ((android) + 1) // iPad sound ids +1
+#else
+#define PLATFORM_SOUND_ID(android) (android)
+#endif
 
 int Mission::setTextToPrint(int id)
 {
@@ -227,6 +234,22 @@ void Mission::idle()
 extern bool bIsInCutscene;
 extern "C" void nativeUnloadAllSounds();
 
+#if defined(__APPLE__)
+// iPad: no cutscene flag clear and no sound unload; the counter goes first.
+void Mission::fail()
+{
+    if (currentMissionId >= 0 && state == 4) {
+        ++failures;
+        state = 6;
+        unknown8 = 0;
+        unknown12 = 0;
+        setTextToPrint(-1);
+        clearConditions();
+        PlayerTest::GetPlayer()->clearPhotoTargets();
+        WantedLevelManager::getInstance()->resetWantedLevel();
+    }
+}
+#else
 void Mission::fail()
 {
     bIsInCutscene = false;
@@ -243,6 +266,7 @@ void Mission::fail()
     }
     nativeUnloadAllSounds();
 }
+#endif
 
 void Mission::load(const char* filename)
 {
@@ -283,8 +307,13 @@ Mission::Mission()
       currentMessage(-1), lastObjectiveText(-1), state(0), missions(0),
       conditionCount(0), lastFailureCause(-1), failures(0),
       unknown240(false), skipFade(false)
+#if defined(__APPLE__)
+      , introSprite(0) // iPad stores introSprite in member order (+0x78 first)
+#endif
 {
+#if !defined(__APPLE__)
     introSprite = 0;
+#endif
     memset(conditions, 0, sizeof conditions);
     introSpriteName[0] = '\0';
 }
@@ -315,6 +344,31 @@ Rct<int> getFrameModuleRect(ASprite* sprite, int frameIndex, int moduleIndex, in
     return result;
 }
 
+#if defined(__APPLE__)
+// iPad: no cutscene flag, no sound unload, no ambient sound; sound ids +1.
+bool Mission::end()
+{
+    if (currentMissionId < 0)
+        return false;
+
+    clearConditions();
+    unknown8 = 3000;
+    unknown12 = 3000;
+    setTextToPrint(missions[currentMissionId]->unknown8);
+    static_cast<Message*>(Application::GetInstance()->GetHudManager()->message172)
+        ->setMessage(currentMessage, unknown12, static_cast<MenuManager::eText>(9));
+    PlayerTest::GetPlayer()->addCash(missions[currentMissionId]->unknown4, unknown12);
+    AchievementManager* achievements = AchievementManager::s_achievementManager;
+    achievements->recordMissionCash(missions[currentMissionId]->unknown4);
+    PlayerTest::GetPlayer()->clearPhotoTargets();
+    state = 5;
+    SoundManager::getInstance()->stop(15, -1, 0);
+    SoundManager::getInstance()->playPriorityAudio(26, false);
+    achievements->recordMissionEnded();
+    WantedLevelManager::getInstance()->resetWantedLevel();
+    return true;
+}
+#else
 bool Mission::end()
 {
     bIsInCutscene = false;
@@ -344,6 +398,7 @@ bool Mission::end()
     WantedLevelManager::getInstance()->resetWantedLevel();
     return true;
 }
+#endif
 
 extern "C" char* strcpy(char*, const char*);
 
@@ -379,7 +434,7 @@ void Mission::draw()
         }
         break;
     case 5:
-        MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(10), 0x3049, 0);
+        MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(10), PLATFORM_TEXT_ID(0x3049, 0x3050), 0); // iPad text ids +7
         break;
     default:
         for (int i = 0; i < conditionCount; ++i)
@@ -393,13 +448,21 @@ bool Mission::start(int id, int duration)
     if (id < 0 || id >= missionCount)
         return false;
 
+#if !defined(__APPLE__)
     bIsInCutscene = false;
+#endif
     SaveGame game;
     game.SampleAndSave(SaveGame::GetDefaultFilename());
     MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(9), -1, 0);
+#if defined(__APPLE__)
+    currentMissionId = id; // iPad store order
+    state = 1;
+    lastFailureCause = -1;
+#else
     lastFailureCause = -1;
     state = 1;
     currentMissionId = id;
+#endif
     lastObjectiveText = -1;
     CameraManager::getInstance()->setTouchScreenInputs(false);
 
@@ -432,11 +495,14 @@ bool Mission::start(int id, int duration)
         }
     }
     introAnimation.Restart();
-    SoundManager::getInstance()->stop(25, -1, 0);
-    SoundManager::getInstance()->playPriorityAudio(14, false);
+    SoundManager::getInstance()->stop(PLATFORM_SOUND_ID(25), -1, 0);
+    SoundManager::getInstance()->playPriorityAudio(PLATFORM_SOUND_ID(14), false);
     unknown240 = Application::GetInstance()->GetHudManager()->isVisible();
     if (unknown240)
         Application::GetInstance()->GetHudManager()->hide();
+#if defined(__APPLE__)
+    SideMissionManager::stop(false); // iPad stops any side mission
+#endif
     WantedLevelManager::getInstance()->resetWantedLevel();
     return true;
 }

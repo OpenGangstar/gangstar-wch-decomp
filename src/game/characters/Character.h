@@ -9,6 +9,16 @@ class Vehicle;
 class b2Body;
 class Weapon;
 
+#if defined(__APPLE__)
+// iPad 1.0.0: a matrix's Z axis through named components. Built as a
+// rotationFromTo target, this gives retail's register order (Y, Z, X loads).
+static inline irr::core::vector3d<float> matrixZAxis(const irr::core::matrix4& m)
+{
+    const float x = m[8], y = m[9], z = m[10];
+    return irr::core::vector3d<float>(x, y, z);
+}
+#endif
+
 // Character's constructor calls LevelObject and initializes storage through
 // offset 295. NPC's first additional field is at 296. Other fields and virtual
 // overrides remain unrecovered; keep their storage opaque.

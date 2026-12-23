@@ -23,6 +23,13 @@ struct Achievement {
 };
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0 keeps IDLinks::clear (0xa3fe0) and ~IDLinks (0xa4010) out of line.
+#define WCH_IDLINKS_OUTLINE __attribute__((noinline))
+#else
+#define WCH_IDLINKS_OUTLINE
+#endif
+
 class Item;
 class Character;
 class Vehicle;
@@ -32,11 +39,11 @@ class AchievementManager {
 public:
     struct IDLinks {
         inline IDLinks() : data(0), allocated(0), used(0), free_when_destroyed(true), is_sorted(true), unknown16(1) {}
-        inline ~IDLinks() {
+        inline WCH_IDLINKS_OUTLINE ~IDLinks() {
             if (free_when_destroyed)
                 ::operator delete(data);
         }
-        inline void clear() {
+        inline WCH_IDLINKS_OUTLINE void clear() {
             ::operator delete(data);
             data = 0;
             used = 0;

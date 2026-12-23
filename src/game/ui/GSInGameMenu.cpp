@@ -39,7 +39,15 @@ static void __tcf_4()
 }
 }
 
+#if defined(__APPLE__)
+// iPad (C2 0xd4524): the constructor also marks the menu state as live.
+GSInGameMenu::GSInGameMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0)
+{
+    s_unknown4eef46 = true;
+}
+#else
 GSInGameMenu::GSInGameMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) {}
+#endif
 
 static void __static_initialization_and_destruction_0(int initialize, int priority) __attribute__((used));
 static void __static_initialization_and_destruction_0(int initialize, int priority)
@@ -77,9 +85,20 @@ static void _GLOBAL__I__ZN12GSInGameMenu12s_skipFadeInE()
 }
 }
 
+#if defined(__APPLE__)
+// iPad (D2 0xd4584): the destructor clears the live flag.
+GSInGameMenu::~GSInGameMenu()
+{
+    s_unknown4eef46 = false;
+}
+#else
 GSInGameMenu::~GSInGameMenu() {}
+#endif
 
 bool GSInGameMenu::s_skipFadeIn = false;
+#if defined(__APPLE__)
+bool GSInGameMenu::s_unknown4eef46 = false;
+#endif
 
 void GSInGameMenu::skipFadeIn()
 {

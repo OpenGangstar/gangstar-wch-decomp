@@ -329,9 +329,16 @@ extern "C" float __aeabi_fmul(float, float);
 
 int CarSounds::FilterRPMValues(int value)
 {
+#if defined(__APPLE__)
+    // iPad 0x97a38: hardware VFP multiply-subtract instead of the Android helper calls.
+    float result = static_cast<float>(value) * rpmInputCoefficient;
+    result -= rpmFeedbackCoefficient * filteredRpm; // compound form: loads the feedback before the multiply
+    filteredRpm = result;
+#else
     const float input = __aeabi_fmul(static_cast<float>(value), rpmInputCoefficient);
     const float feedback = __aeabi_fmul(rpmFeedbackCoefficient, filteredRpm);
     filteredRpm = input - feedback;
+#endif
     return static_cast<int>(filteredRpm);
 }
 

@@ -323,7 +323,12 @@ struct CharacterAnimatorView {
 struct CharacterAnimationView {
     unsigned char unknown0[16];
     irr::scene::ISceneNode* sceneNode;
+#if defined(__APPLE__)
+    // iPad 1.0.0: LevelObject is 24 bytes longer.
+    unsigned char unknown20[60];
+#else
     unsigned char unknown20[36];
+#endif
     b2Vec2 facing;
     float facingZ;
     irr::core::vector3d<float> lastRootPosition;
@@ -353,6 +358,14 @@ struct CharacterBodySleepView {
     float sleepTime;
 };
 }
+
+#if defined(__APPLE__)
+// The X and Y of a vector as a Box2D vector (keeps the vector a temporary).
+static inline b2Vec2 planarOf(const irr::core::vector3d<float>& v)
+{
+    return b2Vec2(v.X, v.Y);
+}
+#endif
 
 static inline void wakeCharacterBody(b2Body* body)
 {
@@ -396,6 +409,32 @@ extern "C" bool _ZN9Character15updateAnimationEf(Character* self, float elapsed)
         position = c->rootNode->getPosition();
         delta += (position - c->lastRootPosition) * 0.001f;
     }
+#if defined(__APPLE__)
+    // iPad 1.0.0: the velocities divide through the out-of-line
+    // vector3d::operator/.
+    if (advance > 0.0f && c->animationFlag149) {
+        const float time = elapsed * 0.0001f;
+        if (c->animationFlag150) {
+            const float length = delta.getLength();
+            const b2Vec2 velocity = planarOf(irr::core::vector3d<float>(
+                length * c->facing.x, length * c->facing.y, length * c->facingZ) / time);
+            if (c->collisionBody) {
+                if (velocity.x != 0.0f || velocity.y != 0.0f)
+                    wakeCharacterBody(c->collisionBody);
+                c->collisionBody->linearVelocity = velocity;
+            }
+        } else {
+            const irr::core::vector3d<float> scaled = delta / time;
+            const b2Vec2 velocity(scaled.X, scaled.Y);
+            if (c->collisionBody) {
+                if (velocity.x != 0.0f || velocity.y != 0.0f)
+                    wakeCharacterBody(c->collisionBody);
+                c->sceneNode->getAbsoluteTransformation().rotateVect(delta);
+                c->collisionBody->linearVelocity = b2Vec2(delta.X / time, delta.Y / time);
+            }
+        }
+    }
+#else
     if (advance > 0.0f && c->animationFlag149) {
         const float time = elapsed * 0.0001f;
         if (c->animationFlag150) {
@@ -422,6 +461,7 @@ extern "C" bool _ZN9Character15updateAnimationEf(Character* self, float elapsed)
             }
         }
     }
+#endif
     c->lastRootPosition.X = position.X;
     c->lastRootPosition.Y = position.Y;
     c->lastRootPosition.Z = position.Z;
@@ -916,8 +956,13 @@ void Character::closeVehicleDoorFromInside(bool left)
 
 void Character::startTurn(float speed)
 {
+#if defined(__APPLE__)
+    // iPad 1.0.0: the length test reads the member directly (no local copy).
+    if (turnDirection.getLengthSQ() > 0.0f) {
+#else
     const irr::core::vector3d<float> direction = turnDirection;
     if (direction.getLengthSQ() > 0.0f) {
+#endif
         turnSpeed = speed;
         turning = true;
         setAnimation(201, 1.0f, true, false, false);
@@ -2073,7 +2118,11 @@ void Character::hijacked()
     irr::core::quaternion rotation;
     irr::core::vector3d<float> forward(0.0f, 0.0f, 1.0f);
     const irr::core::matrix4& transform = sceneNode->getAbsoluteTransformation();
+#if defined(__APPLE__)
+    rotation.rotationFromTo(forward, matrixZAxis(transform));
+#else
     rotation.rotationFromTo(forward, irr::core::vector3d<float>(transform[8], transform[9], transform[10]));
+#endif
     SetRotation(rotation * GetRotation());
     if (vehicle) {
         getPhysicAttributes()->SetPhysicInfo(*vehicle->getPhysicAttributes()->info, 0);
@@ -2081,6 +2130,21 @@ void Character::hijacked()
         SetTarget(vehicle);
         setVehicle(0);
     }
+#if defined(__APPLE__)
+    // iPad 1.0.0: one flagged play helper call per branch (cross-jumped tails).
+    if (!isPlayer()) {
+        SoundManager* sound;
+        int id;
+        if (lrand48() % 2 == 1) {
+            sound = SoundManager::getInstance();
+            switch (driverBehavior) { case 0: id = 61; break; default: id = 90; break; }
+            sound->unknown316fc(id, false, 0, true);
+        } else {
+            sound = SoundManager::getInstance();
+            switch (driverBehavior) { case 0: id = 235; break; default: id = 233; break; }
+            sound->unknown316fc(id, false, 0, true);
+        }
+#else
     if (!isPlayer()) {
         SoundManager* sound;
         int id;
@@ -2094,6 +2158,7 @@ void Character::hijacked()
         sound->unknown140 = true;
         sound->playEx(id, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
         movementFlags |= 0x40000000u;
     }
 }
@@ -2238,6 +2303,21 @@ void Character::hitByCar(int direction, float speed, LevelObject* source)
     case 6: case 7: setAnimation(20, speed, false, true, false); break;
     case 4: case 5: setAnimation(21, speed, false, true, false); break;
     }
+#if defined(__APPLE__)
+    // iPad 1.0.0: the NPC branch comes first; the player's sounds use the
+    // out-of-line flagged play helper.
+    if (!isPlayer()) {
+        if (health <= 0)
+            die(false);
+        static_cast<NPC*>(this)->setHitByCar(true);
+    } else {
+        PlayerTest::GetPlayer()->unknown384[0] = 1;
+        if (lrand48() % 100 < 50)
+            SoundManager::getInstance()->unknown316fc(151, false, 0, true);
+        else
+            SoundManager::getInstance()->unknown316fc(129, false, 0, true);
+    }
+#else
     if (isPlayer()) {
         PlayerTest::GetPlayer()->unknown384[0] = 1;
         if (lrand48() % 100 < 50) {
@@ -2256,6 +2336,7 @@ void Character::hitByCar(int direction, float speed, LevelObject* source)
             die(false);
         static_cast<NPC*>(this)->setHitByCar(true);
     }
+#endif
 }
 
 #include "../core/Collada.h"
@@ -2348,6 +2429,104 @@ turningStep:
 
 #include "NPCEvent.h"
 #include "../core/EventManager.h"
+#if defined(__APPLE__)
+// iPad 1.0.0: retail's case order (Apple GCC keeps source block order),
+// weapon type 9 reloads like type 7, and the default clears both shot flags.
+bool Character::switchCombatAnimation()
+{
+    bool result = true;
+    switch (currentAnimation) {
+    case 143:
+        movementFlags |= 0x4000000u; setAnimation(89,1.0f,true,false,false); break;
+    case 140: {
+        unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
+        if (static_cast<int>(f << 10) >= 0) { setAnimation(50,1.0f,true,false,false); break; }
+        shoot(1.0f,false); break; }
+    case 141: {
+        unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
+        if (static_cast<int>(f << 10) >= 0) { setAnimation(55,1.0f,true,false,false); break; }
+        shoot(1.0f,false); break; }
+    case 142: {
+        unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
+        if (static_cast<int>(f << 10) >= 0) { setAnimation(59,1.0f,true,false,false); break; }
+        shoot(1.0f,false); break; }
+    case 146: {
+        unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
+        if (static_cast<int>(f << 10) >= 0) { setAnimation(73,1.0f,true,false,false); break; }
+        shoot(1.0f,false); break; }
+    case 145: {
+        unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
+        if (static_cast<int>(f << 10) < 0) shoot(1.0f,false);
+        else setAnimation(64,1.0f,true,false,false); break; }
+    case 138:
+        setAnimation(64,1.0f,true,false,false); break;
+    case 64:
+        if (getWeapon()->getWeaponType()==7) {
+            unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
+            if (static_cast<int>(f << 10) < 0) shoot(1.0f,false);
+        } break;
+    case 90: case 91: case 92: case 93: case 94: case 95: case 144:
+        movementFlags &= ~0x10000000u; movementFlags |= 0x20000000u;
+        setAnimation(89,1.0f,true,false,false); break;
+    case 52: case 53:
+        shoot(1.0f,false); movementFlags &= ~0x10000000u; movementFlags |= 0x20000000u;
+        setAnimation(50,1.0f,true,false,false); break;
+    case 57:
+        shoot(1.0f,false); movementFlags &= ~0x10000000u; movementFlags |= 0x20000000u;
+        setAnimation(55,1.0f,true,false,false); break;
+    case 61: case 62:
+        shoot(1.0f,false); movementFlags &= ~0x10000000u; movementFlags |= 0x20000000u;
+        setAnimation(59,1.0f,true,false,false); break;
+    case 77: case 78:
+        shoot(1.0f,false); movementFlags &= ~0x10000000u; movementFlags |= 0x20000000u;
+        setAnimation(73,1.0f,true,false,false); break;
+    case 70:
+        shoot(1.0f,false); movementFlags &= ~0x10000000u; movementFlags |= 0x20000000u;
+        setAnimation(64,1.0f,true,false,false); break;
+    case 69:
+        shoot(1.0f,false); if (getWeapon()->getClip()<=0) setAnimation(138,1.0f,false,false,false); break;
+    case 54: case 58: case 63: case 71: case 80: case 96:
+        setAnimation(getSpecificAnimation(165),1.0f,true,false,false);
+        if (static_cast<int>(movementFlags << 9) < 0) { ready(1.0f); movementFlags &= ~0x400000u; } break;
+    case 66:
+        setAnimation(169,1.0f,true,false,false);
+        if (static_cast<int>(movementFlags << 9) < 0) { ready(1.0f); movementFlags &= ~0x400000u; } break;
+    case 86: case 175:
+        if (movementFlags & 0x2000u) { movementFlags &= ~0x2000u; movementFlags |= 0x4000u; }
+    case 87: case 88: case 162:
+        setAnimation(-1,1.0f,false,false,false); break;
+    case 164:
+        setAnimation(getSpecificAnimation(165),1.0f,true,false,false);
+        movementFlags &= ~0x80000000u;
+        if (!isPlayer()) {
+            resetCollisions();
+            static_cast<NPC*>(this)->setHitByCar(false);
+            if (static_cast<int>(movementFlags << 1) < 0) {
+                AIManager::getInstance()->addAI(static_cast<NPC*>(this),static_cast<gameloft::ai::StateID>(9));
+                Application::GetInstance()->GetEventManager()->raise(EvNPC(static_cast<EvNPC::State>(22),static_cast<NPC*>(this)));
+                movementFlags &= ~0x40000000u;
+            }
+            break;
+        }
+        PlayerTest::GetPlayer()->lastHitVehicle=0;
+        PlayerTest::GetPlayer()->unknown384[0]=0;
+        Application::GetInstance()->GetControlManager()->unlock();
+        break;
+    case 81: case 82:
+        setAnimation(89,1.0f,true,false,false); break;
+    case 67:
+        if (getWeapon()->getWeaponType()==7 || getWeapon()->getWeaponType()==9) getWeapon()->reloadRocket();
+        goToCombatIdle(); break;
+    case 83: case 84: case 85:
+        if (isPlayer()) goToCombatIdle(); break;
+    case 51: case 56: case 60: case 68: case 75: case 76:
+        goToCombatIdle(); break;
+    default:
+        movementFlags &= ~0x30000000u; result = false; break;
+    }
+    return result;
+}
+#else
 bool Character::switchCombatAnimation()
 {
     switch (currentAnimation) {
@@ -2442,6 +2621,7 @@ bool Character::switchCombatAnimation()
         movementFlags &= ~0x10000000u; return false;
     }
 }
+#endif
 
 void Character::exitVehicle(bool left)
 {
@@ -2695,6 +2875,63 @@ inline __attribute__((always_inline)) void playPunchedSound(int id)
     sound->playEx(id, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
 }
+#if defined(__APPLE__)
+// iPad 1.0.0: voice ids one higher, the flagged play helper, retail's case
+// order, and the events raised as temporaries.
+void Character::punched(int animation, int damage, LevelObject* attacker)
+{
+    if (movementFlags & 0x10000u)
+        return;
+    applyDamage(damage, attacker, true);
+    int voice = -1;
+    if (!isPlayer() && lrand48() % 100 < 30) {
+        switch (lrand48() % 3) {
+        case 0: switch (driverBehavior) { case 0: voice = 245; break; default: voice = 243; break; } break;
+        case 1: switch (driverBehavior) { case 0: voice = 231; break; default: voice = 239; break; } break;
+        case 2: switch (driverBehavior) { case 0: voice = 241; break; default: voice = 238; break; } break;
+        }
+    }
+    switch (animation) {
+    case 144:
+        setAnimation(83, 1.0f, false, false, false);
+        if (isPlayer()) SoundManager::getInstance()->unknown316fc(151, false, 0, true);
+        if (voice != -1) SoundManager::getInstance()->unknown316fc(voice, false, 0, true);
+        break;
+    case 93: case 94:
+        setAnimation(84, 1.0f, false, false, false);
+        if (isPlayer()) SoundManager::getInstance()->unknown316fc(151, false, 0, true);
+        if (voice != -1) SoundManager::getInstance()->unknown316fc(voice, false, 0, true);
+        break;
+    case 92:
+        setAnimation(85, 1.0f, false, false, false);
+        if (isPlayer()) SoundManager::getInstance()->unknown316fc(129, false, 0, true);
+        if (voice != -1) SoundManager::getInstance()->unknown316fc(voice, false, 0, true);
+        break;
+    case 95:
+        setAnimation(86, 1.0f, false, false, false);
+        if (isPlayer()) SoundManager::getInstance()->unknown316fc(129, false, 0, true);
+        if (voice != -1) SoundManager::getInstance()->unknown316fc(voice, false, 0, true);
+        break;
+    case 90: case 91:
+        setAnimation(162, 1.0f, false, false, false);
+        if (isPlayer()) SoundManager::getInstance()->unknown316fc(129, false, 0, true);
+        break;
+    }
+    switch (lrand48() % 3) {
+    case 0: SoundManager::getInstance()->unknown316fc(152, false, 0, true); break;
+    case 1: SoundManager::getInstance()->unknown316fc(128, false, 0, true); break;
+    case 2: SoundManager::getInstance()->unknown316fc(139, false, 0, true); break;
+    }
+    if (s_type[getObjectType()] == 5) {
+        EventManager* events = Application::GetInstance()->GetEventManager();
+        events->raise(EvNPC(static_cast<EvNPC::State>(8), static_cast<NPC*>(this)));
+        if (static_cast<NPC*>(this)->category428 == 3)
+            events->raise(EvPlayer(3));
+    }
+    if (Lock::getInstance()->target == this)
+        Lock::getInstance()->billboard->activateAnimation();
+}
+#else
 void Character::punched(int animation, int damage, LevelObject* attacker)
 {
     if (movementFlags & 0x10000u)
@@ -2755,6 +2992,7 @@ void Character::punched(int animation, int damage, LevelObject* attacker)
     if (Lock::getInstance()->target == this)
         Lock::getInstance()->billboard->activateAnimation();
 }
+#endif
 #if defined(__APPLE__)
 // iPad 1.0.0: weapon type 9 idles like types 3 and 4.
 void Character::goToCombatIdle()

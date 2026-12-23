@@ -10,7 +10,7 @@ executable instead of PlayStation 2 discs.
 | Key | Report id | Release | Binary (`baselib/`, yours, never committed) | Format | Status |
 | --- | --- | --- | --- | --- | --- |
 | `android` | `android-arm` | Android, the **primary** | `libsanangeles.so` | ELF, ARM EABI, Thumb | Code and data 100% byte-matched |
-| `ipad` | `ipad-hd-1.0.0` | iPad HD 1.0.0 (iOS 3.2) | `ipad/GangstariPadUS` | Mach-O, armv7, ARM mode | Code 1,724 of 2,978 functions matched (29.27%); data 10,509 of 39,152 bytes matched ([IPAD.md](IPAD.md)) |
+| `ipad` | `ipad-hd-1.0.0` | iPad HD 1.0.0 (iOS 3.2) | `ipad/GangstariPadUS` | Mach-O, armv7, ARM mode | Code 1,932 of 3,004 functions matched (34.19%); data 12,218 of 39,304 bytes matched ([IPAD.md](IPAD.md)) |
 
 `tools/versions.py` is the table of versions. A new release slots in with one
 more `Version` row there: its key, report id, binary path, SHA-256, format and
@@ -56,7 +56,18 @@ Function starts come from the code itself:
 - pointers in `__DATA` into `__text` (vtables, initializers, callbacks);
 - `BL` targets;
 - `push {..., lr}` prologues that follow the end of a function or literal
-  data.
+  data;
+- a `b` into the middle of another function, landing right after a
+  terminator;
+- the addresses in `config/versions/ipad/names.tsv`.
+
+**Names found by analysis (`names.tsv`).** The iPad binary is stripped.
+Where a function's identity is shown by evidence the pairing rules cannot
+use (its callers, its vtable slot, the fields it reads, its strings), its
+name is listed with that evidence. The tools trust a listed name like a
+symbol, but the name credits nothing: the row is matched only when its
+compiled bytes check EXACT there. `versions.py tables` checks that each
+listed address starts a row, has evidence and names one function.
 
 Each function ends at the next start. The result is 14,394 functions.
 

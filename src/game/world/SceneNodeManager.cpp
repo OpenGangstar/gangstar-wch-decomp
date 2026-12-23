@@ -11,7 +11,11 @@
 unsigned int crcReflect(unsigned int value, char bits)
 {
     unsigned int result = 0;
+#if defined(__APPLE__)
+    for (int index = 1; index < bits + 1; ++index) { // iPad: bound computed once
+#else
     for (int index = 1; index <= bits; ++index) {
+#endif
         if (value & 1u)
             result |= 1u << (bits - index);
         value >>= 1;
@@ -79,6 +83,17 @@ void SceneNodeManager::update(int elapsed)
     }
 }
 
+#if defined(__APPLE__)
+// iPad: a signed count-down test (length - index > 0) at the loop bottom.
+unsigned int SceneNodeManager::crc(const char* name) const
+{
+    const int length = strlen(name);
+    unsigned int value = ~0u;
+    for (int index = 0; length - index > 0; ++index)
+        value = (value >> 8) ^ crcTable[(value & 0xffu) ^ static_cast<unsigned char>(name[index])];
+    return ~value;
+}
+#else
 unsigned int SceneNodeManager::crc(const char* name) const
 {
     const unsigned int length = strlen(name);
@@ -91,6 +106,7 @@ unsigned int SceneNodeManager::crc(const char* name) const
     } while (++index < length);
     return ~value;
 }
+#endif
 
 SceneNodeManager::Node::~Node()
 {
