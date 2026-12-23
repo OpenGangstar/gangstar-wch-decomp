@@ -494,6 +494,8 @@ class Matcher:
         self.followers: set[tuple[str, int]] = set()        # slots placed by the variable before
         #: Pieces placed by a function of the unit's own row, not by an inline copy.
         self.settled: set[tuple[str, int]] = set()
+        self.objects: dict[str, object] = {}        # source -> its compiled object
+        self.link_order: dict[str, float] = {}      # source -> place in retail's code
         self.guard_words: set[int] = set()      # retail's slots for singleton guards
         self.library: dict[str, int] = {}       # variables of libraries, located by their users
 
@@ -911,6 +913,7 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
             if index == before + 1 and base not in text_order and base in verified \
                     and previous in text_order:
                 text_order[base] = text_order[previous] + 0.5
+    matcher.objects, matcher.link_order = objects, text_order
     stats["guard slots placed by link order"] = place_guard_slots(
         matcher, [(base, objects[base]) for base in sorted(text_order, key=text_order.get)],
         sorted(matcher.guard_words))
@@ -1046,6 +1049,45 @@ def apply_matches(rows: list[Row], pieces: list[Piece], image: MachOFile,
                 row.area = classify("", row.source).area or "-"
 
 
+def emits(obj, piece: Piece) -> bool:
+    """Whether another unit's object holds a definition of the same atom."""
+    if piece.section == "__TEXT,__cstring":
+        section = obj.image.section("__TEXT", "__cstring")
+        text = piece.obj.image.read(piece.compiled, piece.size)
+        return section is not None and any(
+            text == part + b"\0"
+            for part in obj.image.read(section.addr, section.size).split(b"\0"))
+    names = {s.name for s in piece.obj.image.symbols if s.defined and not s.name.startswith("L")
+             and piece.compiled <= s.value < piece.compiled + piece.size}
+    return not names or any(s.defined and s.name in names for s in obj.image.symbols)
+
+
+def assign_emitters(rows: list[Row], pieces: list[Piece], objects: dict[str, object],
+                    order: dict[str, float], areas: dict[str, str]) -> int:
+    """Give matched data its class's file does not emit to the unit that does.
+
+    An inline singleton lives in every object that uses it, not in its
+    class's; the linker keeps the copy of the first one in link order.
+    """
+    at: dict[int, list[Piece]] = defaultdict(list)
+    for piece in pieces:
+        if piece.verified:
+            at[piece.address].append(piece)
+    changed = 0
+    for row in rows:
+        if row.origin != "game" or row.status != "matched" or row.source in row.evidence \
+                or row.source not in objects:
+            continue
+        copies = at.get(row.address, [])
+        emitters = [s for s in row.evidence if s in order and areas.get(s, "-") != "-"]
+        if not copies or not emitters or any(emits(objects[row.source], p) for p in copies):
+            continue
+        row.source = min(emitters, key=order.get)
+        row.area, row.how = areas[row.source], "emitter"
+        changed += 1
+    return changed
+
+
 def finish(rows: list[Row]) -> None:
     for row in rows:
         if row.origin != "game" or row.kind == "padding":
@@ -1168,6 +1210,9 @@ def collect(version: versions.Version, work: Path | None,
         matcher.guard_words = guard_words
         stats.update(match(matcher, version, work, experiment))
         apply_matches(rows, list(matcher.pieces.values()), image, functions)
+        stats["rows given to the unit that emits them"] = assign_emitters(
+            rows, list(matcher.pieces.values()), matcher.objects, matcher.link_order,
+            functions.areas)
     finish(rows)
     return rows, stats, matcher
 

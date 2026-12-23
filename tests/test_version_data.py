@@ -1,12 +1,14 @@
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 from tools import version_data, versions
 from tools.bytematch import report, validate
 from tools.data_catalogue import HEADER
 from tools.project import read_tsv
-from tools.version_data import (Piece, Row, apply_matches, check_rows, cstring_chunks,
-                                finish, is_linked, vote)
+from tools.version_data import (Piece, Row, apply_matches, assign_emitters, check_rows,
+                                cstring_chunks, finish, guard_slots, is_linked,
+                                place_guard_slots, vote)
 
 TEST_SECTIONS = {
     "__TEXT,__cstring": (0x1000, 0x10),
@@ -149,6 +151,81 @@ class MatchingTests(unittest.TestCase):
         finish([row])
         self.assertEqual((row.source, row.origin, row.area, row.link),
                          ("A.cpp", "game", "ai", "linked"))
+
+
+def fake_object(symbols=(), slots=None, data=None):
+    """An object with *symbols* (name, value), guard *slots* and a ``__data`` (address, size)."""
+    section = SimpleNamespace(addr=data[0], size=data[1], end=sum(data)) if data else None
+    return SimpleNamespace(
+        hidden_slots=slots or {},
+        image=SimpleNamespace(section=lambda segment, name: section,
+                              symbols=[SimpleNamespace(name=n, value=v, defined=True)
+                                       for n, v in symbols]))
+
+
+class GuardSlotTests(unittest.TestCase):
+    """Units A (a variable, then a slot), B (one slot), C (a variable)."""
+
+    def matcher(self):
+        self.a = fake_object(slots={4: "_ZGVZ1a"}, data=(0, 8))
+        self.b = fake_object(slots={0: "_ZGVZ1b"}, data=(0, 4))
+        self.c = fake_object(data=(0, 4))
+        pieces = {("A.cpp", 0): Piece("A.cpp", "__DATA,__data", 0, 4, 0x100, self.a),
+                  ("C.cpp", 0): Piece("C.cpp", "__DATA,__data", 0, 4, 0x110, self.c)}
+        return SimpleNamespace(pieces=pieces, settled=set(pieces))
+
+    def units(self):
+        return [("A.cpp", self.a), ("B.cpp", self.b), ("C.cpp", self.c)]
+
+    def test_slots_fill_the_gap_in_link_order(self):
+        matcher = self.matcher()
+        self.assertEqual(place_guard_slots(matcher, self.units(), [0x104, 0x10c, 0x200]), 2)
+        self.assertEqual(matcher.pieces[("A.cpp", 4)].address, 0x104)
+        self.assertEqual(matcher.pieces[("B.cpp", 0)].address, 0x10c)
+        self.assertFalse(matcher.pieces[("B.cpp", 0)].verified)     # placement proves nothing
+
+    def test_a_different_number_of_slots_places_none(self):
+        for words in ([0x104], [0x104, 0x108, 0x10c]):
+            matcher = self.matcher()
+            self.assertEqual(place_guard_slots(matcher, self.units(), words), 0)
+            self.assertEqual(len(matcher.pieces), 2)
+
+    def test_a_slot_its_own_function_reads_stays(self):
+        matcher = self.matcher()
+        matcher.pieces[("A.cpp", 4)] = Piece("A.cpp", "__DATA,__data", 4, 4, 0x10c, self.a)
+        matcher.settled.add(("A.cpp", 4))
+        place_guard_slots(matcher, self.units(), [0x104, 0x10c])
+        self.assertEqual(matcher.pieces[("A.cpp", 4)].address, 0x10c)
+
+    def test_words_that_repeat_a_read_slot_are_slots(self):
+        words = {0x100: 0x10c, 0x104: 7, 0x108: 0x10c, 0x10c: 0}
+        section = SimpleNamespace(addr=0x100, end=0x110, contains=lambda a: 0x100 <= a < 0x110)
+        image = SimpleNamespace(section=lambda segment, name: section, word=words.get)
+        self.assertEqual(guard_slots(image, [(0, 0x100, True), (0, 0x104, True)]),
+                         {0x100, 0x108})
+
+
+class EmitterTests(unittest.TestCase):
+    def row(self):
+        return Row(0x100, 4, "__DATA,__data", "object", source="Class.cpp", origin="game",
+                   area="ai", status="matched", evidence=["A.cpp", "B.cpp"])
+
+    def assign(self, row, class_object):
+        user = fake_object(symbols=[("_s", 0)])
+        pieces = [Piece(s, "__DATA,__data", 0, 4, 0x100, user, verified=True) for s in row.evidence]
+        objects = {"Class.cpp": class_object, "A.cpp": user, "B.cpp": user}
+        return assign_emitters([row], pieces, objects, {"A.cpp": 9, "B.cpp": 2},
+                               {"A.cpp": "ai", "B.cpp": "ui"})
+
+    def test_the_first_unit_in_link_order_owns_it(self):
+        row = self.row()
+        self.assertEqual(self.assign(row, fake_object(symbols=[("_other", 0)])), 1)
+        self.assertEqual((row.source, row.area), ("B.cpp", "ui"))
+
+    def test_a_class_file_that_emits_it_keeps_it(self):
+        row = self.row()
+        self.assertEqual(self.assign(row, fake_object(symbols=[("_s", 0)])), 0)
+        self.assertEqual(row.source, "Class.cpp")
 
 
 class ReportTests(unittest.TestCase):

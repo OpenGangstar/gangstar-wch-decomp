@@ -1140,51 +1140,51 @@ _Z10SafeDeleteI17b2ContactListenerEvRPT_	src/game/characters/PhysicAttributes.cp
 _Z10SafeDeleteI7b2WorldEvRPT_	src/game/characters/PhysicAttributes.cpp	52	shared	0x00071db4	solve	-
 _Z15SafeDeleteArrayIN3irr4core5arrayItNS1_12irrAllocatorItEEEEEvRPT_	src/game/characters/PhysicAttributes.cpp	96	shared	0x00071ac4	name	-
 _Z5b2MulRK7b2XFormRK6b2Vec2	src/game/characters/PhysicAttributes.cpp	76	shared	0x0002f3ec	solve	-
-_ZL41__static_initialization_and_destruction_0ii@PhysicAttributes	src/game/characters/PhysicAttributes.cpp	496	shared	0x0000b434	solve	data verified in place; +0x1ec: __const:0xa228 -> retail __const:0x463c50; +0x1e8: __bss:0xa41c -> retail __bss:0x4f44cc; +0x1e4: __const:0xa180 -> retail __const:0x463ba8
+_ZL41__static_initialization_and_destruction_0ii@PhysicAttributes	src/game/characters/PhysicAttributes.cpp	496	shared	0x0000b434	solve	data verified in place; +0x1ec: __const:0xa210 -> retail __const:0x463c50; +0x1e8: __bss:0xa404 -> retail __bss:0x4f44cc; +0x1e4: __const:0xa168 -> retail __const:0x463ba8
 _ZN10PhysicInfo5ResetEP7b2World	src/game/characters/PhysicAttributes.cpp	216	shared	0x00071c60	solve	-
 _ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_	src/game/characters/PhysicAttributes.cpp	1236	shared	0x0006c7d8	solve	data verified in place; +0x4d0: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x4cc: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264
-_ZN13ContactFilterD0Ev	src/game/characters/PhysicAttributes.cpp	36	shared	0x00071de8	name	data verified in place; +0x20: __const:0x9c30 -> retail __const:0x4b3abc
-_ZN13ContactFilterD1Ev	src/game/characters/PhysicAttributes.cpp	24	shared	0x00071a54	name	data verified in place; +0x14: __const:0x9c30 -> retail __const:0x4b3abc
+_ZN13ContactFilterD0Ev	src/game/characters/PhysicAttributes.cpp	36	shared	0x00071de8	name	data verified in place; +0x20: __const:0x9c18 -> retail __const:0x4b3abc
+_ZN13ContactFilterD1Ev	src/game/characters/PhysicAttributes.cpp	24	shared	0x00071a54	name	data verified in place; +0x14: __const:0x9c18 -> retail __const:0x4b3abc
 _ZN15ContactListener3AddEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	2936	shared	0x0006b368	solve	data verified in place; +0x87c: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x878: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x874: pointer to _ZN11LevelObjec
 _ZN15ContactListener6RemoveEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	200	shared	0x0006af48	solve	data verified in place; +0xc4: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0xc0: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264
 _ZN15ContactListener6ResultEPK15b2ContactResult	src/game/characters/PhysicAttributes.cpp	4	shared	0x0006a1ec	solve	-
 _ZN15ContactListener7PersistEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	768	shared	0x0006bee0	solve	data verified in place; +0x2fc: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264; +0x2f4: pointer to _ZN11LevelObject6s_typeE -> retail @4ee264
-_ZN15ContactListenerD0Ev	src/game/characters/PhysicAttributes.cpp	36	shared	0x00071e0c	solve	data verified in place; +0x20: __const:0x9c10 -> retail __const:0x4b3ad0
-_ZN15ContactListenerD1Ev	src/game/characters/PhysicAttributes.cpp	24	shared	0x00071a6c	solve	data verified in place; +0x14: __const:0x9c10 -> retail __const:0x4b3ad0
-_ZN16PhysicAttributes10CleanWorldEv	src/game/characters/PhysicAttributes.cpp	156	shared	0x0006a4dc	solve	data verified in place; +0x98: __data:0x9c08 -> retail __data:0x4ee688; +0x94: __data:0x9bd8 -> retail __data:0x4ee65c; +0x90: __data:0x9bdc -> retail __data:0x4ee660
+_ZN15ContactListenerD0Ev	src/game/characters/PhysicAttributes.cpp	36	shared	0x00071e0c	solve	data verified in place; +0x20: __const:0x9bf8 -> retail __const:0x4b3ad0
+_ZN15ContactListenerD1Ev	src/game/characters/PhysicAttributes.cpp	24	shared	0x00071a6c	solve	data verified in place; +0x14: __const:0x9bf8 -> retail __const:0x4b3ad0
+_ZN16PhysicAttributes10CleanWorldEv	src/game/characters/PhysicAttributes.cpp	156	shared	0x0006a4dc	solve	data verified in place; +0x98: __data:0x9bf0 -> retail __data:0x4ee688; +0x94: __data:0x9bc0 -> retail __data:0x4ee65c; +0x90: __data:0x9bc4 -> retail __data:0x4ee660
 _ZN16PhysicAttributes10GetPathPosEi	src/game/characters/PhysicAttributes.cpp	596	unplaced	-	-	no catalogued function of this name
-_ZN16PhysicAttributes10LoadArraysEPc	src/game/characters/PhysicAttributes.cpp	1896	shared	0x0006a7e0	name	data verified in place; +0x764: __data:0x9bf0 -> retail __data:0x4ee670; +0x75c: __data:0x9c00 -> retail __data:0x4ee680; +0x758: __data:0x9be8 -> retail __data:0x4ee668
-_ZN16PhysicAttributes12GetTriCenterEtt	src/game/characters/PhysicAttributes.cpp	348	shared	0x0006c1e0	solve	data verified in place; +0x154: __data:0x9bcc -> retail __data:0x4ee650
+_ZN16PhysicAttributes10LoadArraysEPc	src/game/characters/PhysicAttributes.cpp	1896	shared	0x0006a7e0	name	data verified in place; +0x764: __data:0x9bd8 -> retail __data:0x4ee670; +0x75c: __data:0x9be8 -> retail __data:0x4ee680; +0x758: __data:0x9bd0 -> retail __data:0x4ee668
+_ZN16PhysicAttributes12GetTriCenterEtt	src/game/characters/PhysicAttributes.cpp	348	shared	0x0006c1e0	solve	data verified in place; +0x154: __data:0x9bb4 -> retail __data:0x4ee650
 _ZN16PhysicAttributes13GetHeightFromEiRKN3irr4core8vector3dIfEEi	src/game/characters/PhysicAttributes.cpp	352	shared	0x00071850	solve	-
 _ZN16PhysicAttributes13GetJumpHeightERKN3irr4core8vector3dIfEEi	src/game/characters/PhysicAttributes.cpp	364	shared	0x0006ccac	solve	-
 _ZN16PhysicAttributes13SetIsOnGroundEib	src/game/characters/PhysicAttributes.cpp	60	shared	0x0006a304	solve	-
 _ZN16PhysicAttributes13SetPhysicInfoERK10PhysicInfoi	src/game/characters/PhysicAttributes.cpp	260	shared	0x0006eec8	solve	-
-_ZN16PhysicAttributes15ResetPhysicInfoEv	src/game/characters/PhysicAttributes.cpp	104	shared	0x0006a474	solve	data verified in place; +0x64: __data:0x9bd8 -> retail __data:0x4ee65c
-_ZN16PhysicAttributes16GetNextRandomPosEiiN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	2188	shared	0x0006f210	solve	data verified in place; +0x498: __data:0x9bbc -> retail __data:0x4ee640; +0x490: __data:0x9bcc -> retail __data:0x4ee650; +0x48c: __data:0x9bf8 -> retail __data:0x4ee678
+_ZN16PhysicAttributes15ResetPhysicInfoEv	src/game/characters/PhysicAttributes.cpp	104	shared	0x0006a474	solve	data verified in place; +0x64: __data:0x9bc0 -> retail __data:0x4ee65c
+_ZN16PhysicAttributes16GetNextRandomPosEiiN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	2188	shared	0x0006f210	solve	data verified in place; +0x498: __data:0x9ba4 -> retail __data:0x4ee640; +0x490: __data:0x9bb4 -> retail __data:0x4ee650; +0x48c: __data:0x9be0 -> retail __data:0x4ee678
 _ZN16PhysicAttributes16IsPositionOnJumpERKN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	68	shared	0x0006a340	solve	-
 _ZN16PhysicAttributes17FindLowerCostNodeEPN3irr4core5arrayI9AStarNodeNS1_12irrAllocatorIS3_EEEEPi	src/game/characters/PhysicAttributes.cpp	168	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes17SegmentsIntersectERKN3irr4core8vector3dIfEES5_S5_S5_	src/game/characters/PhysicAttributes.cpp	276	shared	0x0006a1f0	solve	-
-_ZN16PhysicAttributes18AddCollisionShapesEit	src/game/characters/PhysicAttributes.cpp	2056	differs	0x0006e46c	name	bytes differ at +0x4b5
-_ZN16PhysicAttributes18CreateNeighborTrisEPN3irr5scene10ISceneNodeEi	src/game/characters/PhysicAttributes.cpp	232	shared	0x0006a578	solve	data verified in place; +0xe4: __data:0x9bcc -> retail __data:0x4ee650
+_ZN16PhysicAttributes18AddCollisionShapesEit	src/game/characters/PhysicAttributes.cpp	2056	shared	0x0006e46c	name	data verified in place; +0x544: __const_coal:0x9c54 -> retail __const:0x4b1cac; +0x540: __data:0x9bc0 -> retail __data:0x4ee65c; +0x53c: __data:0x9b9c -> retail __data:0x4ee638
+_ZN16PhysicAttributes18CreateNeighborTrisEPN3irr5scene10ISceneNodeEi	src/game/characters/PhysicAttributes.cpp	232	shared	0x0006a578	solve	data verified in place; +0xe4: __data:0x9bb4 -> retail __data:0x4ee650
 _ZN16PhysicAttributes18GetSceneNodeFromIDEPN3irr5scene10ISceneNodeEi	src/game/characters/PhysicAttributes.cpp	128	unplaced	-	-	no catalogued function of this name
-_ZN16PhysicAttributes19ComputeShortestPathEiiN3irr4core8vector3dIfEES3_f	src/game/characters/PhysicAttributes.cpp	1968	unplaced	-	-	no catalogued function of this name
+_ZN16PhysicAttributes19ComputeShortestPathEiiN3irr4core8vector3dIfEES3_f	src/game/characters/PhysicAttributes.cpp	1948	unplaced	-	-	no catalogued function of this name
 _ZN16PhysicAttributes19SetCurrentJumpShapeEP7b2Shape	src/game/characters/PhysicAttributes.cpp	420	shared	0x0006c634	solve	-
-_ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo	src/game/characters/PhysicAttributes.cpp	964	shared	0x0006fa9c	name	data verified in place; +0x3bc: __data:0x9bb4 -> retail __data:0x4ee638
+_ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo	src/game/characters/PhysicAttributes.cpp	964	shared	0x0006fa9c	name	data verified in place; +0x3bc: __data:0x9b9c -> retail __data:0x4ee638
 _ZN16PhysicAttributes19SetHeightAttributesERKN3irr4core8vector3dIfEEP10PhysicInfo	src/game/characters/PhysicAttributes.cpp	1308	unplaced	-	-	no catalogued function of this name
-_ZN16PhysicAttributes20GetRandomDestinationEtRtRKN3irr4core8vector3dIfEEff	src/game/characters/PhysicAttributes.cpp	760	shared	0x0006c33c	name	data verified in place; +0x2f0: __data:0x9bc0 -> retail __data:0x4ee644; +0x2ec: __data:0x9bc0 -> retail __data:0x4ee644; +0x2e4: __data:0x9bc0 -> retail __data:0x4ee644
-_ZN16PhysicAttributes21UpdateEdgesCollisionsEi	src/game/characters/PhysicAttributes.cpp	596	shared	0x0006ec74	solve	data verified in place; +0x250: __data:0x9bcc -> retail __data:0x4ee650; +0x244: __data:0x9bb4 -> retail __data:0x4ee638; +0x240: __data:0x9bcc -> retail __data:0x4ee650
-_ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN3irr4core7plane3dIfEERKNS3_8vector3dIfEESB_RS9_SC_	src/game/characters/PhysicAttributes.cpp	5252	shared	0x0006ce18	name	data verified in place; +0xf18: __data:0x9bcc -> retail __data:0x4ee650; +0xf14: __data:0x9c0c -> retail __data:0x4ee68c; +0xf08: __data:0x9bb4 -> retail __data:0x4ee638
-_ZN16PhysicAttributes29IntersectSegmentWithHeightMapERKN3irr4core8vector3dIfEES5_RS3_S6_	src/game/characters/PhysicAttributes.cpp	464	shared	0x0006e29c	solve	data verified in place; +0x1cc: __data:0x9c0c -> retail __data:0x4ee68c
-_ZN16PhysicAttributes4InitEttRKN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	580	shared	0x0006efcc	solve	data verified in place; +0x240: __data:0x9bcc -> retail __data:0x4ee650
-_ZN16PhysicAttributes5CleanEv	src/game/characters/PhysicAttributes.cpp	548	shared	0x0006b144	name	data verified in place; +0x220: __data:0x9bcc -> retail __data:0x4ee650; +0x21c: __data:0x9be4 -> retail __data:0x4ee664; +0x218: __data:0x9bb8 -> retail __data:0x4ee63c
-_ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib	src/game/characters/PhysicAttributes.cpp	360	shared	0x000716e8	solve	data verified in place; +0x164: __data:0x9c0c -> retail __data:0x4ee68c
-_ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb	src/game/characters/PhysicAttributes.cpp	6284	differs	0x0006fe60	name	size 6284 against 6280
-_ZN16PhysicAttributes9InitWorldEv	src/game/characters/PhysicAttributes.cpp	308	shared	0x0006b010	solve	data verified in place; +0x130: __data:0x9bdc -> retail __data:0x4ee660; +0x12c: __const:0x9c30 -> retail __const:0x4b3abc; +0x128: __const:0x9c10 -> retail __const:0x4b3ad0
+_ZN16PhysicAttributes20GetRandomDestinationEtRtRKN3irr4core8vector3dIfEEff	src/game/characters/PhysicAttributes.cpp	760	shared	0x0006c33c	name	data verified in place; +0x2f0: __data:0x9ba8 -> retail __data:0x4ee644; +0x2ec: __data:0x9ba8 -> retail __data:0x4ee644; +0x2e4: __data:0x9ba8 -> retail __data:0x4ee644
+_ZN16PhysicAttributes21UpdateEdgesCollisionsEi	src/game/characters/PhysicAttributes.cpp	596	shared	0x0006ec74	solve	data verified in place; +0x250: __data:0x9bb4 -> retail __data:0x4ee650; +0x244: __data:0x9b9c -> retail __data:0x4ee638; +0x240: __data:0x9bb4 -> retail __data:0x4ee650
+_ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN3irr4core7plane3dIfEERKNS3_8vector3dIfEESB_RS9_SC_	src/game/characters/PhysicAttributes.cpp	5252	shared	0x0006ce18	name	data verified in place; +0xf18: __data:0x9bb4 -> retail __data:0x4ee650; +0xf14: __data:0x9bf4 -> retail __data:0x4ee68c; +0xf08: __data:0x9b9c -> retail __data:0x4ee638
+_ZN16PhysicAttributes29IntersectSegmentWithHeightMapERKN3irr4core8vector3dIfEES5_RS3_S6_	src/game/characters/PhysicAttributes.cpp	464	shared	0x0006e29c	solve	data verified in place; +0x1cc: __data:0x9bf4 -> retail __data:0x4ee68c
+_ZN16PhysicAttributes4InitEttRKN3irr4core8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	580	shared	0x0006efcc	solve	data verified in place; +0x240: __data:0x9bb4 -> retail __data:0x4ee650
+_ZN16PhysicAttributes5CleanEv	src/game/characters/PhysicAttributes.cpp	548	shared	0x0006b144	name	data verified in place; +0x220: __data:0x9bb4 -> retail __data:0x4ee650; +0x21c: __data:0x9bcc -> retail __data:0x4ee664; +0x218: __data:0x9ba0 -> retail __data:0x4ee63c
+_ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib	src/game/characters/PhysicAttributes.cpp	360	shared	0x000716e8	solve	data verified in place; +0x164: __data:0x9bf4 -> retail __data:0x4ee68c
+_ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb	src/game/characters/PhysicAttributes.cpp	6280	shared	0x0006fe60	name	data verified in place; +0xee0: __data:0x9bb4 -> retail __data:0x4ee650; +0xed8: __data:0x9bb4 -> retail __data:0x4ee650; +0xed4: __data:0x9bb4 -> retail __data:0x4ee650
+_ZN16PhysicAttributes9InitWorldEv	src/game/characters/PhysicAttributes.cpp	308	shared	0x0006b010	solve	data verified in place; +0x130: __data:0x9bc4 -> retail __data:0x4ee660; +0x12c: __const:0x9c18 -> retail __const:0x4b3abc; +0x128: __const:0x9bf8 -> retail __const:0x4b3ad0
 _ZN16PhysicAttributes9PathArrayD2Ev	src/game/characters/PhysicAttributes.cpp	32	shared	0x00071a84	name	-
 _ZN16PhysicAttributesC1EiP6b2Body	src/game/characters/PhysicAttributes.cpp	4	shared	0x0006a7dc	solve	-
-_ZN16PhysicAttributesC2EiP6b2Body	src/game/characters/PhysicAttributes.cpp	380	shared	0x0006a660	solve	data verified in place; +0x178: __data:0x9c08 -> retail __data:0x4ee688; +0x174: __data:0x9c08 -> retail __data:0x4ee688; +0x170: __data:0x9c08 -> retail __data:0x4ee688
+_ZN16PhysicAttributesC2EiP6b2Body	src/game/characters/PhysicAttributes.cpp	380	shared	0x0006a660	solve	data verified in place; +0x178: __data:0x9bf0 -> retail __data:0x4ee688; +0x174: __data:0x9bf0 -> retail __data:0x4ee688; +0x170: __data:0x9bf0 -> retail __data:0x4ee688
 _ZN16PhysicAttributesD1Ev	src/game/characters/PhysicAttributes.cpp	4	shared	0x0006a470	solve	-
-_ZN16PhysicAttributesD2Ev	src/game/characters/PhysicAttributes.cpp	236	shared	0x0006a384	name	data verified in place; +0xe8: __data:0x9bd8 -> retail __data:0x4ee65c; +0xe4: __data:0x9c08 -> retail __data:0x4ee688
+_ZN16PhysicAttributesD2Ev	src/game/characters/PhysicAttributes.cpp	236	shared	0x0006a384	name	data verified in place; +0xe8: __data:0x9bc0 -> retail __data:0x4ee65c; +0xe4: __data:0x9bf0 -> retail __data:0x4ee688
 _ZN17b2ContactListener3AddEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN17b2ContactListener6RemoveEPK14b2ContactPoint	src/game/characters/PhysicAttributes.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN17b2ContactListener6ResultEPK15b2ContactResult	src/game/characters/PhysicAttributes.cpp	4	unplaced	-	-	no catalogued function of this name
@@ -1197,7 +1197,7 @@ _ZN3irr4core5arrayItNS0_12irrAllocatorItEEED2Ev	src/game/characters/PhysicAttrib
 _ZNK3irr4core7plane3dIfE21classifyPointRelationERKNS0_8vector3dIfEE	src/game/characters/PhysicAttributes.cpp	104	shared	0x00071e30	solve	-
 _ZNK3irr4core8aabbox3dIfE9getCenterEv	src/game/characters/PhysicAttributes.cpp	88	shared	0x00031e20	name	-
 _ZNK3irr4core8vector3dIfE6equalsERKS2_f	src/game/characters/PhysicAttributes.cpp	140	shared	0x00031d94	name	-
-__tcf_3@PhysicAttributes	src/game/characters/PhysicAttributes.cpp	64	shared	0x0042f3d4	solve	data verified in place; +0x3c: __bss:0xa3a8 -> retail __bss:0x4f4458
+__tcf_3@PhysicAttributes	src/game/characters/PhysicAttributes.cpp	64	shared	0x0042f3d4	solve	data verified in place; +0x3c: __bss:0xa390 -> retail __bss:0x4f4458
 _GLOBAL__I__ZN12RenderObjectC2EP10GameObject	src/game/characters/RenderObject.cpp	12	unplaced	-	-	no catalogued function of this name
 _ZN12RenderObjectC1EP10GameObject	src/game/characters/RenderObject.cpp	4	unplaced	-	-	no catalogued function of this name
 _ZN12RenderObjectC2EP10GameObject	src/game/characters/RenderObject.cpp	88	unplaced	-	-	no catalogued function of this name

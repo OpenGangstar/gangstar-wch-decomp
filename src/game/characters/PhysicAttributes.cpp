@@ -1349,15 +1349,25 @@ static inline unsigned short& OverlapAt(irr::core::array<unsigned short>& overla
 
 #if defined(__APPLE__)
 // Loads triangle info.unknown8 of mesh buffer info.unknown0 into the slot vertices.
+// The named bufferId keeps its widened copy out of the shared temporary, which orders the spill slots as in retail.
 #define GH_LOAD_TRIANGLE_IPAD(offset) \
     { \
-        irr::scene::IMeshBuffer* meshBuffer = static_cast<irr::scene::IMeshSceneNode*>(info.heightmap) \
-            ->getMesh()->getMeshBuffer(info.unknown0); \
+        irr::scene::IMesh* mesh = static_cast<irr::scene::IMeshSceneNode*>(info.heightmap)->getMesh(); \
+        const unsigned short bufferId = info.unknown0; \
+        irr::scene::IMeshBuffer* meshBuffer = mesh->getMeshBuffer(bufferId); \
         unsigned short* indices = meshBuffer->getIndices(); \
         info.vector12 = offset + meshBuffer->getPosition(indices[info.unknown8]); \
         info.vector24 = offset + meshBuffer->getPosition(indices[info.unknown8 + 1]); \
         info.vector36 = offset + meshBuffer->getPosition(indices[info.unknown8 + 2]); \
     }
+// Reads the overlap's triangle index (entry k + 1). Edge 0 steps one pointer variable twice: out-of-SSA then keeps its
+// load as a statement of its own, before k + 1, which gives retail's registers in that loop.
+#define GH_SECOND_INDEX_IPAD_0 \
+    irr::core::array<unsigned short>* overlap = PA::s_overlapping[buffer]; \
+    overlap += tri; \
+    info.unknown8 = OverlapAt(*overlap, k + 1);
+#define GH_SECOND_INDEX_IPAD_1 info.unknown8 = OverlapAt(PA::s_overlapping[buffer][tri], k + 1);
+#define GH_SECOND_INDEX_IPAD_2 GH_SECOND_INDEX_IPAD_1
 // Crosses edge `row` (0: ab, 1: bc, 2: ca) to the adjacent or an overlapping triangle.
 #define GH_CROSS_EDGE_IPAD(row) \
     { \
@@ -1375,7 +1385,7 @@ static inline unsigned short& OverlapAt(irr::core::array<unsigned short>& overla
                 const int count = PA::s_overlapping[buffer][tri].used - 2; \
             for (int k = 0; k < count; k += 2) { \
                 info.unknown0 = OverlapAt(PA::s_overlapping[buffer][tri], k); \
-                info.unknown8 = OverlapAt(PA::s_overlapping[buffer][tri], k + 1); \
+                GH_SECOND_INDEX_IPAD_##row \
                 if ((PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) == 1 || (PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) == 2 || (PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 0xfffc) == PA::s_currentUsed) \
                     continue; \
                 GH_LOAD_TRIANGLE_IPAD(offset) \
@@ -1452,6 +1462,9 @@ extern "C" float _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(
 }
 
 #undef GH_LOAD_TRIANGLE_IPAD
+#undef GH_SECOND_INDEX_IPAD_0
+#undef GH_SECOND_INDEX_IPAD_1
+#undef GH_SECOND_INDEX_IPAD_2
 #undef GH_CROSS_EDGE_IPAD
 #else
 extern "C" float _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(
@@ -3116,21 +3129,30 @@ void PhysicAttributes::AddCollisionShapes(int slot, unsigned short vertex)
                     continue;
                 break;
             }
-            for (int i = 0; i < infoCount; ++i) {
-
-                for (int b = 0; b < 12; ++b) {
-                    b2Body* old = info[i].bodies[b];
-                    if (!old) break;
-                    bool same = pointA.X / 100.0f == old->transform.position.x && pointA.Y / 100.0f == old->transform.position.y; if (same) goto nextEdge;
+            // One pass only: `once` holds a non-negative index, but the aggregate copy hides that until VRP2 drops the
+            // loop. Loop-invariant motion therefore puts the two divisions before the infoCount load, as in retail.
+            struct Box {int value;} boxed = {triangle};
+            const Box once = boxed;
+            for (int offset = 0;; offset = once.value) {
+                const int entryCount = reinterpret_cast<PhysicAttributes*>(reinterpret_cast<char*>(this) + offset)->infoCount;
+                for (int i = 0; i < entryCount; ++i) {
+                    for (int b = 0; b < 12; ++b) {
+                        b2Body* old = info[i].bodies[b];
+                        if (!old) break;
+                        bool same = pointA.X / 100.0f == old->transform.position.x && pointA.Y / 100.0f == old->transform.position.y; if (same) goto nextEdge;
+                    }
+                nextEntry:;
                 }
-            nextEntry:;
+                if (__builtin_expect(once.value >= 0, 1)) break;
             }
             {
                 direction = vector3d<float>(-direction.Y, direction.X, 0.0f);
                 PhysicInfo* entries = info;
                 direction.normalize();
-float deltaY = pointB.Y - pointA.Y;
-float deltaX = pointB.X - pointA.X;
+// Declaration order picks the registers, statement order the reload sequence.
+float deltaY, deltaX;
+deltaX = pointB.X - pointA.X;
+deltaY = pointB.Y - pointA.Y;
 float scale = infoCount > 1 ? 100.0f : 10.0f;
                 if ((deltaX * deltaX + deltaY * deltaY) / 10000.0f > 0.0064f) {
                     if (normal.dotProduct(direction) > 0.0f) {
