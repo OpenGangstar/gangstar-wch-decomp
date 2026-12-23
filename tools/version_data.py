@@ -471,14 +471,15 @@ class Matcher:
         self.pieces: dict[tuple[str, int], Piece] = {}
         self.conflicts: list[str] = []
         self.unverified: list[str] = []
+        self.library: dict[str, int] = {}       # variables of libraries, located by their users
 
     # placement
 
     def place(self, source: str, obj, compiled_target: int, retail_target: int) -> None:
         image = obj.image
         section = image.section_for_address(compiled_target)
-        if section is None:
-            return
+        if section is None or compiled_target in obj.hidden_slots:
+            return          # a merged function may use another unit's slot
         compiled_name = full_name(section)
         if compiled_name in CODE_SECTIONS or section.name in ("__nl_symbol_ptr", "__la_symbol_ptr",
                                                               "__picsymbolstub4", "__symbol_stub4",
@@ -562,6 +563,14 @@ class Matcher:
                 symbol = image.symbols[reloc.symbolnum]
                 what, addend = plain(symbol.name), word
                 expected = self.retail_names.get(what)
+                if not symbol.defined and offset + piece.address in self.image.binds:
+                    # An import: retail's word is filled at load time, by name.
+                    held, held_addend = self.image.binds[offset + piece.address]
+                    if (plain(held), held_addend & MASK) != (what, addend):
+                        piece.reason = f"+{offset:#x}: bound to {plain(held)}, ours to {what}"
+                        return
+                    masked.update(range(offset, offset + 4))
+                    continue
                 if expected is None and symbol.defined:
                     _, expected = self.resolve(piece, symbol.value)
             else:
@@ -648,11 +657,16 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     reuse = read_tsv(version.config / "reuse.tsv")
     found = {r["symbol"]: int(r["address"], 16) for r in reuse if r["address"] != "-"}
     recorded = {r["symbol"] for r in reuse if r["reuse"] in ("shared", "refs")}
+    verified = {Path(r["source"]).name for r in reuse
+                if r["reuse"] in ("shared", "refs") and r["address"] != "-"}
+    # A static callback's name says which function it is only in the unit its row names.
+    callbacks = {r["symbol"]: r["source"] for r in reuse if r["symbol"].startswith("__tcf_")}
     init_rows = {matcher.image.word(a): a for a in range(*_range(matcher.sections[INIT_SECTION]), 4)}
     # A verified function's local pointer slot that retail fills with an
     # address places the variable the compiled slot names (in whichever
     # object defines it) there.
     held_by_slots: list[tuple[str, int]] = []
+    users: dict[str, set[str]] = defaultdict(set)
     objects: dict[str, object] = {}
     for source in sorted({r["source"] for r in reuse if r["source"] != "-"}):
         path = work / (Path(source).stem + ".o")
@@ -663,8 +677,12 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
         obj = ObjectFile(path, path.with_suffix(".ual.s"))
         base = Path(source).name
         objects[base] = obj
+        if base not in verified and not experiment:
+            continue        # no function of its own row is verified: no evidence from it
         confirmed = {}
         for index, (_, name) in enumerate(obj.functions):
+            if callbacks.get(name, source) != source:
+                continue
             address = found.get(name, target.by_name.get(name))
             if address is None or name in confirmed or (name not in recorded and not experiment):
                 continue
@@ -683,22 +701,39 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
                 held_name, _, held = text[len("pointer to "):].partition(" -> retail @")
                 if text.startswith("pointer to ") and held:
                     held_by_slots.append((held_name, int(held, 16)))
+                    users[held_name].add(name)
             for compiled, retail_target in literal_pairs(obj, index, address, matcher.image):
                 stats["literals of verified functions"] += 1
                 matcher.place(base, obj, compiled, retail_target)
         for entry, initializer in initializer_pairs(obj, confirmed):
             if initializer in init_rows:
                 matcher.place(base, obj, entry, init_rows[initializer])
-    definitions: dict[str, list[tuple[str, object, int]]] = defaultdict(list)
+    definitions: dict[str, list[tuple[str, object, int, bool]]] = defaultdict(list)
     for base, obj in objects.items():
         for symbol in obj.image.symbols:
             if symbol.defined and not symbol.name.startswith("L"):
-                definitions[plain(symbol.name)].append((base, obj, symbol.value))
+                definitions[plain(symbol.name)].append((base, obj, symbol.value, symbol.weak))
+    places: dict[str, set[int]] = defaultdict(set)
+    for held_name, held in held_by_slots:
+        places[held_name].add(held)
+    addresses = Counter(next(iter(p)) for p in places.values() if len(p) == 1)
+    for held_name, where in places.items():
+        # A library variable no object of ours defines: like a callee without
+        # a compiled body, it counts as located when two or more verified
+        # functions agree on one address that no other name holds.
+        if held_name not in definitions and len(where) == 1 and len(users[held_name]) >= 2 \
+                and addresses[next(iter(where))] == 1:
+            matcher.library[held_name] = next(iter(where))
     for held_name, held in sorted(set(held_by_slots)):
-        if len(definitions.get(held_name, ())) == 1:
-            base, obj, value = definitions[held_name][0]
-            stats["variables placed by pointer slots"] += 1
-            matcher.place(base, obj, value, held)
+        # One definition, or weak copies (guards, inline statics) that the
+        # linker merged into the word retail's slots hold.
+        found_in = definitions.get(held_name, ())
+        if len(found_in) == 1 or all(weak for *_, weak in found_in):
+            for base, obj, value, _ in found_in:
+                if base not in verified:
+                    continue        # evidence comes only from sources with a verified function
+                stats["variables placed by pointer slots"] += 1
+                matcher.place(base, obj, value, held)
     for piece in matcher.pieces.values():
         matcher.verify(piece)
         stats["pieces verified" if piece.verified else "pieces rejected"] += 1
@@ -740,6 +775,41 @@ def confirmed_references(version: versions.Version, work: Path) -> dict[str, int
             if symbol.defined and piece.compiled <= symbol.value < piece.compiled + piece.size \
                     and piece.obj.image.section_for_address(symbol.value) is not None:
                 placed_symbols[plain(symbol.name)].add(piece.address + symbol.value - piece.compiled)
+    def is_settled(source: str, obj, index: int, address: int) -> bool:
+        check = check_function(obj, index, target, address)
+        if check.verdict == "DIFFERS":
+            return False
+        for item in check.unchecked:
+            text = item.split(": ", 1)[-1]
+            if text.startswith("__tcf_"):
+                continue        # its own references are settled below
+            if text.startswith(UNSETTLED):
+                return False
+            if text.startswith("pointer to "):
+                held_name, _, held = text[len("pointer to "):].partition(" -> retail @")
+                if not held or int(held, 16) != matcher.library.get(held_name) \
+                        and placed_symbols.get(held_name) != {int(held, 16)}:
+                    return False
+        for compiled, retail_target in literal_pairs(obj, index, address, matcher.image):
+            section = obj.image.section_for_address(compiled)
+            if section is None:
+                return False
+            if full_name(section) in CODE_SECTIONS:
+                callback = next((i for i, (a, n) in enumerate(obj.functions)
+                                 if a == compiled and n.startswith("__tcf_")), None)
+                if callback is not None and callback != index \
+                        and not is_settled(source, obj, callback, retail_target):
+                    return False
+                continue        # check_function verified the reference itself
+            if section.name in POINTER_SECTIONS or section.name == "__cstring" \
+                    or compiled in obj.hidden_slots:
+                continue
+            if not any(p.compiled <= compiled < p.compiled + p.size
+                       and p.address + compiled - p.compiled == retail_target
+                       for p in pieces[Path(source).name]):
+                return False
+        return True
+
     objects: dict[str, object] = {}
     result: dict[str, int] = {}
     for row in read_tsv(version.config / "reuse.tsv"):
@@ -751,36 +821,8 @@ def confirmed_references(version: versions.Version, work: Path) -> dict[str, int
             objects[source] = ObjectFile(path, path.with_suffix(".ual.s"))
         obj = objects[source]
         index = next((i for i, (_, n) in enumerate(obj.functions) if n == row["symbol"]), None)
-        if index is None:
-            continue
-        check = check_function(obj, index, target, address)
-        if check.verdict != "REFS" or any(item.split(": ", 1)[-1].startswith(UNSETTLED)
-                                          for item in check.unchecked):
-            continue
-        settled = True
-        for item in check.unchecked:
-            text = item.split(": ", 1)[-1]
-            if text.startswith("pointer to "):
-                held_name, _, held = text[len("pointer to "):].partition(" -> retail @")
-                if not held or placed_symbols.get(held_name) != {int(held, 16)}:
-                    settled = False
-                    break
-        if not settled:
-            continue
-        for compiled, retail_target in literal_pairs(obj, index, address, matcher.image):
-            section = obj.image.section_for_address(compiled)
-            if section is None:
-                settled = False
-                break
-            if full_name(section) in CODE_SECTIONS or section.name in POINTER_SECTIONS \
-                    or section.name == "__cstring":
-                continue        # check_function verified these itself
-            if not any(p.compiled <= compiled < p.compiled + p.size
-                       and p.address + compiled - p.compiled == retail_target
-                       for p in pieces[Path(source).name]):
-                settled = False
-                break
-        if settled:
+        if index is not None and check_function(obj, index, target, address).verdict == "REFS" \
+                and is_settled(source, obj, index, address):
             result[row["symbol"]] = address
     return result
 

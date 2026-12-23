@@ -68,11 +68,11 @@ SpawnPoint::Center SpawnPoint::s_innerCenterParkedCar;
 SpawnPoint::Center SpawnPoint::s_outterCenterParkedCar;
 
 SpawnPointList SpawnPoint::s_spawnPoints;
-LevelObject* SpawnPoint::s_spawnPool[SpawnPoolSize];
-unsigned char SpawnPoint::s_spawnedCops;
-unsigned char** SpawnPoint::s_spawnMetatypes;
-unsigned char* SpawnPoint::s_metatypesCount;
-const SpawnPoint::SpawnConstants** SpawnPoint::s_metatypesSpawnCst;
+LevelObject* SpawnPoint::s_spawnPool[SpawnPoolSize] = {0};
+unsigned char SpawnPoint::s_spawnedCops = 0;
+unsigned char** SpawnPoint::s_spawnMetatypes = 0;
+unsigned char* SpawnPoint::s_metatypesCount = 0;
+const SpawnPoint::SpawnConstants** SpawnPoint::s_metatypesSpawnCst = 0;
 
 void SpawnPoint::add(SpawnPoint* point)
 {

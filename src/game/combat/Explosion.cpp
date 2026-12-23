@@ -29,7 +29,7 @@ irr::scene::ISceneNode* Explosion::s_explosion = 0;
 #else
 irr::scene::ISceneNode* Explosion::s_explosion;
 #endif
-float Explosion::s_cameraShakeTimer;
+float Explosion::s_cameraShakeTimer = 0.0f;
 
 void ExplosionAnimCallback(irr::scene::ITimelineController*, void* data)
 {

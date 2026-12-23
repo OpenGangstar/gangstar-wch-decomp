@@ -46,7 +46,8 @@ from pathlib import Path
 
 from . import versions
 from .ipad_asm import assemble
-from .ipad_check import ObjectFile, check_function, find, callee_names, loose_matches, plain, retail, solve
+from .ipad_check import (ObjectFile, check_function, find, callee_names, loose_matches, plain,
+                         retail, solve, vtable_names)
 from .project import ROOT, read_tsv, repo_path, write_tsv
 
 CC1PLUS = Path(os.environ.get("WCH_IPAD_CC1PLUS", ROOT / "toolchain" / "ipad" / "cc1plus.exe"))
@@ -111,7 +112,7 @@ def sources() -> list[Path]:
 
 
 def paired_callees(units: list[tuple[str, ObjectFile]], candidates: dict[str, list],
-                   target, known: dict[str, int]) -> dict[str, int]:
+                   target, known: dict[str, int], slots: dict[str, int]) -> dict[str, int]:
     """Callees placed through callers the catalogue already pairs.
 
     ``solve`` places a function only by its own unique loose match, so a
@@ -126,6 +127,7 @@ def paired_callees(units: list[tuple[str, ObjectFile]], candidates: dict[str, li
     paired = {row["symbol"]: int(row["address"], 16)
               for row in read_tsv(versions.get("ipad").functions)
               if not row["symbol"].startswith("func_")}
+    paired.update(slots)        # named by vtable slot: ``solve`` does not use their calls
     held = set(known.values())
     bodies: dict[str, tuple[ObjectFile, int]] = {}
     votes: dict[str, dict[int, set[str]]] = {}
@@ -133,7 +135,7 @@ def paired_callees(units: list[tuple[str, ObjectFile]], candidates: dict[str, li
         for index, (_, name) in enumerate(obj.functions):
             bodies.setdefault(name, (obj, index))
             address = paired.get(name)
-            if address is None or name in known:
+            if address is None or (name in known and name not in slots):
                 continue
             for found, calls in candidates.get(name, ()):
                 # A callee the catalogue already names stays a candidate (it was
@@ -161,6 +163,128 @@ def paired_callees(units: list[tuple[str, ObjectFile]], candidates: dict[str, li
         located[callee] = where
     taken = list(located.values())
     return {n: a for n, a in located.items() if taken.count(a) == 1}
+
+
+#: A compiled body shorter than this fits too many retail functions to prove a name.
+MIN_BODY = 0x10
+
+
+def alias(name: str) -> str:
+    """One spelling for the C1/C2 and D1/D2 copies, which Android merges."""
+    for one, two in (("C1E", "C2E"), ("D1E", "D2E")):
+        name = name.replace(one, two)
+    return name
+
+
+def single_callees(units: list[tuple[str, ObjectFile]], candidates: dict[str, list], target,
+                   known: dict[str, int], android: dict[str, tuple[int, set[str]]]) -> dict[str, int]:
+    """Callees that one caller reaches, with evidence besides that call.
+
+    A lone caller cannot name its callee: it would be verified by a name
+    derived from its own call. So the caller must check EXACT or REFS at its
+    known address, and one of these must hold as well:
+
+    - we compile the callee, and its own bytes (at least ``MIN_BODY``) check
+      EXACT or REFS at the address the caller reaches;
+    - we do not compile it, and the Android build of the same caller calls
+      the same function, whose size there fits the retail one.
+
+    ``android``: function name -> (size, names it calls), under ``alias``.
+    """
+    from .version_catalogue import SIZE_RATIO
+
+    held = set(known.values())
+    bodies: dict[str, list[tuple[ObjectFile, int]]] = {}
+    for _, obj in units:
+        for index, (_, name) in enumerate(obj.functions):
+            bodies.setdefault(name, []).append((obj, index))
+    votes: dict[str, dict[int, set[str]]] = {}
+    for name, address in known.items():
+        for found, calls in candidates.get(name, ()):
+            unknown = [(c, t) for c, t in calls if c not in known]
+            if found != address or not unknown or not any(
+                    check_function(obj, index, target, address).verdict in ("EXACT", "REFS")
+                    for obj, index in bodies.get(name, ())):
+                continue
+            for callee, where in unknown:
+                votes.setdefault(callee, {}).setdefault(where, set()).add(name)
+    located: dict[str, int] = {}
+    for callee, targets in sorted(votes.items()):
+        if len(targets) != 1:
+            continue
+        (where, callers), = targets.items()
+        if where not in target.sizes or where in held:
+            continue
+        if callee in bodies:
+            obj, index = bodies[callee][0]
+            start, end = obj.extent(index)
+            proven = end - start >= MIN_BODY and any(
+                check_function(o, i, target, where).verdict in ("EXACT", "REFS")
+                for o, i in bodies[callee])
+        else:
+            size, _ = android.get(alias(callee), (0, set()))
+            proven = size > 0 and SIZE_RATIO[0] <= target.sizes[where] / size <= SIZE_RATIO[1] \
+                and any(alias(callee) in android.get(alias(c), (0, set()))[1] for c in callers)
+        if proven:
+            located[callee] = where
+    taken = list(located.values())
+    return {n: a for n, a in located.items() if taken.count(a) == 1}
+
+
+def contradictions(units: list[tuple[str, ObjectFile]], solved: dict[str, int],
+                   target) -> set[tuple[str, int]]:
+    """Placements that put a unit's data somewhere its other functions do not.
+
+    A unit's variable or vtable has one retail address. Where the unit's
+    placed functions disagree about it, a function that is outvoted on all
+    the data it shares is a lookalike of another (a short constructor fits
+    many); one that agrees in part is in place but differs. Weak functions are not
+    judged: retail may have kept another unit's copy, with that unit's data.
+    """
+    from .version_data import literal_pairs
+
+    wrong: set[tuple[str, int]] = set()
+    for _, obj in units:
+        votes: dict[int, dict[int, set[str]]] = {}
+        agree: set[str] = set()
+        outvoted: set[str] = set()
+        for index, (start, name) in enumerate(obj.functions):
+            address = solved.get(name)
+            if address is None or address not in target.sizes \
+                    or obj.text is None or not obj.text.contains(start):
+                continue
+            for ours, theirs in literal_pairs(obj, index, address, target.image):
+                section = obj.image.section_for_address(ours)
+                if section is not None and section.segment == "__DATA" \
+                        and section.name in ("__const", "__data", "__bss"):
+                    votes.setdefault(ours, {}).setdefault(theirs, set()).add(name)
+        for places in votes.values():
+            most = max(len(names) for names in places.values())
+            for names in places.values():
+                if len(names) < most:
+                    outvoted |= names
+                elif most > 1:
+                    agree |= names
+        wrong.update((name, solved[name]) for name in outvoted - agree)
+    return wrong
+
+
+def android_calls() -> dict[str, tuple[int, set[str]]]:
+    """Android function name -> (size, names of the functions it calls), under ``alias``."""
+    from .elf import ElfFile
+    from .version_catalogue import elf_functions
+
+    rows = read_tsv(repo_path("config", "functions.tsv"))
+    functions = elf_functions(ElfFile.load(str(versions.binary(versions.PRIMARY))), rows)
+    names: dict[int, set[str]] = {}
+    for row in rows:
+        names.setdefault(int(row["address"], 16) & ~1, set()).add(alias(row["symbol"]))
+    result: dict[str, tuple[int, set[str]]] = {}
+    for address, own in names.items():
+        called = {n for c in functions[address].callees for n in names[c]}
+        for name in own:
+            result.setdefault(name, (functions[address].size, called))
+    return result
 
 
 def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]], Counter]:
@@ -199,11 +323,39 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     # the game's operator delete, for one.
     defined = {name for _, obj in units for _, name in obj.functions}
     imports = {n: a for n, a in target.stubs.items() if n not in defined}
-    placed, callees = solve(candidates, trusted, imports, target.sizes)
-    located = callee_names(placed, callees, candidates)
-    located.update(paired_callees(units, candidates, target, {**trusted, **placed, **located}))
-    solved = {**placed, **located}
-    target.place(solved)
+    slots: dict[str, int] = {}
+    by_slot = by_caller = 0
+    refused: set[tuple[str, int]] = set()       # placements that contradict their unit's data
+    android = android_calls()
+    while True:
+        known = {**trusted, **slots}
+        placed, callees = solve({n: c for n, c in candidates.items() if n not in slots},
+                                known, imports, target.sizes)
+        located = callee_names(placed, callees, candidates)
+        located.update(paired_callees(units, candidates, target, {**known, **placed, **located},
+                                      slots))
+        solved = {**slots, **placed, **located}
+        wrong = contradictions(units, solved, target) - refused
+        if wrong:
+            refused |= wrong
+            for name, address in wrong:
+                candidates[name] = [c for c in candidates.get(name, ()) if c[0] != address]
+                if slots.get(name) == address:
+                    del slots[name]
+            continue
+        target.place(solved)
+        # Names by vtable slot can place more callers, which place more vtables.
+        more = vtable_names(units, {**trusted, **solved}, target)
+        by_slot += len(more)
+        if not more:
+            more = single_callees(units, candidates, target, {**trusted, **solved}, android)
+            by_caller += len(more)
+        if not more:
+            break
+        slots.update(more)
+    stats["placement refused by data"] = len(refused)
+    stats["named by vtable slot"] = by_slot
+    stats["named by one caller and its own body or Android"] = by_caller
     seen: set[str] = set()
     copies: dict[str, list[tuple[str, ObjectFile, int]]] = {}
     for relative, obj in units:

@@ -21,6 +21,8 @@ N_STAB = 0xE0
 N_TYPE = 0x0E
 N_SECT = 0x0E
 N_ARM_THUMB_DEF = 0x0008
+N_WEAK_DEF = 0x80
+LC_DYLD_INFO = (0x22, 0x80000022)
 
 
 class MachOError(Exception):
@@ -97,6 +99,11 @@ class Symbol:
     def thumb(self) -> bool:
         return bool(self.desc & N_ARM_THUMB_DEF)
 
+    @property
+    def weak(self) -> bool:
+        """A weak definition: the linker merges every object's copy into one."""
+        return self.defined and bool(self.desc & N_WEAK_DEF)
+
 
 @dataclass
 class MachOFile:
@@ -109,6 +116,8 @@ class MachOFile:
     symbols: list[Symbol] = field(default_factory=list)
     cryptid: int | None = None
     indirect: list[int] = field(default_factory=list)
+    #: Address of each word dyld fills at load time -> (symbol, addend).
+    binds: dict[int, tuple[str, int]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, path: str) -> "MachOFile":
@@ -124,8 +133,12 @@ class MachOFile:
             raise MachOError(f"{path}: not a 32-bit little-endian Mach-O image")
         image = cls(path, data, cputype, cpusubtype)
         offset = 28
+        streams: list[tuple[int, int]] = []
         for _ in range(ncmds):
             cmd, size = struct.unpack_from("<2I", data, offset)
+            if cmd in LC_DYLD_INFO:
+                fields = struct.unpack_from("<10I", data, offset + 8)
+                streams += [(fields[2], fields[3]), (fields[4], fields[5])]     # bind, weak bind
             if cmd == LC_SEGMENT:
                 image._read_segment(offset)
             elif cmd == LC_SYMTAB:
@@ -136,7 +149,58 @@ class MachOFile:
             elif cmd == LC_ENCRYPTION_INFO:
                 image.cryptid = struct.unpack_from("<3I", data, offset + 8)[2]
             offset += size
+        for start, length in streams:
+            image._read_binds(data[start:start + length])
         return image
+
+    def _read_binds(self, stream: bytes) -> None:
+        """Run a dyld binding opcode stream (mach-o/loader.h, BIND_OPCODE_*)."""
+        position = 0
+
+        def uleb() -> int:
+            nonlocal position
+            result = shift = 0
+            while True:
+                byte = stream[position]
+                position += 1
+                result |= (byte & 0x7F) << shift
+                shift += 7
+                if not byte & 0x80:
+                    return result
+
+        def sleb() -> int:
+            begin = position
+            value = uleb()
+            bits = 7 * (position - begin)
+            return value - (1 << bits) if value >> (bits - 1) & 1 else value
+
+        name, addend, address = "", 0, 0
+        while position < len(stream):
+            opcode, immediate = stream[position] & 0xF0, stream[position] & 0x0F
+            position += 1
+            if opcode == 0x20:                      # SET_DYLIB_ORDINAL_ULEB
+                uleb()
+            elif opcode == 0x40:                    # SET_SYMBOL_TRAILING_FLAGS_IMM
+                end = stream.index(b"\0", position)
+                name, position = stream[position:end].decode("latin-1"), end + 1
+            elif opcode == 0x60:                    # SET_ADDEND_SLEB
+                addend = sleb()
+            elif opcode == 0x70:                    # SET_SEGMENT_AND_OFFSET_ULEB
+                address = self.segments[immediate].vmaddr + uleb()
+            elif opcode == 0x80:                    # ADD_ADDR_ULEB
+                address = (address + uleb()) & 0xFFFFFFFF
+            elif opcode in (0x90, 0xA0, 0xB0, 0xC0):
+                count = skip = 0
+                if opcode == 0xC0:                  # DO_BIND_ULEB_TIMES_SKIPPING_ULEB
+                    count, skip = uleb(), uleb()
+                else:                               # DO_BIND, _ADD_ADDR_ULEB, _ADD_ADDR_IMM_SCALED
+                    count = 1
+                    skip = uleb() if opcode == 0xA0 else immediate * 4 if opcode == 0xB0 else 0
+                for _ in range(count):
+                    self.binds[address] = (name, addend)
+                    address = (address + 4 + skip) & 0xFFFFFFFF
+            elif opcode not in (0x00, 0x10, 0x30, 0x50):
+                raise MachOError(f"{self.path}: unknown bind opcode {opcode:#x}")
 
     def _read_segment(self, offset: int) -> None:
         name = self.data[offset + 8:offset + 24].rstrip(b"\0").decode("ascii")
