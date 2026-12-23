@@ -5662,8 +5662,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0045091c	0x10	__TEXT,__const	literal	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x0045092c	0x4	__TEXT,__const	string	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x00450930	0x40	__TEXT,__const	literal	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x00450970	0x4	__TEXT,__const	literal	8	AccelerometerBase.cpp	game	input	-	pending	unlinked	-	-	-	-
-0x00450974	0x4	__TEXT,__const	literal	4	AccelerometerBase.cpp	game	input	-	pending	unlinked	-	-	-	-
+0x00450970	0x4	__TEXT,__const	object	8	-	-	-	-	excluded	excluded	-	_ZN5Float7HALF_PIE	-	Float::HALF_PI
+0x00450974	0x4	__TEXT,__const	object	4	-	-	-	-	excluded	excluded	-	_ZN5Float7EPSILONE	-	Float::EPSILON
 0x00450978	0x1c	__TEXT,__const	literal	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x00450994	0x4	__TEXT,__const	string	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x00450998	0x5c	__TEXT,__const	literal	8	-	-	-	-	excluded	excluded	-	-	-	-
@@ -25124,7 +25124,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b1918	0x14	__DATA,__const	object	8	Application.cpp	game	app	-	matched	linked	Application.cpp	-	-	-
 0x004b192c	0x14	__DATA,__const	object	4	Application.cpp	game	app	-	matched	linked	Application.cpp	-	-	-
 0x004b1940	0x14	__DATA,__const	object	8	Application.cpp	game	app	-	matched	linked	Application.cpp	-	-	-
-0x004b1954	0x14	__DATA,__const	object	4	Application.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004b1954	0x14	__DATA,__const	vtable	4	-	-	-	-	excluded	excluded	-	_ZTVN3irr17IReferenceCountedE	-	vtable for irr::IReferenceCounted
 0x004b1968	0x14	__DATA,__const	object	8	CCameraFPSSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b197c	0x5c	__DATA,__const	object	4	StateMachine.cpp	game	ai	-	pending	unlinked	-	-	-	-
 0x004b19d8	0x10	__DATA,__const	object	8	ASprite.cpp	game	rendering	-	matched	linked	ASprite.cpp	-	-	-
@@ -28231,7 +28231,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004e7554	0x10	__DATA,__const	vtable	4	gameswf_text.cpp	gameswf	-	-	excluded	excluded	-	_ZTVN7gameswf5glyphE	-	vtable for gameswf::glyph
 0x004e7564	0x14	__DATA,__const	vtable	4	menufx.cpp	gameswf	-	-	excluded	excluded	-	_ZTVN7gameswf29default_bitmap_glyph_providerE	-	vtable for gameswf::default_bitmap_glyph_provider
 0x004e7578	0x14	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004e758c	0x14	__DATA,__const	object	4	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004e758c	0x14	__DATA,__const	vtable	4	-	-	-	-	excluded	excluded	-	_ZTVN7gameswf21bitmap_glyph_providerE	-	vtable for gameswf::bitmap_glyph_provider
 0x004e75a0	0x14	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e75b4	0x20	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e75d4	0x20	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
@@ -28697,7 +28697,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004f1dbc	0x4	__DATA,__common	bss	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f1dc0	0xc	__DATA,__common	bss	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f1dcc	0x18	__DATA,__common	bss	4	Factions.cpp	game	meta	-	matched	linked	Factions.cpp	-	-	-
-0x004f1de4	0x44	__DATA,__common	bss	4	Irrlicht.cpp	game	app	-	pending	unlinked	-	-	-	-
+0x004f1de4	0x44	__DATA,__common	bss	4	-	irrlicht	-	-	excluded	excluded	-	_ZN3irr4core14IdentityMatrixE	-	irr::core::IdentityMatrix
 0x004f1e28	0x4	__DATA,__common	bss	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f1e2c	0x4	__DATA,__common	bss	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f1e30	0x4	__DATA,__common	bss	8	-	-	-	-	excluded	excluded	-	-	-	-

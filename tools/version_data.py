@@ -383,7 +383,7 @@ def parent_order(parent) -> tuple[int, int]:
 
 def assign_owners(rows: list[Row], functions: Functions, direct: dict[int, list[dict]],
                   indirect: dict[int, list[dict]], pointed: dict[int, list[dict]],
-                  parents: dict[int, set]) -> None:
+                  parents: dict[int, set], foreign: frozenset[str] | set[str] = frozenset()) -> None:
     def own(row: Row, result: tuple[str, str] | None, how: str) -> bool:
         if result is None:
             return False
@@ -395,6 +395,9 @@ def assign_owners(rows: list[Row], functions: Functions, direct: dict[int, list[
         return True
 
     for index, row in enumerate(rows):
+        if row.symbol in foreign and classify(row.symbol).origin == "game":
+            row.how = "name"
+            continue
         if row.symbol != "-":
             library = classify(row.symbol).origin
             if library != "game":
@@ -736,6 +739,9 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     for held_name, held in held_by_slots:
         places[held_name].add(held)
     addresses = Counter(next(iter(p)) for p in places.values() if len(p) == 1)
+    for address, name in versions.names(version).items():
+        if name not in definitions and section_of(matcher.sections, address):
+            matcher.library[name] = address
     for held_name, where in places.items():
         # A library variable no object of ours defines: like a callee without
         # a compiled body, it counts as located when two or more verified
@@ -926,6 +932,11 @@ def collect(version: versions.Version, work: Path | None,
     for symbol in image.defined_symbols():
         if section_of(sections, symbol.value):
             names[symbol.value].append(plain(symbol.name))
+    # Library variables identified by analysis (names.tsv, outside the code).
+    listed = {name: address for address, name in versions.names(version).items()
+              if section_of(sections, address)}
+    for name, address in listed.items():
+        names[address].append(name)
     for value in names:
         names[value].sort(key=lambda n: (len(n), n))
 
@@ -974,7 +985,10 @@ def collect(version: versions.Version, work: Path | None,
             function = functions.at(image.word(row.address))
             if function is not None and int(function["address"], 16) == image.word(row.address):
                 row.symbol = function["symbol"]
-    assign_owners(rows, functions, direct, indirect, pointed, parents)
+    # What Android leaves out as library data is left out here too.
+    foreign = {row["symbol"] for row in read_tsv(ROOT / "config" / "data.tsv")
+               if row["status"] == "excluded" and row["symbol"] in listed} if listed else set()
+    assign_owners(rows, functions, direct, indirect, pointed, parents, foreign)
 
     matcher = None
     if work is not None:

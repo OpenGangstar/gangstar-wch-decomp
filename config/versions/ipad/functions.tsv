@@ -707,7 +707,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00024ea0	0x4	game	rendering	ASprite.cpp	matched	0x00349ac1	compile	pair	_ZN7ASpriteC1EPKc	ASprite::ASprite(char const*)
 0x00024ea4	0xb0	game	rendering	ASprite.cpp	matched	0x00349d81	compile	pair	_ZN7ASprite15GetAnimDurationEi	ASprite::GetAnimDuration(int)
 0x00024f54	0xb0	game	rendering	ASprite.cpp	matched	0x003499dd	compile	pair	_ZN7ASprite9GetAFrameEii	ASprite::GetAFrame(int, int)
-0x00025004	0x31c	game	rendering	ASprite.cpp	pending	0x00349e15	compile	pair	_ZNK7ASprite11PaintModuleEiiii	ASprite::PaintModule(int, int, int, int) const
+0x00025004	0x31c	game	rendering	ASprite.cpp	matched	0x00349e15	compile	pair	_ZNK7ASprite11PaintModuleEiiii	ASprite::PaintModule(int, int, int, int) const
 0x00025320	0x1a0	game	rendering	ASprite.cpp	matched	0x0034a015	compile	pair	_ZNK7ASprite12PaintFModuleEiiiii	ASprite::PaintFModule(int, int, int, int, int) const
 0x000254c0	0x90	game	rendering	ASprite.cpp	matched	0x0034a0f1	compile	pair	_ZNK7ASprite10PaintFrameEiiii	ASprite::PaintFrame(int, int, int, int) const
 0x00025550	0x80	game	rendering	ASprite.cpp	matched	0x0034a145	compile	pair	_ZNK7ASprite11PaintAFrameEiiiii	ASprite::PaintAFrame(int, int, int, int, int) const
@@ -759,7 +759,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00026bd0	0x4	game	input	AccelerometerBase.cpp	matched	0x0034d421	compile	pair	_ZN17AccelerometerBase6updateEd	AccelerometerBase::update(double)
 0x00026bd4	0x18	game	input	AccelerometerBase.cpp	matched	0x0034d801	compile	pair	_ZN17AccelerometerBaseD2Ev	AccelerometerBase::~AccelerometerBase()
 0x00026bec	0x4	game	input	AccelerometerBase.cpp	matched	0x0034d801	compile	pair	_ZN17AccelerometerBaseD1Ev	AccelerometerBase::~AccelerometerBase()
-0x00026bf0	0x19c	game	input	AccelerometerBase.cpp	pending	0x0034d479	compile	pair	_ZN17AccelerometerBase11_calcAnglesEv	AccelerometerBase::_calcAngles()
+0x00026bf0	0x19c	game	input	AccelerometerBase.cpp	matched	0x0034d479	compile	pair	_ZN17AccelerometerBase11_calcAnglesEv	AccelerometerBase::_calcAngles()
 0x00026d8c	0x4c	game	input	AccelerometerBase.cpp	matched	0x0034d581	compile	pair	_ZN17AccelerometerBaseC2Ev	AccelerometerBase::AccelerometerBase()
 0x00026dd8	0x12c	game	input	AccelerometerBase.cpp	pending	0x0034d689	compile	pair	_ZN17AccelerometerBase5movedEfff	AccelerometerBase::moved(float, float, float)
 0x00026f04	0x24	game	input	AccelerometerBase.cpp	matched	0x0034d7d5	compile	pair	_ZN17AccelerometerBaseD0Ev	AccelerometerBase::~AccelerometerBase()
@@ -13278,7 +13278,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003df39c	0x24	game	rendering	menufx.cpp	matched	0x003ec6bd	compile	pair	_ZN8RenderFX12SetWireFrameEb	RenderFX::SetWireFrame(bool)
 0x003df3c0	0x22c	game	rendering	menufx.cpp	matched	0x003ecb09	compile	pair	_ZN8RenderFX14TraceHierarchyEPN7gameswf9characterEii	RenderFX::TraceHierarchy(gameswf::character*, int, int)
 0x003df5ec	0xbc	game	rendering	menufx.cpp	matched	0x003ec6ed	compile	pair	_ZN8RenderFX11SetPositionEPN7gameswf9characterEii	RenderFX::SetPosition(gameswf::character*, int, int)
-0x003df6a8	0xd4	game	rendering	menufx.cpp	pending	0x003ec819	compile	pair	_ZN8RenderFX13CreateContextERNS_24InitializationParametersE	RenderFX::CreateContext(RenderFX::InitializationParameters&)
+0x003df6a8	0xd4	game	rendering	menufx.cpp	matched	0x003ec819	compile	pair	_ZN8RenderFX13CreateContextERNS_24InitializationParametersE	RenderFX::CreateContext(RenderFX::InitializationParameters&)
 0x003df77c	0xcc	game	rendering	menufx.cpp	matched	0x003ec8d1	compile	pair	_ZN8RenderFX10InitializeERNS_24InitializationParametersE	RenderFX::Initialize(RenderFX::InitializationParameters&)
 0x003df848	0x38	game	core	menufx.cpp	matched	0x003ec999	compile	pair	_Z11file_openerPKc	file_opener(char const*)
 0x003df880	0x8	game	ui	menufx.cpp	matched	0x003eca74	compile	pair	_ZThn204_N6MenuFX11OnFSCommandEPKcS1_	non-virtual thunk to MenuFX::OnFSCommand(char const*, char const*)

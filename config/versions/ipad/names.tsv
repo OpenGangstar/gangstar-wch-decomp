@@ -1246,3 +1246,8 @@ address	symbol	evidence
 0x00096658	_ZN8ArmorBarD0Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0xc; compiled bytes identical apart from references
 0x000966fc	_ZThn4_N8ArmorBarD1Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x60; compiled bytes identical apart from references
 0x00096704	_ZN8ArmorBarD1Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x8; compiled bytes identical apart from references
+0x00450970	_ZN5Float7HALF_PIE	coordinator: holds 1.5707964; read where AccelerometerBase::_calcAngles uses Float::HALF_PI
+0x00450974	_ZN5Float7EPSILONE	coordinator: holds 0.001; read where AccelerometerBase uses Float::EPSILON
+0x004b1954	_ZTVN3irr17IReferenceCountedE	coordinator: vtable with onDelete at +0x10; stored by the irr::IReferenceCounted destructors our bodies inline
+0x004e758c	_ZTVN7gameswf21bitmap_glyph_providerE	wave 11 B: vtable stored by the inlined base constructor in RenderFX
+0x004f1de4	_ZN3irr4core14IdentityMatrixE	coordinator: 68 zero-filled bytes, the matrix ASprite::PaintModule passes as its transform

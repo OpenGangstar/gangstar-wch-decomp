@@ -1739,7 +1739,7 @@ _ZNK12TargetMarker4drawEv	src/game/hud/TargetMarker.cpp	648	differs	0x000864b0	n
 _GLOBAL__I__ZN17AccelerometerBaseC2Ev	src/game/input/AccelerometerBase.cpp	12	unplaced	-	-	no catalogued function of this name
 _ZN14EvAccelerationD0Ev	src/game/input/AccelerometerBase.cpp	36	unplaced	-	-	no catalogued function of this name
 _ZN14EvAccelerationD1Ev	src/game/input/AccelerometerBase.cpp	24	unplaced	-	-	no catalogued function of this name
-_ZN17AccelerometerBase11_calcAnglesEv	src/game/input/AccelerometerBase.cpp	412	refs	0x00026bf0	name	+0x198: pointer to _ZN5Float7HALF_PIE -> retail @450970; +0x194: pointer to _ZN5Float7HALF_PIE -> retail @450970; +0x190: pointer to _ZN5Float7HALF_PIE -> retai
+_ZN17AccelerometerBase11_calcAnglesEv	src/game/input/AccelerometerBase.cpp	412	shared	0x00026bf0	name	-
 _ZN17AccelerometerBase5clearEv	src/game/input/AccelerometerBase.cpp	36	shared	0x00026bac	name	-
 _ZN17AccelerometerBase5movedEfff	src/game/input/AccelerometerBase.cpp	300	refs	0x00026dd8	name	+0x128: __const_coal:0x620 -> retail __const:0x4b1a1c
 _ZN17AccelerometerBase6updateEd	src/game/input/AccelerometerBase.cpp	4	shared	0x00026bd0	solve	-
@@ -2620,7 +2620,7 @@ _ZNK3irr4core8CMatrix4IfE13getTransposedERS2_	src/game/rendering/ASprite.cpp	140
 _ZNK7ASprite10GetFModuleEi	src/game/rendering/ASprite.cpp	24	shared	0x00024a1c	solve	-
 _ZNK7ASprite10PaintFrameEiiii	src/game/rendering/ASprite.cpp	144	shared	0x000254c0	solve	-
 _ZNK7ASprite11PaintAFrameEiiiii	src/game/rendering/ASprite.cpp	128	shared	0x00025550	solve	-
-_ZNK7ASprite11PaintModuleEiiii	src/game/rendering/ASprite.cpp	796	refs	0x00025004	solve	+0x318: pointer to _ZN3irr4core14IdentityMatrixE -> retail @4f1de4; +0x314: __common:0x1ef4 -> retail __common:0x4f1aa0; +0x310: __common:0x1ef8 -> retail __com
+_ZNK7ASprite11PaintModuleEiiii	src/game/rendering/ASprite.cpp	796	shared	0x00025004	solve	data verified in place; +0x314: __common:0x1ef4 -> retail __common:0x4f1aa0; +0x310: __common:0x1ef8 -> retail __common:0x4f1a5c
 _ZNK7ASprite12GetFrameRectEii	src/game/rendering/ASprite.cpp	48	unplaced	-	-	no catalogued function of this name
 _ZNK7ASprite12PaintFModuleEiiiii	src/game/rendering/ASprite.cpp	416	shared	0x00025320	solve	-
 _ZNK7ASprite13GetAFrameTimeEii	src/game/rendering/ASprite.cpp	64	unplaced	-	-	no catalogued function of this name
@@ -2946,7 +2946,7 @@ _ZN8RenderFX11UpdateInputEii	src/game/rendering/menufx.cpp	1188	unplaced	-	-	no 
 _ZN8RenderFX12BeginDisplayEv	src/game/rendering/menufx.cpp	56	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX12SetWireFrameEb	src/game/rendering/menufx.cpp	36	shared	0x003df39c	solve	-
 _ZN8RenderFX12UpdateCursorERNS_6CursorEi	src/game/rendering/menufx.cpp	3324	differs	0x003e3490	name	size 3324 against 3224
-_ZN8RenderFX13CreateContextERNS_24InitializationParametersE	src/game/rendering/menufx.cpp	212	refs	0x003df6a8	name	+0xcc: pointer to _ZTVN7gameswf21bitmap_glyph_providerE -> retail @4e758c
+_ZN8RenderFX13CreateContextERNS_24InitializationParametersE	src/game/rendering/menufx.cpp	212	shared	0x003df6a8	name	-
 _ZN8RenderFX13EventListener14CanHandleEventERNS_5EventE	src/game/rendering/menufx.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX13GetFrameCountEPKc	src/game/rendering/menufx.cpp	72	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX13GetFrameCountEPN7gameswf9characterE	src/game/rendering/menufx.cpp	72	unplaced	-	-	no catalogued function of this name

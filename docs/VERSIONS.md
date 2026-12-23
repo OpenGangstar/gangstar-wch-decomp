@@ -10,7 +10,7 @@ executable instead of PlayStation 2 discs.
 | Key | Report id | Release | Binary (`baselib/`, yours, never committed) | Format | Status |
 | --- | --- | --- | --- | --- | --- |
 | `android` | `android-arm` | Android, the **primary** | `libsanangeles.so` | ELF, ARM EABI, Thumb | Code and data 100% byte-matched |
-| `ipad` | `ipad-hd-1.0.0` | iPad HD 1.0.0 (iOS 3.2) | `ipad/GangstariPadUS` | Mach-O, armv7, ARM mode | Code 2,546 of 3,171 functions matched (49.25%); data 16,544 of 39,500 bytes matched ([IPAD.md](IPAD.md)) |
+| `ipad` | `ipad-hd-1.0.0` | iPad HD 1.0.0 (iOS 3.2) | `ipad/GangstariPadUS` | Mach-O, armv7, ARM mode | Code 3,163 of 3,428 functions matched (73.54%); data 23,912 of 39,995 bytes matched ([IPAD.md](IPAD.md)) |
 
 `tools/versions.py` is the table of versions. A new release slots in with one
 more `Version` row there: its key, report id, binary path, SHA-256, format and
@@ -53,7 +53,9 @@ Another version keeps its tables in `config/versions/<key>/` and its report in
 
 Function starts come from the code itself:
 - defined symbols;
-- pointers in `__DATA` into `__text` (vtables, initializers, callbacks);
+- pointers in `__DATA` into `__text` (vtables, initializers, callbacks),
+  unless execution runs into that address (then it is an integer);
+- addresses only code takes, PC-relatively (callbacks of static objects);
 - `BL` targets;
 - `push {..., lr}` prologues that follow the end of a function or literal
   data;
@@ -67,9 +69,10 @@ use (its callers, its vtable slot, the fields it reads, its strings), its
 name is listed with that evidence. The tools trust a listed name like a
 symbol, but the name credits nothing: the row is matched only when its
 compiled bytes check EXACT there. `versions.py tables` checks that each
-listed address starts a row, has evidence and names one function.
+listed address starts a row, has evidence and names one function. A listed
+address in the data names a library variable that no source of ours defines.
 
-Each function ends at the next start. The result is 14,394 functions.
+Each function ends at the next start. The result is 14,518 functions.
 
 Each function is then paired with an Android function where the evidence
 allows, and the row's `paired_by` says how:

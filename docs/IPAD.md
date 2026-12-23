@@ -1070,6 +1070,52 @@ The totals grow because newly named functions are attributed to the game.
 Every function matched before is still matched, the Android gate gives 5,700
 OK, and the last three passes give the same tables.
 
+## Eleventh matching wave (2026-12-23)
+
+Three of the wave's four scopes are in: characters, AI and missions;
+scripting, audio and the application; menus, HUD and input. The fourth,
+vehicles, physics and world, follows.
+
+**Function starts** (`tools/version_catalogue.py`).
+- An integer in the data can equal a code address (0x60004, for example).
+  Such a value no longer starts a function when execution runs into that
+  address. `ScriptManager::loadCommand` (6,000 bytes) had been cut into nine
+  pieces that way.
+- The callbacks of static objects (`__tcf_*`) are referred to only by code,
+  PC-relatively. These addresses now start a function. An exception landing
+  pad is taken the same way, but reads the frame first, and is left out.
+
+**References.**
+- A destructor whose only open reference is its vtable, and that vtable,
+  settle each other: a body equal to retail apart from references is where
+  its vtable must point.
+- A library function that `names.tsv` identifies counts as located.
+- `names.tsv` may also name a library variable that no source of ours
+  defines (`irr::core::IdentityMatrix`, `Float::HALF_PI`). What Android's
+  data table excludes as library data is excluded on the iPad too.
+- A constant the compiler puts in `__literal4` or `__literal8` ends up in
+  retail's `__const`.
+- The `find` fallback no longer places a function on a named address, or
+  where it contradicts its unit's data.
+
+**Sources.**
+- libstdc++ `list` and `map` (`LibstdcxxContainers.h`, with its licence
+  notice) and the iPad's `array`, `list` and pointer vector (`IPad*.h`).
+- The iPad spawns more characters and cars, further away
+  (`SpawnPoint::s_*SpawnCst`).
+- The order of local declarations can decide which value GCC assigns first,
+  and declarations before an inline function can flip a compare in it.
+  `string::subString` in `Weapon.cpp` and `GSFailure::draw2d` must be
+  checked again whenever a shared header changes.
+
+`Item::drop` (0x970e4) stays open on purpose: retail writes through a null
+pointer there, and the project does not use undefined behaviour to match.
+
+| | Before | After |
+| --- | ---: | ---: |
+| Game functions matched | 2,546 of 3,171 (251,636 bytes, 49.25%) | 3,163 of 3,428 (392,232 bytes, 73.54%) |
+| Game data matched | 16,544 of 39,500 bytes (41.88%) | 23,912 of 39,995 bytes (59.79%) |
+
 ## Phase 5: source layout (done)
 
 The iPad builds from the shared source, following rac1-decomp's rule for
@@ -1091,9 +1137,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (2,546 of 3,171
-   after the reference pass). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (3,163 of 3,428
+   after the eleventh wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (16,544 of
-   39,500 stored bytes matched after the reference pass). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (23,912 of
+   39,995 stored bytes matched after the eleventh wave). The tooling is done;
    rows match as the functions that reference them verify.

@@ -183,7 +183,8 @@ def names(version: Version) -> dict[int, str]:
     A stripped binary keeps no game names. Where a function's identity is
     established by evidence the solver cannot use (its callers, strings,
     vtable slot or behaviour, recorded in the ``evidence`` column), the
-    name is listed here. A listed address also starts a function. The name
+    name is listed here. A listed address also starts a function, or names
+    a library variable that no source of ours defines. The name
     alone credits nothing: the row is matched only when its compiled bytes
     check EXACT there.
     """
@@ -199,12 +200,15 @@ def check_names(version: Version, rows: list[dict]) -> list[str]:
         return []
     errors, seen = [], {}
     starts = {int(row["address"], 16) for row in rows}
+    data = version.config / "data.tsv"
+    if data.exists():       # library variables
+        starts |= {int(row["address"], 16) for row in read_tsv(data)}
     for row in read_tsv(path):
         where = f"names.tsv {row['address']}"
         if not row.get("evidence", "").strip() or row["evidence"] == "-":
             errors.append(f"{where}: no evidence")
         if int(row["address"], 16) not in starts:
-            errors.append(f"{where}: not a function start in functions.tsv")
+            errors.append(f"{where}: no row of functions.tsv or data.tsv starts there")
         if row["symbol"] in seen:
             errors.append(f"{where}: {row['symbol']} also listed at {seen[row['symbol']]}")
         seen[row["symbol"]] = row["address"]
