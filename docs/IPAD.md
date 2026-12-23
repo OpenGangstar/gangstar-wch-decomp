@@ -212,7 +212,10 @@ or `neighbours`). The first rule that applies decides:
    use, get origin `-` and are not game data.
 
 When one source's compiled object emitted an unnamed matched row, that source
-owns it, as on Android.
+owns it, as on Android. Data of an inline singleton is emitted by every unit
+that uses it, and often not by its class's own file. The linker keeps the first
+copy, so the first of those units in link order owns the row
+(`assign_emitters`).
 
 ### Matching
 
@@ -250,6 +253,31 @@ trailing zero bytes, as on Android.
 The retail binary has no relocations to compare against. An integer in the
 compiled object can therefore never pass as a pointer: it would have to equal
 a retail absolute address, which an unlinked object cannot know.
+
+### Guard slots
+
+An inline singleton (`StateMachine::getInstance`) reaches its guard through a
+pointer slot that GCC puts after the unit's own `__data`. The linker keeps one
+copy of the function and drops the others, but keeps every unit's slot. So
+retail's `__data` holds words that no code reads (0x4ee24c, for example).
+
+Such a word gets a row of its own and counts as game data. `place_guard_slots`
+places our slots by link order: between two units with placed variables, the
+number of slots our objects emit must equal the number retail has. Each slot
+must then hold its own guard's address, or its row stays pending.
+
+GCC writes the slots only when the unit sees the singleton's definition before
+other code. The units therefore include that header first on the iPad.
+
+The order of two slots is the order of GCC's hash table of symbol pointers. It
+depends on how many symbols the unit refers to and, when two names share a
+bucket, on which one was used first. That follows the order of the unit's
+definitions, so two units are arranged for it:
+- `MenuManager_Map.cpp` holds the map code (0x91630-0x92668) on the iPad, as in
+  retail. Android compiles the same headers inside `MenuManager.cpp`.
+- `SideMission.cpp` has seven functions moved, and `enableCheckpoints` in a
+  header that each version includes at its own place. The order that gives
+  retail's slots is not known to be retail's own source order.
 
 ### Linking
 
@@ -533,7 +561,8 @@ Android is unchanged: the full gate gives 5,700 OK.
 - **EventManager.** The iPad version uses a `std::map` of `std::list`s,
   read from the constructor at 0x28df8.
 - **Objective-C calls.** `FileSystemWin32`'s `_FileHandle` methods call
-  `objc_msgSend`, so they belong to the Objective-C layer.
+  `objc_msgSend`, so they belong to the Objective-C layer (built since the
+  fourteenth wave as Objective-C++).
 
 ## Fourth matching wave (2026-12-23)
 
@@ -1195,8 +1224,8 @@ and `__mod_init_func` are laid out in the same unit order:
 `config/versions/ipad/initializers.tsv` lists the 102 units whose place follows
 from that order, with no gap between two units of a distinctive size.
 `tools/ipad_reuse.py` stops if a unit's own functions contradict the order.
-The entries still without a unit are 1-27, 56-62, 89-111, 116-122, 143, 145,
-146 and 189-205; 159-178 belong to the IGP SDK.
+The entries still without a unit are 1-7, 9-21, 23-25, 27, 56-62, 101-108 and
+191-205; 159-178 belong to the IGP SDK.
 
 **Names of unit-local functions.** `__tcf_N` and
 `__static_initialization_and_destruction_0` exist in every unit, so their names
@@ -1216,6 +1245,54 @@ form `Unknown<address>` are placeholders: the class is proven, its name is not.
 **Corrected pairings.** 0x388ae8 is gameswf's `ref_counted` constructor, not
 `GameObjectList`'s. 0x332d38 to 0x332e28 is a library class, not
 `GSGameloftLogo`. 0x395060 is a library allocation callback, not `irr_free`.
+
+## Fourteenth and fifteenth matching waves (2026-12-23)
+
+**Objective-C++.** `cc1objplus`, built from the same source, compiles the `.mm`
+units (`OBJC_FLAGS` in `tools/ipad_reuse.py`: exceptions on, the 2.0 ABI,
+constant CFStrings). `FileSystemIPhone`'s file methods and the calls into the
+application object (`IPadApplication.mm`) match this way. The checker compares
+selectors, classes, CFStrings and exception tables by content.
+
+**One more flag set.** `Irrlicht.cpp` holds the engine's allocation functions.
+Retail built it for armv6 with VFPv2, like `menufx.cpp`: it loads 0xffff from
+the literal pool where armv7 code uses `movw`.
+
+**Tables of the ADPCM decoder.** `AdpcmState.cpp` defines them on the iPad.
+They follow its constants, and the decoder reaches them through
+`__nl_symbol_ptr`, as another unit's variables.
+
+**What decided the last functions.** Each was solved from the compiler's dumps:
+
+| Function | Deciding pass | Source form |
+| --- | --- | --- |
+| `OptionControls::Notify` 0xcc7f0 | if-conversion (ce3) turned retail's branch into a predicated move | a restore of the unchanged stack pointer: no code, but not predicable |
+| `OptionGameSettings::Notify` 0xcc1d4 | tail duplication, then crossjumping kept the wrong `return true` | one shared block the tree passes cannot copy |
+| `TargetMarker::draw` 0x864b0 | `update_equiv_regs` doubled the live length of a load | named reads before a store to the matrix |
+| `AddCollisionShapes` 0x6e46c | loop-invariant motion ordered the reloads | a one-pass outer loop that VRP2 removes |
+| `GetHeight` 0x6fe60 | out-of-SSA shared a temporary | a named buffer index |
+| `Vehicle::isDoorClear` 0x4263c | `update_equiv_regs` doubled the live length of 1.0f | the segment tests written in both branches; cross-jumping merges them |
+| `Vehicle::_adjustEnginePitch` 0x3ebec | out-of-SSA moved a constant, then cross-jumping merged its two copies | the numbers held in unions, which SRA does not split |
+
+Retail's own source for `OptionControls::Notify` probably lacked a return
+statement. That is undefined behaviour, so it is not used here.
+
+**Result.** 4,067 of 4,072 functions (648,160 of 653,492 bytes, 99.18%) and
+235,908 of 235,924 stored data bytes match. Linked: 628,444 code bytes
+(96.17%) and 229,720 data bytes (97.37%). Android is unchanged: 5,700 OK.
+
+**Still open.**
+- `menufx.cpp`: `UpdateCursor` 0x3e3490, `PreloadGlyphs` 0x3e0614 and 0x3e092c,
+  `InvokeASCallback` 0x3e0c38, and the string at 0x449bf8 that they use.
+- `Item::drop` 0x970e4 (304 bytes). For type 70 retail stores through a null
+  pointer, a deliberate crash. That is undefined behaviour, which the project
+  does not use to match.
+- The guard slots 0x4ee56c and 0x4ee574 of `Vehicle.cpp`. Retail's order is
+  `CGameFactory`, `CCarFactory`, `AIManager`; ours is `CCarFactory`,
+  `AIManager`, `CGameFactory`. In the 509-entry table `CGameFactory` must come
+  after `b2RevoluteJoint::GetJointAngle` and the `LevelObject` constructor, so
+  after about entry 200 of 255. 330 include orders did not give that. Next:
+  move the functions that call `CGameFactory::getInstance`.
 
 ## Phase 5: source layout (done)
 
@@ -1238,9 +1315,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (3,857 of 3,936
-   so far in the thirteenth wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (4,067 of 4,072
+   after the fifteenth wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (173,108 of
-   176,212 stored bytes matched). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (235,908 of
+   235,924 stored bytes matched, 229,720 linked). The tooling is done;
    rows match as the functions that reference them verify.
