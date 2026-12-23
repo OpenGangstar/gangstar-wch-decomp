@@ -1775,3 +1775,5 @@ address	symbol	evidence
 0x00383ca4	_ZN7gameswf19glyph_texture_cache16get_glyph_regionEtPviRNS0_11filter_infoERNS_4rectE	hashes the code, font entity, size and the three filter bytes; called by RenderFX::PreloadGlyphs (+0x28c)
 0x00389690	_ZN7gameswf11ref_countedD2Ev	stores the ref_counted vtable and releases the weak proxy at +8; called by derived gameswf destructors; the deleting copy follows at 0x3896e0
 0x003e8348	_ZN7gameswf26bitmap_glyph_texture_cache16get_glyph_regionEtPviRNS_4rectE	same lookup as 0x383ca4 without a filter; called by RenderFX::PreloadGlyphs (+0x1d0)
+0x003b8ac4	_ZN7gameswf4root18notify_mouse_stateEiii	stores its three arguments at +0x3c, +0x40 and +0x44, like Android 0x3cdcc1; called by RenderFX::UpdateCursor (+0x184)
+0x003da994	_ZN7gameswf6matrix11set_inverseERKS0_	correction: catalogue pairs matrix::read by order; inverts a 2x3 matrix with a zero-determinant fallback and reads no stream

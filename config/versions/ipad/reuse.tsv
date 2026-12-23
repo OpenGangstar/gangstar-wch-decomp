@@ -3229,18 +3229,18 @@ _ZN6MenuFX7SetMenuEPKcb	src/game/rendering/menufx.cpp	1004	shared	0x003e19a0	sol
 _ZN6MenuFX8GetStateEPKc	src/game/rendering/menufx.cpp	96	shared	0x003df318	solve	-
 _ZN6MenuFX8PushMenuEPKc	src/game/rendering/menufx.cpp	8	shared	0x003e1d94	solve	-
 _ZN6MenuFXC1Ev	src/game/rendering/menufx.cpp	300	unplaced	-	-	no catalogued function of this name
-_ZN6MenuFXC2Ev	src/game/rendering/menufx.cpp	300	shared	0x003e3364	name	data verified in place; +0x128: __const:0x7c0c -> retail __const:0x4e7468; +0x124: __const:0x7c0c -> retail __const:0x4e7468
-_ZN6MenuFXD0Ev	src/game/rendering/menufx.cpp	288	shared	0x003e29e4	name	data verified in place; +0x11c: __const:0x7c0c -> retail __const:0x4e7468; +0x118: __const:0x7c0c -> retail __const:0x4e7468
-_ZN6MenuFXD1Ev	src/game/rendering/menufx.cpp	280	shared	0x003e2b04	name	data verified in place; +0x114: __const:0x7c0c -> retail __const:0x4e7468; +0x110: __const:0x7c0c -> retail __const:0x4e7468
-_ZN6MenuFXD2Ev	src/game/rendering/menufx.cpp	280	shared	0x003e2c1c	solve	data verified in place; +0x114: __const:0x7c0c -> retail __const:0x4e7468; +0x110: __const:0x7c0c -> retail __const:0x4e7468
-_ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE	src/game/rendering/menufx.cpp	688	shared	0x003e1120	name	data verified in place; +0x2ac: __data:0x7bec -> retail __data:0x4f1a28
+_ZN6MenuFXC2Ev	src/game/rendering/menufx.cpp	300	shared	0x003e3364	name	data verified in place; +0x128: __const:0x7c10 -> retail __const:0x4e7468; +0x124: __const:0x7c10 -> retail __const:0x4e7468
+_ZN6MenuFXD0Ev	src/game/rendering/menufx.cpp	288	shared	0x003e29e4	name	data verified in place; +0x11c: __const:0x7c10 -> retail __const:0x4e7468; +0x118: __const:0x7c10 -> retail __const:0x4e7468
+_ZN6MenuFXD1Ev	src/game/rendering/menufx.cpp	280	shared	0x003e2b04	name	data verified in place; +0x114: __const:0x7c10 -> retail __const:0x4e7468; +0x110: __const:0x7c10 -> retail __const:0x4e7468
+_ZN6MenuFXD2Ev	src/game/rendering/menufx.cpp	280	shared	0x003e2c1c	solve	data verified in place; +0x114: __const:0x7c10 -> retail __const:0x4e7468; +0x110: __const:0x7c10 -> retail __const:0x4e7468
+_ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE	src/game/rendering/menufx.cpp	688	shared	0x003e1120	name	data verified in place; +0x2ac: __data:0x7bf0 -> retail __data:0x4f1a28
 _ZN8RenderFX10EndDisplayEv	src/game/rendering/menufx.cpp	56	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX10FormatHTMLEPKcS1_z	src/game/rendering/menufx.cpp	108	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX10FormatHTMLEPN7gameswf9characterEPKcz	src/game/rendering/menufx.cpp	96	unplaced	-	-	no catalogued function of this name
-_ZN8RenderFX10FormatTextEPKcS1_z	src/game/rendering/menufx.cpp	108	shared	0x003e10b4	solve	data verified in place; +0x68: __bss:0x7df4 -> retail __bss:0x4faac8
+_ZN8RenderFX10FormatTextEPKcS1_z	src/game/rendering/menufx.cpp	108	shared	0x003e10b4	solve	data verified in place; +0x68: __bss:0x7df8 -> retail __bss:0x4faac8
 _ZN8RenderFX10FormatTextEPN7gameswf9characterEPKcz	src/game/rendering/menufx.cpp	96	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX10InitializeEPN3irr5video12IVideoDriverE	src/game/rendering/menufx.cpp	84	unplaced	-	-	no catalogued function of this name
-_ZN8RenderFX10InitializeERNS_24InitializationParametersE	src/game/rendering/menufx.cpp	204	shared	0x003df77c	solve	data verified in place; +0xb8: __data:0x7bec -> retail __data:0x4f1a28
+_ZN8RenderFX10InitializeERNS_24InitializationParametersE	src/game/rendering/menufx.cpp	204	shared	0x003df77c	solve	data verified in place; +0xb8: __data:0x7bf0 -> retail __data:0x4f1a28
 _ZN8RenderFX10IsAnimOverEPKc	src/game/rendering/menufx.cpp	40	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX10IsAnimOverEPN7gameswf9characterE	src/game/rendering/menufx.cpp	140	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX10ResetFocusEi	src/game/rendering/menufx.cpp	12	unplaced	-	-	no catalogued function of this name
@@ -3257,7 +3257,7 @@ _ZN8RenderFX11SetViewportEiiii	src/game/rendering/menufx.cpp	124	shared	0x003df9
 _ZN8RenderFX11UpdateInputEii	src/game/rendering/menufx.cpp	1132	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX12BeginDisplayEv	src/game/rendering/menufx.cpp	56	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX12SetWireFrameEb	src/game/rendering/menufx.cpp	36	shared	0x003df39c	solve	-
-_ZN8RenderFX12UpdateCursorERNS_6CursorEi	src/game/rendering/menufx.cpp	3220	differs	0x003e3490	name	size 3220 against 3224
+_ZN8RenderFX12UpdateCursorERNS_6CursorEi	src/game/rendering/menufx.cpp	3224	shared	0x003e3490	name	-
 _ZN8RenderFX13CreateContextERNS_24InitializationParametersE	src/game/rendering/menufx.cpp	212	shared	0x003df6a8	name	-
 _ZN8RenderFX13EventListener14CanHandleEventERNS_5EventE	src/game/rendering/menufx.cpp	8	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX13GetFrameCountEPKc	src/game/rendering/menufx.cpp	72	unplaced	-	-	no catalogued function of this name
@@ -3290,7 +3290,7 @@ _ZN8RenderFX27DBG_TraceContextInformationEPN7gameswf9characterE	src/game/renderi
 _ZN8RenderFX27InitializeGlyphTextureCacheEii	src/game/rendering/menufx.cpp	28	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX4FindEPKc	src/game/rendering/menufx.cpp	192	shared	0x003e03d0	solve	-
 _ZN8RenderFX4FindEPKcPN7gameswf9characterE	src/game/rendering/menufx.cpp	528	shared	0x003e01c0	solve	-
-_ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE	src/game/rendering/menufx.cpp	444	shared	0x003dfa6c	name	data verified in place; +0x1b8: __data:0x7bec -> retail __data:0x4f1a28
+_ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE	src/game/rendering/menufx.cpp	444	shared	0x003dfa6c	name	data verified in place; +0x1b8: __data:0x7bf0 -> retail __data:0x4f1a28
 _ZN8RenderFX6RenderEv	src/game/rendering/menufx.cpp	56	shared	0x003df8b4	name	-
 _ZN8RenderFX6UnloadEv	src/game/rendering/menufx.cpp	532	shared	0x003e1efc	name	-
 _ZN8RenderFX6UpdateEib	src/game/rendering/menufx.cpp	740	shared	0x003e13d0	name	-
@@ -3298,7 +3298,7 @@ _ZN8RenderFX7GetTextEPKc	src/game/rendering/menufx.cpp	80	unplaced	-	-	no catalo
 _ZN8RenderFX7GetTextEPN7gameswf9characterE	src/game/rendering/menufx.cpp	80	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX7SetTextEPKcS1_b	src/game/rendering/menufx.cpp	164	shared	0x003e17c0	solve	-
 _ZN8RenderFX7SetTextEPN7gameswf9characterEPKcb	src/game/rendering/menufx.cpp	164	shared	0x003e1010	name	-
-_ZN8RenderFX8FinalizeEv	src/game/rendering/menufx.cpp	108	shared	0x003dfa00	name	data verified in place; +0x68: __data:0x7bec -> retail __data:0x4f1a28
+_ZN8RenderFX8FinalizeEv	src/game/rendering/menufx.cpp	108	shared	0x003dfa00	name	data verified in place; +0x68: __data:0x7bf0 -> retail __data:0x4f1a28
 _ZN8RenderFX8PlayAnimEPKcS1_i	src/game/rendering/menufx.cpp	112	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFX8PlayAnimEPN7gameswf9characterEPKci	src/game/rendering/menufx.cpp	112	shared	0x003dfef0	solve	-
 _ZN8RenderFX8SetAlphaEPKcf	src/game/rendering/menufx.cpp	176	unplaced	-	-	no catalogued function of this name
@@ -3318,9 +3318,9 @@ _ZN8RenderFX9SetMemberEPKcS1_S1_	src/game/rendering/menufx.cpp	72	unplaced	-	-	n
 _ZN8RenderFX9SetMemberEPKcS1_i	src/game/rendering/menufx.cpp	72	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFXC1Ev	src/game/rendering/menufx.cpp	244	unplaced	-	-	no catalogued function of this name
 _ZN8RenderFXC2Ev	src/game/rendering/menufx.cpp	244	unplaced	-	-	no catalogued function of this name
-_ZN8RenderFXD0Ev	src/game/rendering/menufx.cpp	1052	shared	0x003e21b4	name	data verified in place; +0x418: __const:0x7bf0 -> retail __const:0x4e74b4
+_ZN8RenderFXD0Ev	src/game/rendering/menufx.cpp	1052	shared	0x003e21b4	name	data verified in place; +0x418: __const:0x7bf4 -> retail __const:0x4e74b4
 _ZN8RenderFXD1Ev	src/game/rendering/menufx.cpp	4	shared	0x003e2d34	name	-
-_ZN8RenderFXD2Ev	src/game/rendering/menufx.cpp	1044	shared	0x003e25d0	name	data verified in place; +0x410: __const:0x7bf0 -> retail __const:0x4e74b4
+_ZN8RenderFXD2Ev	src/game/rendering/menufx.cpp	1044	shared	0x003e25d0	name	data verified in place; +0x410: __const:0x7bf4 -> retail __const:0x4e74b4
 _ZNK8RenderFX12GetFlashRootEv	src/game/rendering/menufx.cpp	12	unplaced	-	-	no catalogued function of this name
 _ZNK8RenderFX7GetRootEv	src/game/rendering/menufx.cpp	8	shared	0x003df8ac	name	-
 _ZNK8RenderFX8GetAlphaEPN7gameswf9characterE	src/game/rendering/menufx.cpp	16	unplaced	-	-	no catalogued function of this name

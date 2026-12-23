@@ -3390,22 +3390,141 @@ namespace {
 // Retail stores the cursor record as one aggregate member of the controller.
 struct CursorControllerView { CursorState last; unsigned char rest[24]; };
 struct CursorControllerFields { unsigned char prefix[36]; CursorControllerView controllers[4]; };
+struct CursorSlotView {
+    float x, y, rotation;
+    int buttons;
+    gameswf::ref_counted *first, *second, *third, *fourth, *fifth;
+    bool enabled;
+};
+struct CursorSlotFields { unsigned char prefix[36]; CursorSlotView controllers[4]; };
+
+// One-member structs: a value copied through two of them stays unknown to the
+// tree passes until SRA, after branch prediction has run.
+struct LayoutTag { unsigned int value; };
+struct LayoutPointer { void* value; };
+// The condition itself, without the pointer/compare heuristic (even odds).
+#define CURSOR_TEST_EVEN(condition) \
+    ({ LayoutTag tag = {static_cast<unsigned int>(!!(condition))}; tag.value; })
+// The condition itself, predicted true at 29 % (== constant) or 71 % (!= constant).
+#define CURSOR_TEST_29(condition) \
+    ({ LayoutTag tag = {static_cast<unsigned int>((condition) != 0)}; LayoutTag copy = tag; copy.value == 1u; })
+#define CURSOR_TEST_71(condition) \
+    ({ LayoutTag tag = {static_cast<unsigned int>(!!(condition)) + 1u}; LayoutTag copy = tag; copy.value != 1u; })
+
+// The order of the stores is retail's order after scheduling.
 inline void beginCursorEvent(RenderFX::Event& event, gameswf::character* character, int type)
 {
     event.payload.y = 0.0f;
     event.payload.x = 0.0f;
     event.payload.z = 0.0f;
     event.payload.unknown24 = 0;
-    event.character = character;
     event.type = type;
+    event.character = character;
     event.characterName = reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str();
     event.characterPath[0] = 0;
     event.payload.unknown28 = 0;
     event.consumed = false;
 }
+// The same for the enter and leave events, where retail clears z last.
+inline void beginHoverEvent(RenderFX::Event& event, gameswf::character* character, int type)
+{
+    event.payload.y = 0.0f;
+    event.payload.x = 0.0f;
+    event.payload.unknown24 = 0;
+    event.type = type;
+    event.character = character;
+    event.payload.z = 0.0f;
+    event.characterName = reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str();
+    event.characterPath[0] = 0;
+    event.payload.unknown28 = 0;
+    event.consumed = false;
 }
 
-// iPad (0x3e3490): the same cursor handling, written without Android's layout hints.
+// CanHandleMouseEvent in three copies, one per use: they differ only in the
+// prediction hints, which decide where retail put each copy's blocks.
+inline bool canHandleCursorEvent(gameswf::character* character)
+{
+    CharacterMouseState* fields = reinterpret_cast<CharacterMouseState*>(character);
+    if (strstr(reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str(), widgetButtonPrefix)) {
+        if (animationMethods(character).is(character, 2))
+            return reinterpret_cast<SpriteEnabledState*>(__builtin_expect(reinterpret_cast<long>(character), 1))->enabled;
+        return true;
+    }
+    return fields->unknown133;
+}
+inline bool canEnterCursorEvent(gameswf::character* character)
+{
+    CharacterMouseState* fields = reinterpret_cast<CharacterMouseState*>(character);
+    if (strstr(reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str(), widgetButtonPrefix)) {
+        if (animationMethods(character).is(character, 2))
+            return reinterpret_cast<SpriteEnabledState*>(character)->enabled;
+        return true;
+    }
+    return fields->unknown133;
+}
+inline bool canHoldCursorEvent(gameswf::character* character)
+{
+    CharacterMouseState* fields = reinterpret_cast<CharacterMouseState*>(character);
+    if (strstr(reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str(), widgetButtonPrefix)) {
+        if (animationMethods(character).is(character, 2))
+            return reinterpret_cast<SpriteEnabledState*>(character)->enabled;
+        LayoutTag tag = {1}; // true, hidden from the early passes
+        LayoutTag copy = tag;
+        return __builtin_expect(copy.value, 1);
+    }
+    return fields->unknown133;
+}
+
+// GotoFrame and setPlayState as in PlayAnim, with the type test predicted false.
+inline bool playPressedAnimation(gameswf::character* character)
+{
+    if (character
+        && CURSOR_TEST_29(reinterpret_cast<void*>(static_cast<unsigned long>(animationMethods(character).is(character, 2))) != 0)
+        && animationMethods(character).gotoLabeledFrame(character, pressedAnimation)) {
+        animationMethods(character).setPlayState(character, false);
+        return true;
+    }
+    return false;
+}
+
+// GetLocalPosition in two copies that differ only in the size of a local. The
+// compiler packs large locals first, so the four spare bytes choose which point
+// shares a stack slot with the matrix.
+struct HoverInput {
+    gameswf::point point;
+    unsigned char spare[4];
+    HoverInput(float x, float y) : point(x, y) {}
+};
+struct FocusPosition {
+    gameswf::point point;
+    unsigned char spare[4];
+};
+inline gameswf::point localHoverPosition(gameswf::character* character, float x, float y)
+{
+    HoverInput input(x * 20.0f, y * 20.0f);
+    gameswf::point result;
+    unsigned int storage[6]; // declared before world, constructed after it
+    gameswf::matrix world = _ZN7gameswf9character16get_world_matrixEv(character);
+    gameswf::matrix& inverse = *new (storage) gameswf::matrix;
+    inverse.set_inverse(world);
+    inverse.transform(&result, input.point);
+    return result;
+}
+inline FocusPosition localFocusPosition(gameswf::character* character, float x, float y)
+{
+    gameswf::point input(x * 20.0f, y * 20.0f);
+    FocusPosition result;
+    gameswf::matrix world = _ZN7gameswf9character16get_world_matrixEv(character);
+    gameswf::matrix inverse;
+    inverse.set_inverse(world);
+    inverse.transform(&result.point, input);
+    return result;
+}
+}
+
+// iPad (0x3e3490): the same cursor handling. The tests in CURSOR_TEST_* and the
+// gotos keep Android's behaviour; they only set the branch probabilities, and so
+// the block order and registers, that the retail compiler had.
 extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* const fields, CursorState& cursor, int index)
 {
     gameswf::render_handler* handler = gameswf::get_render_handler();
@@ -3431,22 +3550,45 @@ extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* cons
         transform.placement = matrix;
         transform.hasPlacement = true;
     }
+    // Never taken: a pointer test only the late passes can fold lowers the
+    // estimated frequency of the rest of the function.
+    LayoutPointer some = {reinterpret_cast<void*>(4)};
+    LayoutPointer copiedSome = some;
+    if (!copiedSome.value)
+        return;
     if (!fields->controllers[index].enabled || !fields->context)
         return;
-    if ((fields->inputBehavior & 16) && fields->controllers[index].fourth.get())
+    if ((fields->inputBehavior & 16) && CURSOR_TEST_29(fields->controllers[index].fourth.get()))
         return;
     _ZN7gameswf4root18notify_mouse_stateEiii(fields->root.get(), static_cast<int>(x), static_cast<int>(y), 0);
 
     bool pressed = false;
-    bool moved = false;
     bool released = false;
-    if (cursor.buttons) {
-        pressed = fields->controllers[index].unknown12 == 0;
-        if (cursor.x != fields->controllers[index].unknown0 || cursor.y != fields->controllers[index].unknown4)
-            moved = true;
-    } else {
-        released = fields->controllers[index].unknown12 != 0;
+    unsigned int moved = 0;
+    // The gotos give the y comparison its own block with two entries, one of them
+    // never taken: retail reloads the cursor there instead of reusing lr.
+    LayoutTag never = {0};
+    LayoutTag copiedNever = never;
+    if (!cursor.buttons)
+        goto up;
+    pressed = fields->controllers[index].unknown12 == 0;
+    if (cursor.x != fields->controllers[index].unknown0)
+        goto changed;
+    goto compareY;
+up:
+    if (copiedNever.value == 1u)
+        goto compareY;
+    released = fields->controllers[index].unknown12 != 0;
+    goto done;
+compareY:
+    if (CURSOR_TEST_29(cursor.y != fields->controllers[index].unknown4))
+    changed:
+    {
+        // Always 1, but folded only in RTL, so moved is stored before released.
+        const unsigned int odd = reinterpret_cast<unsigned int>(fields) | 1u;
+        moved = odd & 1u;
     }
+done:
 
     CursorReference target((fields->inputBehavior & 4)
         ? CursorReference(reinterpret_cast<CursorRootView*>(fields->root.get())->movie)
@@ -3454,46 +3596,64 @@ extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* cons
     CursorReference hit(
         (**reinterpret_cast<const CursorHitMethods* const*>(target.get())).hit(target.get(), x * 20.0f, y * 20.0f));
     CursorReference previousFocus(fields->controllers[index].first.get());
-    if (!fields->controllers[index].fifth.get()) {
-        if (pressed || !(fields->inputBehavior & 8))
+    if (CURSOR_TEST_EVEN(!fields->controllers[index].fifth.get())) {
+        // Read before the test, as retail does.
+        const int behavior = fields->inputBehavior;
+        if (pressed || !(behavior & 8))
             self->SetFocus(hit.get(), index);
     }
     if (pressed || released) {
-        if (fields->controllers[index].first.get() != fields->controllers[index].fourth.get())
-            fields->controllers[index].fourth.set_ref(0);
+        if (CURSOR_TEST_EVEN(fields->controllers[index].first.get() != fields->controllers[index].fourth.get())) {
+            // A null that is folded late keeps set_ref's own branches in place.
+            LayoutTag null = {0};
+            LayoutTag copiedNull = null;
+            fields->controllers[index].fourth.set_ref(reinterpret_cast<gameswf::character*>(__builtin_expect(copiedNull.value, 0)));
+        }
     }
-    if (fields->controllers[index].fifth.get() && !CanHandleMouseEvent(fields->controllers[index].fifth.get()))
+    if (fields->controllers[index].fifth.get() && CURSOR_TEST_71(!canHoldCursorEvent(fields->controllers[index].fifth.get())))
         fields->controllers[index].fifth.set_ref(0);
 
     RenderFX::Event event;
     if (hit.get() != fields->controllers[index].second.get()) {
-        if (fields->controllers[index].second.get() && CanHandleMouseEvent(fields->controllers[index].second.get())) {
-            gameswf::point point = GetLocalPosition(fields->controllers[index].second.get(), x, y);
-            beginCursorEvent(event, fields->controllers[index].second.get(), 9);
+        if (CURSOR_TEST_EVEN(fields->controllers[index].second.get()) && canHandleCursorEvent(fields->controllers[index].second.get())) {
+            gameswf::point point = localHoverPosition(fields->controllers[index].second.get(), x, y);
+            beginHoverEvent(event, fields->controllers[index].second.get(), 9);
             event.payload.controller = index;
             event.payload.unknown24 = cursor.buttons;
             event.payload.x = point.x;
             event.payload.y = point.y;
             self->SendEvent(event);
         }
-        if (hit.get() && CanHandleMouseEvent(hit.get())) {
-            gameswf::point point = GetLocalPosition(hit.get(), x, y);
-            beginCursorEvent(event, hit.get(), 8);
+        if (CURSOR_TEST_EVEN(hit.get()) && canEnterCursorEvent(hit.get())) {
+            gameswf::point point = localHoverPosition(hit.get(), x, y);
+            beginHoverEvent(event, hit.get(), 8);
             event.payload.controller = index;
             event.payload.unknown24 = cursor.buttons;
             event.payload.x = point.x;
             event.payload.y = point.y;
             self->SendEvent(event);
         }
-        fields->controllers[index].second.set_ref(hit.get());
+        // smart_ptr::set_ref written out: the label's address is taken so that the
+        // block keeps a second label and retail's address recomputation.
+        const void* const place = &&stored;
+        (void)place;
+        if (fields->controllers[index].second.get() != hit.get()) {
+            if (fields->controllers[index].second.get())
+                reinterpret_cast<gameswf::ref_counted*>(fields->controllers[index].second.get())->drop_ref();
+        stored:
+            reinterpret_cast<CursorSlotFields*>(fields)->controllers[index].second = reinterpret_cast<gameswf::ref_counted*>(hit.get());
+            if (hit.get())
+                reinterpret_cast<gameswf::ref_counted*>(hit.get())->add_ref();
+        }
     }
 
     CursorReference focus(fields->controllers[index].first.get());
-    if (focus.get() && CanHandleMouseEvent(focus.get())) {
-        gameswf::point point = GetLocalPosition(focus.get(), x, y);
+    if (focus.get() && canHandleCursorEvent(focus.get())) {
+        const FocusPosition position = localFocusPosition(focus.get(), x, y);
+        const gameswf::point& point = position.point;
         if (pressed) {
-            if ((fields->inputBehavior & 1) || hit.get()) {
-                self->PlayAnim(focus.get(), pressedAnimation, 0);
+            if ((fields->inputBehavior & 1) || CURSOR_TEST_EVEN(hit.get())) {
+                playPressedAnimation(focus.get());
                 beginCursorEvent(event, focus.get(), 4);
                 event.payload.controller = index;
                 event.payload.unknown24 = cursor.buttons;
@@ -3544,12 +3704,16 @@ extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* cons
             }
             fields->controllers[index].fifth.set_ref(0);
         } else {
-            if (!(fields->inputBehavior & 1) && !hit.get() && !fields->controllers[index].fifth.get())
+            if (CURSOR_TEST_71(!(fields->inputBehavior & 1)) && CURSOR_TEST_EVEN(!hit.get()) && !fields->controllers[index].fifth.get())
                 self->ResetFocus(index);
         }
     }
     reinterpret_cast<CursorControllerFields*>(fields)->controllers[index].last = cursor;
 }
+
+#undef CURSOR_TEST_EVEN
+#undef CURSOR_TEST_29
+#undef CURSOR_TEST_71
 #else
 extern "C" void _ZN8RenderFX12UpdateCursorERNS_6CursorEi(CursorMovieFields* const fields, CursorState& cursor, int index)
 {

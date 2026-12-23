@@ -331,9 +331,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00434488	0x14	__TEXT,__cstring	string	8	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x0043449c	0x10	__TEXT,__cstring	string	4	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x004344ac	0xc	__TEXT,__cstring	string	4	Script.cpp	game	scripting	-	matched	linked	CControlManager.cpp,Checkpoint.cpp,MenuManager.cpp,Script.cpp,ScriptManager.cpp	-	-	-
-0x004344b8	0xc	__TEXT,__cstring	string	8	COnFootControlHandler.cpp	game	input	-	matched	linked	COnFootControlHandler.cpp	-	-	-
+0x004344b8	0xc	__TEXT,__cstring	string	8	COnFootControlHandler.cpp	game	input	-	matched	linked	COnFootControlHandler.cpp,menufx.cpp	-	-	-
 0x004344c4	0x8	__TEXT,__cstring	string	4	COnFootControlHandler.cpp	game	input	-	matched	linked	COnFootControlHandler.cpp	-	-	-
-0x004344cc	0x8	__TEXT,__cstring	string	4	COnFootControlHandler.cpp	game	input	-	matched	linked	COnFootControlHandler.cpp	-	-	-
+0x004344cc	0x8	__TEXT,__cstring	string	4	COnFootControlHandler.cpp	game	input	-	matched	linked	COnFootControlHandler.cpp,menufx.cpp	-	-	-
 0x004344d4	0x10	__TEXT,__cstring	string	4	CHudManager.cpp	game	hud	-	matched	linked	CHudManager.cpp	-	-	-
 0x004344e4	0x14	__TEXT,__cstring	string	4	CHudManager.cpp	game	hud	-	matched	linked	CHudManager.cpp,GSBlockingTutorial.cpp,GSInGameMenu.cpp,MenuState.cpp	-	-	-
 0x004344f8	0x14	__TEXT,__cstring	string	8	GSLoading.cpp	game	app	-	matched	linked	GSLoading.cpp	-	-	-
@@ -4072,7 +4072,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00449bd4	0xc	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
 0x00449be0	0xc	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
 0x00449bec	0xc	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
-0x00449bf8	0x8	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00449bf8	0x8	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
 0x00449c00	0x4	__TEXT,__cstring	string	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x00449c04	0x4	__TEXT,__cstring	string	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x00449c08	0x20	__TEXT,__cstring	string	8	-	-	-	-	excluded	excluded	-	-	-	-
