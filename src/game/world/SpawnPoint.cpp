@@ -176,18 +176,34 @@ void SpawnPoint::releaseSpawnObject(LevelObject* object)
 void SpawnPoint::CreateAllSpawnInstances()
 {
     GameObjectManager* manager = GameObjectManager::s_gom;
+#if defined(__APPLE__)
+    // The list's end node, held in a variable: retail compares against a zero
+    // kept in a register. The two views share their initial member.
+    union {
+        struct { SpawnPointList::Node* node; } written;
+        struct { SpawnPointList::Node* node; } read;
+    } end;
+    end.written.node = 0;
+#define WCH_SPAWN_LIST_MORE(node) (end.read.node != (node))
+#define WCH_SPAWN_LIKELY(test) __builtin_expect(test, 1) // frequency hint for the registers
+#else
+#define WCH_SPAWN_LIST_MORE(node) (node)
+#define WCH_SPAWN_LIKELY(test) (test)
+#endif
     int counts[SpawnPoolSize] = {0};
-    for (SpawnPointList::Node* node = s_spawnPoints.head; node; node = node->next) {
+    for (SpawnPointList::Node* node = s_spawnPoints.head; WCH_SPAWN_LIST_MORE(node); node = node->next) {
         SpawnPoint* point = node->value;
         unsigned char group = point->spawnGroup;
         unsigned char count = s_metatypesCount[group];
-        for (int i = 0; i < count; ++i) {
+        for (int i = 0; WCH_SPAWN_LIKELY(i < count); ++i) {
             int metatype = s_spawnMetatypes[group][i];
             int needed = (metatype == WCH_COP_METATYPE || metatype == WCH_SWAT_METATYPE || metatype == 38) ? 3 : 1;
             if (counts[metatype] < needed)
                 counts[metatype] = needed;
         }
     }
+#undef WCH_SPAWN_LIST_MORE
+#undef WCH_SPAWN_LIKELY
     counts[WCH_SWAT_METATYPE] = 3;
     int slot = 0;
     for (int metatype = 0; metatype < SpawnPoolSize; ++metatype) {

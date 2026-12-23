@@ -113,7 +113,12 @@ Reward::Reward(ASprite* sprite, int id)
     animation = new AnimObject;
     animation->sprite = sprite;
     animation->SetAnim(-1);
+#if defined(__APPLE__)
+    // The iPad's HUD sprite has three more frames before the digits.
+    cash = new Cash(sprite, 78, 77, 88, 88, 75);
+#else
     cash = new Cash(sprite, 75, 74, 85, 85, 72);
+#endif
     cash->AlignLeft();
     cash->SetPosition(8, 152);
 }
@@ -133,7 +138,11 @@ void Reward::update(double elapsed)
         }
     } else if (currentAnimation == rewardAnimation) {
         animation->Update(static_cast<int>(elapsed));
+#if defined(__APPLE__)
+        if (animation->IsAnimOver(static_cast<float>(elapsed))) {
+#else
         if (animation->IsAnimOver()) {
+#endif
             cash->show();
             countingDown = true;
         }
@@ -145,6 +154,10 @@ extern template void SafeDelete<AnimObject>(AnimObject*&);
 Reward::~Reward()
 {
     SafeDelete(animation);
+#if defined(__APPLE__)
+    SafeDelete(cash); // out of line on the iPad (0x507b8)
+#else
     delete cash;
     cash = 0;
+#endif
 }

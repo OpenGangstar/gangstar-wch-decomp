@@ -27,4 +27,21 @@ private:
     unsigned int unknown16;
 };
 
+#if defined(__APPLE__)
+// iPad only (vtable 0x4b89a4, constructor 0xa909c, 8 bytes): the state behind
+// the main menu's fourth button; its name is not known (see GSMainMenu.cpp).
+class Unknown4b89a4 : public StateBase {
+public:
+    Unknown4b89a4();
+    virtual ~Unknown4b89a4();
+    virtual void ctor(const StateMachine*);
+    virtual void dtor(const StateMachine*);
+    virtual void update(StateMachine*);
+    virtual void draw(const StateMachine*);
+    virtual bool isKindOf(int) { return true; }
+private:
+    bool unloaded;
+};
+#endif
+
 #endif

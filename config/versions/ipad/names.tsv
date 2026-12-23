@@ -577,14 +577,14 @@ address	symbol	evidence
 0x00050918	_Z10SafeDeleteI5RadioEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x174; called by _ZN11CHudManagerD2Ev at +0x174; body EXACT
 0x00050944	_Z10SafeDeleteI12Unknown87cccEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x17c; called by _ZN11CHudManagerD2Ev at +0x17c; body EXACT
 0x00050970	_Z10SafeDeleteI12ToggleButtonEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x184; called by _ZN11CHudManagerD2Ev at +0x184; body EXACT
-0x000509e4	_ZN9stlp_priv12_Vector_baseIP10HudElementSaIS2_EED2Ev	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x194; called by _ZN11CHudManagerD2Ev at +0x194; body NOBODY
+0x000509e4	_ZN18hud_element_detail10VectorBaseD2Ev	called by both CHudManager destructors on +0xc4; bytes EXACT
 0x00050a20	_Z10SafeDeleteI11CDrivingHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0xfc; called by _ZN11CHudManagerD2Ev at +0xfc; body EXACT
 0x00050a54	_Z10SafeDeleteI11CWalkingHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x104; called by _ZN11CHudManagerD2Ev at +0x104; body EXACT
 0x00050a88	_Z10SafeDeleteI10CSniperHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x10c; called by _ZN11CHudManagerD2Ev at +0x10c; body EXACT
 0x00050abc	_Z10SafeDeleteI10CCameraHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x114; called by _ZN11CHudManagerD2Ev at +0x114; body EXACT
 0x00050ccc	_ZN11CWalkingHudD1Ev	wave 11 C: called by _Z10SafeDeleteI11CWalkingHudEvRPT_ at +0x1c; body REFS
 0x00051474	_ZN9GSLoading4dtorEPK12StateMachine	slot 3 of the GSLoading vtable 0x4b2dcc (StateBase::dtor); the catalogue gives this name to 0x513e0
-0x0005150c	_ZN10GSMainMenuC1Ev	wave 11 C: called by _ZN12StateMachine11switchStateI10GSMainMenuEEPT_v at +0x18; body REFS
+0x0005150c	_ZN9GSLoadingC1Ev	stores the GSLoading vtable 0x4b2dcc; names.tsv lists it as GSMainMenu's constructor, which the iPad does not have
 0x00051a40	_ZN3NPC16triggerCombatSFXEi	wave 11 C: bytes equal; called by the NPC animation events
 0x00054104	_ZN3NPC6UpdateEi	wave 11 C: _ZTV3NPC slot +0x74; body DIFFERS
 0x00054ec4	_ZN9Character12isPlayerSlotEv	wave 11 C: _ZTV3NPC slot +0xa8; _ZTV9Character slot +0xa8; body EXACT
@@ -1135,7 +1135,7 @@ address	symbol	evidence
 0x00057350	_ZN5WheelC1EP7ASpritei	CHudManager constructor, object kept at +0x28 (Wheel)
 0x00099ec4	_ZN10CSniperHudC1EP11CHudManager	CHudManager constructor, object kept at +0x10 (CSniperHud)
 0x0004e1c0	_ZN11CDrivingHudC1EP11CHudManager	CHudManager constructor, object kept at +0xc (CDrivingHud)
-0x00050c5c	_ZNSt6vectorIP10HudElementSaIS1_EE9push_backERKS1_	CHudManager constructor, called on the element vector +0xc4 for each element
+0x00050c5c	_ZN16HudElementVector9push_backERKP10HudElement	called for every element by the CHudManager constructor on +0xc4
 0x00083654	_ZN11WantedMeterC2EP7ASpritei	target of the branch at the complete constructor 0x83824
 0x00056914	_ZN13VirtualButton6updateEd	slot 2 of the VirtualButton vtable 0x4b3130; called by AnimatedButton::update
 0x00056adc	_ZN13VirtualButton12processTouchEl	slot 10 of the VirtualButton vtable 0x4b3130; raises the pressed and held events
@@ -1501,3 +1501,100 @@ address	symbol	evidence
 0x0007d4cc	_ZN24CustomBillboardSceneNode9OnAnimateEj	target of the OnAnimate thunk 0x7d4c4; our body differs
 0x00092b58	_ZN5GaugeC2EP7ASpriteiii	base constructor called by ArmorBar, CarBar and HealthBar constructors that are otherwise identical
 0x00092c48	_ZNK5Gauge6draw2dEv	called by the otherwise identical bar draw2d bodies
+0x00020110	_ZN11Application4InitEv	retail's body reads no argument register and its caller 0x51294 passes none
+0x00020e00	_ZN12StateMachine11getInstanceEv	StateMachine singleton accessor; body REFS in Application.cpp and GSFailure.cpp; keeps the shape matcher off ScriptManager::getInstance
+0x00020edc	_ZN12StateMachine11switchStateI9GSLoadingEEPT_v	allocates 20 bytes and calls the constructor 0x5150c (GSLoading vtable 0x4b2dcc)
+0x00028750	_ZN11TouchIDList5mergeERS_	called by sort 0x28800 with the counter and carry lists (std::list<long>::merge)
+0x0005099c	_ZNK16HudElementVector4sizeEv	vector<HudElement*>::size on CHudManager+0xc4; bytes EXACT
+0x000509ac	_ZN20touch_id_list_detail8distanceENS_13ConstIteratorES0_	std::__distance over list nodes, called by size 0x509cc; bytes EXACT
+0x00050a00	_ZN18hud_element_detail9Allocator8allocateEmPKv	called by _M_insert_aux 0x50b5c; new_allocator<HudElement*>::allocate
+0x00050af0	_ZN18hud_element_detail4copyEPP10HudElementS2_S2_	called by 0x50b1c; bytes EXACT
+0x00050b1c	_ZN18hud_element_detail18uninitialized_copyEPP10HudElementS2_S2_	called twice by _M_insert_aux 0x50b5c
+0x00050b2c	_ZN18hud_element_detail13copy_backwardEPP10HudElementS2_S2_	called by _M_insert_aux 0x50b5c; bytes EXACT
+0x00050b5c	_ZN16HudElementVector13_M_insert_auxEPP10HudElementRKS1_	called by push_back 0x50c5c, string vector::_M_insert_aux
+0x00064ba0	_ZN7MiniMap12unknown64ba0Ev	clamps the size and writes the touch region; EXACT
+0x00064c9c	_ZNK7MiniMap12unknown64c9cEv	returns the resize handle position; EXACT
+0x00064d38	_ZNK7MiniMap12unknown64d38Ev	returns the visible map rect; EXACT
+0x00064e00	_ZNK7MiniMap12unknown64e00ERKN3irr4core8vector3dIfEE	map-relative position from Map bounds; EXACT
+0x00064e54	_ZNK7MiniMap12unknown64e54Ev	normalised camera direction; EXACT
+0x00064ec0	_ZNK7MiniMap12unknown64ec0Ev	map rotation, called by MiniMap::update; body equal
+0x00064ef4	_ZNK7MiniMap12unknown64ef4Ev	draws the resizable border, called by MiniMap::draw2d; EXACT
+0x000651b0	_ZN7MiniMap12unknown651b0Ev	size limits from the screen, called by the constructor; EXACT
+0x00065268	_ZN7MiniMap12unknown65268Ev	reads module sizes, called by the constructor; EXACT
+0x0006595c	_ZNK7MiniMap12unknown6595cERKN3irr4core8vector3dIfEEb	world position to screen position; body equal
+0x00065bb8	_ZNK7MiniMap12unknown65bb8Ev	map centre through 0x6595c; body equal
+0x00065c30	_ZNK7MiniMap12unknown65c30ERKNS_15TrackableObjectE	draws one tracked marker; body equal
+0x00065d30	_ZNK7MiniMap12unknown65d30Ev	draws every tracked marker; body equal
+0x00065e7c	_ZN7MiniMap12unknown65e7cEv	drags the resize handle, called by MiniMap::update; body equal
+0x00065fec	_ZN7MiniMap6updateEd	vtable 0x4b339c update slot; body equal
+0x00066278	_ZL12unknown66278RK14MiniMapVector2f	irr::core::vector2d<float>::operator/(float); EXACT
+0x000662c4	_ZL12unknown662c4R14MiniMapVector2dRKS_	irr::core::vector2d<float>::rotateBy(double, centre); EXACT
+0x000822f0	_ZN9HealthBarD2Ev	stores the HealthBar vtable, tail of the D1/D0 pair; body REFS (vtable only)
+0x00086784	_ZN12SlideControl12unknown56820Ev	SlideControl vtable slot overriding HudElement 0x56820; bytes EXACT
+0x00087314	_ZN12SlideControlD2Ev	stores the SlideControl vtable, called by D1; body REFS
+0x000950d4	_ZN6CarBar6updateEd	CarBar vtable slot; bytes EXACT
+0x00095204	_ZN6CarBarD2Ev	stores the CarBar vtable; body REFS (vtable only)
+0x000965b0	_ZN8ArmorBar6updateEd	ArmorBar vtable slot; bytes EXACT
+0x000966b0	_ZN8ArmorBarD2Ev	stores the ArmorBar vtable; body REFS (vtable only)
+0x000a8f00	_ZN13Unknown4b89a44drawEPK12StateMachine	vtable 0x4b89a4 slot, empty
+0x000a8f04	_ZN13Unknown4b89a4D2Ev	stores vtable 0x4b89a4; body REFS
+0x000a8f1c	_ZN13Unknown4b89a4D1Ev	vtable 0x4b89a4 D1 slot, branches to 0xa8f04
+0x000a8f20	_ZN13Unknown4b89a46updateEP12StateMachine	vtable 0x4b89a4 slot; bytes identical apart from callee names
+0x000a8fdc	_ZN13Unknown4b89a44ctorEPK12StateMachine	vtable 0x4b89a4 slot; bytes identical apart from callee names
+0x000a9058	_ZN13Unknown4b89a44dtorEPK12StateMachine	vtable 0x4b89a4 slot; bytes identical apart from callee names
+0x000a9078	_ZN13Unknown4b89a4D0Ev	vtable 0x4b89a4 D0 slot; body REFS
+0x000a909c	_ZN13Unknown4b89a4C1Ev	called by 0xcd188 after new(8), stores vtable 0x4b89a4
+0x000a90b4	_ZN13Unknown4b89a48isKindOfEi	vtable 0x4b89a4 slot, returns true; EXACT
+0x000c7814	_ZN6Reward6updateEd	Reward vtable slot; bytes EXACT
+0x000c78f8	_ZThn4_N6RewardD0Ev	thunk in Reward's second vtable, branches to 0xc7900
+0x000c7900	_ZN6RewardD0Ev	Reward vtable D0 slot; body REFS
+0x000c796c	_ZN6RewardD2Ev	called by D1; body REFS
+0x000c79d0	_ZThn4_N6RewardD1Ev	thunk in Reward's second vtable, branches to 0xc79d8
+0x000c79d8	_ZN6RewardD1Ev	Reward vtable D1 slot, branches to D2 0xc796c
+0x000cd188	_ZN12StateMachine9pushStateI13Unknown4b89a4EEPT_v	allocates 8 bytes, constructs 0xa909c, calls _pushState; body REFS
+0x000db548	unknowndb548	signed angle between two vectors; called by MiniMap::update and 0x64ec0
+0x000289c0	_ZNK17TouchScreenIPhone18getTouchIDInRegionERKN3irr4core4rectIfEE	slot +0x44 of the TouchScreenIPhone vtable 0x4b1b84; compiled bytes identical (TouchScreenIPhone.cpp); the catalogue names it after TouchScreenWin32
+0x000289d0	_ZNK17TouchScreenIPhone15isRegionPressedERKN3irr4core4rectIfEE	slot +0x3c of the TouchScreenIPhone vtable 0x4b1b84; compiled bytes identical (TouchScreenIPhone.cpp); the catalogue names it after TouchScreenWin32
+0x000289e0	_ZN17TouchScreenIPhoneD0Ev	deleting destructor slot of the TouchScreenIPhone vtable 0x4b1b84; compiled bytes identical
+0x00028a10	_ZN17TouchScreenIPhoneD2Ev	called by D1 0x28a34; compiled bytes identical
+0x00028a34	_ZN17TouchScreenIPhoneD1Ev	destructor slot of the TouchScreenIPhone vtable 0x4b1b84; compiled bytes identical
+0x00028a38	_ZN17TouchScreenIPhoneC2Effff	called by C1 0x28ac0; compiled bytes identical
+0x00028ac4	_ZN17TouchScreenIPhone12unknown28ac4Effdiffl	iPad-only, called by the view for cancelled touches (0x22ff0), calls TouchScreenBase::touchCancelled; compiled bytes identical; retail name unknown
+0x00028b74	_ZN17TouchScreenIPhone12unknown28b74Effdiffl	iPad-only, calls TouchScreenBase::touchBegan; compiled bytes identical; retail name unknown
+0x00028c24	_ZN17TouchScreenIPhone12unknown28c24Effdiffl	iPad-only, calls TouchScreenBase::touchMoved; compiled bytes identical; retail name unknown
+0x00028cd4	_ZN17TouchScreenIPhone12unknown28cd4Effdiffl	iPad-only, calls TouchScreenBase::touchEnded; compiled bytes identical; retail name unknown
+0x00028d84	_ZNK17TouchScreenIPhone12getLeftBoundEv	first bound slot (+0x14) of the vtable 0x4b1b84, reads left (+436); compiled bytes identical
+0x00028d90	_ZNK17TouchScreenIPhone13getRightBoundEv	slot +0x18 of the vtable 0x4b1b84, reads right (+438); compiled bytes identical
+0x00028d9c	_ZNK17TouchScreenIPhone11getTopBoundEv	slot +0x1c of the vtable 0x4b1b84, reads top (+440); the catalogue pairs it with getLeftBound
+0x00028da8	_ZNK17TouchScreenIPhone14getBottomBoundEv	slot +0x20 of the vtable 0x4b1b84, reads bottom (+442); the catalogue pairs it with getRightBound
+0x00025004	_ZNK7ASprite11PaintModuleEiiii	compiled bytes identical apart from references (ASprite.cpp)
+0x000213a8	unknown213a8	Objective-C function outside the shared source, called by the four TouchScreenIPhone touch handlers at +0x30; placeholder named by its own address
+0x0009ce28	unknown9ce28	called only by GS3DStuff::load at +0x528, whose bytes are identical; placeholder named by its own address
+0x0009cf18	_ZN19CCustomSceneManager12CleanParentsEPN3irr5scene10ISceneNodeE	called by GS3DStuff::CreateStaticBodies, whose bytes are identical
+0x000242cc	_ZN12StateMachineC1Ev	called by StateMachine::getInstance at +0x34; branches to the C2 at 0x24260
+0x00024260	_ZN12StateMachineC2Ev	target of the C1 at 0x242cc; compiled bytes identical apart from references (StateMachine.cpp)
+0x000b8470	_ZN12Unknownb846812unknownb8470EjPKc	called by Application::Init at +0x128, whose bytes are identical; placeholder named by its own address
+0x00021460	unknown21460	called at this place by the CDrivingHud show/hide bodies, otherwise identical; iPad-only unit without source
+0x0002230c	unknown2230c	called at this place by the otherwise identical state 0x4b89a4 body; iPad-only unit without source
+0x000221f0	unknown221f0	called at this place by the otherwise identical state 0x4b89a4 body; iPad-only unit without source
+0x00021bdc	unknown21bdc	called at this place by the otherwise identical state 0x4b89a4 body; iPad-only unit without source
+0x00028de0	unknown28de0	called at this place by the otherwise identical state 0x4b89a4 body
+0x000721ac	_ZNK3irr4core10triangle3dIfE23getIntersectionWithLineERKNS0_8vector3dIfEES6_RS4_	called at this place by the otherwise identical MeshCollision body
+0x000941a8	_ZN17BulletTraceRecordC2Ev	base constructor called by the otherwise identical BulletTraceManager constructor
+0x00029b20	_ZN9GS3DStuffC1Ev	constructor called by the otherwise identical switchState<GS3DStuff>
+0x00024730	_ZN12StateMachineD0Ev	deleting destructor called by the otherwise identical callers
+0x0002717c	_ZN16FileSystemIPhoneC2Ev	target of the otherwise identical C1 thunk
+0x004f1e3c	_ZN3irr7collada16CColladaDatabase14DefaultFactoryE	default argument loaded by the otherwise identical BulletTraceManager constructor
+0x000c626c	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD0Ev	slot of vtable 0x4b8a34
+0x000c62f0	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD1Ev	slot of vtable 0x4b8a34
+0x000c6250	_ZTv0_n12_N42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD0Ev	virtual thunk slot of vtable 0x4b8a34
+0x000c62d4	_ZTv0_n12_N42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD1Ev	virtual thunk slot of vtable 0x4b8a34
+0x0031ba50	_ZN3irr5video17IMaterialRenderer13onSetMaterialERKNS0_9SMaterialES4_bPNS0_25IMaterialRendererServicesE	slot of 2 engine vtable(s) (0x4b8a94, 0x4b8adc) in the shared class layout
+0x0031ba5c	_ZN3irr5video17IMaterialRenderer15onUnsetMaterialEv	slot of 2 engine vtable(s) (0x4b8a94, 0x4b8adc) in the shared class layout
+0x0031ba54	_ZN3irr5video17IMaterialRenderer8onRenderEPNS0_25IMaterialRendererServicesENS0_13E_VERTEX_TYPEE	slot of 3 engine vtable(s) (0x4b8a34, 0x4b8a94) in the shared class layout
+0x000c6144	_ZN3irr5video25CCommonGLMaterialRendererD0Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
+0x000c61c8	_ZN3irr5video25CCommonGLMaterialRendererD1Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
+0x0031ba60	_ZNK3irr5video17IMaterialRenderer13isTransparentEv	slot of 2 engine vtable(s) (0x4b8a94, 0x4b8adc) in the shared class layout
+0x0031ba68	_ZNK3irr5video17IMaterialRenderer19getRenderCapabilityEv	slot of 3 engine vtable(s) (0x4b8a34, 0x4b8a94) in the shared class layout
+0x000c6128	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD0Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
+0x000c61ac	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD1Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout

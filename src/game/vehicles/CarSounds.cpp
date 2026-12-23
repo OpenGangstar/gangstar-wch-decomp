@@ -46,7 +46,9 @@ SoundFade::SoundFade()
 
 CarSoundSettings::CarSoundSettings()
 {
+#if !defined(__APPLE__)
     auxiliaryTurboIds = 0;
+#endif
     onEngineIds = 0;
     onEngineReferenceRpm = 0;
     onEngineLowerRpm = 0;
@@ -55,6 +57,9 @@ CarSoundSettings::CarSoundSettings()
     offEngineReferenceRpm = 0;
     offEngineLowerRpm = 0;
     offEngineUpperRpm = 0;
+#if defined(__APPLE__)
+    auxiliaryTurboIds = 0; // the iPad clears the pointers in member order
+#endif
     auxiliaryTurboThresholds = 0;
 }
 
@@ -391,7 +396,9 @@ void CarSounds::UpdateOffEngineSounds()
 {
     int previousUpper;
     int id;
+#if !defined(__APPLE__)
     int channel;
+#endif
     int reference;
     int lower;
     int upper;
@@ -401,6 +408,9 @@ void CarSounds::UpdateOffEngineSounds()
     int margin;
     int* lowers;
     bool playing;
+#if defined(__APPLE__)
+    int channel; // declared here for its stack slot
+#endif
     float pitch;
     float volume;
     float gain;
@@ -447,23 +457,63 @@ void CarSounds::UpdateOffEngineSounds()
         margin = rpmMargin;
         minimum = lower - margin;
         maximum = upper + margin;
-        playing = s_SoundCallbacks.isSoundPlaying(id, channel);
 #if defined(__APPLE__)
-        // Closest iPad form (still differs: retail moves the playing pitch block to the end).
-        if (playing) {
-            if ((engineRpm = rpm) < minimum || engineRpm > maximum) {
-                s_SoundCallbacks.stop(id, channel);
-                offEngineChannels[i] = -1;
-                goto nextOff;
-            }
+        playing = s_SoundCallbacks.isSoundPlaying(id, channel);
+        // Written in the order the iPad lays the blocks out.
+        if (!playing)
+            goto silent;
+        engineRpm = rpm;
+        if (engineRpm < minimum)
+            goto stop;
+        if (engineRpm <= maximum)
+            goto playingPitch;
+    stop:
+        s_SoundCallbacks.stop(id, channel);
+        offEngineChannels[i] = -1;
+        goto next;
+    silent:
+        engineRpm = rpm;
+        if (engineRpm < lower)
+            goto next;
+        if (engineRpm <= upper)
+            goto silentPitch;
+        goto next;
+    mix:
+        if (engineRpm < previousUpper)
+            volume = InterpolateLinear(lower, previousUpper, engineRpm, 0.0f, gain);
+        else if (engineRpm < nextLower)
+            volume = gain;
+        else if (engineRpm < upper)
+            volume = InterpolateLinear(nextLower, upper, engineRpm, gain, 0.0f);
+        else
+            volume = 0.0f;
+        if (__builtin_expect(!playing, 1)) { // hint only: it gives the id its register
+            offEngineChannels[i] = s_SoundCallbacks.play(id, true, volume, pitch);
+            goto next;
         }
-        if (playing || ((engineRpm = rpm) >= lower && engineRpm <= upper)) {
+    apply:
+        s_SoundCallbacks.setVolume(id, channel, volume);
+        s_SoundCallbacks.setPitch(id, channel, pitch);
+    next:
+        previousUpper = upper;
+    }
+    return;
+playingPitch:
+    pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
+    if (engineRpm < lower) {
+        volume = 0.0f;
+        goto apply;
+    }
+    goto mix;
+silentPitch:
+    pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
+    goto mix;
 #else
+        playing = s_SoundCallbacks.isSoundPlaying(id, channel);
         if (playing && ((engineRpm = rpm) < minimum || engineRpm > maximum)) {
             s_SoundCallbacks.stop(id, channel);
             offEngineChannels[i] = -1;
         } else if (playing || ((engineRpm = rpm) >= lower && engineRpm <= upper)) {
-#endif
             pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
             if (engineRpm < lower)
                 volume = 0.0f;
@@ -482,11 +532,9 @@ void CarSounds::UpdateOffEngineSounds()
                 s_SoundCallbacks.setPitch(id, channel, pitch);
             }
         }
-#if defined(__APPLE__)
-    nextOff:
-#endif
         previousUpper = upper;
     }
+#endif
 }
 
 void CarSounds::Update(CarSoundParameters* parameters)
@@ -814,7 +862,9 @@ void CarSounds::UpdateOnEngineSounds()
 {
     int previousUpper;
     int id;
+#if !defined(__APPLE__)
     int channel;
+#endif
     int reference;
     int lower;
     int upper;
@@ -824,6 +874,9 @@ void CarSounds::UpdateOnEngineSounds()
     int margin;
     int* lowers;
     bool playing;
+#if defined(__APPLE__)
+    int channel; // declared here for its stack slot
+#endif
     float pitch;
     float volume;
     float gain;
@@ -870,6 +923,58 @@ void CarSounds::UpdateOnEngineSounds()
         margin = rpmMargin;
         minimum = lower - margin;
         maximum = upper + margin;
+#if defined(__APPLE__)
+        playing = s_SoundCallbacks.isSoundPlaying(id, channel);
+        // Written in the order the iPad lays the blocks out.
+        if (!playing)
+            goto silent;
+        engineRpm = rpm;
+        if (engineRpm < minimum)
+            goto stop;
+        if (engineRpm <= maximum)
+            goto playingPitch;
+    stop:
+        s_SoundCallbacks.stop(id, channel);
+        onEngineChannels[i] = -1;
+        goto next;
+    silent:
+        engineRpm = rpm;
+        if (engineRpm < lower)
+            goto next;
+        if (engineRpm <= upper)
+            goto silentPitch;
+        goto next;
+    mix:
+        if (engineRpm < previousUpper)
+            volume = InterpolateLinear(lower, previousUpper, engineRpm, 0.0f, gain);
+        else if (engineRpm < nextLower)
+            volume = gain;
+        else if (engineRpm < upper)
+            volume = InterpolateLinear(nextLower, upper, engineRpm, gain, 0.0f);
+        else
+            volume = 0.0f;
+        if (__builtin_expect(!playing, 1)) { // hint only: it gives the id its register
+            onEngineChannels[i] = s_SoundCallbacks.play(id, true, volume, pitch);
+            goto next;
+        }
+    apply:
+        s_SoundCallbacks.setVolume(id, channel, volume);
+        s_SoundCallbacks.setPitch(id, channel, pitch);
+    next:
+        previousUpper = upper;
+    }
+    return;
+playingPitch:
+    pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
+    if (engineRpm < lower) {
+        volume = 0.0f;
+        goto apply;
+    }
+    goto mix;
+silentPitch:
+    pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
+    goto mix;
+#else
         playing = s_SoundCallbacks.isSoundPlaying(id, channel);
         if (playing && ((engineRpm = rpm) < minimum || engineRpm > maximum)) {
             s_SoundCallbacks.stop(id, channel);
@@ -895,6 +1000,7 @@ void CarSounds::UpdateOnEngineSounds()
         }
         previousUpper = upper;
     }
+#endif
 }
 
 

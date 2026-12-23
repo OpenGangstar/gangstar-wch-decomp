@@ -85,7 +85,12 @@ RetroEffect::~RetroEffect()
 }
 #include "../hud/MenuManager.h"
 #include "../ui/WidgetDialog.h"
+#if defined(__APPLE__)
+#include "../core/Matrix4.h"
+extern "C" int rand();
+#else
 extern "C" long lrand48();
+#endif
 
 void RetroEffect::draw2d() const
 {
@@ -96,12 +101,35 @@ void RetroEffect::draw2d() const
 
         irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
         driver->set2DMaterial(const_cast<irr::video::SMaterial&>(material));
+#if defined(__APPLE__)
+        // iPad: the noise texture is stretched over the viewport.
+        const irr::core::rect<int>& viewPort = driver->getViewPort();
+        const int width = viewPort.LowerRightCorner.X - viewPort.UpperLeftCorner.X;
+        const int height = viewPort.LowerRightCorner.Y - viewPort.UpperLeftCorner.Y;
+        const int offsetX = rand() % 4 - 2;
+        const int offsetY = rand() % 4 - 2;
+        const irr::core::position2d<int> position(offsetX, offsetY);
+        irr::core::matrix4 transform;
+        const float scaleX = static_cast<float>(height) / static_cast<float>(texture->getSize().Width);
+        const float scaleY = static_cast<float>(width) / static_cast<float>(texture->getSize().Height);
+        transform.mutableElement(0) = scaleX;
+        transform.mutableElement(5) = scaleY;
+        transform.mutableElement(10) = 1.0f;
+        driver->setTransform(static_cast<irr::video::E_TRANSFORMATION_STATE>(1), transform);
+        driver->draw2DImage(texture, position,
+                            irr::core::rect<int>(0, 0, texture->getSize().Width, texture->getSize().Height), 0,
+                            irr::video::SColor(255, 255, 255, 255), true);
+        irr::video::SMaterial defaultMaterial;
+        driver->set2DMaterial(defaultMaterial);
+        driver->setTransform(static_cast<irr::video::E_TRANSFORMATION_STATE>(1), irr::core::matrix4());
+#else
         driver->getViewPort();
         driver->draw2DImage(texture, irr::core::position2d<int>(lrand48() % 4 - 2, lrand48() % 4 - 2),
                             irr::core::rect<int>(0, 0, 854, 480), 0,
                             irr::video::SColor(255, 255, 255, 255), true);
         irr::video::SMaterial defaultMaterial;
         driver->set2DMaterial(defaultMaterial);
+#endif
     } else {
         if (widget->IsVisible())
             widget->Hide(true);

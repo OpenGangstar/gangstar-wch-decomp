@@ -2863,6 +2863,33 @@ extern "C" bool _ZN11MenuManager7setTextENS_5eTextEPKcPi(
     _ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb(
         manager, fields.characters[slot], text, true, false);
     TextValue value;
+#if defined(__APPLE__)
+    int height = 0; // the zero is dead but orders the registers as retail does
+    if (arguments || slot == 2) {
+        textMemberMethods(fields.characters[slot]).getMember(
+            fields.characters[slot], gameswf::tu_stringi(textHeightProperty), &AS_VALUE(value));
+        height = static_cast<int>(value.to_number());
+        if (arguments)
+            *arguments = height;
+    }
+    if (slot == 2) {
+        const int total = height + 4;
+        if (arguments)
+            *arguments = total;
+        int screenWidth, screenHeight;
+        Application::GetInstance()->GetScreenDimensions(screenWidth, screenHeight);
+        const int bottom = screenHeight;
+        const int dialogY = fields.dialogY;
+        int y;
+        if (total > bottom - dialogY)
+            y = bottom - total;
+        else
+            y = dialogY;
+        _ZN7gameswf8as_value10set_doubleEd(&AS_VALUE(value), y);
+        textMemberMethods(fields.characters[slot]).setMember(
+            fields.characters[slot], gameswf::tu_stringi(textYName), AS_VALUE(value));
+    }
+#else
     if (arguments || slot == 2) {
         textMemberMethods(fields.characters[slot]).getMember(
             fields.characters[slot], gameswf::tu_stringi(textHeightProperty), &AS_VALUE(value));
@@ -2887,6 +2914,7 @@ extern "C" bool _ZN11MenuManager7setTextENS_5eTextEPKcPi(
                 fields.characters[slot], gameswf::tu_stringi(textYName), AS_VALUE(value));
         }
     }
+#endif
     return true;
 }
 

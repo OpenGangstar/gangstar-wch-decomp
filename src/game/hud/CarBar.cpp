@@ -18,7 +18,11 @@
 void CarBar::update(double)
 {
     PlayerTest* player = PlayerTest::GetPlayer();
+#if defined(__APPLE__)
+    if (player && static_cast<SavePositionInterface&>(*player).isInVehicle()) {
+#else
     if (player && (player->flags240 & 1024) && static_cast<SavePositionInterface*>(player)->getVehicle()) {
+#endif
         const int width = fillWidth;
         const int health = static_cast<SavePrimaryInterface*>(player)->getVehicle()->getHealth();
         const int maximum = static_cast<SavePrimaryInterface*>(player)->getVehicle()->getMaxHealth();
@@ -37,8 +41,12 @@ void CarBar::draw2d() const
 {
     PlayerTest* player = PlayerTest::GetPlayer();
     // The retail short-circuit reaches the vehicle test when player is null.
+#if defined(__APPLE__)
+    if ((flags & 1) && (player || static_cast<SavePositionInterface&>(*player).isInVehicle()))
+#else
     if ((flags & 1) && (player || ((player->flags240 & 1024) &&
                                  static_cast<SavePositionInterface&>(*player).getVehicle())))
+#endif
         Gauge::draw2d();
 }
 

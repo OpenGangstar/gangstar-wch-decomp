@@ -13,7 +13,9 @@
 // Partial interfaces and layouts observed by the SaveGame routines.
 // They describe accessed offsets only. Do not instantiate these classes or
 // assume these declarations establish their complete layouts or original names.
+#if !defined(WCH_APP_GSLOADING_H)
 class GSLoading { public: static bool isGameLoaded(); };
+#endif
 #include "../missions/Checkpoint.h"
 
 class GSFailure { public: static bool s_bCutsceneDie, s_bCutsceneBusted, s_bCutsceneMissionFailed; };

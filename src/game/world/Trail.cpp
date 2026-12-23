@@ -9,6 +9,9 @@
  */
 
 // Recovered translation-unit SDK startup callbacks.
+#if defined(__APPLE__)
+#include "../core/IPadBox2D.h" // operand order of array<S3DVertex>::reallocate (0xa70fc)
+#endif
 #include "../core/Sections.h"
 #include "../core/LocalSdkStartupStorage.h"
 #include "../core/LocalStartupText.h"

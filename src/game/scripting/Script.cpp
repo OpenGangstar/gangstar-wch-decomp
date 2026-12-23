@@ -8,6 +8,9 @@
  * functions of Script.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+#include "../core/IPadBox2D.h" // operand order of _Rb_tree<LevelObject*>::find (0x5c590)
+#endif
 #include "../core/Sections.h"
 #include "Script.h"
 #include "../missions/WantedLevelManagerSingleton.h"

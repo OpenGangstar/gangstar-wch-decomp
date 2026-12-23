@@ -19,13 +19,20 @@ void SpyGauge::useDriveWellBG() { fillFrame = driveWellFrame; }
 void SpyGauge::useDriveBadBG() { fillFrame = driveBadFrame; }
 void SpyGauge::useSpyBG() { fillFrame = spyFrame; }
 
+// The iPad's HUD sprite has three more frames before the needle.
+#if defined(__APPLE__)
+#define SPY_NEEDLE_FRAME 145
+#else
+#define SPY_NEEDLE_FRAME 142
+#endif
+
 void SpyGauge::draw2d() const
 {
     if (PlayerTest::GetPlayer() && (flags & 1)) {
         HudElement::draw2d();
         sprite->PaintFrame(fillFrame, 0, 0, 0);
         sprite->PaintFrame(overlayFrame, 0, 0, 0);
-        sprite->PaintFrame(142, fillRight, 0, 0);
+        sprite->PaintFrame(SPY_NEEDLE_FRAME, fillRight, 0, 0);
     }
 }
 

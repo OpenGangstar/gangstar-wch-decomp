@@ -140,11 +140,12 @@ extern "C" unsigned int nativeStrlen(const char* text);
 #if defined(__APPLE__)
 void strRev(char* text)
 {
-    // iPad: libc strlen, and the loop walks the parameter itself.
+    // iPad: libc strlen, and the loop walks a copy of the parameter.
+    char* begin = text;
     char* end = text + strlen(text) - 1;
-    while (text < end) {
-        const char value = *text;
-        *text++ = *end;
+    while (begin < end) {
+        const char value = *begin;
+        *begin++ = *end;
         *end-- = value;
     }
 }
@@ -681,9 +682,16 @@ const char* StringManager::formatAmount(int amount, bool html, bool currency) co
 
 // "menu", "global" and "init" are shared with MenuManager's identical
 // literals, which the linker merged into one copy each.
+#if defined(__APPLE__)
+// iPad: plain literals (0x434944, 0x434958, 0x434964).
+#define stringSheetMenu "menu"
+#define stringSheetGlobal "global"
+#define stringSheetInit "init"
+#else
 extern "C" const char stringSheetMenu[] __attribute__((visibility("hidden")));
 extern "C" const char stringSheetGlobal[] __attribute__((visibility("hidden")));
 extern "C" const char stringSheetInit[] __attribute__((visibility("hidden")));
+#endif
 
 // The language suffixes and text sheet names, NULL-terminated.
 extern "C" {

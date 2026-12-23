@@ -99,8 +99,19 @@ struct ConstIterator {
     const long& operator*() const { return static_cast<const Node*>(_M_node)->_M_data; }
     ConstIterator& operator++() { _M_node = _M_node->_M_next; return *this; }
     bool operator==(const ConstIterator& other) const { return _M_node == other._M_node; }
-    bool operator!=(const ConstIterator& other) const { return _M_node != other._M_node; }
+    // Written through operator== for the operand order of retail's compares.
+    bool operator!=(const ConstIterator& other) const { return !(*this == other); }
 };
+// std::__distance<_List_const_iterator<long> > (0x509ac).
+__attribute__((noinline)) inline int distance(ConstIterator first, ConstIterator last)
+{
+    int count = 0;
+    while (first != last) {
+        ++first;
+        ++count;
+    }
+    return count;
+}
 // _List_base<long>: owns the sentinel and frees the nodes.
 struct ListBase {
     typedef touch_id_list_detail::NodeBase NodeBase;
@@ -142,13 +153,7 @@ struct TouchIDList : touch_id_list_detail::ListBase {
     iterator end() { return iterator(&_M_impl._M_node); }
     const_iterator end() const { return const_iterator(&_M_impl._M_node); }
     bool empty() const { return _M_impl._M_node._M_next == &_M_impl._M_node; }
-    unsigned int size() const
-    {
-        unsigned int count = 0;
-        for (const_iterator current = begin(); current != end(); ++current)
-            ++count;
-        return count;
-    }
+    unsigned int size() const { return touch_id_list_detail::distance(begin(), end()); }
     void swap(TouchIDList& other) { NodeBase::swap(_M_impl._M_node, other._M_impl._M_node); }
 
     __attribute__((noinline)) void push_back(const long& value) { _M_insert(end(), value); }

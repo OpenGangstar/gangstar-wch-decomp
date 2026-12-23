@@ -14,6 +14,15 @@
 #include "../input/TouchScreenBase.h"
 #include "../hud/MenuManager.h"
 #include "../persistence/SaveGame.h"
+#if defined(__APPLE__)
+#include "../ai/StateMachine.h"
+#include "../app/GSLoading.h"
+#include "../audio/SoundManager.h"
+#include "../core/EventManager.h"
+#include "../persistence/StringManager.h"
+#include "../rendering/GS3DStuff.h"
+#include "../rendering/RenderFX.h"
+#endif
 
 #include "../core/LocalStartupStorage.h"
 
@@ -32,6 +41,82 @@ int __aeabi_atexit(void*, void (*)(void*), void*);
 void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const char*) __attribute__((weak));
 }
 
+#if defined(__APPLE__)
+// The iPad has no main menu state: its application switches to GSLoading.
+// This file's code (0xa8f00-0xa90bc) is instead the state that the main
+// menu's fourth button pushes (vtable 0x4b89a4); its name is not known. It
+// shuts the game's subsystems down, runs a full-screen promotion object and
+// starts the game again once that is finished.
+extern "C" {
+void glMatrixMode(unsigned int mode);
+void glViewport(int x, int y, int width, int height);
+void glEnableClientState(unsigned int array);
+void glEnable(unsigned int capability);
+// Helpers known only by their retail addresses.
+void unknown2230c(int language); // creates the promotion object
+bool unknown21bdc();             // whether it has finished
+void unknown221f0();             // destroys it
+void unknown28dec(EventManager* manager);
+void _ZN12EventManager14clearListenersEv(EventManager* manager); // private in EventManager.h
+void unknown28de0(EventManager* manager);
+extern int unknown4ee228;        // GS3DStuff's loading state
+}
+
+struct StateMachineApplicationView { unsigned char beforeStateMachine[0x40]; StateMachine* stateMachine; };
+
+Unknown4b89a4::Unknown4b89a4() {}
+
+Unknown4b89a4::~Unknown4b89a4() {}
+
+void Unknown4b89a4::draw(const StateMachine*) {}
+
+void Unknown4b89a4::update(StateMachine*)
+{
+    if (!unloaded) {
+        unloaded = true;
+        Application::GetInstance()->unknown200ac();
+    }
+    if (unknown21bdc()) {
+        unknown221f0();
+        glMatrixMode(0x1700);        // GL_MODELVIEW
+        glViewport(0, 0, 768, 1024);
+        glEnableClientState(0x8074); // GL_VERTEX_ARRAY
+        glEnableClientState(0x8076); // GL_COLOR_ARRAY
+        glEnableClientState(0x8078); // GL_TEXTURE_COORD_ARRAY
+        glEnable(0x0de1);            // GL_TEXTURE_2D
+        glEnable(0x0bc0);            // GL_ALPHA_TEST
+        glEnable(0x0be2);            // GL_BLEND
+        glEnable(0x0b44);            // GL_CULL_FACE
+        glEnable(0x0b71);            // GL_DEPTH_TEST
+        SoundManager::getInstance()->resumeAllSounds();
+        unknown4ee228 = 2;
+        reinterpret_cast<const StateMachineApplicationView*>(Application::GetInstance())->stateMachine
+            ->switchState<GSLoading>();
+    }
+}
+
+void Unknown4b89a4::ctor(const StateMachine*)
+{
+    unloaded = false;
+    unknown28dec(Application::GetInstance()->GetEventManager());
+    _ZN12EventManager14clearListenersEv(Application::GetInstance()->GetEventManager());
+    Application::GetInstance()->SetDrawAll(false);
+    MenuManager::getInstance()->popAll(false);
+    MenuManager::getInstance();
+    RenderFX::ClearFonts(0);
+    SoundManager::getInstance()->pauseAllSounds();
+    Application::GetInstance()->stopSoundThread();
+    GS3DStuff::unload();
+    Application::GetInstance()->unknown1f808();
+    unknown2230c(Application::GetInstance()->GetStringManager()->currentPack);
+}
+
+void Unknown4b89a4::dtor(const StateMachine*)
+{
+    Application::GetInstance()->unknown1f834();
+    unknown28de0(Application::GetInstance()->GetEventManager());
+}
+#else
 void GSMainMenu::draw(const StateMachine*) {}
 
 void GSMainMenu::draw2d(const StateMachine*) {}
@@ -59,10 +144,6 @@ void GSMainMenu::ctor(const StateMachine*)
     app->startSoundThread();
 }
 
-#if defined(__APPLE__)
-// iPad (C2 0x5150c): the constructor stores only the vtable.
-GSMainMenu::GSMainMenu() {}
-#else
 GSMainMenu::GSMainMenu() : unknown4(0), unknown8(0), unknown12(0), unknown16(0) {}
 #endif
 
@@ -111,4 +192,6 @@ static void __tcf_4()
 }
 }
 
+#if !defined(__APPLE__)
 GSMainMenu::~GSMainMenu() {}
+#endif

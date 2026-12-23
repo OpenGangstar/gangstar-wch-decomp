@@ -2692,8 +2692,10 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
         step = -1;
         break;
     default:
-        goto save;
+        step = 0;
+        break;
     }
+    if (step != 0) {
     if (_ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].count > 0) {
         selections[id] += step;
         if (selections[id] >= _ZN5Menus18OptionGameSettings14s_gameSettingsE[arrows->GetCurrentPage()].count)
@@ -2749,7 +2751,7 @@ bool Menus::OptionGameSettings::Notify(const MenuWidget* widget, int event)
     }
     setting->UpdateLocalization();
     return true;
-save:
+    }
     {
     OptionGameSettingPreferencesView preferences;
     _ZN11PreferencesC1Ev(&preferences);
@@ -4096,6 +4098,8 @@ static const char mainMenuPromotionUrl[] =
 // iPad (0xca328): starting a game raises the GS3DStuff.cpp flag 0x4ee238, the
 // fourth button switches the application's own state machine and the banner
 // opens the Twitter page.
+// StateMachine::pushState<Unknown4b89a4> (0xcd188), instantiated in StateMachine.cpp.
+extern "C" void* _ZN12StateMachine9pushStateI13Unknown4b89a4EEPT_v(StateMachine*) __attribute__((weak));
 struct MainMenuApplicationView { unsigned char beforeStateMachine[0x40]; StateMachine* stateMachine; };
 bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
 {
@@ -4124,7 +4128,7 @@ bool Menus::MainMenu::Notify(const MenuWidget* widget, int event)
                 manager->push(optionVolumesName, false);
                 break;
             case 3:
-                _ZN12StateMachine11switchStateI9GSLoadingEEPT_v(reinterpret_cast<const MainMenuApplicationView*>(Application::GetInstance())->stateMachine);
+                _ZN12StateMachine9pushStateI13Unknown4b89a4EEPT_v(reinterpret_cast<const MainMenuApplicationView*>(Application::GetInstance())->stateMachine);
                 break;
             }
             return true;

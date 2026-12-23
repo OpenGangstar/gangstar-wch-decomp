@@ -33,6 +33,14 @@ public:
         get_buffer()[length] = 0;
     }
     void resize(int newSize);
+    // iPad menufx: container.h's assignment is inline too (0x3e06b0).
+    void operator=(const tu_string& other)
+    {
+        if (this != &other) {
+            resize(other.length());
+            copyTuText(get_buffer(), other.get_buffer());
+        }
+    }
 #elif defined(__APPLE__)
     // iPad callers branch directly to the out-of-line copy (0x91004).
     explicit tu_string(const char* text);

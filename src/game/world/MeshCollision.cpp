@@ -26,11 +26,19 @@ bool MeshCollision::checkCollision(const irr::core::triangle3d<float>& triangle,
     if (upperZ < triangle.pointA.Z && upperZ < triangle.pointB.Z && upperZ < triangle.pointC.Z) return false;
     irr::core::vector3d<float> intersection;
     if (!triangle.getIntersectionWithLine(line.start, rayDirection, intersection)) return false;
+#if defined(__APPLE__)
+    // iPad: the distance to the end is taken first.
+    float fromEnd = intersection.getDistanceFromSQ(line.end);
+    float fromStart = intersection.getDistanceFromSQ(line.start);
+    if (fromStart < lengthSquared && fromEnd < lengthSquared) return true;
+    return false;
+#else
     float fromStart = intersection.getDistanceFromSQ(line.start);
     irr::core::vector3d<float> toEnd = intersection - line.end;
     float fromEnd = toEnd.getLengthSQ();
     if (fromStart < lengthSquared && fromEnd < lengthSquared) return true;
     return false;
+#endif
 }
 
 bool MeshCollision::isRayCollideMesh(const irr::core::line3d<float>& input) const

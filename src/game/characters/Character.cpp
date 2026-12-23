@@ -9,6 +9,9 @@
  */
 
 // Recovered translation-unit SDK and AI startup callbacks.
+#if defined(__APPLE__)
+#include "../core/IPadBox2D.h" // operand order of Character::show (0x79538)
+#endif
 #include "../core/Sections.h"
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"

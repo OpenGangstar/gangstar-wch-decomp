@@ -15,7 +15,9 @@ protected:
     int fillWidth;
     int fillLeft;
     int fillRight;
+#if !defined(__APPLE__)
     unsigned char unknown68[4];
+#endif
     double blinkElapsed;
     bool hideFill;
     int fillFrame;
