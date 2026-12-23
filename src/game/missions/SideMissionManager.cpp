@@ -255,6 +255,25 @@ void SideMissionManager::start()
 
 void SideMissionManager::draw()
 {
+#if defined(__APPLE__)
+    // iPad: separate returns, and the menu text is cleared in both branches.
+    if (!s_currentMission)
+        return;
+    if (static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getState() == 4)
+        return;
+    if (isInSideMission()) {
+        const int timer = s_currentMission->getTimer();
+        if (timer >= 0) {
+            char text[8];
+            formatSideMissionTime(text, "%02d:%02d:%01d", timer);
+            MenuManager::getInstance()->setText(MenuManager::MissionTimerText, text, 0);
+        } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+            MenuManager::getInstance()->setText(MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
+        }
+    } else if (MenuManager::getInstance()->getText(MenuManager::MissionTimerText)) {
+        MenuManager::getInstance()->setText(MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
+    }
+#else
     if (!s_currentMission ||
         static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getState() == 4)
         return;
@@ -270,4 +289,5 @@ void SideMissionManager::draw()
         MenuManager::getInstance()->setText(
             MenuManager::MissionTimerText, static_cast<const char*>(0), 0);
     }
+#endif
 }

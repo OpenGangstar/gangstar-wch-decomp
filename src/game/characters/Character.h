@@ -240,7 +240,13 @@ private:
     bool switchMoveAnimation();
     bool switchCombatAnimation();
 
+#if defined(__APPLE__)
+public: // iPad 0x4de8c (COnFootControlHandler::onEvent) calls ready()
     void ready(float speed);
+private:
+#else
+    void ready(float speed);
+#endif
     void checkForWeaponReload();
     void setReloadWeaponAnimation(int type);
     void resetCollisions();

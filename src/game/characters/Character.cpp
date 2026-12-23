@@ -360,6 +360,20 @@ struct CharacterBodySleepView {
 }
 
 #if defined(__APPLE__)
+// Irrlicht's CMatrix4::rotateVect(vector3df&), weak and out of line at 0x7baf8.
+// Matrix4.h's copy is inline and stores X last, as the Android build does.
+extern "C" __attribute__((weak, noinline)) void rotateVectOutOfLine(
+    const irr::core::matrix4* matrix, irr::core::vector3d<float>& vect)
+    __asm__("__ZNK3irr4core8CMatrix4IfE10rotateVectERNS0_8vector3dIfEE");
+extern "C" void rotateVectOutOfLine(const irr::core::matrix4* matrix, irr::core::vector3d<float>& vect)
+{
+    const irr::core::matrix4& M = *matrix;
+    const irr::core::vector3d<float> tmp = vect;
+    vect.X = tmp.X*M[0] + tmp.Y*M[4] + tmp.Z*M[8];
+    vect.Y = tmp.X*M[1] + tmp.Y*M[5] + tmp.Z*M[9];
+    vect.Z = tmp.X*M[2] + tmp.Y*M[6] + tmp.Z*M[10];
+}
+
 // The X and Y of a vector as a Box2D vector (keeps the vector a temporary).
 static inline b2Vec2 planarOf(const irr::core::vector3d<float>& v)
 {
@@ -429,7 +443,7 @@ extern "C" bool _ZN9Character15updateAnimationEf(Character* self, float elapsed)
             if (c->collisionBody) {
                 if (velocity.x != 0.0f || velocity.y != 0.0f)
                     wakeCharacterBody(c->collisionBody);
-                c->sceneNode->getAbsoluteTransformation().rotateVect(delta);
+                rotateVectOutOfLine(&c->sceneNode->getAbsoluteTransformation(), delta);
                 c->collisionBody->linearVelocity = b2Vec2(delta.X / time, delta.Y / time);
             }
         }
@@ -668,9 +682,15 @@ bool Character::setAnimation(int id, float speed, bool loop, bool flag149, bool 
 
 bool __attribute__((weak)) Character::isDead()
 {
+#if defined(__APPLE__)
+    if (movementFlags & 0x4000u) // iPad: written as a mask test
+        return true;
+    return movementFlags & 0x2000u;
+#else
     if (static_cast<int>(movementFlags << 17) < 0)
         return true;
     return static_cast<int>(movementFlags << 18) < 0;
+#endif
 }
 
 void Character::setNextAnimation(int id, int, bool, bool, bool)
@@ -773,6 +793,17 @@ void Character::checkForWeaponReload()
         return;
 #endif
 
+#if defined(__APPLE__)
+    if (s_type[getObjectType()] == 8) { // iPad: the player's branch comes first
+        if (Application::GetInstance()->GetWeaponManager()->getAmmo(weapon->getAmmoType(), PlayerTest::AnyContext) > 0) {
+            weapon->reload(false);
+            setReloadWeaponAnimation(type);
+        }
+    } else {
+        weapon->reload(true);
+        setReloadWeaponAnimation(type);
+    }
+#else
     if (s_type[getObjectType()] != 8) {
         weapon->reload(true);
         setReloadWeaponAnimation(type);
@@ -780,6 +811,7 @@ void Character::checkForWeaponReload()
         weapon->reload(false);
         setReloadWeaponAnimation(type);
     }
+#endif
 }
 
 void Character::setDestination(const irr::core::vector3d<float>& point, int limit)
@@ -1488,7 +1520,13 @@ bool Character::isTargetInRange(float range, float degrees)
         const float lower = -1.0f;
         const float upper = 1.0f;
         const float* bounded = dot < lower ? &lower : &dot;
+#if defined(__APPLE__)
+        // The named bool gives retail's compare.
+        const bool inside = *bounded < upper;
+        bounded = inside ? bounded : &upper;
+#else
         bounded = *bounded < upper ? bounded : &upper;
+#endif
         const float degreesPerRadian = 180.0f / 3.14159265358979323846f;
 #if defined(__APPLE__)
         // iPad 1.0.0: the double acos, scaled in double precision.
@@ -1558,9 +1596,9 @@ void Character::updatePosition(irr::core::quaternion rotation)
     const PhysicInfo* info = physics->info;
     if (info->unknown60) {
 #if defined(__APPLE__)
-        const vector3d<float>& normal = info->vector48;
-        const float dot = normal.dotProduct(vector3d<float>(0.0f, 0.0f, 1.0f));
+        const vector3d<float> normal(info->vector48.X, info->vector48.Y, info->vector48.Z);
         quaternion shadowRotation;
+        const float dot = normal.dotProduct(vector3d<float>(0.0f, 0.0f, 1.0f));
 #else
         const vector3d<float> normal = info->vector48;
         quaternion shadowRotation;
@@ -1976,13 +2014,46 @@ bool Character::punch()
     }
     if (target) {
 #if defined(__APPLE__)
-        // iPad 1.0.0: the non-player test first, for the retail block order.
+        // iPad 1.0.0: the gotos keep the retail block order.
         if (s_type[target->getObjectType()] != 8) {
-            if (!(static_cast<Character*>(target)->unknown4 & 4u))
-                goto skip;
-        } else if (!PlayerTest::GetPlayer()->unknown372) {
-            goto hit;
+            if (static_cast<Character*>(target)->unknown4 & 4u)
+                goto person;
+            goto skip;
         }
+        if (!PlayerTest::GetPlayer()->unknown372)
+            goto hit;
+    person:
+        if (s_type[target->getObjectType()] != 5)
+            goto other;
+    hit:
+        if (!isTargetInRange(getWeapon()->getRange(), getWeapon()->getCone()))
+            goto skip;
+        victim = static_cast<Character*>(target);
+        if (!victim->isDying() && victim->currentAnimation != 164 && !victim->isDead()
+            && (!victim->isDown() || (unsigned)(currentAnimation - 90) <= 1u)) {
+            float height = unknown156 * 0.5f;
+            victim->groundHeight();
+            showBloodSplash(irr::core::vector3d<float>(target->GetPosition().X, target->GetPosition().Y,
+                                target->GetPosition().Z + height),
+                irr::core::vector3d<float>(0.0f, 0.0f, 0.0f));
+            victim->punched(currentAnimation, getWeapon()->getDamage(), this);
+            goto next;
+        }
+        goto skip;
+    damage:
+        target->applyDamage(5, this, true);
+    next:
+        nextPunch();
+    }
+skip:
+    // The self-assignment holds this block in its retail place.
+    movementFlags = movementFlags;
+    punched = true;
+    goto done;
+other:
+    if (s_type[target->getObjectType()] != 3)
+        goto skip;
+    goto damage;
 #else
         if (s_type[target->getObjectType()] == 8) {
             if (!PlayerTest::GetPlayer()->unknown372)
@@ -1990,7 +2061,6 @@ bool Character::punch()
         } else if (!(static_cast<Character*>(target)->unknown4 & 4u)) {
             goto skip;
         }
-#endif
         if (s_type[target->getObjectType()] == 5) {
         hit:
             if (isTargetInRange(getWeapon()->getRange(), getWeapon()->getCone())) {
@@ -1998,11 +2068,7 @@ bool Character::punch()
                 if (!victim->isDying() && victim->currentAnimation != 164 && !victim->isDead()
                     && (!victim->isDown() || (unsigned)(currentAnimation - 90) <= 1u)) {
                     float height = unknown156 * 0.5f;
-#if defined(__APPLE__)
-                    victim->groundHeight();
-#else
                     victim->position();
-#endif
                     showBloodSplash(irr::core::vector3d<float>(target->GetPosition().X, target->GetPosition().Y,
                                         target->GetPosition().Z + height),
                         irr::core::vector3d<float>(0.0f, 0.0f, 0.0f));
@@ -2017,6 +2083,7 @@ bool Character::punch()
     }
 skip:
     punched = true;
+#endif
 done:
     movementFlags &= ~0x20000000u;
     return punched;
@@ -2179,6 +2246,102 @@ static inline bool isGettingInVehicle(unsigned int flags)
     return static_cast<int>(flags << 14) < 0;
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: retail's case order (Apple GCC keeps source block order), and
+// the chase setup calls Vehicle::setChasing.
+bool Character::switchMoveAnimation()
+{
+    switch(currentAnimation) {
+    case 38:case 43:case 168:case 171:case 180:case 191:case 194:case 200:
+        setAnimation(getSpecificAnimation(202),1.0f,true,true,false); break;
+    case 0:case 173:case 205:
+        setAnimation(getSpecificAnimation(188),1.0f,true,true,false); break;
+    case 151:case 157:
+        setAnimation(getSpecificAnimation(165),1.0f,true,false,false); break;
+    case 150:case 174:
+        if(getWeapon() && getWeapon()->getWeaponType()==7) setAnimation(155,1.0f,true,true,false);
+        else setAnimation(154,1.0f,true,true,false);
+        break;
+    case 156:
+        if(getWeapon() && getWeapon()->getWeaponType()==7) setAnimation(149,1.0f,true,true,false);
+        else setAnimation(148,1.0f,true,true,false);
+        break;
+    case 37:
+        setAnimation(34,1.0f,true,true,false); break;
+    case 35:
+        setAnimation(getSpecificAnimation(165),1.0f,true,true,false); break;
+    case 41:
+        setAnimation(36,1.0f,true,true,false); break;
+    case 49:
+        setAnimation(42,1.0f,true,true,false); break;
+    case 17:case 18:case 19:case 20:case 21:
+        if(!isDead()) removeCollisions();
+        setAnimation(-1,1.0f,false,false,false); break;
+    case 22:
+        if(movementFlags & 0x20000u) { movementFlags &= ~0x20000u; getInVehicle(true); }
+        else if(movementFlags & 0x100000u) { _ZN9Character14throwOutDriverEb(this, true); movementFlags &= ~0x100000u; }
+        break;
+    case 23:
+        if(isGettingInVehicle(movementFlags)) { movementFlags &= ~0x20000u; getInVehicle(false); }
+        else if(movementFlags & 0x100000u) { _ZN9Character14throwOutDriverEb(this, false); movementFlags &= ~0x100000u; }
+        break;
+    case 9:case 11:
+        shadowNode->setVisible(false);
+        if(movementFlags & 0x40000u) { closeVehicleDoorFromInside(true); movementFlags &= ~0x40000u; }
+        break;
+    case 10:case 12:
+        shadowNode->setVisible(false);
+        if(movementFlags & 0x40000u) { closeVehicleDoorFromInside(false); movementFlags &= ~0x40000u; }
+        if(movementFlags & 0x80000u) { _ZN9Character14throwOutDriverEb(this, false); movementFlags &= ~0x80000u; }
+        break;
+    case 2:case 4:
+        positionInVehicle(false);
+    case 1:case 3:
+        movementFlags &= ~0x10000u;
+        movementFlags |= 0x400u;
+        setAnimation(vehicle->getSeatedAnimation(),1.0f,true,false,false);
+        hide();
+        if(vehicle->immobilized) {
+            vehicle->mobilize();
+            if(vehicle->getDriver()->isPlayer()) Application::GetInstance()->GetControlManager()->unlock();
+        }
+        if(!vehicle->unknown28) vehicle->unknown4 |= 0x80u;
+        if(vehicle->getDriver()!=this) break;
+        if(s_type[getObjectType()]==5 && (static_cast<NPC*>(this)->flags356 & 0x40u)) {
+            AIManager::getInstance()->addAI(vehicle,static_cast<gameloft::ai::StateID>(8));
+            PlayerTest* player=PlayerTest::GetPlayer();
+            if(reinterpret_cast<Character&>(static_cast<SavePositionInterface&>(*player)).isInVehicle())
+                vehicle->aiTarget=player->getVehicle();
+            else
+                vehicle->aiTarget=reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(player));
+            vehicle->setChasing(true);
+            Vehicle* pursuer = vehicle;
+            if(pursuer->aiTarget) {
+                pursuer->unknown776 = pursuer->unknown188;
+                pursuer->flags344 |= 0x1000u;
+            }
+        } else AIManager::getInstance()->addAI(vehicle,static_cast<gameloft::ai::StateID>(0));
+        Application::GetInstance()->GetEventManager()->raise(EvNPCDespawn(this));
+        break;
+    case 13:case 15:
+        exitVehicle(true); break;
+    case 14:case 16:
+        exitVehicle(false); break;
+    case 26:case 28:
+        if(isGettingInVehicle(movementFlags)) { getInVehicle(true); movementFlags &= ~0x20000u; }
+        else { setAnimation(89,1.0f,true,false,false); movementFlags &= ~0x10000000u; }
+        break;
+    case 27:case 29:
+        if(isGettingInVehicle(movementFlags)) { getInVehicle(false); movementFlags &= ~0x20000u; }
+        else { setAnimation(89,1.0f,true,false,false); movementFlags &= ~0x10000000u; }
+        break;
+    case 7:case 8:case 30:case 31:case 32:case 33:
+        hijacked(); break;
+    default: return false;
+    }
+    return true;
+}
+#else
 bool Character::switchMoveAnimation()
 {
     switch(currentAnimation) {
@@ -2281,6 +2444,7 @@ bool Character::switchMoveAnimation()
     default: return false;
     }
 }
+#endif
 
 void Character::hitByCar(int direction, float speed, LevelObject* source)
 {
@@ -2446,21 +2610,22 @@ bool Character::switchCombatAnimation()
     switch (currentAnimation) {
     case 143:
         movementFlags |= 0x4000000u; setAnimation(89,1.0f,true,false,false); break;
+    // The expect hints keep retail's branch sense in the next four cases.
     case 140: {
         unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
-        if (static_cast<int>(f << 10) >= 0) { setAnimation(50,1.0f,true,false,false); break; }
+        if (__builtin_expect(static_cast<int>(f << 10) >= 0, 0)) { setAnimation(50,1.0f,true,false,false); break; }
         shoot(1.0f,false); break; }
     case 141: {
         unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
-        if (static_cast<int>(f << 10) >= 0) { setAnimation(55,1.0f,true,false,false); break; }
+        if (__builtin_expect(static_cast<int>(f << 10) >= 0, 0)) { setAnimation(55,1.0f,true,false,false); break; }
         shoot(1.0f,false); break; }
     case 142: {
         unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
-        if (static_cast<int>(f << 10) >= 0) { setAnimation(59,1.0f,true,false,false); break; }
+        if (__builtin_expect(static_cast<int>(f << 10) >= 0, 0)) { setAnimation(59,1.0f,true,false,false); break; }
         shoot(1.0f,false); break; }
     case 146: {
         unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
-        if (static_cast<int>(f << 10) >= 0) { setAnimation(73,1.0f,true,false,false); break; }
+        if (__builtin_expect(static_cast<int>(f << 10) >= 0, 0)) { setAnimation(73,1.0f,true,false,false); break; }
         shoot(1.0f,false); break; }
     case 145: {
         unsigned int f = movementFlags | 0x4000000u; movementFlags = f;
@@ -3186,10 +3351,18 @@ void Character::initPhysic()
     body.allowSleep = false;
     collisionBody = PhysicAttributes::s_world->CreateBody(&body);
     b2CircleDef shape;
+#if defined(__APPLE__)
+    // iPad: restitution last, for the retail store order.
+    shape.radius = 0.5f;
+    shape.density = 1.0f;
+    shape.friction = 0.3f;
+    shape.restitution = 0.0f;
+#else
     shape.radius = 0.5f;
     shape.restitution = 0.0f;
     shape.density = 1.0f;
     shape.friction = 0.3f;
+#endif
     if (static_cast<void*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())) == this) {
         shape.filter.categoryBits = 2;
         shape.filter.maskBits = 0xffff;

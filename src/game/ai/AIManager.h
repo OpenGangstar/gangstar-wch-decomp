@@ -2,6 +2,9 @@
 #define WCH_AI_AI_MANAGER_H
 
 #include "../core/GameEvents.h"
+#if defined(__APPLE__) && defined(WCH_AI_MANAGER_CONTAINERS)
+#include "../core/LibstdcxxContainers.h"
+#endif
 
 class Vehicle;
 class NPC;
@@ -42,8 +45,14 @@ private:
         ReceiverList* previous;
     };
     struct ReceiverNode;
+#if defined(__APPLE__) && defined(WCH_AI_MANAGER_CONTAINERS)
+    // iPad 1.0.0: libstdc++ lists (only AIManager.cpp sees them).
+    std::list<IEventReceiver*> firstList;
+    std::list<IEventReceiver*> secondList;
+#else
     ReceiverList firstList;
     ReceiverList secondList;
+#endif
     int unknown20;
 };
 

@@ -138,13 +138,23 @@ extern "C" void _ZN9FPSCamera6scrollERKSt4listIP7Point2DIsESaIS3_EE(FPSCamera* s
 #else
     const int oldY = f.previousY;
 #endif
+#if defined(__APPLE__)
+    // The int result is converted at its use; naming it a float gives the retail registers.
+    const float horizontalFov = static_cast<float>(CameraManager::getInstance()->getFOV());
+#else
     const int horizontalFov = CameraManager::getInstance()->getFOV();
+#endif
     const float verticalScale = CameraManager::getInstance()->getFOV() / 480.0f;
 
     using irr::core::quaternion;
+#if defined(__APPLE__)
+    PlayerTest::GetPlayer()->SetRotation(PlayerTest::GetPlayer()->GetRotation()
+        * quaternion(0.0f, 0.0f, (horizontalFov / 320.0f) * dx * -0.017453292f));
+#else
     Character& player = static_cast<Character&>(*PlayerTest::GetPlayer());
     player.SetRotation(static_cast<Character&>(*PlayerTest::GetPlayer()).GetRotation()
         * quaternion(0.0f, 0.0f, (horizontalFov / 320.0f) * dx * -0.017453292f));
+#endif
 
 #if defined(__APPLE__)
     self->incVerticalAngle(-verticalScale * dy);
@@ -191,6 +201,14 @@ void FPSCamera::zoom(const std::list<Point2D<short>*, std::allocator<Point2D<sho
         zoom(static_cast<int>(value52));
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: libstdc++'s std::list, as elsewhere in that build.
+#include "../hud/MenuManager.h"
+#include "../input/TouchIDListSupport.h"
+#include "../input/TouchScreenBase.h"
+#include "LibstdcxxContainers.h"
+typedef std::list<Point2D<short>*> FPSPointList;
+#else
 #include "../hud/MenuManager.h"
 #include "../app/ApplicationStorage.h"
 #include "../app/ApplicationListIterator.h"
@@ -296,6 +314,7 @@ private:
 };
 }
 typedef std::list<Point2D<short>*, std::allocator<Point2D<short>*> > FPSPointList;
+#endif
 
 void FPSCamera::updateTouchInputs()
 {
@@ -319,9 +338,15 @@ void FPSCamera::updateTouchInputs()
         } else if (value36 == 2) {
             Point2D<short>* first = points.front();
             Point2D<short>* last = points.back();
+#if defined(__APPLE__)
+            const double x = first->x - last->x;
+            const double y = first->y - last->y;
+            value40 = static_cast<int>(sqrt(x * x + y * y));
+#else
             float y = first->y - last->y;
             float x = first->x - last->x;
             value40 = static_cast<int>(sqrtf(x * x + y * y));
+#endif
         }
     } else {
         if (value36 == 1)

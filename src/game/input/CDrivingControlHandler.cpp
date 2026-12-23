@@ -30,6 +30,10 @@
 #include "../characters/PhysicAttributes.h"
 #include "../rendering/GS3DStuff.h"
 #include "CControlManager.h"
+#if defined(__APPLE__)
+#include "../hud/MenuManager.h"
+#include "../missions/SideMissionManager.h"
+#endif
 
 void operator delete(void*) throw();
 extern "C" {
@@ -119,6 +123,7 @@ void CDrivingControlHandler::deactivate()
     updateDrivingEvents<&EventManager::detach>();
 }
 
+#if !defined(__APPLE__)
 void CDrivingControlHandler::releaseKeyboardKeys()
 {
     if (vehicle) {
@@ -126,6 +131,7 @@ void CDrivingControlHandler::releaseKeyboardKeys()
         vehicle->unknown988 = 0.0f;
     }
 }
+#endif
 
 void CDrivingControlHandler::init()
 {
@@ -181,13 +187,202 @@ void CDrivingControlHandler::handleWeaponSwitched()
 void CDrivingControlHandler::disableAccelerometer()
 {
     unknown16 = false;
+#if !defined(__APPLE__)
     releaseKeyboardKeys();
+#endif
     if (vehicle)
         vehicle->unknown992 = 0.0f;
     CameraManager::getInstance()->updateUpVector(0.0f);
 }
 
 
+#if defined(__APPLE__)
+extern "C" double fabs(double);
+extern "C" double sqrt(double);
+extern "C" double atan2(double, double);
+
+struct DrivingAccelerometerEvent : public IEvent {
+    float x;
+    float y;
+    float z;
+};
+
+struct DrivingStickEvent : public IEvent {
+    bool positive;
+    float distance;
+};
+
+struct DrivingRadioToggleView {
+    unsigned char unknown0[0x90];
+    bool toggled;
+};
+
+template<> GSInGameMenu* StateMachine::pushState<GSInGameMenu>() __attribute__((weak));
+
+// iPad 0x4d2f8: no keyboard, the accelerometer's axes are swapped, a landscape
+// device, and a button (11) that starts a side mission.
+void CDrivingControlHandler::onEvent(const IEvent* event, const EventManager*)
+{
+    Race* race = static_cast<Race*>(ScriptManager::getInstance()->getRace());
+    if (controlManager->isLocked() || ScriptManager::getInstance()->isInCinematic()
+        || (race && race->getState() == 1)) {
+        if (event->getEventID() == 13) {
+            const EvVirtualButton* button = static_cast<const EvVirtualButton*>(event);
+            if (button->getButtonType() == 18 && button->getAction() == EvVirtualButton::Released) {
+                SoundManager::getInstance()->unknown316fc(214, false, 0, true);
+                ScriptManager::getInstance()->skipCutscene();
+                ScriptManager::getInstance()->screenPressed = false;
+            }
+        }
+        return;
+    }
+
+    switch (event->getEventID()) {
+    case 6:
+        if (unknown16) {
+            event->getEventID();
+            const DrivingAccelerometerEvent* accel = static_cast<const DrivingAccelerometerEvent*>(event);
+            const float x = accel->y;
+            const float y = accel->x;
+            const float z = accel->z;
+            float steer = (fabs(x) - 0.05f) * (1.0f / 0.95f) * 3.0;
+            steer = steer > 1.0f ? 1.0f : steer;
+            if (GS3DStuff::s_orientation == 1)
+                steer = -steer;
+            if (x > 0.05f)
+                vehicle->unknown992 = steer;
+            else if (x < -0.05f)
+                vehicle->unknown992 = -steer;
+            else
+                vehicle->unknown992 = 0.0f;
+            const float g1 = y * 0.3f + 0.7f * unknown24[1];
+            const float g2 = z * 0.3f + 0.7f * unknown24[2];
+            const float g0 = x * 0.3f + 0.7f * unknown24[0];
+            const float d1 = y - g1;
+            const float d0 = x - g0;
+            const float d2 = z - g2;
+            unknown24[0] = g0;
+            unknown24[1] = g1;
+            unknown24[2] = g2;
+            unknown24[3] = d0;
+            unknown24[4] = d1;
+            unknown24[5] = d2;
+            float angle = atan2(g0, sqrt(g1 * g1 + g2 * g2));
+            if (GS3DStuff::s_orientation == 1)
+                angle = -angle;
+            const float tilt = angle * 0.5f;
+            CameraManager::getInstance()->updateUpVector(-tilt);
+        }
+        break;
+    case 11: {
+        const DrivingStickEvent* stick = static_cast<const DrivingStickEvent*>(event);
+        if (stick->positive)
+            vehicle->accelerate(stick->distance);
+        else
+            vehicle->brake(stick->distance);
+        break;
+    }
+    case 9: {
+        const DrivingStickEvent* stick = static_cast<const DrivingStickEvent*>(event);
+        vehicle->turn(stick->positive, stick->distance);
+        break;
+    }
+    case 14: {
+        const DrivingStickEvent* stick = static_cast<const DrivingStickEvent*>(event);
+        vehicle->turn(stick->positive, stick->distance);
+        break;
+    }
+    case 13: {
+        const EvVirtualButton* button = static_cast<const EvVirtualButton*>(event);
+        switch (button->getButtonType()) {
+        case 0:
+            switch (button->getAction()) {
+            case EvVirtualButton::Pressed:
+                handleAttackPressed();
+                break;
+            case EvVirtualButton::Held:
+                handleAttackHeld();
+                break;
+            case EvVirtualButton::Released:
+                handleAttackReleased();
+                break;
+            default:
+                break;
+            }
+            break;
+        case 6:
+            if (button->getAction() == EvVirtualButton::Released)
+                handleWeaponSwitched();
+            break;
+        case 2:
+            if (button->getAction() == EvVirtualButton::Released && !vehicle->unknown510) {
+                SideMissionManager::stop(true);
+                Vehicle* car = vehicle;
+                irr::core::vector3d<float> left = car->leftDoor->getAbsolutePosition();
+                if (car->canGoToPoint(left)) {
+                    CameraManager::getInstance()->updateUpVector(0.0f);
+                    PlayerTest::GetPlayer()->stopDriving(static_cast<playertest::PlayerCarState::ePlayerCarState>(6), true);
+                } else {
+                    Vehicle* other = vehicle;
+                    irr::core::vector3d<float> right = other->rightDoor->getAbsolutePosition();
+                    if (other->canGoToPoint(right)) {
+                        CameraManager::getInstance()->updateUpVector(0.0f);
+                        PlayerTest::GetPlayer()->stopDriving(static_cast<playertest::PlayerCarState::ePlayerCarState>(6), false);
+                    } else {
+                        PlayerTest* player = PlayerTest::GetPlayer();
+                        player->stopDriving(playertest::PlayerCarState::MovingOut, true);
+                        const unsigned short material = PhysicAttributes::MATERIAL_TYPE_SIDEWALK;
+                        unsigned short surface;
+                        irr::core::vector3d<float> destination = PhysicAttributes::GetRandomDestination(
+                            material, surface, vehicle->GetPosition(), 0.0f, 0.0f);
+                        player->SetPosition(destination);
+                        irr::core::quaternion rotation;
+                        const irr::core::vector3d<float>& up = irr::core::vector3d<float>(0, 0, 1);
+                        const irr::core::matrix4& matrix = player->sceneNode->getAbsoluteTransformation();
+                        rotation.rotationFromTo(up, matrixZAxis(matrix));
+                        player->SetRotation(rotation * player->GetRotation());
+                        player->physicAttributes->Init(material, surface, player->GetPosition());
+                        destination.Z = player->physicAttributes->GetHeight(destination, 0, false);
+                        player->SetPosition(destination);
+                        player->_SetTarget(0, true);
+                        player->goToIdle();
+                    }
+                }
+            }
+            break;
+        case 8:
+            if (button->getAction() == EvVirtualButton::Released) {
+                if (reinterpret_cast<DrivingRadioToggleView*>(Application::GetInstance()->GetHudManager()->radioToggle)->toggled) {
+                    SoundManager::getInstance()->playRadio(-1);
+                    static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle()->flags344 |= 0x800000;
+                } else {
+                    SoundManager::getInstance()->stopRadio();
+                    static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle()->flags344 &= ~0x800000;
+                }
+            }
+            break;
+        case 7:
+            if (button->getAction() == EvVirtualButton::Released && !MenuManager::getInstance()->consumedCursors()) {
+                SoundManager::getInstance()->pauseAllSounds();
+                StateMachine::getInstance()->pushState<GSInGameMenu>();
+            }
+            break;
+        case 4:
+            vehicle->accelerate(1.0f);
+            break;
+        case 5:
+            vehicle->brake(1.0f);
+            break;
+        case 11:
+            if (button->getAction() == EvVirtualButton::Released)
+                SideMissionManager::start();
+            break;
+        }
+        break;
+    }
+    }
+}
+#else
 extern "C" float fabsf(float);
 extern "C" float sqrtf(float);
 extern "C" float atan2f(float, float);
@@ -578,3 +773,4 @@ void CDrivingControlHandler::onEvent(const IEvent* event, const EventManager*)
     }
     }
 }
+#endif

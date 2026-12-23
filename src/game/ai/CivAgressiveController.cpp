@@ -98,12 +98,21 @@ void CivAgressiveController::switchState(gameloft::ai::StateID next, gameloft::a
     case 1:
         npc->goToNextPoint(false);
         break;
+#if defined(__APPLE__)
+    case 6:
+        npc->attackTarget(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())));
+        break;
+    case 2:
+        npc->wait(2);
+        break;
+#else
     case 2:
         npc->wait(2);
         break;
     case 6:
         npc->attackTarget(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())));
         break;
+#endif
     case 8:
         npc->attackTarget(npc->target);
         break;

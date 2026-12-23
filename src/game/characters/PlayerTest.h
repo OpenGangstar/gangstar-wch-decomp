@@ -153,7 +153,8 @@ public:
 #if defined(__APPLE__)
     // iPad 1.0.0: four more bytes before unknown308 (constructor 0x34c14
     // stores unknown308 at 0x150 and cash at 0x1c0).
-    unsigned char unknown300[12];
+    unsigned int attackPressTime; // 0x144, set by COnFootControlHandler::onEvent
+    unsigned char unknown300[8];
 #else
     unsigned char unknown300[8];
 #endif

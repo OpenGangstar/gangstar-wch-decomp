@@ -471,6 +471,7 @@ class Matcher:
         self.pieces: dict[tuple[str, int], Piece] = {}
         self.conflicts: list[str] = []
         self.unverified: list[str] = []
+        self.followers: set[tuple[str, int]] = set()        # slots placed by the variable before
         self.library: dict[str, int] = {}       # variables of libraries, located by their users
 
     # placement
@@ -478,19 +479,29 @@ class Matcher:
     def place(self, source: str, obj, compiled_target: int, retail_target: int) -> None:
         image = obj.image
         section = image.section_for_address(compiled_target)
-        if section is None or compiled_target in obj.hidden_slots:
-            return          # a merged function may use another unit's slot
+        if section is None:
+            return
         compiled_name = full_name(section)
         if compiled_name in CODE_SECTIONS or section.name in ("__nl_symbol_ptr", "__la_symbol_ptr",
                                                               "__picsymbolstub4", "__symbol_stub4",
                                                               "__pointers"):
             return
         start, end = atom_bounds(image, section, compiled_target)
+        slots: list[int] = []
+        if section.name == "__data":
+            # A hidden symbol's pointer slot is a word of its own, not part of
+            # the variable before it.
+            if compiled_target in obj.hidden_slots:
+                start, end = compiled_target, compiled_target + 4
+            else:
+                slots = [a for a in obj.hidden_slots if compiled_target < a < end]
+                end = min(slots + [end])
+                start = max([a + 4 for a in obj.hidden_slots if start <= a < compiled_target] + [start])
         address = retail_target - (compiled_target - start)
         key = (source, start)
         piece = self.pieces.get(key)
         if piece is not None:
-            if piece.address != address:
+            if piece.address != address and key not in self.followers:
                 self.conflicts.append(f"{source} {compiled_name}+{start - section.addr:#x}: "
                                       f"{piece.address:#x} and {address:#x}")
                 piece.reason = "conflicting placements"
@@ -503,6 +514,12 @@ class Matcher:
         elif actual != retail_section or section_of(self.sections, piece.end - 1) != retail_section:
             piece.reason = f"compiled {compiled_name} placed in retail {actual}"
         self.pieces[key] = piece
+        # The slots after a variable follow it in retail too. That decides
+        # their place: a function another unit supplied uses that unit's slot.
+        for slot in slots:
+            self.followers.add((source, slot))
+            self.pieces[(source, slot)] = Piece(source, piece.section, slot, 4,
+                                                address + slot - start, obj, reason=piece.reason)
 
     def placed(self, source: str, compiled: int) -> int | None:
         for (owner, start), piece in self.pieces.items():

@@ -99,6 +99,17 @@ void CivPassiveController::switchState(gameloft::ai::StateID next, gameloft::ai:
     case 1:
         npc->goToNextPoint(condition == 21);
         break;
+#if defined(__APPLE__)
+    case 5:
+        npc->flee(npc->getPhysicAttributes()->GetNextRandomPos(0, 0, npc->GetPosition()));
+        break;
+    case 4:
+        npc->freeze();
+        break;
+    case 2:
+        npc->wait(2);
+        break;
+#else
     case 2:
         npc->wait(2);
         break;
@@ -108,6 +119,7 @@ void CivPassiveController::switchState(gameloft::ai::StateID next, gameloft::ai:
     case 5:
         npc->flee(npc->getPhysicAttributes()->GetNextRandomPos(0, 0, npc->GetPosition()));
         break;
+#endif
     }
     state = next;
 }

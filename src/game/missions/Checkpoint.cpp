@@ -134,7 +134,11 @@ void Checkpoint::SetPosition(const irr::core::vector3d<float>& position)
 #include "../world/GameObjectManager.h"
 #include "Mission.h"
 
+#if defined(__APPLE__)
+bool Checkpoint::s_bTutoCallContact = false; // iPad: in __data
+#else
 bool Checkpoint::s_bTutoCallContact;
+#endif
 
 namespace {
 const char tutorialMenu[] WCH_SECTION(".rodata.checkpoint_tutorial") = "Tutorial";
@@ -149,7 +153,11 @@ void Checkpoint::enable()
         !s_bTutoCallContact &&
         !ScriptManager::getInstance()->isInCinematic()) {
         s_bTutoCallContact = true;
+#if defined(__APPLE__)
+        MenuManager::getInstance()->setTutorialIds(0x3085, 0x3086);
+#else
         MenuManager::getInstance()->setTutorialIds(0x307e, 0x307f);
+#endif
         if (MenuManager::getInstance()->getDepth() > 0)
             MenuManager::getInstance()->popAll(false);
         MenuManager::getInstance()->push(tutorialMenu, true);
@@ -184,12 +192,26 @@ void Checkpoint::Update(int elapsed)
     const float distanceSquared = position.getDistanceFromSQ(
         CameraManager::getInstance()->getCamera()->getPosition());
     const float visibilityDistanceSquared = 100000000.0f;
+#if defined(__APPLE__)
+    // The inverted test with a jump gives the retail quiet vcmp.
+    if (unknown4 & 2u) {
+        if (!(distanceSquared > visibilityDistanceSquared))
+            goto visibilityDone;
+        hide();
+    } else {
+        if (!(distanceSquared <= visibilityDistanceSquared))
+            goto visibilityDone;
+        show();
+    }
+visibilityDone:
+#else
     if (unknown4 & 2u) {
         if (distanceSquared > visibilityDistanceSquared)
             hide();
     } else if (distanceSquared <= visibilityDistanceSquared) {
         show();
     }
+#endif
     LevelObject::Update(elapsed);
 }
 

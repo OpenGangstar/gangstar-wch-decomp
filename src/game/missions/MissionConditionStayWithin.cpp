@@ -51,7 +51,11 @@ MissionConditionStayWithin::MissionConditionStayWithin(LevelObject* target, int 
 bool MissionConditionStayWithin::evaluate(int elapsed)
 {
     PlayerTest* player = PlayerTest::GetPlayer();
+#if defined(__APPLE__)
+    const float distance = player->isInVehicle()
+#else
     const float distance = ((player->flags240 & 0x400) && static_cast<SavePositionInterface*>(player)->getVehicle())
+#endif
         ? PlayerTest::GetPlayer()->getVehicle()->GetPosition().getDistanceFromSQ(target->GetPosition())
         : PlayerTest::GetPlayer()->GetPosition().getDistanceFromSQ(target->GetPosition());
 

@@ -16,7 +16,10 @@ public:
 #endif
     virtual void activate() = 0;
     virtual void deactivate() = 0;
+#if !defined(__APPLE__)
+    // The iPad's handler vtables end at deactivate (0x4b2d50 is 28 bytes).
     virtual void releaseKeyboardKeys() = 0;
+#endif
 
 protected:
     template<bool (EventManager::*operation)(int, IEventReceiver*)>

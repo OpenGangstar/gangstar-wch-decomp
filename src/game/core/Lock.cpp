@@ -125,6 +125,18 @@ void Lock::render()
     unsigned int now = device->getTimer()->getRealTime();
     if (now >= unknown0 + 750 && now < unknown0 + 1000) {
         _ZN24CustomBillboardSceneNode8setColorEPN3irr5scene10ISceneNodeENS0_5video6SColorE(billboard, billboard, irr::video::SColor(255, 255, 255, 255));
+#if defined(__APPLE__)
+    } else if (now >= unknown0 + 1000) {
+        unknown0 = device->getTimer()->getRealTime();
+    } else {
+        int health = target->getHealth();
+        int maxHealth = target->getMaxHealth();
+        CustomBillboardSceneNode* node = billboard;
+        irr::scene::ISceneNode* sceneNode = node;
+        unsigned char value = (int)((1.0f - (float)health / (float)maxHealth) * 255.0f);
+        _ZN24CustomBillboardSceneNode8setColorEPN3irr5scene10ISceneNodeENS0_5video6SColorE(node, sceneNode, irr::video::SColor(255, 0, 255 - value, value));
+    }
+#else
     } else if (now < unknown0 + 1000) {
         int health = target->getHealth();
         int maxHealth = target->getMaxHealth();
@@ -135,6 +147,7 @@ void Lock::render()
     } else {
         unknown0 = device->getTimer()->getRealTime();
     }
+#endif
     billboard->setVisible(true);
     billboard->render();
 }

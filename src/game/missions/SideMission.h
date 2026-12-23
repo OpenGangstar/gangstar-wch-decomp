@@ -4,6 +4,20 @@
 #include "../core/Vector3.h"
 #include "../core/Array.h"
 
+#if defined(__APPLE__)
+// The iPad's text table numbers the side-mission texts 15 higher.
+#define SIDE_MISSION_TEXT(id) ((id) + 15)
+void operator delete(void*) throw();
+// iPad 0xa45e4: Irrlicht's array destructor, weak and out of line.
+extern "C" __attribute__((weak, noinline)) void _ZN3irr4core5arrayIP10CheckpointNS0_12irrAllocatorIS3_EEED1Ev(irr::core::array<class Checkpoint*>* self)
+{
+    if (self->free_when_destroyed)
+        ::operator delete(self->data);
+}
+#else
+#define SIDE_MISSION_TEXT(id) (id)
+#endif
+
 class Checkpoint;
 class NPC;
 class SideMission {

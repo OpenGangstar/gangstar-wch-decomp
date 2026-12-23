@@ -123,6 +123,7 @@ void COnFootControlHandler::activate()
 }
 #endif
 
+#if !defined(__APPLE__)
 void COnFootControlHandler::releaseKeyboardKeys()
 {
     PlayerTest* player = PlayerTest::GetPlayer();
@@ -131,6 +132,7 @@ void COnFootControlHandler::releaseKeyboardKeys()
     player->movementKeys[2] = false;
     player->movementKeys[3] = false;
 }
+#endif
 
 inline __attribute__((always_inline)) void COnFootControlHandler::resetInput()
 {
@@ -278,6 +280,9 @@ void COnFootControlHandler::handleAttackPressed()
 #include "../world/GameObjectManager.h"
 #include "../world/Path.h"
 #include "../world/SpawnPoint.h"
+#if defined(__APPLE__)
+#include "../hud/MenuManager.h"
+#endif
 static inline float cameraFarValue(irr::scene::ICameraSceneNode* camera)
 {
     return reinterpret_cast<float (*)(irr::scene::ICameraSceneNode*)>((*reinterpret_cast<void***>(camera))[77])(camera);
@@ -515,6 +520,96 @@ void COnFootControlHandler::onKeyboardEvent(const IEvent* event)
 
 template<> GSInGameMenu* StateMachine::pushState<GSInGameMenu>() __attribute__((weak));
 
+#if defined(__APPLE__)
+// iPad 0x4de8c: no keyboard; weapon 9 (iPad only) is readied while the button
+// is down and fired on release, so the weapon type is read for every action.
+void COnFootControlHandler::onEvent(const IEvent* event, const EventManager*)
+{
+    if (controlManager->isLocked() || ScriptManager::getInstance()->isInCinematic()) {
+        if (event->getEventID() == 13) {
+            const EvVirtualButton* button = static_cast<const EvVirtualButton*>(event);
+            if (button->getButtonType() == 18 && button->getAction() == EvVirtualButton::Released) {
+                SoundManager::getInstance()->unknown316fc(214, false, 0, true);
+                ScriptManager::getInstance()->skipCutscene();
+                ScriptManager::getInstance()->screenPressed = false;
+            }
+        }
+        return;
+    }
+
+    switch (event->getEventID()) {
+    case 7:
+        if (unknown12)
+            handleStickMove(const_cast<EvStickMove*>(static_cast<const EvStickMove*>(event)));
+        break;
+    case 8:
+        if (unknown12)
+            handleStickReleased(false);
+        break;
+    case 13: {
+        const EvVirtualButton* button = static_cast<const EvVirtualButton*>(event);
+        switch (button->getButtonType()) {
+        case 0: {
+            const int weapon = Application::GetInstance()->GetWeaponManager()->getCurrentWeapon()->getWeaponType();
+            switch (button->getAction()) {
+            case EvVirtualButton::Pressed: {
+                PlayerTest* player = PlayerTest::GetPlayer();
+                player->attackPressTime = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+                if (weapon == 8 || weapon == 10) {
+                    controlManager->lock();
+                    controlManager->enterSniping(true);
+                } else if (weapon == 9) {
+                    reinterpret_cast<Character&>(static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer())).ready(1.0f);
+                } else {
+                    handleAttackPressed();
+                }
+                break;
+            }
+            case EvVirtualButton::Held:
+                if (weapon != 9)
+                    handleAttackHeld();
+                break;
+            case EvVirtualButton::Released:
+            case EvVirtualButton::Canceled:
+                if (weapon == 9)
+                    handleAttackPressed();
+                handleAttackReleased();
+                break;
+            default:
+                break;
+            }
+            break;
+        }
+        case 2:
+            if (button->getAction() == EvVirtualButton::Released)
+                handleEnterCarPressed();
+            break;
+        case 3:
+            if (button->getAction() == EvVirtualButton::Released)
+                handleEnterShopPressed();
+            break;
+        case 1:
+            if (button->getAction() == EvVirtualButton::Pressed)
+                handleLockPressed();
+            break;
+        case 6:
+            if (button->getAction() == EvVirtualButton::Released)
+                handleWeaponSwitched();
+            break;
+        case 7:
+            if (button->getAction() == EvVirtualButton::Released && !MenuManager::getInstance()->consumedCursors()) {
+                SoundManager::getInstance()->pauseAllSounds();
+                StateMachine::getInstance()->pushState<GSInGameMenu>();
+            }
+            break;
+        default:
+            break;
+        }
+        break;
+    }
+    }
+}
+#else
 void COnFootControlHandler::onEvent(const IEvent* event, const EventManager*)
 {
     if (controlManager->isLocked() || ScriptManager::getInstance()->isInCinematic()) {
@@ -599,3 +694,4 @@ void COnFootControlHandler::onEvent(const IEvent* event, const EventManager*)
     }
     }
 }
+#endif

@@ -295,8 +295,14 @@ void Weapon::loadWeaponFlash(const char* name, irr::scene::ISceneNode* parent,
 
 void Weapon::Load(const Structs::Weapon& data)
 {
+#if defined(__APPLE__)
+    // iPad: the scene name is kept in the two member strings.
+    sceneFileName = data.sceneName;
+    unknownName180 = sceneFileName;
+#else
     char* name = new char[strlen(data.sceneName) + 1];
     strcpy(name, data.sceneName);
+#endif
     LevelObject::Load(data, CGameFactory::getInstance());
     irr::IrrlichtDevice* device = Application::GetInstance()->GetDevice();
     weaponType = data.weaponType;
@@ -313,7 +319,11 @@ void Weapon::Load(const Structs::Weapon& data)
     // Preserve the retail cold secondary-weapon setup block.
     if (__builtin_expect(!!(isDouble()), 0)) {
         irr::scene::ISceneManager* manager = device->getSceneManager();
+#if defined(__APPLE__)
+        secondSceneNode = irr::collada::CColladaDatabase::constructScene(sceneFileName.c_str(), CGameFactory::getInstance());
+#else
         secondSceneNode = irr::collada::CColladaDatabase::constructScene(name, CGameFactory::getInstance());
+#endif
         GS3DStuff::SetMaterialFlag(secondSceneNode, irr::video::MaterialFlag2, true);
         GS3DStuff::SetMaterialFlag(secondSceneNode, irr::video::MaterialFlag16, true);
         if (sceneNode && (unknown4 & 2)) sceneNode->setVisible(true);
@@ -339,7 +349,9 @@ void Weapon::Load(const Structs::Weapon& data)
             }
         }
     }
+#if !defined(__APPLE__)
     if (name) delete[] name;
+#endif
     if (data.muzzleName) delete[] data.muzzleName;
     if (unknown28) delete[] unknown28;
     unknown28 = 0;

@@ -87,27 +87,27 @@ int AmbulanceSideMission::getMoneyReward()
 
 int AmbulanceSideMission::getGoalMessage()
 {
-    return 0x30ed;
+    return SIDE_MISSION_TEXT(0x30ed);
 }
 
 int AmbulanceSideMission::getStartMessage()
 {
-    return 0x30ec;
+    return SIDE_MISSION_TEXT(0x30ec);
 }
 
 int AmbulanceSideMission::getEndMessage()
 {
-    return 0x30f6;
+    return SIDE_MISSION_TEXT(0x30f6);
 }
 
 int AmbulanceSideMission::getObj1Message()
 {
-    return 0x30ee;
+    return SIDE_MISSION_TEXT(0x30ee);
 }
 
 int AmbulanceSideMission::getObj2Message()
 {
-    return 0x30ef;
+    return SIDE_MISSION_TEXT(0x30ef);
 }
 
 void AmbulanceSideMission::clean()
@@ -144,6 +144,7 @@ void AmbulanceSideMission::begin(irr::core::vector3d<float> position, int level,
     const float pickupMoney = calculateMoney(position, checkpoint->GetPosition(), 75, difficulty);
     time += pickupTime;
     money = pickupMoney;
+#if !defined(__APPLE__) // the iPad build has no timer texts here
     position.getDistanceFrom(checkpoint->GetPosition());
 
     char totalText[8];
@@ -151,6 +152,7 @@ void AmbulanceSideMission::begin(irr::core::vector3d<float> position, int level,
     const int totalTime = time;
     formatSideMissionTime(totalText, ambulanceMissionTimerFormat, totalTime);
     formatSideMissionTime(pickupText, ambulanceMissionTimerFormat, pickupTime);
+#endif
 }
 
 AmbulanceSideMission::AmbulanceSideMission()
@@ -179,6 +181,7 @@ bool AmbulanceSideMission::pickUp(irr::core::vector3d<float> position, int& time
     const float dropOffMoney = calculateMoney(position, destination->GetPosition(), 75, difficulty);
     time += dropOffTime;
     money += dropOffMoney;
+#if !defined(__APPLE__) // the iPad build has no timer texts here
     position.getDistanceFrom(destination->GetPosition());
 
     char totalText[8];
@@ -186,11 +189,16 @@ bool AmbulanceSideMission::pickUp(irr::core::vector3d<float> position, int& time
     const int totalTime = time;
     formatSideMissionTime(totalText, ambulanceMissionTimerFormat, totalTime);
     formatSideMissionTime(dropOffText, ambulanceMissionTimerFormat, dropOffTime);
+#endif
     return true;
 }
 
 AmbulanceSideMission::~AmbulanceSideMission()
 {
+#if defined(__APPLE__)
+    dropOffCheckpoints.clear();
+    _ZN3irr4core5arrayIP10CheckpointNS0_12irrAllocatorIS3_EEED1Ev(&dropOffCheckpoints);
+#else
     ::operator delete(dropOffCheckpoints.data);
     dropOffCheckpoints.data = 0;
     dropOffCheckpoints.used = 0;
@@ -198,4 +206,5 @@ AmbulanceSideMission::~AmbulanceSideMission()
     dropOffCheckpoints.is_sorted = true;
     if (dropOffCheckpoints.free_when_destroyed)
         ::operator delete(dropOffCheckpoints.data);
+#endif
 }

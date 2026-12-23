@@ -413,4 +413,8 @@ void WantedLevelManager::update(double elapsed)
     }
 }
 
+#if defined(__APPLE__)
+bool WantedLevelManager::s_bTutoWantedLevel = false; // iPad: in __data
+#else
 bool WantedLevelManager::s_bTutoWantedLevel;
+#endif

@@ -25,7 +25,7 @@
 #include "../meta/Item.h"
 #include "../world/GameObjectManager.h"
 
-int NPC::s_combatSXFTimer;
+int NPC::s_combatSXFTimer = 0;
 
 namespace {
 union MovementFlags {
@@ -783,7 +783,11 @@ void NPC::Load(const Structs::NPC& data)
     unknown408 = data.unknown100;
     unknown412 = data.unknown84;
     searchRadiusSquared = static_cast<float>(data.unknown108);
+#if defined(__APPLE__)
+    if (s_nodePoolID[objectType] == 255) {
+#else
     if (__builtin_expect(s_nodePoolID[objectType] == 255, 1)) {
+#endif
         bindAnimation(npcAnimationRootName, *reinterpret_cast<AnimationInfo*>(&unknown164Pointer), 0);
         leftHand = sceneNode->getSceneNodeFromUID(npcLeftWeaponNodeName);
         rightHand = sceneNode->getSceneNodeFromUID(npcRightWeaponNodeName);
@@ -904,6 +908,46 @@ void NPC::freeze()
 #endif
 }
 
+#if defined(__APPLE__)
+// iPad 0x51a40: the gotos keep the retail block order.
+void NPC::triggerCombatSFX(int type)
+{
+    int soundId;
+    LevelObject* object;
+    if (!type) return;
+    const int now = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+    if (now < s_combatSXFTimer + 5000) return;
+    if (lrand48() % 100 <= 50) {
+        s_combatSXFTimer = now;
+        return;
+    }
+    switch (type) {
+    case 1: if (lrand48() % 2 != 1) goto sound72; soundId = 68; goto play;
+    case 2: soundId = lrand48() % 2 == 1 ? 84 : 56; goto play;
+    case 3: soundId = 96; goto play;
+    case 4: soundId = 58; goto play;
+    case 5: soundId = 87; goto play;
+    case 6: soundId = lrand48() % 2 == 1 ? 64 : 55; goto play;
+    default: return;
+    }
+next:
+    if (LevelObject::s_type[object->getObjectType()] == 5) {
+        NPC* npc = static_cast<NPC*>(object);
+        if (npc->flags356 & 0x40u)
+            npc->attackState452 = true;
+    }
+    object = object->next;
+test:
+    if (object) goto next;
+    return;
+sound72:
+    soundId = 72;
+play:
+    SoundManager::getInstance()->unknown316fc(soundId, false, 0, true);
+    object = GameObjectManager::s_gom->GetFirst(0);
+    goto test;
+}
+#else
 void NPC::triggerCombatSFX(int type)
 {
     if (!type) return;
@@ -926,15 +970,10 @@ void NPC::triggerCombatSFX(int type)
         break;
     default: return;
     }
-#if defined(__APPLE__)
-    // iPad 1.0.0: the out-of-line flagged play helper.
-    SoundManager::getInstance()->unknown316fc(soundId, false, 0, true);
-#else
     SoundManager* sound = SoundManager::getInstance();
     sound->unknown140 = true;
     sound->playEx(soundId, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
-#endif
     for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
         if (LevelObject::s_type[object->getObjectType()] == 5) {
             NPC* npc = static_cast<NPC*>(object);
@@ -943,6 +982,7 @@ void NPC::triggerCombatSFX(int type)
         }
     }
 }
+#endif
 
 bool NPC::isOutsideSearchRadius()
 {
