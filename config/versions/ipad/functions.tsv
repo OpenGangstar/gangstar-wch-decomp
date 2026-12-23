@@ -3412,7 +3412,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00097030	0x50	game	meta	Item.cpp	matched	0x002fc3e5	compile	pair	_ZN4ItemC2Ei	Item::Item(int)
 0x00097080	0x4	game	meta	Item.cpp	matched	0x002fc3e5	compile	pair	_ZN4ItemC1Ei	Item::Item(int)
 0x00097084	0x60	game	meta	Item.cpp	matched	0x002fc425	compile	pair	_ZN4Item20removeAllPlacedItemsEv	Item::removeAllPlacedItems()
-0x000970e4	0x130	game	meta	Item.cpp	pending	0x002fc851	call	pair	_ZN4Item4dropEiN3irr4core8vector3dIfEEi	Item::drop(int, irr::core::vector3d<float>, int)
+0x000970e4	0x130	game	meta	Item.cpp	matched	0x002fc851	compile	pair	_ZN4Item4dropEiN3irr4core8vector3dIfEEi	Item::drop(int, irr::core::vector3d<float>, int)
 0x00097214	0x80	game	meta	Item.cpp	matched	0x002fc519	compile	pair	_ZN4Item4hideEv	Item::hide()
 0x00097294	0x5c	game	meta	Item.cpp	matched	0x002fc67d	compile	pair	_ZN4Item4lockEv	Item::lock()
 0x000972f0	0x44	game	meta	Item.cpp	matched	0x002fcff9	compile	pair	_ZN4Item6pickupEv	Item::pickup()
