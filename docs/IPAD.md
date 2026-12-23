@@ -267,25 +267,27 @@ owns no data row is therefore complete. Ownership comes from references, so
 data that only another unit or an unattributed function uses is not counted
 against it. That is the same limitation as Android's anchor attribution.
 
-### Numbers (current table)
+### Numbers (current table, after the seventh wave)
 
-31,316 rows. 914 rows (47,077 bytes) are game data: 33,238 stored bytes and
-13,839 zero-fill bytes.
+31,316 rows. 1,200 rows (53,292 bytes) are game data: 39,152 stored bytes and
+14,140 zero-fill bytes.
 
 | Section | Rows | Bytes | Game rows | Game bytes | Matched | Linked |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `__TEXT,__cstring` | 4,391 | 98,268 | 530 | 9,950 | 0 | 0 |
-| `__TEXT,__const` | 20,468 | 407,908 | 29 | 427 | 0 | 0 |
+| `__TEXT,__cstring` | 4,391 | 98,268 | 554 | 10,436 | 5,166 | 5,146 |
+| `__TEXT,__const` | 20,468 | 407,908 | 134 | 1,446 | 228 | 228 |
 | `__DATA,__mod_init_func` | 259 | 1,036 | 0 | 0 | 0 | 0 |
-| `__DATA,__const` | 3,218 | 231,172 | 184 | 12,644 | 0 | 0 |
-| `__DATA,__data` | 262 | 14,956 | 104 | 10,217 | 0 | 0 |
-| `__DATA,__common` | 121 | 1,876 | 43 | 440 | 0 | 0 |
-| `__DATA,__bss` | 2,597 | 43,388 | 24 | 13,399 | 0 | 0 |
+| `__DATA,__const` | 3,218 | 231,172 | 274 | 15,644 | 4,388 | 4,388 |
+| `__DATA,__data` | 262 | 14,956 | 141 | 11,626 | 727 | 647 |
+| `__DATA,__common` | 121 | 1,876 | 58 | 592 | 184 | 184 |
+| `__DATA,__bss` | 2,597 | 43,388 | 39 | 13,548 | 3,248 | 3,248 |
 
-Most rows have no origin because most functions are still unattributed. Game
-data grows as attribution does.
+The report counts stored bytes only: 10,509 of 39,152 matched (26.84%). Its
+`complete_data` (1,352 bytes) counts only data in units whose every row is
+linked. Most rows still have no origin because many functions are
+unattributed; game data grows as attribution does.
 
-**Why nothing is matched yet.** The objects `tools/ipad_reuse.py` builds
+**Why nothing was matched at first.** The objects `tools/ipad_reuse.py` builds
 are not position-independent. `cc1plus` is invoked directly, so it does not
 get the `-fPIC` that Apple's driver adds by default. The objects therefore
 reach data through absolute literal words (`ARM_RELOC_VANILLA` in `__text`),
@@ -832,10 +834,30 @@ same tables.
   `Infos` D1, `ASprite::PaintFrame`, `CameraManager::processTouch` (a dead
   store).
 
+## Phase 5: source layout (done)
+
+The iPad builds from the shared source, following rac1-decomp's rule for
+versions ([VERSIONS.md](VERSIONS.md), "Shared and version-specific source").
+Where its bytes differ, the first form that reads clearly is used:
+1. a per-version value or type in a header (iPad layouts, text ids, sound
+   ids, script opcodes);
+2. an `#if defined(__APPLE__)` branch in the shared file, with a comment on
+   what differs. Android keeps its code in the `#else` branch, untouched;
+3. an own definition under `src/versions/ipad/`, built in its own
+   translation unit. None is needed yet.
+
+Every iPad unit is compiled with `-include src/game/core/IPadPrefix.h`, the
+Xcode prefix. Per-unit flags (`DEFAULT_VISIBILITY`, `PREFIX_DEFINERS`,
+`UNIT_FLAGS` in `tools/ipad_reuse.py`) are used only where they give exact
+bytes and cost no other verdict, and each is documented there. Every
+integration runs the full Android gate, so the shared source keeps every
+Android match.
+
 ## Phases still to do
 
-5. **Source layout.** Darwin-correct shared headers, plus iPad translation
-   units under `src/versions/ipad/` that reuse the Android function bodies.
-   Only where the bytes require it does a body get its own iPad definition.
-6. **Code matching** to 100% of the iPad's game functions. Unattributed
-   functions are attributed as matching proves which file they belong to.
+6. **Code matching** to 100% of the iPad's game functions (1,724 of 2,978
+   after the seventh wave). Unattributed functions are attributed as matching
+   proves which file they belong to.
+7. **Data matching and linking** to 100% of the iPad's game data (10,509 of
+   39,152 stored bytes matched after the seventh wave). The tooling is done;
+   rows match as the functions that reference them verify.

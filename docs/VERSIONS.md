@@ -10,7 +10,7 @@ executable instead of PlayStation 2 discs.
 | Key | Report id | Release | Binary (`baselib/`, yours, never committed) | Format | Status |
 | --- | --- | --- | --- | --- | --- |
 | `android` | `android-arm` | Android, the **primary** | `libsanangeles.so` | ELF, ARM EABI, Thumb | Code and data 100% byte-matched |
-| `ipad` | `ipad-hd-1.0.0` | iPad HD 1.0.0 (iOS 3.2) | `ipad/GangstariPadUS` | Mach-O, armv7, ARM mode | Catalogued and paired; compiler built and proven; matching under way ([IPAD.md](IPAD.md)) |
+| `ipad` | `ipad-hd-1.0.0` | iPad HD 1.0.0 (iOS 3.2) | `ipad/GangstariPadUS` | Mach-O, armv7, ARM mode | Code 1,724 of 2,978 functions matched (29.27%); data 10,509 of 39,152 bytes matched ([IPAD.md](IPAD.md)) |
 
 `tools/versions.py` is the table of versions. A new release slots in with one
 more `Version` row there: its key, report id, binary path, SHA-256, format and
@@ -42,10 +42,10 @@ Another version keeps its tables in `config/versions/<key>/` and its report in
   its name.
 - **RTTI.** Almost none, on either side (`-fno-rtti`), so vtables cannot be
   named by their classes.
-- **Toolchain.** Apple GCC 4.2, build 5664, rebuilt from Apple's published
+- **Toolchain.** Apple GCC 4.2, build 5659, rebuilt from Apple's published
   source by `tools/ipad_toolchain.sh` and proven against iPad functions
-  ([IPAD.md](IPAD.md)). Every row stays `pending` until the iPad
-  verification build exists.
+  ([IPAD.md](IPAD.md)). A row is `matched` only when its compiled function
+  is EXACT at its address (`tools/ipad_reuse.py`, `tools/ipad_check.py`).
 
 ### The catalogue (`config/versions/ipad/functions.tsv`)
 
@@ -131,13 +131,23 @@ checks it with objdiff 3.8.1, and uploads it as `ipad-hd-1.0.0_report` next to
 ## Shared and version-specific source
 
 Every function has one C++ source for every version: its file in `src/game/`.
-Only where a version's bytes cannot come from the shared source does it get its
-own definition:
+Where a version's bytes differ, the first of these forms that reads clearly is
+used (the rule of OpenRAC's rac1-decomp):
 
-    src/versions/<key>/<path of the shared file without .cpp>/<function>.cpp
+1. a per-version value or type in a header (a layout, a constant, an id);
+2. a branch in the shared file, with a comment on what differs. The iPad's
+   test is `#if defined(__APPLE__)`; the primary defines no version macro;
+3. the version's own definition:
 
-That file holds the one function, under the counterpart's name. It is built
-inside its own translation unit, the way retail built it. None exist yet.
+       src/versions/<key>/<path of the shared file without .cpp>/<function>.cpp
+
+   That file holds the one function, under the counterpart's name, built
+   inside its own translation unit the way retail built it.
+
+An own definition that the shared source makes needless is a copy and is
+deleted. So far every iPad difference fits the first two forms, so
+`src/versions/` does not exist yet. Every iPad unit also gets the prefix
+header `src/game/core/IPadPrefix.h`, the Xcode prefix.
 
 A match for another version needs:
 1. that version's compiler, for the iPad Apple's GCC 4.2 in ARM mode, set up
@@ -147,7 +157,9 @@ A match for another version needs:
 3. the same exact-byte comparison the primary uses. Approximate similarity is
    never credited.
 
-Until then the iPad catalogue identifies the work, and its report counts it.
+For the iPad all three exist: Apple GCC 4.2 build 5659
+(`toolchain/ipad/`), the Mach-O checker that places each function at its
+retail address (`tools/ipad_check.py`), and its exact comparison.
 
 ## Keeping the versions in step
 
