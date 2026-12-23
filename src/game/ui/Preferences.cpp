@@ -136,7 +136,12 @@ bool Preferences::SampleAndSave(const char* name)
     BlockInt& block = *new (blockStorage) BlockInt;
     CHudManager* hud = Application::GetInstance()->GetHudManager();
     block.id = -1;
+#if defined(__APPLE__)
+    // iPad preferences version (0xa82a8).
+    block.value = 0x10000;
+#else
     block.value = 0x30500;
+#endif
     WriteBlock(block);
     block.id = 0;
     block.value = hud->steeringMode;
@@ -161,8 +166,14 @@ bool Preferences::SampleAndSave(const char* name)
     WriteBlock(block);
     SetDataStream(0);
     file.Close();
+#if defined(__APPLE__)
+    // iPad: BlockInt's destructor is inline (its vtable store remains); the
+    // DataStream is not destroyed (its destructor has no effect).
+    block.BlockInt::~BlockInt();
+#else
     _ZN11Persistence8BlockIntD1Ev(&block);
     _ZN10DataStreamD1Ev(&data);
+#endif
     return true;
 }
 
@@ -239,6 +250,19 @@ bool Preferences::LoadAndApply(const char* name)
                         ScriptManager::getInstance()->unknown78 = false;
                 }
                 break;
+#if defined(__APPLE__)
+            // iPad (0xa853c): case 5 is written before case 4.
+            case 5:
+                result = ReadBlock(block);
+                if (result)
+                    SoundManager::getInstance()->setMusicVolume(static_cast<float>(block.value) * 0.01);
+                break;
+            case 4:
+                result = ReadBlock(block);
+                if (result)
+                    SoundManager::getInstance()->setSfxVolume(static_cast<float>(block.value) * 0.01);
+                break;
+#else
             case 4:
                 result = ReadBlock(block);
                 if (result)
@@ -249,6 +273,7 @@ bool Preferences::LoadAndApply(const char* name)
                 if (result)
                     SoundManager::getInstance()->setMusicVolume(static_cast<float>(block.value) * 0.01);
                 break;
+#endif
             case 6:
                 result = ReadBlock(block);
                 if (result)

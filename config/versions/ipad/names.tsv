@@ -116,7 +116,7 @@ address	symbol	evidence
 0x0009bfc4	_ZN16SceneNodeManager8tearDownEv	wave 9 A: same structure as the Android body
 0x0009c038	_ZN16SceneNodeManagerD2Ev	wave 9 A: same structure as the Android body
 0x0009c060	_ZN16SceneNodeManager4Pool6extendEi	wave 9 A: calls vector size 0x9c370 and resize 0x9cb80
-0x000664a0	_ZN21CustomSkyBoxSceneNode16getMaterialCountEv	wave 9 A: 8-byte accessor; compiled bytes identical
+0x000664a0	_ZNK21CustomSkyBoxSceneNode16getMaterialCountEv	wave 9 A: 8-byte accessor; compiled bytes identical
 0x0009ab70	_ZThn4_N10BackgroundD0Ev	wave 9 B: this-4 thunk branching to the Background D0
 0x0009ab78	_ZN10BackgroundD0Ev	wave 9 B: Background deleting destructor; compiled bytes identical apart from references
 0x0009abd0	_ZN10BackgroundD2Ev	wave 9 B: Background destructor body; compiled bytes identical apart from references
@@ -307,3 +307,149 @@ address	symbol	evidence
 0x00072f14	_ZN12SoundManager14_getReadySoundEi	wave 9 D: differs in register allocation only
 0x00073b8c	_ZN12SoundManager15stopLowFpsMusicEv	wave 9 D: compiled bytes identical
 0x00073f38	_ZN12SoundManager15playLowFpsMusicEib	wave 9 D: compiled bytes identical
+0x0002f8a0	_ZNK3irr4core8aabbox3dIfE17intersectsWithBoxERKS2_	wave 10 A: Irrlicht box overlap test (MinEdge<=other.MaxEdge && MaxEdge>=other.MinEdge); called by SViewFrustum::intersects on boundingBox
+0x0007d3dc	_ZN24CustomBillboardSceneNodeC1ERKN3irr7collada16CColladaDatabaseEPNS1_5SNodeE	wave 10 A: called by CCarFactory::createNode; equal apart from the base call and vtable load
+0x0007db18	_ZN3irr7collada14CRootSceneNodeC2ERKNS0_16CColladaDatabaseE	wave 10 A: base-object constructor called by the CustomBillboardSceneNode C1 with its VTT (catalogue had it at 0x7d20c)
+0x0007d20c	_ZN24CustomBillboardSceneNode8setColorEPN3irr5scene10ISceneNodeENS0_5video6SColorE	wave 10 A: compiled bytes identical
+0x0003e8dc	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEED2Ev	wave 10 A: game copy calling operator delete 0xe238, used by the LevelObject destructors (0x28435c is the engine copy)
+0x000978a8	_Z18IsSoundPlayingStubii	wave 10 A: first literal of the CarSoundCallbacks constructor
+0x000978b0	_Z8PlayStubibff	wave 10 A: CarSoundCallbacks constructor literal
+0x000978b8	_Z8StopStubii	wave 10 A: CarSoundCallbacks constructor literal
+0x000978bc	_Z12SetPitchStubiif	wave 10 A: CarSoundCallbacks constructor literal
+0x000978c0	_Z13SetVolumeStubiif	wave 10 A: last CarSoundCallbacks constructor literal
+0x000957e8	_Z21ExplosionAnimCallbackPN3irr5scene19ITimelineControllerEPv	wave 10 A: stored by drawExplosion; compiled bytes identical
+0x000957fc	_ZN9Explosion16getExplosionNodeEv	wave 10 A: returns s_explosion; compiled bytes identical
+0x0007f14c	_Z18WepaonAnimCallbackPN3irr5scene19ITimelineControllerEPv	wave 10 A: BulletTraceManager::OnAnimate pointer; compiled bytes identical
+0x000c7b0c	_ZN6GSFadeD2Ev	wave 10 B: stores GSFade vtable 0x4b8dc4
+0x000c7b24	_ZN6GSFadeD1Ev	wave 10 B: branches to the D2 at 0xc7b0c
+0x000c82b8	_ZN12GSBustedMenuD2Ev	wave 10 B: stores vtable 0x4b8e00
+0x000c82d0	_ZN12GSBustedMenuD1Ev	wave 10 B: branches to the D2 at 0xc82b8
+0x0009353c	_ZN15GSCarRentalMenuD2Ev	wave 10 B: stores vtable 0x4b55f0
+0x00093554	_ZN15GSCarRentalMenuD1Ev	wave 10 B: branches to the D2 at 0x9353c
+0x0009a6cc	_ZN15GSCarRepairMenuD2Ev	wave 10 B: stores vtable 0x4b5d40
+0x0009a6e4	_ZN15GSCarRepairMenuD1Ev	wave 10 B: branches to the D2 at 0x9a6cc
+0x000a7fbc	_ZN17GSSideMissionMenuD2Ev	wave 10 B: stores vtable 0x4b8948
+0x000a7fd4	_ZN17GSSideMissionMenuD1Ev	wave 10 B: branches to the D2 at 0xa7fbc
+0x00092670	_ZN16GSWeaponShopMenuD2Ev	wave 10 B: stores vtable 0x4b53c0
+0x00092688	_ZN16GSWeaponShopMenuD1Ev	wave 10 B: vtable 0x4b53c0 slot 0; branches to the D2
+0x00051278	_ZN9GSLoadingD2Ev	wave 10 B: stores vtable 0x4b2dcc (row 0x51264 held setGameLoaded and this)
+0x00051290	_ZN9GSLoadingD1Ev	wave 10 B: vtable 0x4b2dcc slot 0; branches to the D2
+0x00051450	_ZN9GSLoadingD0Ev	wave 10 B: vtable 0x4b2dcc slot 1
+0x0009622c	_ZN10HitWarningD0Ev	wave 10 B: vtable 0x4b5b20 slot 1
+0x00096284	_ZN10HitWarningD2Ev	wave 10 B: called by the D1 at 0x962d8 (catalogue had the D0)
+0x000962d8	_ZN10HitWarningD1Ev	wave 10 B: vtable 0x4b5b20 slot 0; branches to the D2
+0x00096224	_ZThn4_N10HitWarningD0Ev	wave 10 B: this-4 thunk to 0x9622c
+0x000962d0	_ZThn4_N10HitWarningD1Ev	wave 10 B: this-4 thunk to 0x962d8
+0x0008e7a4	_ZN11MenuManager19getCharAutoLineFeedEv	wave 10 B: MenuManager source order; compiled bytes identical
+0x0008eca4	_ZN11MenuManagerD1Ev	wave 10 B: branches to the D2 at 0x8ec48
+0x000c849c	_ZNK9MenuState8GetDepthEv	wave 10 B: MenuState source order; compiled bytes identical
+0x000c8504	_ZN5Menus14IGControlsMenu6NotifyEPK10MenuWidgeti	wave 10 B: vtable 0x4b91d4 slot; compiled bytes identical
+0x000cd638	_ZN5Menus14IGControlsMenuD0Ev	wave 10 B: vtable 0x4b91d4 slot 1
+0x000cd668	_ZN5Menus14IGControlsMenuD1Ev	wave 10 B: vtable 0x4b91d4 slot 0
+0x000cd6b0	_ZN5Menus8MainMenuD1Ev	wave 10 B: vtable 0x4b8edc slot 0
+0x000cd978	_ZN5Menus7ConfirmD2Ev	wave 10 B: called by the Confirm D1 0xcd9b4 and the ConfirmPayment D1 0xcd9f4
+0x000cda18	_ZN5Menus9CarRepairD0Ev	wave 10 B: vtable 0x4b974c slot 1
+0x000cda48	_ZN5Menus9CarRepairD1Ev	wave 10 B: vtable 0x4b974c slot 0
+0x003dfc28	_ZThn204_N6MenuFX14CanHandleEventERN8RenderFX5EventE	wave 10 B: this-204 thunk to 0x3dfc30
+0x003dfd3c	_ZThn204_N6MenuFX7OnEventERN8RenderFX5EventE	wave 10 B: this-204 thunk to 0x3dfd44
+0x003df21c	_Z11fs_callbackPN7gameswf9characterEPKcS3_	wave 10 B: empty callback registered by RenderFX::Initialize
+0x003df8ec	_Z26fscommand_callback_handlerPN7gameswf9characterEPKcS3_	wave 10 B: registered by RenderFX::Initialize
+0x003dfc30	_ZN6MenuFX14CanHandleEventERN8RenderFX5EventE	wave 10 B: MyMenuFX vtable 0x4b5374 slot
+0x003dfd44	_ZN6MenuFX7OnEventERN8RenderFX5EventE	wave 10 B: MyMenuFX vtable 0x4b5374 slot
+0x003dfe58	_Z12log_callbackbPKc	wave 10 B: registered by RenderFX::Initialize
+0x003df5ec	_ZN8RenderFX11SetPositionEPN7gameswf9characterEii	wave 10 B: called by SetPosition(const char*) at 0x3e0558
+0x003dfa00	_ZN8RenderFX8FinalizeEv	wave 10 B: RenderFX source order; equal apart from references
+0x003df984	_ZN8RenderFX11SetViewportEiiii	wave 10 B: RenderFX source order; equal apart from references
+0x003e16b4	_ZN6MenuFX6UpdateEib	wave 10 B: MyMenuFX vtable slot 4
+0x003e2110	_ZN6MenuFX6UnloadEv	wave 10 B: MyMenuFX vtable slot 3
+0x003e1010	_ZN8RenderFX7SetTextEPN7gameswf9characterEPKcb	wave 10 B: called by FormatText at 0x3e10b4
+0x003e13d0	_ZN8RenderFX6UpdateEib	wave 10 B: called by MenuFX::Update
+0x003e1efc	_ZN8RenderFX6UnloadEv	wave 10 B: called by MenuFX::Unload
+0x003dff60	_ZN8RenderFX17CollectCharactersEPN7gameswf9characterEPKci	wave 10 B: called by FindCharacters 0x3e013c and itself
+0x003dfa6c	_ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE	wave 10 B: MyMenuFX vtable 0x4b5374 slot 2
+0x003e2d34	_ZN8RenderFXD1Ev	wave 10 B: branches to the D2 at 0x3e25d0
+0x00091004	_ZN7gameswf9tu_stringC2EPKc	wave 10 B: weak container.h constructor; compiled bytes identical
+0x0000e250	_Z7SwfFreePv	wave 10 B: branches to operator delete 0xe238; called by SwfRealloc
+0x0000e270	_Z8SwfAllocjN3swf7MemHintE	wave 10 B: called by SwfRealloc
+0x0001f048	_Z10SwfReallocPvjjN3swf7MemHintE	wave 10 B: SwfAlloc, memcpy of the smaller size, SwfFree
+0x003dab90	_ZN7gameswf6matrixC1Ev	wave 10 B: called by RenderFX::SetPosition
+0x003da54c	_ZN7gameswf6matrix23concatenate_translationEff	wave 10 B: called by RenderFX::SetPosition
+0x003da8b8	_ZNK7gameswf6matrix11get_x_scaleEv	wave 10 B: called by RenderFX::SetPosition
+0x003d9bb4	_ZNK7gameswf6matrix11get_y_scaleEv	wave 10 B: called by RenderFX::SetPosition
+0x003da8f0	_ZNK7gameswf6matrix12get_rotationEv	wave 10 B: called by RenderFX::SetPosition
+0x003d9c20	_ZN7gameswf6matrix18set_scale_rotationEfff	wave 10 B: called by RenderFX::SetPosition
+0x00388ad4	_ZN7gameswf17get_verbose_parseEv	wave 10 B: called by log_callback
+0x0007ee30	_ZN14IEventReceiverD1Ev	wave 10 C: vtable 0x4b498c slot 0; equal apart from references
+0x0007ee48	_ZN14IEventReceiverD0Ev	wave 10 C: vtable 0x4b498c slot 1; equal apart from references
+0x00083cb0	_ZN4Cash11SetPositionEii	wave 10 C: stores into HudElement +32/+36; compiled bytes identical
+0x00083ccc	_ZN4Cash7SetCashEi	wave 10 C: Cash setter; compiled bytes identical
+0x00083cd4	_ZN4Cash7GetCashEv	wave 10 C: Cash accessor; compiled bytes identical
+0x00083cdc	_ZNK4Cash8drawCashEiPKiRii	wave 10 C: calls ASprite::GetFrameWidth; equal apart from references
+0x00083ec8	_ZN4CashD0Ev	wave 10 C: Cash vtable deleting-destructor slot
+0x00083f20	_ZN4CashD2Ev	wave 10 C: Cash destructor body; equal apart from references
+0x00083f78	_ZN4CashC2EP7ASpriteiiiii	wave 10 C: Cash constructor body (192-byte iPad layout)
+0x00084058	_ZN4CashC1EP7ASpriteiiiii	wave 10 C: branches to the Cash C2; compiled bytes identical
+0x00084064	_ZNK4Cash6draw2dEv	wave 10 C: Cash source order; same size, block order differs
+0x00084210	_ZN4Cash9AlignLeftEv	wave 10 C: Cash source order; compiled bytes identical
+0x0004ddbc	_ZN21COnFootControlHandler10deactivateEv	wave 10 C: detaches events 7, 8 and 13; compiled bytes identical
+0x0004de44	_ZN21COnFootControlHandler8activateEv	wave 10 C: attaches events 7, 8 and 13; compiled bytes identical
+0x0004de04	_ZN21COnFootControlHandlerD2Ev	wave 10 C: COnFootControlHandler destructor body (0x2c80ec is an Irrlicht gui destructor)
+0x0004de40	_ZN21COnFootControlHandlerD1Ev	wave 10 C: branches to the D2; compiled bytes identical
+0x0004e14c	_ZN21COnFootControlHandlerD0Ev	wave 10 C: COnFootControlHandler deleting destructor
+0x000a853c	_ZN11Preferences12LoadAndApplyEPKc	wave 10 C: applies the saved settings; equal apart from references
+0x000a8254	_ZN11PreferencesD2Ev	wave 10 C: Preferences destructor body (catalogue had the D1; the D1 is 0xa8278)
+0x00099560	_ZN9FPSCamera6scrollERKSt4listIP7Point2DIsESaIS3_EE	wave 10 C: called by updateTouchInputs when there is one touch
+0x00099688	_ZN9FPSCamera17updateTouchInputsEv	wave 10 C: first call in FPSCamera::update (0x99804)
+0x00088a8c	_ZN6CSound20InitStaticParametersEP13ALSourcesPool	wave 10 D: stores the source pool static; equal apart from references
+0x00088aa4	_ZN6CSound12GetSoundDataEv	wave 10 D: CSound accessor; compiled bytes identical
+0x00088c00	_ZN13ALSourcesPoolC2Eii	wave 10 D: alGenSources(preallocate, sources); equal apart from references
+0x00088cb0	_ZN13ALSourcesPoolC1Eii	wave 10 D: tail of the ALSourcesPool C2
+0x00088ea8	_ZN13ALSourcesPoolD2Ev	wave 10 D: alDeleteSources; equal apart from references
+0x00089004	_ZN13ALSourcesPoolD1Ev	wave 10 D: ALSourcesPool destructor thunk
+0x00088a68	_ZN6CSoundC2Ev	wave 10 D: base-object constructor called by the StreamingSound constructor at 0x8abd4 and the StaticSound one at 0x8a4b4
+0x00088d14	_ZN6CSound11SetPositionERKN3irr4core8vector3dIfEE	wave 10 D: convertVisual3DToSound3D then AL_POSITION
+0x00088d60	_ZN6CSound8SetPitchEf	wave 10 D: sets AL_PITCH (0x1003)
+0x00088dbc	_ZN6CSound9SetVolumeEf	wave 10 D: sets AL_GAIN scaled by sfxVolume
+0x00088e40	_ZN6CSound18GetProcessedBufferEv	wave 10 D: AL_BUFFERS_PROCESSED then unqueue
+0x00089008	_ZN6CSoundD0Ev	wave 10 D: CSound vtable 0x4b5004 deleting destructor
+0x000890dc	_ZN6CSoundD2Ev	wave 10 D: CSound destructor body; equal apart from references
+0x000891ac	_ZN6CSound17QueueStreamBufferEPcii	wave 10 D: queues a stream buffer; equal apart from references
+0x000893e4	_ZN6CSound12_performFadeEi	wave 10 D: CSound vtable 0x4b5004 slot; equal apart from references
+0x000894a8	_ZN6CSound6UpdateEi	wave 10 D: CSound vtable 0x4b5004 slot; equal apart from references
+0x000895dc	_ZN6CSound6ResumeEv	wave 10 D: alSourcePlay when AL_PAUSED
+0x0008963c	_ZN6CSound5PauseEv	wave 10 D: equal apart from references
+0x0008969c	_ZN6CSound4StopEi	wave 10 D: equal apart from references
+0x0008971c	_ZN6CSound4PlayEbfi	wave 10 D: equal apart from references
+0x0008985c	_ZN6CSound6UnInitEv	wave 10 D: equal apart from references
+0x00089914	_ZN6CSound4InitEP10CSoundData	wave 10 D: loads the 0.1f fade constant; equal apart from references
+0x00089a64	_ZN14CSoundDataPoolD2Ev	wave 10 D: equal apart from references
+0x00089ad8	_ZN14CSoundDataPoolD1Ev	wave 10 D: called by SoundManager::unInit
+0x00089adc	_ZN14CSoundDataPoolC2Eii	wave 10 D: equal apart from references
+0x00089ba8	_ZN14CSoundDataPoolC1Eii	wave 10 D: CSoundDataPool constructor thunk
+0x00089c0c	_ZN10CSoundDataD2Ev	wave 10 D: alDeleteBuffers(bufferCount, buffers)
+0x00089c8c	_ZN10CSoundDataD1Ev	wave 10 D: CSoundData destructor thunk
+0x00089c90	_ZN10CSoundData6UnInitEv	wave 10 D: equal apart from references
+0x00089d04	_ZN14CSoundDataPool16ReleaseSoundDataEP10CSoundData	wave 10 D: calls CSoundData::UnInit (0x88aac was the ALSourcesPool release)
+0x00089dc0	_ZN10CSoundData4InitEiiiiPci	wave 10 D: one buffer when format&1, four when format&2
+0x00089ed0	_ZN14CSoundDataPool12GetSoundDataEiiiiPci	wave 10 D: equal apart from references
+0x00089fdc	_ZN10CSoundDataD0Ev	wave 10 D: CSoundData deleting destructor (catalogue had CSoundDataPool D1)
+0x0008a44c	_ZN11StaticSound4StopEi	wave 10 D: StaticSound vtable 0x4b5080 Stop slot (catalogue had Init)
+0x0008a654	_ZN11StaticSound4InitEP10CSoundData	wave 10 D: sets AL_BUFFER from buffers[0]
+0x0008a824	_ZN14CStreamingPoolD2Ev	wave 10 D: compiled bytes identical
+0x0008a898	_ZN14CStreamingPoolD1Ev	wave 10 D: CStreamingPool destructor thunk
+0x0008afec	_ZN14StreamingSound23SaturateBuffersAndFlushEv	wave 10 D: four Flush calls; differs only by an r4/r5 swap
+0x0008b084	_ZN14StreamingSound4PlayEbfi	wave 10 D: equal apart from references
+0x0008b104	_ZN14StreamingSound6UpdateEi	wave 10 D: StreamingSound vtable 0x4b50a8 slot
+0x0008de14	_ZN12CMSAdpcmPoolD2Ev	wave 10 D: compiled bytes identical
+0x0008de88	_ZN12CMSAdpcmPoolD1Ev	wave 10 D: tail of the CMSAdpcmPool D2
+0x000c6410	_ZN10CMSWavPoolD2Ev	wave 10 D: compiled bytes identical
+0x000c6484	_ZN10CMSWavPoolD1Ev	wave 10 D: tail of the CMSWavPool D2
+0x000c6900	_ZN8CPcmPoolD2Ev	wave 10 D: compiled bytes identical
+0x000c6974	_ZN8CPcmPoolD1Ev	wave 10 D: tail of the CPcmPool D2
+0x000c6978	_ZN16CSoundDecoderPCMD2Ev	wave 10 D: equal apart from references
+0x000c6990	_ZN16CSoundDecoderPCMD1Ev	wave 10 D: tail of the CSoundDecoderPCM D2
+0x000c63c0	_ZN18CSoundDecoderMSWAV20InitStaticParametersEP8CPcmPoolP12CMSAdpcmPool	wave 10 D: equal apart from references
+0x00072a18	_ZN12SoundManager14pauseAllSoundsEv	wave 10 D: equal apart from references
+0x00073bac	_ZN12SoundManager13stopAllSoundsEv	wave 10 D: called by GSFailure; equal apart from references
+0x00073a30	_ZN12SoundManager14setMusicVolumeEf	wave 10 D: differs only in the clamp select at +0xac
+0x0008abd4	_ZN14StreamingSoundC2Ei	coordinator: target of the C1 branch at 0x8ac58; calls the CSound constructor at 0x88a68

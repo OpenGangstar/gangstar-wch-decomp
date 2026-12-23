@@ -96,24 +96,33 @@ void Rocket::Load(const Structs::Rocket& data)
     unknown24 = new PhysicAttributes(1, 0);
     weapon = owner->getWeapon();
 #if defined(__APPLE__)
-    // iPad 1.0.0: weapon type 9 also carries a rocket; retail looks the
-    // attachment up in each arm.
-    irr::scene::ISceneNode* node = 0;
+    // iPad 1.0.0: weapon type 9 also carries a rocket, attached to the
+    // collectible glow dummy; each arm has its own copy of the attach code.
+    irr::scene::ISceneNode* node;
     if (weapon->getWeaponType() == 7) {
         node = weapon->projectileSceneNode()->getSceneNodeFromUID(rocketAttachmentUid);
+        if (node) {
+            node->addChild(sceneNode);
+            ++reinterpret_cast<RocketReferenceView*>(&static_cast<irr::IReferenceCounted&>(*sceneNode))->references;
+            sceneNode->setVisible(true);
+            unknown24->SetPhysicInfo(*reinterpret_cast<RocketOwnerPhysicsView*>(owner)->attributes->info, 0);
+        }
     } else if (weapon->getWeaponType() == 9) {
-        node = weapon->projectileSceneNode()->getSceneNodeFromUID(rocketAttachmentUid);
+        node = weapon->projectileSceneNode()->getSceneNodeFromUID("collectible_glow_dummy-node");
+        if (node) {
+            node->addChild(sceneNode);
+            ++reinterpret_cast<RocketReferenceView*>(&static_cast<irr::IReferenceCounted&>(*sceneNode))->references;
+            sceneNode->setVisible(true);
+            unknown24->SetPhysicInfo(*reinterpret_cast<RocketOwnerPhysicsView*>(owner)->attributes->info, 0);
+        }
     } else {
         weapon = 0;
-        return;
     }
-    {
 #else
     if (weapon->getWeaponType() != 7) {
         weapon = 0;
     } else {
         irr::scene::ISceneNode* node = weapon->projectileSceneNode()->getSceneNodeFromUID(rocketAttachmentUid);
-#endif
         if (node) {
             node->addChild(sceneNode);
             ++reinterpret_cast<RocketReferenceView*>(&static_cast<irr::IReferenceCounted&>(*sceneNode))->references;
@@ -121,6 +130,7 @@ void Rocket::Load(const Structs::Rocket& data)
             unknown24->SetPhysicInfo(*reinterpret_cast<RocketOwnerPhysicsView*>(owner)->attributes->info, 0);
         }
     }
+#endif
 }
 
 void Rocket::explode(bool drawEffect)
@@ -168,7 +178,7 @@ Rocket::~Rocket()
 #if defined(__APPLE__)
 Rocket::Rocket(int type)
     : LevelObject(type), unknownPrefix72(0), body(0), weapon(0), owner(PlayerTest::GetPlayer()),
-      unknown88(0), unknown92(false), unknown117(false), launched(false)
+      unknown88(0), unknown116(false), unknown92(false), launched(false)
 {
 #else
 Rocket::Rocket(int type)
@@ -181,11 +191,30 @@ Rocket::Rocket(int type)
 
 void Rocket::Update(int elapsed)
 {
+#if defined(__APPLE__)
+    if (body) {
+        float y = body->GetXForm().position.y * 100.0f;
+        float x = body->GetXForm().position.x;
+        float currentZ = GetPosition().Z;
+        float z;
+        // iPad 1.0.0: a falling rocket integrates gravity instead. Still
+        // differs: retail swaps s8/s10 for currentZ and unknown144.
+        if (unknown116) {
+            float seconds = static_cast<float>(elapsed) / 1000.0f;
+            unknown144 += seconds * -980.0f;
+            z = seconds * unknown144 + currentZ;
+        } else {
+            z = (y - unknown108.Y) / unknown96.Y * unknown96.Z + unknown108.Z;
+        }
+        SetPosition(irr::core::vector3d<float>(x * 100.0f, y, z));
+    }
+#else
     if (body) {
         float y = body->GetXForm().position.y * 100.0f;
         float z = (y - unknown108.Y) / unknown96.Y * unknown96.Z + unknown108.Z;
         SetPosition(irr::core::vector3d<float>(body->GetXForm().position.x * 100.0f, y, z));
     }
+#endif
     if (launched) {
         unknown88 += elapsed;
         if (unknown88 >= unknown84) {

@@ -117,7 +117,14 @@ inline __attribute__((always_inline)) bool sameColor(const irr::video::SColor& a
     return reinterpret_cast<const ColorWord&>(a) == reinterpret_cast<const ColorWord&>(b);
 }
 
+#if defined(__APPLE__)
+}
+// iPad: the material blend update is GS3DStuff's weak out-of-line helper (0x2f35c).
+inline void updateColorBlend(irr::video::SMaterial& m) __attribute__((noinline));
+inline void updateColorBlend(irr::video::SMaterial& m)
+#else
 inline __attribute__((always_inline)) void updateColorBlend(irr::video::SMaterial& m)
+#endif
 {
     if (!(m.flags40 & 2) || (m.unknown0 & 1) || sameColor(m.color84, m.color48)) {
         if (!(m.flags40 & 4))
@@ -129,6 +136,9 @@ inline __attribute__((always_inline)) void updateColorBlend(irr::video::SMateria
         m.flags40 &= ~4u;
     }
 }
+#if defined(__APPLE__)
+namespace {
+#endif
 
 inline __attribute__((always_inline)) void setColor84(irr::video::SMaterial& m, const irr::video::SColor& c)
 {

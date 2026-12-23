@@ -617,6 +617,33 @@ void CameraManager::update(float dt)
                     currentCamera->getPosition().getDistanceFrom(target->GetPosition()),
                     up, side, 80.0f, 45.0f);
         }
+#if defined(__APPLE__)
+        // iPad (0x63af4): the shake factors are scaled once after the timer test.
+        {
+        float amount = 0.0f, fz = 0.0f, fy = 0.0f, fx = 0.0f;
+        if (Explosion::s_cameraShakeTimer > 0.0f) {
+            Explosion::s_cameraShakeTimer -= elapsed * 1000.0f;
+            if (Explosion::s_cameraShakeTimer < 0.0f)
+                Explosion::s_cameraShakeTimer = 0.0f;
+            amount = 100.0f * Explosion::s_cameraShakeTimer / 1000.0f;
+            fx = (rand() % 100) / 100.0f;
+            fy = (rand() % 100) / 100.0f;
+            fz = (rand() % 100) / 100.0f;
+        }
+        const irr::core::vector3d<float> shake(amount * fx, amount * fy, amount * fz);
+        cameraNode->setPosition(currentCamera->getPosition() + shake);
+        if (flag154 || flag155) {
+            // iPad: the up vector is built after getFacing (the out-of-line
+            // cross product, up x facing).
+            if (currentCamera == followCamera)
+                static_cast<Character*>(target)->setCameraOffset(irr::core::crossProductOf(
+                    _ZNK12FollowCamera9getFacingEv(followCamera),
+                    irr::core::vector3d<float>(0.0f, 0.0f, 1.0f)));
+            flag155 = false;
+        }
+        cameraNode->setTarget(currentCamera->getLookAt() + shake);
+        }
+#else
         {
         float shakeY = 0.0f, shakeZ = 0.0f;
         float shakeX = 0.0f;
@@ -648,6 +675,7 @@ void CameraManager::update(float dt)
         }
         cameraNode->setTarget(currentCamera->getLookAt() + irr::core::vector3d<float>(*shakeXView, **shakeYView, shakeZ));
         }
+#endif
     }
     cameraNode->updateAbsolutePosition(false);
 }

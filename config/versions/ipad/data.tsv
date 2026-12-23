@@ -216,7 +216,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00433c01	0x1e	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
 0x00433c1f	0x10	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
 0x00433c2f	0x21	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
-0x00433c50	0x18	__TEXT,__cstring	string	8	ScriptManager.cpp	game	scripting	-	matched	unlinked	StateMachine.cpp,StringManager.cpp	-	-	-
+0x00433c50	0x18	__TEXT,__cstring	string	8	ScriptManager.cpp	game	scripting	-	matched	unlinked	MenuManager.cpp,StateMachine.cpp,StringManager.cpp	-	-	-
 0x00433c68	0x4	__TEXT,__cstring	string	8	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x00433c6c	0xc	__TEXT,__cstring	string	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x00433c78	0x14	__TEXT,__cstring	string	8	-	-	-	-	excluded	excluded	-	-	-	-
@@ -256,7 +256,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00433eec	0xc	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x00433ef8	0x4	__TEXT,__cstring	string	8	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x00433efc	0x14	__TEXT,__cstring	string	4	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
-0x00433f10	0xc	__TEXT,__cstring	string	8	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00433f10	0xc	__TEXT,__cstring	string	8	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x00433f1c	0x24	__TEXT,__cstring	string	4	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x00433f40	0x4	__TEXT,__cstring	string	8	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x00433f44	0x8	__TEXT,__cstring	string	4	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
@@ -410,7 +410,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004349a8	0x14	__TEXT,__cstring	string	8	Map.cpp	game	world	-	pending	unlinked	-	-	-	-
 0x004349bc	0x3c	__TEXT,__cstring	string	4	SlideControl.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x004349f8	0x10	__TEXT,__cstring	string	8	MissionConditionBeQuick.cpp	game	missions	-	matched	linked	MissionConditionBeQuick.cpp,MissionConditionPhotographQuickly.cpp	-	-	-
-0x00434a08	0x14	__TEXT,__cstring	string	8	CSound.cpp	game	audio	-	pending	unlinked	-	-	-	-
+0x00434a08	0x14	__TEXT,__cstring	string	8	CSound.cpp	game	audio	-	matched	linked	CSound.cpp,CSoundData.cpp,StaticSound.cpp,StreamingSound.cpp	-	-	-
 0x00434a1c	0xc	__TEXT,__cstring	string	4	FileManager.cpp	game	persistence	-	matched	linked	FileManager.cpp	-	-	-
 0x00434a28	0x14	__TEXT,__cstring	string	8	RadioStationController.cpp	game	ai	-	matched	linked	RadioStationController.cpp	-	-	-
 0x00434a3c	0x14	__TEXT,__cstring	string	4	RadioStationController.cpp	game	ai	-	matched	linked	RadioStationController.cpp	-	-	-
@@ -503,8 +503,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00434fd8	0x14	__TEXT,__cstring	string	8	GSWeaponShopMenu.cpp	game	ui	-	matched	linked	GSWeaponShopMenu.cpp,MenuState.cpp	-	-	-
 0x00434fec	0x10	__TEXT,__cstring	string	4	GSCarRentalMenu.cpp	game	ui	-	matched	linked	GSCarRentalMenu.cpp,MenuState.cpp	-	-	-
 0x00434ffc	0x18	__TEXT,__cstring	string	4	BulletTraceManager.cpp	game	combat	-	pending	unlinked	-	-	-	-
-0x00435014	0x18	__TEXT,__cstring	string	4	Rocket.cpp	game	combat	-	pending	unlinked	-	-	-	-
-0x0043502c	0x1c	__TEXT,__cstring	string	4	Item.cpp	game	meta	-	matched	linked	Item.cpp	-	-	-
+0x00435014	0x18	__TEXT,__cstring	string	4	Rocket.cpp	game	combat	-	matched	linked	Rocket.cpp	-	-	-
+0x0043502c	0x1c	__TEXT,__cstring	string	4	Rocket.cpp	game	combat	-	matched	linked	Item.cpp,Rocket.cpp	-	-	-
 0x00435048	0x18	__TEXT,__cstring	string	8	Explosion.cpp	game	combat	-	matched	linked	Explosion.cpp	-	-	-
 0x00435060	0x18	__TEXT,__cstring	string	8	Item.cpp	game	meta	-	matched	linked	Item.cpp	-	-	-
 0x00435078	0x14	__TEXT,__cstring	string	8	Item.cpp	game	meta	-	matched	linked	Item.cpp	-	-	-
@@ -1157,7 +1157,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00438a86	0x16	__TEXT,__cstring	string	2	-	objc	-	-	excluded	excluded	-	-	-	-
 0x00438a9c	0x14	__TEXT,__cstring	string	4	-	objc	-	-	excluded	excluded	-	-	-	-
 0x00438ab0	0x18	__TEXT,__cstring	string	8	-	objc	-	-	excluded	excluded	-	-	-	-
-0x00438ac8	0x5	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
+0x00438ac8	0x5	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp,menufx.cpp	-	-	-
 0x00438acd	0x8	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
 0x00438ad5	0x12	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
 0x00438ae7	0x11	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
@@ -1305,7 +1305,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0043979c	0x10	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x004397ac	0x14	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x004397c0	0x14	__TEXT,__cstring	string	8	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
-0x004397d4	0x4	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
+0x004397d4	0x4	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp,menufx.cpp	-	-	-
 0x004397d8	0xc	__TEXT,__cstring	string	8	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x004397e4	0x28	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp,MenuWidget.cpp	-	-	-
 0x0043980c	0x20	__TEXT,__cstring	string	4	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp,MenuWidget.cpp	-	-	-
@@ -1373,7 +1373,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00439c18	0x10	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x00439c28	0x14	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x00439c3c	0xc	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
-0x00439c48	0x14	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x00439c48	0x14	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x00439c5c	0x10	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x00439c6c	0x1c	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x00439c88	0x14	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
@@ -1389,7 +1389,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00439d54	0x14	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x00439d68	0x18	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x00439d80	0x28	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
-0x00439da8	0x8	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
+0x00439da8	0x8	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	matched	linked	MenuWidget.cpp,menufx.cpp	-	-	-
 0x00439db0	0x10	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x00439dc0	0x14	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x00439dd4	0x18	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
@@ -1449,8 +1449,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0043a2b8	0x30	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x0043a2e8	0x2c	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x0043a314	0x14	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
-0x0043a328	0x2c	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
-0x0043a354	0x28	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x0043a328	0x2c	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
+0x0043a354	0x28	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x0043a37c	0x10	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x0043a38c	0x10	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x0043a39c	0xc	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
@@ -1463,8 +1463,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0043a3f8	0xc	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x0043a404	0x8	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x0043a40c	0x8	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
-0x0043a414	0x14	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
-0x0043a428	0x10	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x0043a414	0x14	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
+0x0043a428	0x10	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x0043a438	0x24	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x0043a45c	0x24	__TEXT,__cstring	string	4	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x0043a480	0x24	__TEXT,__cstring	string	8	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
@@ -4062,16 +4062,16 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00449b3c	0x8	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x00449b44	0x20	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x00449b64	0x14	__TEXT,__cstring	string	4	-	-	-	-	excluded	excluded	-	-	-	-
-0x00449b78	0xc	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00449b84	0x10	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00449b94	0xc	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00449ba0	0x8	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00449ba8	0xc	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00449bb4	0x14	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00449bc8	0xc	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00449bd4	0xc	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00449b78	0xc	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
+0x00449b84	0x10	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
+0x00449b94	0xc	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
+0x00449ba0	0x8	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
+0x00449ba8	0xc	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
+0x00449bb4	0x14	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
+0x00449bc8	0xc	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
+0x00449bd4	0xc	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
 0x00449be0	0xc	__TEXT,__cstring	string	8	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x00449bec	0xc	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00449bec	0xc	__TEXT,__cstring	string	4	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
 0x00449bf8	0x8	__TEXT,__cstring	string	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x00449c00	0x4	__TEXT,__cstring	string	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x00449c04	0x4	__TEXT,__cstring	string	4	-	-	-	-	excluded	excluded	-	-	-	-
@@ -23186,7 +23186,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0049cac0	0x4	__TEXT,__const	string	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x0049cac4	0x8	__TEXT,__const	string	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x0049cacc	0x8	__TEXT,__const	string	4	-	-	-	-	excluded	excluded	-	-	-	-
-0x0049cad4	0x8	__TEXT,__const	literal	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x0049cad4	0x8	__TEXT,__const	literal	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x0049cadc	0x4	__TEXT,__const	string	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x0049cae0	0x4	__TEXT,__const	string	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x0049cae4	0x4	__TEXT,__const	string	4	-	-	-	-	excluded	excluded	-	-	-	-
@@ -25301,7 +25301,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b4b8c	0x14	__DATA,__const	object	4	WantedLevelManager.cpp	game	missions	-	pending	unlinked	-	-	-	-
 0x004b4ba0	0x88	__DATA,__const	object	8	WantedMeter.cpp	game	missions	-	pending	unlinked	-	-	-	-
 0x004b4c28	0x88	__DATA,__const	object	8	Ammo.cpp	game	combat	-	pending	unlinked	-	-	-	-
-0x004b4cb0	0x88	__DATA,__const	object	8	HudElement.cpp	game	hud	-	pending	unlinked	-	-	-	-
+0x004b4cb0	0x88	__DATA,__const	object	8	Cash.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x004b4d38	0x10	__DATA,__const	object	8	Mission.cpp	game	missions	-	matched	linked	Mission.cpp	-	-	-
 0x004b4d48	0x20	__DATA,__const	object	8	CCustomIrrFactory.cpp	game	core	-	pending	unlinked	-	-	-	-
 0x004b4d68	0x10	__DATA,__const	object	8	StringManager.cpp	game	persistence	-	matched	linked	StringManager.cpp	-	-	-
@@ -25314,11 +25314,11 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b4e74	0x88	__DATA,__const	object	4	HudElement.cpp	game	hud	-	pending	unlinked	-	-	-	-
 0x004b4efc	0x88	__DATA,__const	object	4	HudElement.cpp	game	hud	-	pending	unlinked	-	-	-	-
 0x004b4f84	0x88	__DATA,__const	object	4	HudElement.cpp	game	hud	-	pending	unlinked	-	-	-	-
-0x004b500c	0x30	__DATA,__const	object	4	CSound.cpp	game	audio	-	pending	unlinked	-	-	-	-
-0x004b503c	0x10	__DATA,__const	object	4	CSoundData.cpp	game	audio	-	pending	unlinked	-	-	-	-
+0x004b500c	0x30	__DATA,__const	object	4	CSound.cpp	game	audio	-	matched	linked	CSound.cpp	-	-	-
+0x004b503c	0x10	__DATA,__const	object	4	CSoundData.cpp	game	audio	-	matched	linked	CSoundData.cpp	-	-	-
 0x004b504c	0x34	__DATA,__const	object	4	CSoundDecoderADPCM.cpp	game	audio	-	matched	linked	CSoundDecoderADPCM.cpp	-	-	-
-0x004b5080	0x30	__DATA,__const	object	8	StaticSound.cpp	game	audio	-	pending	unlinked	-	-	-	-
-0x004b50b0	0x30	__DATA,__const	object	8	StreamingSound.cpp	game	audio	-	pending	unlinked	-	-	-	-
+0x004b5080	0x30	__DATA,__const	object	8	StaticSound.cpp	game	audio	-	matched	linked	StaticSound.cpp	-	-	-
+0x004b50b0	0x30	__DATA,__const	object	8	StreamingSound.cpp	game	audio	-	matched	linked	StreamingSound.cpp	-	-	-
 0x004b50e0	0xa8	__DATA,__const	object	8	Transformation.cpp	game	characters	-	matched	linked	Transformation.cpp	-	-	-
 0x004b5188	0x1c	__DATA,__const	object	8	Persistence.cpp	game	persistence	-	matched	linked	Persistence.cpp	-	-	-
 0x004b51a4	0x1c	__DATA,__const	object	4	Persistence.cpp	game	persistence	-	matched	linked	Persistence.cpp	-	-	-
@@ -25332,7 +25332,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b526c	0x1c	__DATA,__const	object	4	MissionConditionProtectCar.cpp	game	missions	-	matched	linked	MissionConditionProtectCar.cpp	-	-	-
 0x004b5288	0x34	__DATA,__const	object	8	CSoundDecoderMSADPCM.cpp	game	audio	-	matched	linked	CSoundDecoderMSADPCM.cpp	-	-	-
 0x004b52bc	0xa8	__DATA,__const	object	4	MenuManager.cpp	game	ui	-	pending	unlinked	-	-	-	-
-0x004b5364	0x10	__DATA,__const	object	4	MenuManager.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x004b5364	0x10	__DATA,__const	object	4	MenuManager.cpp	game	ui	-	matched	linked	MenuManager.cpp	-	-	-
 0x004b5374	0x4c	__DATA,__const	object	4	MenuManager.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x004b53c0	0x3c	__DATA,__const	object	8	GSWeaponShopMenu.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x004b53fc	0x34	__DATA,__const	object	4	MissionConditionStayBetween.cpp	game	missions	-	pending	unlinked	-	-	-	-
@@ -25465,7 +25465,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b892c	0xc	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b8938	0x10	__DATA,__const	object	8	TrailMgr.cpp	game	world	-	matched	linked	TrailMgr.cpp	-	-	-
 0x004b8948	0x3c	__DATA,__const	object	8	GSSideMissionMenu.cpp	game	ui	-	pending	unlinked	-	-	-	-
-0x004b8984	0x10	__DATA,__const	object	4	Preferences.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x004b8984	0x10	__DATA,__const	object	4	Preferences.cpp	game	ui	-	matched	linked	Preferences.cpp	-	-	-
 0x004b8994	0x10	__DATA,__const	object	4	Race.cpp	game	meta	-	matched	linked	Race.cpp	-	-	-
 0x004b89a4	0x3c	__DATA,__const	object	4	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b89e0	0x24	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
@@ -25488,7 +25488,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b8b88	0x30	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004b8bb8	0xc	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b8bc4	0x34	__DATA,__const	object	4	CSoundDecoderMSWAV.cpp	game	audio	-	matched	linked	CSoundDecoderMSWAV.cpp	-	-	-
-0x004b8bf8	0x34	__DATA,__const	object	8	CSoundDecoderPCM.cpp	game	audio	-	pending	unlinked	-	-	-	-
+0x004b8bf8	0x34	__DATA,__const	object	8	CSoundDecoderPCM.cpp	game	audio	-	matched	linked	CSoundDecoderPCM.cpp	-	-	-
 0x004b8c2c	0x88	__DATA,__const	object	4	RetroEffect.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b8cb4	0x88	__DATA,__const	object	4	Message.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x004b8d3c	0x88	__DATA,__const	object	4	HudElement.cpp	game	hud	-	pending	unlinked	-	-	-	-
@@ -25555,8 +25555,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b9b10	0x24	__DATA,__const	object	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x004b9b34	0x24	__DATA,__const	object	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x004b9b58	0x24	__DATA,__const	object	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
-0x004b9b7c	0x28	__DATA,__const	object	4	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
-0x004b9ba4	0x28	__DATA,__const	object	4	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
+0x004b9b7c	0x28	__DATA,__const	object	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
+0x004b9ba4	0x28	__DATA,__const	object	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x004b9bcc	0x28	__DATA,__const	object	4	MenuWidget.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x004b9bf4	0x24	__DATA,__const	object	4	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
 0x004b9c18	0x24	__DATA,__const	object	8	MenuWidget.cpp	game	ui	-	matched	linked	MenuWidget.cpp	-	-	-
@@ -27219,7 +27219,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d6a34	0x98	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d6acc	0x90	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d6b5c	0x6c	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d6bc8	0x14	__DATA,__const	object	8	COnFootControlHandler.cpp	game	input	-	pending	unlinked	-	-	-	-
+0x004d6bc8	0x14	__DATA,__const	object	8	-	stlport	-	-	excluded	excluded	-	-	-	-
 0x004d6bdc	0xc	__DATA,__const	vtable	4	-	-	-	-	excluded	excluded	-	_ZTVN3irr3gui10IGUITTFontE	-	vtable for irr::gui::IGUITTFont
 0x004d6be8	0x78	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d6c60	0xc	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -28461,7 +28461,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004eeb94	0x1c	__DATA,__data	object	4	StringManager.cpp	game	persistence	-	pending	unlinked	-	-	-	-
 0x004eebb0	0x34	__DATA,__data	object	8	StringManager.cpp	game	persistence	-	pending	unlinked	-	-	-	-
 0x004eebe4	0x4	__DATA,__data	object	4	CSound.cpp	game	audio	-	pending	unlinked	-	-	-	-
-0x004eebe8	0x4	__DATA,__data	object	8	CSound.cpp	game	audio	-	pending	unlinked	-	-	-	-
+0x004eebe8	0x4	__DATA,__data	object	8	CSound.cpp	game	audio	-	matched	linked	CSound.cpp	-	-	-
 0x004eebec	0x4	__DATA,__data	object	4	StreamingSound.cpp	game	audio	-	matched	linked	StreamingSound.cpp	-	-	-
 0x004eebf0	0x4	__DATA,__data	object	8	StreamingSound.cpp	game	audio	-	matched	linked	StreamingSound.cpp	-	-	-
 0x004eebf4	0x8	__DATA,__data	object	4	FileManager.cpp	game	persistence	-	pending	unlinked	-	-	-	-
@@ -31313,7 +31313,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004faac0	0x1	__DATA,__bss	bss	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004faac1	0x3	__DATA,__bss	bss	1	-	-	-	-	excluded	excluded	-	-	-	-
 0x004faac4	0x4	__DATA,__bss	bss	4	gameswf_text.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
-0x004faac8	0x2000	__DATA,__bss	bss	8	menufx.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004faac8	0x2000	__DATA,__bss	bss	8	menufx.cpp	game	rendering	-	matched	linked	menufx.cpp	-	-	-
 0x004fcac8	0x28	__DATA,__bss	bss	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004fcaf0	0x4	__DATA,__bss	bss	8	ftsystem.c	freetype	-	-	excluded	excluded	-	-	-	-
 0x004fcaf4	0x4	__DATA,__bss	bss	4	ftsystem.c	freetype	-	-	excluded	excluded	-	-	-	-

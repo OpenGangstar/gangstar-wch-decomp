@@ -12,6 +12,122 @@
 #include "../core/Sections.h"
 #include "CSoundData.h"
 
+#if defined(__APPLE__)
+#include "CSound.h"
+
+// iPad: the pool, the OpenAL buffer handling and the pool's users, in retail order.
+CSoundDataPool::~CSoundDataPool()
+{
+    for (int i = 0; i < capacity; ++i)
+        delete slots[i];
+    delete[] slots;
+    slots = 0;
+    delete[] state;
+}
+
+CSoundDataPool::CSoundDataPool(int maxCount, int preallocate)
+    : capacity(maxCount), initialCount(preallocate)
+{
+    slots = new CSoundData*[maxCount];
+    state = new int[maxCount];
+    int i = 0;
+    for (; i < preallocate; ++i) {
+        state[i] = 0;
+        slots[i] = new CSoundData;
+    }
+    for (int i = preallocate; i < maxCount; ++i) {
+        state[i] = -1;
+        slots[i] = 0;
+    }
+    firstFree = 0;
+    lastUsed = -1;
+}
+
+void CSoundData::BufferData(unsigned int buffer, int format, const void* data, int size, int freq)
+{
+    alBufferData(buffer, format, data, size, freq);
+    WCH_AL_CHECK();
+}
+
+CSoundData::~CSoundData()
+{
+    alDeleteBuffers(bufferCount, buffers);
+    WCH_AL_CHECK();
+    delete[] samples;
+}
+
+void CSoundData::UnInit()
+{
+    alDeleteBuffers(bufferCount, buffers);
+    WCH_AL_CHECK();
+    delete[] samples;
+    samples = 0;
+}
+
+void CSoundDataPool::ReleaseSoundData(CSoundData* data)
+{
+    if (!data)
+        return;
+    data->UnInit();
+    int index = -1;
+    for (int i = 0; i <= lastUsed && index <= -1; ++i)
+        if (slots[i] == data)
+            index = i;
+    if (index < 0)
+        return;
+    if (firstFree > index)
+        firstFree = index;
+    if (index == lastUsed) {
+        --lastUsed;
+        while (lastUsed >= 0 && state[lastUsed] != 1)
+            --lastUsed;
+    }
+    state[index] = 0;
+}
+
+// iPad fields: format bit 1 static, bit 2 streamed; channels holds the
+// OpenAL frequency and size the channel count (Android names kept).
+void CSoundData::Init(int soundFormat, int rate, int frequency, int channelCount,
+                      char* sampleData, int length)
+{
+    format = soundFormat;
+    sampleRate = rate;
+    channels = frequency;
+    size = channelCount;
+    samples = sampleData;
+    bufferCount = 0;
+    if (soundFormat & 1) {
+        bufferCount = 1;
+        alGenBuffers(1, buffers);
+        WCH_AL_CHECK();
+        BufferData(buffers[0], size == 1 ? AL_FORMAT_MONO16 : AL_FORMAT_STEREO16,
+                   samples, length, channels);
+    } else if (soundFormat & 2) {
+        bufferCount = 4;
+        alGenBuffers(4, buffers);
+        WCH_AL_CHECK();
+    }
+}
+
+CSoundData* CSoundDataPool::GetSoundData(int format, int rate, int channels,
+                                       int size, char* samples, int flags)
+{
+    if (firstFree >= capacity)
+        return 0;
+    if (state[firstFree] == -1)
+        slots[firstFree] = new CSoundData;
+    CSoundData* data = slots[firstFree];
+    state[firstFree] = 1;
+    if (firstFree > lastUsed)
+        lastUsed = firstFree;
+    int i = firstFree + 1;
+    while (i < capacity && state[i] == 1)
+        ++i;
+    firstFree = i;
+    data->Init(format, rate, channels, size, samples, flags);
+    return data;
+}
+#else
 CSoundData::CSoundData() : samples(0), references(0) {}
 
 CSoundData::CSoundData(int sampleFormat, int rate, int channelCount, int sampleSize,
@@ -95,6 +211,8 @@ void CSoundDataPool::ReleaseSoundData(CSoundData* data)
     }
     state[index] = 0;
 }
+
+#endif
 
 #include "../core/LocalStringStartupStorage.h"
 #include "../core/LocalStartupText.h"

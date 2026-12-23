@@ -448,10 +448,22 @@ void CarSounds::UpdateOffEngineSounds()
         minimum = lower - margin;
         maximum = upper + margin;
         playing = s_SoundCallbacks.isSoundPlaying(id, channel);
+#if defined(__APPLE__)
+        // Closest iPad form (still differs: retail moves the playing pitch block to the end).
+        if (playing) {
+            if ((engineRpm = rpm) < minimum || engineRpm > maximum) {
+                s_SoundCallbacks.stop(id, channel);
+                offEngineChannels[i] = -1;
+                goto nextOff;
+            }
+        }
+        if (playing || ((engineRpm = rpm) >= lower && engineRpm <= upper)) {
+#else
         if (playing && ((engineRpm = rpm) < minimum || engineRpm > maximum)) {
             s_SoundCallbacks.stop(id, channel);
             offEngineChannels[i] = -1;
         } else if (playing || ((engineRpm = rpm) >= lower && engineRpm <= upper)) {
+#endif
             pitch = static_cast<float>(engineRpm) / static_cast<float>(reference);
             if (engineRpm < lower)
                 volume = 0.0f;
@@ -470,6 +482,9 @@ void CarSounds::UpdateOffEngineSounds()
                 s_SoundCallbacks.setPitch(id, channel, pitch);
             }
         }
+#if defined(__APPLE__)
+    nextOff:
+#endif
         previousUpper = upper;
     }
 }

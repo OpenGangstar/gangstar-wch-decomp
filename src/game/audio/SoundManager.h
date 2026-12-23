@@ -25,6 +25,10 @@ public:
                 float value1, int value2, bool flag2, float value3, void (*callback)());
     void init();
     void unInit();
+#if defined(__APPLE__)
+    void _beginInterruption();
+    void _endInterruption();
+#endif
     void useIPodRadio();
     void useBuiltInRadio();
     bool canUseIPod() const;
@@ -137,7 +141,11 @@ public:
     RadioStationController radio;
     bool unknown140;
     unsigned char unknown141[3];
+#if defined(__APPLE__)
+    int unknown144; // iPad: the audio interruption depth (signed tests)
+#else
     unsigned int unknown144;
+#endif
 #if defined(__APPLE__)
     float ipadUnknown160;
 #endif

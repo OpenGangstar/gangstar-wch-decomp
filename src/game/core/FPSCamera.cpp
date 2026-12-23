@@ -146,11 +146,13 @@ extern "C" void _ZN9FPSCamera6scrollERKSt4listIP7Point2DIsESaIS3_EE(FPSCamera* s
     player.SetRotation(static_cast<Character&>(*PlayerTest::GetPlayer()).GetRotation()
         * quaternion(0.0f, 0.0f, (horizontalFov / 320.0f) * dx * -0.017453292f));
 
-#if !defined(__APPLE__)
+#if defined(__APPLE__)
+    self->incVerticalAngle(-verticalScale * dy);
+#else
     const float dy = oldY - y;
-#endif
     const float verticalDelta = verticalScale * dy;
     self->incVerticalAngle(-verticalDelta);
+#endif
     f.previousX = x;
     f.previousY = y;
 }

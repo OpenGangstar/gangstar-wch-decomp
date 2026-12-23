@@ -952,6 +952,71 @@ same tables.
   `StringManager`, `RadioStationController`; large `Vehicle`,
   `CHudManager` and `MenuState` bodies.
 
+## Tenth matching wave (2026-12-23)
+
+The same four areas, on what the ninth wave left.
+
+**New iPad code** (all under `__APPLE__`):
+- the OpenAL audio classes: `CSound`, `CSoundData`, `StaticSound`,
+  `StreamingSound` and the MS ADPCM decoder, with the `SoundManager` bodies
+  that use them;
+- the 192-byte `Cash` layout;
+- `RenderFX` and `menufx`, `Rocket`, `CameraManager`, `FollowCamera`,
+  `ASprite`, `LevelObject`, `CustomBillboardSceneNode`, `CarSounds` and
+  smaller fixes in the units around them.
+
+**`menufx.cpp` flags.** Retail built it apart from the game's files:
+`-O3 -mcpu=arm1136jf-s -mfpu=vfp -ffixed-r9` (`UNIT_FLAGS` in
+`ipad_reuse.py`) takes it from 17 to 30 exact functions. The one function
+that is exact only without them, `tu_string(const char*)` (0x91004), was not
+matched before this wave.
+
+**Tool changes.**
+- A call to a symbol the image both defines and imports (`operator delete`)
+  may reach either the definition or its import stub.
+- Several units emit an inline or template function and the linker keeps one
+  copy. `ipad_reuse.py` used to judge only the first unit's copy; it now
+  credits the first unit whose copy is exact at the address.
+  `string::find` (0x4b670) needs this: retail kept `Vehicle.o`'s copy.
+- Listed names get rows even when they are not game functions, so their
+  callers can be checked.
+- `find()` compares the bytes outside relocations first (same results) and
+  units compile in parallel: about a minute per pass.
+
+**Names.** `names.tsv` now holds 451. A listed name must be the symbol our
+source really emits: 13 names written with an assumed iPad signature were
+corrected to the compiled one.
+
+**A local type can move code elsewhere.** Declaring a struct inside
+`Weapon::photo()` swapped the operands of one compare in
+`string::subString`, and `Weapon::reloadSkin` and its callers lost their
+matches with it. An indexed access
+gives the same bytes for `photo()` without it.
+
+| | After wave 9 | After wave 10 |
+| --- | ---: | ---: |
+| Game functions matched | 2,087 of 3,038 (187,376 bytes, 37.21%) | 2,252 of 3,083 (204,516 bytes, 40.30%) |
+| Data matched | 12,760 of 39,404 bytes (32.38%) | 13,400 of 39,384 bytes (34.02%) |
+
+Every function matched after wave 9 is still matched. The Android gate gives
+5,700 OK. The last three passes of the pipeline give the same tables.
+
+**Still open:**
+- retail built `CSound`, `CSoundData`, `StaticSound` and `StreamingSound` as
+  one unit (they share the error variable at 0x4eebe4); the build cannot
+  express that yet;
+- an inline `IReferenceCounted::onDelete()` may fix the
+  `CustomBillboardSceneNode` and `CCarMorphingMesh` constructors; its effect
+  on other units is untested;
+- `ControlsButtons::s_okPressed` (0x4eef50) has no defining unit; the
+  placeholders `unknownd49dc`, `unknownd49c0` and `unknown9d458` remain;
+- the `FileSystemWin32` rows are the Objective-C `FileSystemIPhone`, and the
+  `vcmp`/`vcmpe` gap remains;
+- not started: `ScriptManager`, `Script`, most of `GS3DStuff`,
+  `StringManager`, `SceneNodeManager`, `PhysicAttributes`, `SaveGame`,
+  `EventManager`, `WantedLevelManager` and the large `Vehicle`, `Character`,
+  `PlayerTest`, `CHudManager` and `MenuState` bodies.
+
 ## Phase 5: source layout (done)
 
 The iPad builds from the shared source, following rac1-decomp's rule for
@@ -973,9 +1038,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (2,087 of 3,038
-   after the ninth wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (2,252 of 3,083
+   after the tenth wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (12,760 of
-   39,404 stored bytes matched after the ninth wave). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (13,400 of
+   39,384 stored bytes matched after the tenth wave). The tooling is done;
    rows match as the functions that reference them verify.

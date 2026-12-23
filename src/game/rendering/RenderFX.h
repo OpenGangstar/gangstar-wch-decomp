@@ -39,16 +39,57 @@ private:
     T* value;
 };
 
+}
+
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+// iPad menufx: Apple's <new> placement form (throw(), so the result is tested).
+inline void* operator new(__SIZE_TYPE__, void* memory) throw() { return memory; }
+#endif
+
+namespace gameswf {
 template <typename T>
 class array {
 public:
     array() : elements(0), size(0), capacity(0) {}
     ~array() {}
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // iPad menufx: gameswf's container.h resize is inline.
+    void resize(int newSize)
+    {
+        const int oldSize = size;
+        if (newSize != 0 && newSize > capacity)
+            reserve(newSize + (newSize >> 1));
+        for (int index = oldSize; index < newSize; ++index)
+            new (elements + index) T();
+        size = newSize;
+    }
+#else
     void resize(int size) __attribute__((weak));
+#endif
     void append(const T* values, int count) __attribute__((weak));
     void remove(int index) __attribute__((weak));
     void release_buffer() __attribute__((weak));
-#if defined(__APPLE__)
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // iPad menufx: container.h reserve, inline. The byte after the array
+    // marks a fixed buffer.
+    void reserve(int newCapacity)
+    {
+        if (*(reinterpret_cast<const bool*>(this) + 12))
+            return;
+        const int oldCapacity = capacity;
+        capacity = newCapacity;
+        if (newCapacity == 0) {
+            if (elements)
+                SwfFree(elements);
+            elements = 0;
+        } else if (elements == 0) {
+            elements = static_cast<T*>(SwfAlloc(newCapacity * sizeof(T), swf::DefaultMemHint));
+        } else {
+            elements = static_cast<T*>(SwfRealloc(elements, newCapacity * sizeof(T),
+                                                  oldCapacity * sizeof(T), swf::DefaultMemHint));
+        }
+    }
+#elif defined(__APPLE__)
     void reserve(int capacity) __attribute__((weak));
 #endif
     T* elements;

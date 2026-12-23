@@ -57,11 +57,136 @@ void SoundManager::toggleSound()
         init();
 }
 
+#if defined(__APPLE__)
+// iPad: the audio session and the OpenAL device and context.
+extern "C" {
+typedef void (*AudioSessionInterruptionListener)(void* clientData, unsigned int state);
+int AudioSessionInitialize(void* runLoop, void* runLoopMode,
+                           AudioSessionInterruptionListener listener, void* clientData);
+int AudioSessionSetActive(unsigned char active);
+int AudioSessionGetProperty(unsigned int id, unsigned int* size, void* data);
+int AudioSessionSetProperty(unsigned int id, unsigned int size, const void* data);
+void* alcOpenDevice(const char* name);
+void* alcCreateContext(void* device, const int* attributes);
+unsigned char alcMakeContextCurrent(void* context);
+void alcProcessContext(void* context);
+void alcSuspendContext(void* context);
+void alDistanceModel(int model);
+unsigned int sleep(unsigned int seconds);
+}
+// iPad 0xd4b70: constructor of the 12-byte object kept at +0x48 (class unknown).
+extern "C" void unknownd4b70(void* object);
+extern "C" void unknownd49c0(void* object);
+#include "../app/Application.h"
+
+// iPad 0x726c0 (name unknown): the end of an audio interruption.
+void SoundManager::_endInterruption()
+{
+    if (!(flags & 512))
+        return;
+    if (--unknown144 > 0)
+        return;
+    unsigned int otherAudioPlaying;
+    unsigned int size = 4;
+    AudioSessionGetProperty('othr', &size, &otherAudioPlaying);
+    unsigned int category = 'ambi';
+    AudioSessionSetProperty('acat', 4, &category);
+    AudioSessionSetActive(1);
+    alcMakeContextCurrent(*reinterpret_cast<void**>(&ipadUnknown52));
+    alcProcessContext(*reinterpret_cast<void**>(&ipadUnknown52));
+    if (otherAudioPlaying && !(flags & 1024))
+        flags |= 256;
+    else
+        flags &= ~0x500u;
+    sleep(1);
+    flags &= ~512u;
+    Application::GetInstance()->RegisterForUpdate(this);
+}
+
+// iPad 0x72a18: pauses every sound (the radio's channel 36 is stopped) and the iPod radio.
+void SoundManager::pauseAllSounds()
+{
+    if (flags & 2) {
+        flags |= 128;
+        for (int id = 0; id < soundCount; ++id) {
+            for (int channel = 0; channel < 4; ++channel) {
+                CSound* sound = soundSlots[id][channel];
+                if (sound) {
+                    if (id == 36)
+                        sound->Stop(0);
+                    else
+                        sound->Pause();
+                }
+            }
+        }
+        if ((flags & 1) && !(flags & 256)) {
+            if (!(flags & 32))
+                flags |= 64;
+            else
+                unknownd49c0(ipadUnknown72);
+        }
+    }
+}
+
+// iPad 0x72ad8 (name unknown): the start of an audio interruption.
+void SoundManager::_beginInterruption()
+{
+    int busy = flags & 512;
+    if (busy)
+        return;
+    if (++unknown144 <= 0)
+        return;
+    pauseAllSounds();
+    AudioSessionSetActive(busy);
+    alcMakeContextCurrent(reinterpret_cast<void*>(busy));
+    alcSuspendContext(*reinterpret_cast<void**>(&ipadUnknown52));
+    flags |= 512;
+    Application::GetInstance()->UnRegisterForUpdate(this);
+}
+
+// iPad 0x72b3c (name unknown): the audio session's interruption listener.
+static void soundInterruptionListener(void* clientData, unsigned int state)
+{
+    if (state == 1)
+        static_cast<SoundManager*>(clientData)->_beginInterruption();
+    else if (state == 0)
+        static_cast<SoundManager*>(clientData)->_endInterruption();
+}
+
+void SoundManager::init()
+{
+    int active = flags & 2;
+    if (active)
+        return;
+    ipadUnknown4 = active;
+    AudioSessionInitialize(reinterpret_cast<void*>(active), reinterpret_cast<void*>(active),
+                           soundInterruptionListener, this);
+    void* device = alcOpenDevice(reinterpret_cast<const char*>(active));
+    *reinterpret_cast<void**>(&ipadUnknown52) = alcCreateContext(device, reinterpret_cast<const int*>(active));
+    if (playbackVolume > 0.0f) {
+        unsigned int category = 'medi';
+        AudioSessionSetProperty('acat', 4, &category);
+        AudioSessionSetActive(1);
+    }
+    flags |= 512;
+    ++unknown144;
+    _endInterruption();
+    alDistanceModel(0xd004);
+    ALSourcesPool* sources = new ALSourcesPool(30, 1);
+    *reinterpret_cast<ALSourcesPool**>(&unknown28[4]) = sources;
+    CSound::InitStaticParameters(sources);
+    flags |= 2;
+    void* object = operator new(12);
+    unknownd4b70(object);
+    ipadUnknown72 = object;
+}
+#else
 void SoundManager::init()
 {
     if (!(flags & 2))
         flags |= 2;
 }
+#endif
 
 #if !defined(__APPLE__)
 // iPad's unInit is a large OpenAL teardown (0x73c28) whose body is not
@@ -179,12 +304,34 @@ void SoundManager::stopAllMusic()
         nativeStopAllSounds();
 }
 
+#if defined(__APPLE__)
+// iPad 0xd49a4: the stop member of the object at +0x48 (class unknown).
+extern "C" void unknownd49a4(void* object);
+
+// iPad 0x73bac: stops the low-fps music, every sound and the iPod radio.
+// (Android's stopAllMusic has the same body; which name 0x73bac carries is unproven.)
+void SoundManager::stopAllSounds()
+{
+    if (flags & 2) {
+        stopLowFpsMusic();
+        for (int id = 0; id < soundCount; ++id)
+            for (int channel = 0; channel < 4; ++channel) {
+                CSound* sound = soundSlots[id][channel];
+                if (sound)
+                    sound->Stop(0);
+            }
+        unknownd49a4(ipadUnknown72);
+    }
+}
+#else
 void SoundManager::stopAllSounds()
 {
     if (flags & 2)
         nativeStopAllSounds();
 }
+#endif
 
+#if !defined(__APPLE__)
 void SoundManager::pauseAllSounds()
 {
     if (flags & 2) {
@@ -192,6 +339,7 @@ void SoundManager::pauseAllSounds()
         nativeStopAllSounds();
     }
 }
+#endif
 
 #if defined(__APPLE__)
 // iPad stops the low-fps music (sound 30) on every channel through the singleton.
@@ -659,6 +807,40 @@ void SoundManager::setSfxVolume(float volume)
 }
 #endif
 
+#if defined(__APPLE__)
+// iPad 0xd4968: the volume member of the object at +0x48 (class unknown).
+extern "C" void unknownd4968(void* object, float volume);
+extern "C" int puts(const char*);
+
+void SoundManager::setMusicVolume(float volume)
+{
+    if ((flags & 256) && playbackVolume <= 0.0f && volume > 0.0f) {
+        puts("changing category");
+        _beginInterruption();
+        unsigned int category = 'medi';
+        AudioSessionSetProperty('acat', 4, &category);
+        AudioSessionSetActive(1);
+        _endInterruption();
+        flags &= ~256u;
+    }
+    if (volume < 0.0f)
+        playbackVolume = 0.0f;
+    else
+        playbackVolume = !(volume > 1.0f) ? volume : 1.0f;
+    ipadUnknown160 = playbackVolume;
+    if (flags & 2) {
+        unknownd4968(ipadUnknown72, playbackVolume);
+        for (int id = 0; id < soundCount; ++id)
+            if (soundEntries[id].type & 0x400000)
+                for (int channel = 0; channel < 4; ++channel) {
+                    CSound* sound = soundSlots[id][channel];
+                    if (sound)
+                        sound->SetVolume(playbackVolume);
+                }
+        isLowFpsMusicPlaying(); // iPad: its low-fps volume update is empty
+    }
+}
+#else
 void SoundManager::setMusicVolume(float volume)
 {
     if (volume < 0.0f)
@@ -676,6 +858,7 @@ void SoundManager::setMusicVolume(float volume)
             setLowFpsMusicVolume(playbackVolume);
     }
 }
+#endif
 
 #if defined(__APPLE__)
 // The iPad's restricted sound ids (0x72548).
@@ -1097,4 +1280,67 @@ void SoundManager::update(double elapsed)
     }
 }
 
+#if defined(__APPLE__)
+// iPad 0xd4c48: destructor of the object at +0x48 (class unknown).
+extern "C" void unknownd4c48(void* object);
+extern "C" {
+void* alcGetCurrentContext();
+void* alcGetContextsDevice(void* context);
+void alcDestroyContext(void* context);
+unsigned char alcCloseDevice(void* device);
+}
 
+// iPad 0x73c28: releases every sound and pool, then the OpenAL context and device.
+void SoundManager::unInit()
+{
+    if (!(flags & 2))
+        return;
+    stopAllSounds();
+    void* context = alcGetCurrentContext();
+    alcSuspendContext(context);
+    for (int id = 0; id < soundCount; ++id) {
+        if (soundEntries[id].data) {
+            soundDataPool->ReleaseSoundData(soundEntries[id].data);
+            soundEntries[id].data = 0;
+        }
+        int type = soundEntries[id].type;
+        for (int channel = 0; channel < 4; ++channel) {
+            CSound* sound = soundSlots[id][channel];
+            if (!sound)
+                continue;
+            if (type & 2) {
+                CSoundData* data = sound->GetSoundData();
+                soundDataPool->ReleaseSoundData(data);
+                (*reinterpret_cast<CStreamingPool**>(&unknown4[0]))->ReleaseStreamingSound(
+                    static_cast<StreamingSound*>(soundSlots[id][channel]));
+                soundSlots[id][channel] = 0;
+            } else if (type & 1) {
+                (*reinterpret_cast<CStaticSoundsPool**>(&unknown4[4]))->ReleaseStaticSound(
+                    static_cast<StaticSound*>(sound));
+                soundSlots[id][channel] = 0;
+            } else {
+                delete sound;
+                soundSlots[id][channel] = 0;
+            }
+        }
+    }
+    delete *reinterpret_cast<CPcmPool**>(&unknown16[0]);
+    delete *reinterpret_cast<CMSAdpcmPool**>(&unknown16[4]);
+    delete wavPool;
+    delete *reinterpret_cast<CSoundBuffers**>(&unknown28[0]);
+    delete *reinterpret_cast<CStreamingPool**>(&unknown4[0]);
+    delete *reinterpret_cast<CStaticSoundsPool**>(&unknown4[4]);
+    delete soundDataPool;
+    delete *reinterpret_cast<ALSourcesPool**>(&unknown28[4]);
+    void* device = alcGetContextsDevice(context);
+    alcMakeContextCurrent(0);
+    alcDestroyContext(context);
+    alcCloseDevice(device);
+    void* object = ipadUnknown72; // delete of the unknown class: destructor, then operator delete
+    if (object) {
+        unknownd4c48(object);
+        operator delete(object);
+    }
+    flags &= ~2u;
+}
+#endif

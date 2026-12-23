@@ -624,7 +624,14 @@ void Weapon::shootProjectileFromCar(const irr::core::vector3d<float>& direction)
 void Weapon::photo()
 {
     lastShot = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+#if defined(__APPLE__)
+    // iPad (0x7fcac): Background::blackoutActive sits in HudElement's tail
+    // padding, at offset 117. Indexed, not a local struct: a new type here
+    // flips the operand order of a compare in string::subString (0x80860).
+    reinterpret_cast<bool*>(Application::GetInstance()->GetHudManager()->component116)[117] = true;
+#else
     reinterpret_cast<HudComponent116*>(Application::GetInstance()->GetHudManager()->component116)->unknown56 = true;
+#endif
     playShootSound();
 }
 

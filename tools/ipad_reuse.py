@@ -41,6 +41,7 @@ import os
 import json
 import subprocess
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import versions
@@ -67,7 +68,11 @@ PREFIX_DEFINERS = {"Memory.cpp"}
 #: Extra flags for one unit. MenuState.cpp: retail calls strcpy and strcat
 #: where GCC would fold strcpy(p, "") and strcat(p, ".") inline
 #: (RenderFX::Event::GetCharacterPath, 0xcd420).
-UNIT_FLAGS = {"MenuState.cpp": ["-fno-builtin-strcpy", "-fno-builtin-strcat"]}
+#: menufx.cpp: retail's RenderFX/MenuFX code was built apart from the game,
+#: at -O3 for armv6 with VFPv2 and r9 reserved (scalar vmul.f32 s, no NEON);
+#: it also reaches operator delete through the import stub.
+UNIT_FLAGS = {"MenuState.cpp": ["-fno-builtin-strcpy", "-fno-builtin-strcat"],
+              "menufx.cpp": ["-O3", "-mcpu=arm1136jf-s", "-mfpu=vfp", "-ffixed-r9"]}
 #: Flags for an experiment (--flags); the committed table always uses FLAGS.
 FLAGS_OVERRIDE: list[str] = []
 #: Translation units that did not build, and why.
@@ -165,10 +170,12 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     game_names = {r["symbol"] for r in read_tsv(repo_path("config", "functions.tsv"))
                   if r["origin"] == "game"}
     units: list[tuple[str, ObjectFile]] = []
-    for source in sources():
-        if only and source.relative_to(ROOT).as_posix() != only and source.name != only:
-            continue
-        obj_path = compile_unit(source, work)
+    selected = [s for s in sources()
+                if not only or only in (s.relative_to(ROOT).as_posix(), s.name)]
+    # Each unit writes only its own files; the results keep the source order.
+    with ThreadPoolExecutor(8) as pool:
+        objects = list(pool.map(lambda source: compile_unit(source, work), selected))
+    for source, obj_path in zip(selected, objects):
         if obj_path is None:
             stats["unit does not build"] += 1
             continue
@@ -198,11 +205,17 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     solved = {**placed, **located}
     target.place(solved)
     seen: set[str] = set()
+    copies: dict[str, list[tuple[str, ObjectFile, int]]] = {}
     for relative, obj in units:
         for index, (_, name) in enumerate(obj.functions):
-            # Solved callees outside the game's functions get rows too, so the
-            # catalogue names them and callers check against the same names.
-            if name in seen or (name not in game_names and name not in solved):
+            copies.setdefault(name, []).append((relative, obj, index))
+    for relative, obj in units:
+        for index, (_, name) in enumerate(obj.functions):
+            # Solved callees and listed names outside the game's functions get
+            # rows too, so the catalogue names them and callers check against
+            # the same names.
+            if name in seen or (name not in game_names and name not in solved
+                                and name not in listed):
                 continue
             seen.add(name)
             result = check_function(obj, index, target)
@@ -215,10 +228,20 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
                 if len(matches) == 1 and matches[0] != address:
                     address, found_by = matches[0], "compile"
                     result = check_function(obj, index, target, address)
+            origin = relative
+            if result.verdict in ("DIFFERS", "REFS") and address is not None:
+                # Several units emit an inline or template function and the
+                # linker kept one copy, not always the first unit's: the row
+                # names the first unit whose copy is exact at the address.
+                for other, other_obj, other_index in copies[name]:
+                    copy = check_function(other_obj, other_index, target, address)
+                    if copy.verdict == "EXACT":
+                        result, origin = copy, other
+                        break
             reuse = {"EXACT": "shared", "REFS": "refs", "DIFFERS": "differs",
                      "UNPLACED": "unplaced"}[result.verdict]
             stats[reuse] += 1
-            rows.append([name, relative, result.size, reuse,
+            rows.append([name, origin, result.size, reuse,
                          f"0x{address:08x}" if address is not None and reuse != "unplaced" else "-",
                          found_by if reuse != "unplaced" else "-",
                          result.detail.replace("\t", " ")[:160] or "-"])
