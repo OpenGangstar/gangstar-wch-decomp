@@ -1,0 +1,88 @@
+# Functions of the stripped iPad binary identified by analysis (docs/VERSIONS.md).
+# A listed address also starts a function. A name credits nothing by itself:
+# the row is matched only when its compiled bytes check EXACT at the address.
+address	symbol	evidence
+0x0003ed78	_ZNK7Vehicle11getExitAnimEv	wave 8 A: Vehicle accessor run between paired neighbours; compiled bytes identical
+0x0003ed80	_ZNK7Vehicle16getCloseDoorAnimEv	wave 8 A: follows getExitAnim in source order; compiled bytes identical
+0x0003efd4	_ZNK7Vehicle15getPathToFollowEv	wave 8 A: called by VehicleController for the path; compiled bytes identical
+0x0003efdc	_ZN7Vehicle18setCurrentWaypointEi	wave 8 A: called by VehicleController; compiled bytes identical
+0x0003efe4	_ZNK7Vehicle18getCurrentWaypointEv	wave 8 A: pairs with setCurrentWaypoint in source order; compiled bytes identical
+0x000405cc	_ZN7Vehicle21getLeftEjectAnimationEv	wave 8 A: called by Character's eject code; compiled bytes identical
+0x00040850	_Z28VehicleExplosionAnimCallbackPN3irr5scene19ITimelineControllerEPv	wave 8 A: timeline callback after postExplosion (row 0x407dc held both); compiled bytes identical
+0x00042838	_ZN7VehicleD0Ev	wave 8 A: Vehicle vtable deleting-destructor slot; compiled bytes identical apart from references
+0x0004b41c	_ZN7Vehicle11getSkinMeshEv	wave 8 A: Vehicle accessor; compiled bytes identical
+0x0004b7c0	_ZN20EvVehicleDeactivatedD1Ev	wave 8 A: vtable 0x4b20dc destructor slot; compiled bytes identical
+0x0004bdd4	_ZN20EvVehicleDeactivatedD0Ev	wave 8 A: vtable 0x4b20dc deleting-destructor slot; compiled bytes identical
+0x0006285c	_ZN13VehicleCameraD2Ev	wave 8 A: VehicleCamera destructor; compiled bytes identical
+0x00062880	_ZN13VehicleCameraD1Ev	wave 8 A: VehicleCamera destructor thunk; compiled bytes identical
+0x00062788	_ZNK13VehicleCamera9getFacingEv	wave 8 A: VehicleCamera source order, crossProduct of up and facing; compiled bytes identical
+0x000978c8	_ZN17CarSoundCallbacksD1Ev	wave 8 A: CarSoundCallbacks vtable destructor slot; compiled bytes identical
+0x00097970	_ZN9SoundFade6UpdateEv	wave 8 A: SoundFade update before the CarSounds constructor (row 0x97970 held both); compiled bytes identical
+0x000979f0	_ZN9CarSoundsC2Ev	wave 8 A: CarSounds constructor body; compiled bytes identical
+0x00097a34	_ZN9CarSoundsC1Ev	wave 8 A: CarSounds constructor thunk to 0x979f0; compiled bytes identical
+0x00071a54	_ZN13ContactFilterD1Ev	wave 8 A: ContactFilter vtable 0x4b3abc destructor slot; compiled bytes identical
+0x00071de8	_ZN13ContactFilterD0Ev	wave 8 A: ContactFilter vtable 0x4b3abc deleting-destructor slot; compiled bytes identical
+0x0003fe8c	_ZN7Vehicle14InitV6naSoundsEv	wave 8 A: loads the V6/na engine sound names; compiled bytes identical apart from references
+0x00024bd4	_ZN7ASprite7_setPtrEPh	wave 8 D: called by the ASprite constructor body at 0x24bf0 (0x305cd0 was an unrelated setter); compiled bytes identical apart from references
+0x00024bf0	_ZN7ASpriteC2EPKc	wave 8 D: ASprite(const char*) body, calls _setPtr; compiled bytes identical apart from references
+0x00024ea0	_ZN7ASpriteC1EPKc	wave 8 D: ASprite(const char*) thunk to 0x24bf0
+0x00024ea4	_ZN7ASprite15GetAnimDurationEi	wave 8 D: follows the ASprite constructor in source order; sums frame times (iPad float form)
+0x00057e78	_ZNK6Script12getMissionIdEv	wave 8 D: Script accessor before getParent (0x57eb4) in source order
+0x0009b8c0	_Z10crcReflectjc	wave 8 D: CRC bit reflection used by crc (0x9bab4); compiled bytes identical
+0x000cd9f4	_ZN5Menus14ConfirmPaymentD1Ev	wave 8 B: stores the ConfirmPayment vtable (catalogue named it another class's destructor)
+0x000cd8e8	_ZN5Menus14ConfirmPaymentD0Ev	wave 8 B: ConfirmPayment vtable deleting-destructor slot
+0x000cd9b4	_ZN5Menus7ConfirmD1Ev	wave 8 B: stores the Confirm vtable
+0x000cd948	_ZN5Menus7ConfirmD0Ev	wave 8 B: Confirm vtable deleting-destructor slot
+0x000cd990	_ZN5Menus8CopBribeD1Ev	wave 8 B: stores the CopBribe vtable
+0x000cda6c	_ZN5Menus8CopBribeD0Ev	wave 8 B: CopBribe vtable deleting-destructor slot
+0x000cdbe0	_ZN5Menus14OptionControlsD1Ev	wave 8 B: stores the OptionControls vtable 0x4b9218
+0x000cdbb0	_ZN5Menus14OptionControlsD0Ev	wave 8 B: OptionControls vtable deleting-destructor slot
+0x000cd5d8	_ZN5Menus6SplashD1Ev	wave 8 B: stores the Splash vtable 0x4b96c0
+0x000cd5a8	_ZN5Menus6SplashD0Ev	wave 8 B: Splash vtable deleting-destructor slot
+0x000ce2d0	_ZN7Widgets6IGMenuD2Ev	wave 8 B: IGMenu destructor body (the catalogue row 0xce2ec is the D0)
+0x000ce2e8	_ZN7Widgets6IGMenuD1Ev	wave 8 B: IGMenu destructor thunk to 0xce2d0
+0x000ce2ec	_ZN7Widgets6IGMenuD0Ev	wave 8 B: IGMenu vtable deleting-destructor slot
+0x0009b17c	_ZN9GSFailureC2Ev	wave 8 B: GSFailure constructor body, stores its vtable (catalogue had a gameswf constructor at 0x388ae8)
+0x0009b1a0	_ZN9GSFailureC1Ev	wave 8 B: GSFailure constructor thunk called by StateMachine
+0x0004fe88	_ZN11CHudManagerC1Ev	wave 8 B: CHudManager constructor thunk to the body at 0x4f538
+0x0004f534	_ZN11CHudManagerD1Ev	wave 8 B: CHudManager destructor thunk to the D2 at 0x4f394
+0x000d456c	_ZN12GSInGameMenu10skipFadeInEv	wave 8 B: sets the static fade flag (row 0xd456c held three functions)
+0x000d4584	_ZN12GSInGameMenuD2Ev	wave 8 B: GSInGameMenu destructor body, clears the static flag
+0x000d45b0	_ZN12GSInGameMenuD1Ev	wave 8 B: GSInGameMenu destructor thunk
+0x000cdfb0	_ZN7Widgets5Title9SetTextIdEi	wave 8 B: setter called from the menu code that sets title text ids
+0x000cdfc0	_ZN7Widgets11Achievement8SetTitleEi	wave 8 B: called by Achievement::SetAchievement
+0x000cdfd8	_ZN7Widgets6Dialog10SetMessageEi	wave 8 B: called by the dialog menus with a text id
+0x000cdfe0	_ZNK7Widgets6Dialog16GetPressedButtonEv	wave 8 B: read by Confirm::Notify after a dialog event
+0x000ce000	_ZN7Widgets9Objective16SetObjectiveTextEi	wave 8 B: called by the objective HUD code with a text id
+0x000ce0d0	_ZNK7Widgets4Shop15GetSelectedItemEv	wave 8 B: read by the shop menus' Notify handlers
+0x000ce2c8	_ZNK7Widgets8MainMenu16GetPressedButtonEv	wave 8 B: read by Menus::MainMenu::Notify
+0x000ce108	_ZN7Widgets5About6UpdateEb	wave 8 B: About widget update slot in its vtable
+0x0008e784	_ZNK11MenuManager12isInGameMenuEv	wave 8 B: returns MenuManager +0x54; called by ServiceWeaponShop::Refresh and the menu code
+0x000a4010	_ZN18AchievementManager7IDLinksD2Ev	wave 8 B: IDLinks destructor body clearing the libstdc++ list (0x1cc51c was a system-delete caller)
+0x00028144	_ZN15TouchScreenBase10touchEndedERK7Point2DIsEl	wave 8 B: TouchScreenBase vtable slot after touchMoved; compiled bytes identical
+0x00038500	_ZN9Character12getSpawnTypeEv	wave 8 C: Character accessor in the PlayerTest/Character weak run; compiled bytes identical
+0x00038510	_ZNK9Character13getLockTargetEv	wave 8 C: returns +0xd0, the lock target (0x54ed4 loads +0x14c and is NPC::getWeapon)
+0x00038518	_ZNK9Character15getCameraOffsetEv	wave 8 C: Character accessor after getLockTarget; compiled bytes identical
+0x0003855c	_ZN10PlayerTest13getMarkerTypeEv	wave 8 C: PlayerTest vtable marker-type slot; compiled bytes identical
+0x000388c0	_ZN12EvNPCVehicleD1Ev	wave 8 C: stores the EvNPCVehicle vtable; compiled bytes identical
+0x000388d8	_ZN8EvPlayerD1Ev	wave 8 C: stores the EvPlayer vtable; compiled bytes identical
+0x000388f0	_ZN11b2CircleDefD0Ev	wave 8 C: b2CircleDef deleting destructor after its D1 at 0x388a8
+0x000388a8	_ZN11b2CircleDefD1Ev	wave 8 C: stores the b2CircleDef vtable; compiled bytes identical
+0x0007463c	_ZN9Character12updatePhysicEi	wave 8 C: Character vtable slot 46 (empty on the iPad)
+0x00074640	_ZN9Character15updateSceneNodeEi	wave 8 C: Character vtable slot 47
+0x00074644	_ZN9Character6renderEv	wave 8 C: Character vtable slot 48
+0x000747b4	_ZN9Character13setLockTargetEPS_	wave 8 C: stores +0xd0, the field getLockTarget (0x38510) reads
+0x00032ae8	_ZN10PlayerTest10initMoveToEPK7Vehicle	wave 8 C: PlayerTest source order; compiled bytes identical
+0x000515ac	_ZNK3NPC15getPathToFollowEv	wave 8 C: NPC accessor called by the AI path code; compiled bytes identical
+0x00054ed4	_ZNK3NPC9getWeaponEv	wave 8 C: loads +0x14c, NPC's weapon (catalogue had Character::getLockTarget)
+0x0007f210	_ZN6Weapon11setClipSizeEi	wave 8 C: Weapon setter; compiled bytes identical
+0x0007f218	_ZN6Weapon7setClipEi	wave 8 C: Weapon setter after setClipSize; compiled bytes identical
+0x00080968	_ZN13WeaponManager9setPlayerEP9Character	wave 8 C: WeaponManager setter; compiled bytes identical
+0x0004ca00	_ZN15CControlManagerC2Ev	wave 8 C: CControlManager constructor body (allocates the three handlers)
+0x00099448	_ZN9FPSCameraD2Ev	wave 8 C: FPSCamera destructor body
+0x0009946c	_ZN9FPSCameraD1Ev	wave 8 C: FPSCamera destructor thunk
+0x0008c818	_ZN8SaveGameD2Ev	wave 8 C: SaveGame destructor; compiled bytes identical apart from literals
+0x0008c840	_ZN8SaveGameC2Ev	wave 8 C: SaveGame constructor; compiled bytes identical apart from literals
+0x0007e738	_ZN9AIManagerC2Ev	wave 8 C: AIManager constructor body building both receiver lists
+0x0007e7e0	_ZN9AIManagerC1Ev	wave 8 C: AIManager constructor thunk
+0x000777f8	_ZN9Character10initPhysicEv	wave 8 C: called by NPC::init; creates the circle body (catalogue had Character::debug)

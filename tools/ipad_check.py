@@ -74,6 +74,18 @@ class Retail:
                 self.by_name.setdefault(row["symbol"], address)
         for symbol in self.image.defined_symbols():
             self.by_name.setdefault(plain(symbol.name), symbol.value & ~1)
+        # Names identified by analysis (names.tsv) win over catalogue names.
+        for address, name in versions.names(version).items():
+            old = next((n for n, a in self.by_name.items() if a == address), None)
+            if old is not None and old != name:
+                del self.by_name[old]
+            self.by_name[name] = address
+            if address not in self.sizes:
+                # A listed start inside a catalogue row splits that row.
+                before = max((a for a in self.sizes if a < address), default=None)
+                if before is not None and before + self.sizes[before] > address:
+                    self.sizes[address] = before + self.sizes[before] - address
+                    self.sizes[before] = address - before
         self.stubs = {plain(n): a for a, n in self.image.stubs().items()}
         self.names = {address: name for name, address in self.by_name.items()}
         #: Callee name -> retail addresses that verified callers reach it at.

@@ -91,6 +91,18 @@ static void __tcf_3()
 }
 }
 
+#if defined(__APPLE__)
+#include "../core/SafeDelete.h"
+
+// iPad 1.0.0 deletes each handler through SafeDelete of its own class
+// (three weak instances, 0x4d088, 0x4d0b4, 0x4d0e0).
+CControlManager::~CControlManager()
+{
+    SafeDelete(reinterpret_cast<COnFootControlHandler*&>(onFootHandler));
+    SafeDelete(reinterpret_cast<CDrivingControlHandler*&>(drivingHandler));
+    SafeDelete(reinterpret_cast<SniperControlHandler*&>(sniperHandler));
+}
+#else
 CControlManager::~CControlManager()
 {
     delete onFootHandler;
@@ -100,6 +112,7 @@ CControlManager::~CControlManager()
     delete sniperHandler;
     sniperHandler = 0;
 }
+#endif
 
 void CControlManager::update()
 {
@@ -152,11 +165,16 @@ void CControlManager::setCameraProxy(GS3DStuff* proxy)
 
 void CControlManager::lock()
 {
+#if defined(__APPLE__)
+    // iPad 1.0.0 has no keyboard keys to release.
+    locked = true;
+#else
     if (activeHandler == onFootHandler)
         onFootHandler->releaseKeyboardKeys();
     if (activeHandler == drivingHandler)
         drivingHandler->releaseKeyboardKeys();
     locked = true;
+#endif
 }
 
 bool CControlManager::isLocked() const
@@ -189,8 +207,10 @@ void CControlManager::init()
 
 CControlManager::CControlManager()
 {
+#if !defined(__APPLE__)
     unknown44 = false;
     unknown45 = false;
+#endif
     activeHandler = 0;
     onFootHandler = 0;
     drivingHandler = 0;
@@ -201,6 +221,11 @@ CControlManager::CControlManager()
     unknown28[1] = 0;
     unknown28[2] = 0;
     unknown28[3] = 0;
+#if defined(__APPLE__)
+    // iPad 1.0.0 clears the three flags together.
+    unknown44 = false;
+    unknown45 = false;
+#endif
     unknown46 = false;
     onFootHandler = new COnFootControlHandler(this);
     drivingHandler = new CDrivingControlHandler(this);
@@ -216,10 +241,17 @@ void CControlManager::enterCombat()
     PlayerTest::GetPlayer()->combatMode = true;
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: walking and sniping cameras blend in over 0.6 s (0.3 s on Android).
+#define ON_FOOT_CAMERA_BLEND 0.6f
+#else
+#define ON_FOOT_CAMERA_BLEND 0.3f
+#endif
+
 namespace {
 inline __attribute__((always_inline)) void restoreWalkingCamera(CameraManager* camera, LevelObject* target)
 {
-    camera->enterMode(0, target, 0.3f, 0);
+    camera->enterMode(0, target, ON_FOOT_CAMERA_BLEND, 0);
 }
 }
 
@@ -275,6 +307,13 @@ void CControlManager::unknown4ccfc(bool enabled)
 }
 #endif
 
+#if defined(__APPLE__)
+// iPad 1.0.0: the car camera blends in over 0.2 s (0.1 s on Android).
+#define CAR_CAMERA_BLEND 0.2f
+#else
+#define CAR_CAMERA_BLEND 0.1f
+#endif
+
 void CControlManager::enterCar(bool changeCamera)
 {
     Application* application = Application::GetInstance();
@@ -297,7 +336,7 @@ void CControlManager::enterCar(bool changeCamera)
         minimap->setFollowedObject(vehicle);
     if (changeCamera) {
         CameraManager* camera = CameraManager::getInstance();
-        camera->enterMode(2, static_cast<SavePrimaryInterface*>(player)->getVehicle(), 0.1f, 0);
+        camera->enterMode(2, static_cast<SavePrimaryInterface*>(player)->getVehicle(), CAR_CAMERA_BLEND, 0);
     }
     activeHandler = drivingHandler;
     activeHandler->activate();
@@ -307,6 +346,19 @@ namespace {
 const char tutorialMenu[] WCH_SECTION(".rodata.control_manager_tutorial") = "Tutorial";
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: text ids moved (+7 and +11), and the camera is weapon type 10.
+#define SNIPER_TUTORIAL_TEXT 0x308d
+#define SNIPING_TUTORIAL_TEXT 0x308e
+#define CAMERA_TUTORIAL_TEXT 0x3091
+#define CAMERA_WEAPON_TYPE 10
+#else
+#define SNIPER_TUTORIAL_TEXT 12422
+#define SNIPING_TUTORIAL_TEXT 12423
+#define CAMERA_TUTORIAL_TEXT 12424
+#define CAMERA_WEAPON_TYPE 9
+#endif
+
 void CControlManager::enterSniping(bool changeCamera)
 {
     Application::GetInstance()->GetHudManager()->sniping();
@@ -315,7 +367,7 @@ void CControlManager::enterSniping(bool changeCamera)
     character->goToCombatIdle();
     if (changeCamera) {
         CameraManager* camera = CameraManager::getInstance();
-        camera->enterMode(4, player ? character : 0, 0.3f, 0);
+        camera->enterMode(4, player ? character : 0, ON_FOOT_CAMERA_BLEND, 0);
     }
     activeHandler->deactivate();
     activeHandler = sniperHandler;
@@ -328,16 +380,16 @@ void CControlManager::enterSniping(bool changeCamera)
     const int weapon = Application::GetInstance()->GetWeaponManager()->getCurrentWeapon()->getWeaponType();
     if (weapon == 8) {
         shown = &s_sniperTutorial;
-        tutorialId = 12422;
-    } else if (weapon == 9) {
+        tutorialId = SNIPER_TUTORIAL_TEXT;
+    } else if (weapon == CAMERA_WEAPON_TYPE) {
         shown = &s_cameraTutorial;
-        tutorialId = 12424;
+        tutorialId = CAMERA_TUTORIAL_TEXT;
     } else {
         return;
     }
     if (!*shown) {
         *shown = true;
-        MenuManager::getInstance()->setTutorialIds(tutorialId, 12423);
+        MenuManager::getInstance()->setTutorialIds(tutorialId, SNIPING_TUTORIAL_TEXT);
         if (MenuManager::getInstance()->getDepth() > 0)
             MenuManager::getInstance()->popAll(false);
         MenuManager::getInstance()->push(tutorialMenu, true);

@@ -145,6 +145,10 @@ static void _GLOBAL__I__ZN12FollowCameraC2EP9Character()
 }
 }
 
+#if defined(__APPLE__)
+extern "C" double acos(double);
+#endif
+
 void FollowCamera::updatePosition(float elapsed, const irr::core::vector3d<float>& pivot,
     float distance, irr::core::vector3d<float>& yawAxis,
     irr::core::vector3d<float>& pitchAxis, float maximumPitch, float minimumPitch)
@@ -152,9 +156,16 @@ void FollowCamera::updatePosition(float elapsed, const irr::core::vector3d<float
     const float degreesPerRadian = 57.2957763671875f;
     irr::core::vector3d<float> direction = position - pivot;
     direction.normalize();
+#if defined(__APPLE__)
+    // iPad 1.0.0 takes the double acos and scales it in double precision.
+    const float pitchStep = elapsed * pitchRate;
+    const float pitch = pitchStep * degreesPerRadian +
+        static_cast<float>(acos(direction.dotProduct(yawAxis)) * degreesPerRadian);
+#else
     const float previousPitch = acosf(direction.dotProduct(yawAxis));
     const float pitchStep = elapsed * pitchRate;
     const float pitch = pitchStep * degreesPerRadian + previousPitch * degreesPerRadian;
+#endif
     if ((pitch >= minimumPitch || pitchStep > 0.0f) &&
         (pitch <= maximumPitch || pitchStep < 0.0f)) {
         irr::core::quaternion rotation;

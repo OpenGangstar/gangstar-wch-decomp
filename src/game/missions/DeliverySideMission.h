@@ -18,6 +18,9 @@ public:
     virtual int getEndMessage();
     virtual int getObj1Message();
     virtual int getObj2Message();
+#if defined(__APPLE__)
+    virtual bool checkPassenger(); // iPad 0xa49ac: no passenger to lose
+#endif
 
 private:
     irr::core::array<Checkpoint*> pickupCheckpoints;

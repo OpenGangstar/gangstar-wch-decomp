@@ -573,11 +573,24 @@ Widgets::IGMenu::~IGMenu()
 {
 }
 
+#if defined(__APPLE__)
+extern "C" bool unknown4f1a5c;
+// iPad (0xcf9a4): the __common flag 0x4f1a5c selects the second button page.
+void Widgets::IGMenu::Show()
+{
+    ipadUnknown74 = 0;
+    if (unknown4f1a5c)
+        ipadUnknown74 = 1;
+    MenuWidget::Show();
+    ShowButtons();
+}
+#else
 void Widgets::IGMenu::Show()
 {
     MenuWidget::Show();
     ShowButtons();
 }
+#endif
 
 void Widgets::IGMenu::Disable()
 {
@@ -750,10 +763,36 @@ void Widgets::IGMenu::HideButtons()
     SetButtonsVisible<false>();
 }
 
+#if defined(__APPLE__)
+extern "C" bool unknown4ee141;
+static const char igMenuBackButton[] = "widgetMapMenu.btnBack";
+static const char igMenuTwitterButton[] = "widgetMapMenu.groupBoutons.btntwitter";
+// iPad (0xcf40c): four buttons per page; page 1 also shows the twitter button
+// when the __data flag 0x4ee141 is set.
+void Widgets::IGMenu::ShowButtons()
+{
+    char name[64];
+    const int page = ipadUnknown74;
+    const bool mapPage = page == 0;
+    const bool menuPage = page == 1;
+    const bool twitter = page == 1 ? unknown4ee141 : false;
+    for (int button = 0; button < 4; ++button) {
+        sprintf(name, igMenuMapButtonFormat, button);
+        renderFX->SetVisible(name, mapPage);
+    }
+    for (int button = 0; button < 4; ++button) {
+        sprintf(name, igMenuButtonFormat, button);
+        renderFX->SetVisible(name, menuPage);
+    }
+    renderFX->SetPosition(igMenuBackButton, 27, 31);
+    renderFX->SetVisible(igMenuTwitterButton, twitter);
+}
+#else
 void Widgets::IGMenu::ShowButtons()
 {
     SetButtonsVisible<true>();
 }
+#endif
 
 #if defined(__APPLE__)
 void Widgets::IGMenu::SetButtonInfo(eButton button, int id, bool enabled)
@@ -1608,6 +1647,7 @@ public:
     void Reset();
 #if defined(__APPLE__)
     void SetItem(int index, int textId, int value, const char* frame, bool owned, int flags);
+    virtual void Disable();
     virtual void OnEvent(RenderFX::Event& event);
     virtual void UpdateLocalization();
 
@@ -1739,6 +1779,30 @@ const char shopAvailabilityPath[] WCH_SECTION(".rodata.shop_availability_path") 
 
 #if defined(__APPLE__)
 static const char shopOwnedPath[] = "widgetShop.btnItem%d.owned";
+
+// iPad (0xd00f4): disabling refreshes the item texts without enabling buttons.
+void Widgets::Shop::Disable()
+{
+    MenuWidget::Disable();
+    char name[256];
+    StringManager* strings = Application::GetInstance()->GetStringManager();
+    for (int i = 0; i < 8; ++i) {
+        Item& item = items[i];
+        sprintf(name, shopButtonPath, i);
+        renderFX->SetVisible(name, item.flags & 4);
+        if (item.flags & 4) {
+            sprintf(name, shopNamePath, i);
+            renderFX->SetText(name, item.textId == -1 ? localStartupEmptyText : _ZNK13StringManager9getStringEi(strings, item.textId), true);
+            sprintf(name, shopPricePath, i);
+            renderFX->SetText(name, strings->formatAmount(item.value, true, true), true);
+            sprintf(name, shopAvailabilityPath, i);
+            renderFX->SetText(name, availabilityTextId == -1 || (item.flags & 2)
+                ? localStartupEmptyText : _ZNK13StringManager9getStringEi(strings, availabilityTextId), true);
+            sprintf(name, shopOwnedPath, i);
+            renderFX->SetVisible(name, item.owned);
+        }
+    }
+}
 
 void Widgets::Shop::UpdateLocalization()
 {

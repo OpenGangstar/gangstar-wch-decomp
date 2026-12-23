@@ -98,6 +98,13 @@ int DeliverySideMission::getObj2Message()
     return 0x30f3;
 }
 
+#if defined(__APPLE__)
+bool DeliverySideMission::checkPassenger()
+{
+    return true;
+}
+#endif
+
 void DeliverySideMission::clean()
 {
     disableCheckpoints(pickupCheckpoints);

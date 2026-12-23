@@ -30,6 +30,16 @@ class Reward;
 class ToggleButton;
 class WantedMeter;
 
+#if defined(__APPLE__)
+#include "HudElement.h"
+// iPad-only HUD element class (constructor 0x87ccc, 0x90 bytes; the
+// destructor uses its own SafeDelete instance, 0x50944). Name unknown.
+class Unknown87ccc : public HudElement {
+public:
+    virtual ~Unknown87ccc();
+};
+#endif
+
 // Partial layout; total extent and component type/flag meaning are not established.
 struct HudComponent116 {
     unsigned char unknown0[56];
@@ -59,6 +69,11 @@ public:
     void unlock();
     bool isLocked() const;
     void toggleWeaponSelector(bool visible);
+#if defined(__APPLE__)
+    void unknown4ea0c(bool show);
+    void unknown4fe8c();
+    void unknown4fed0(bool value);
+#endif
     void switchWeapon(int type);
     void switchWeapon();
     IHud* activeHud;
@@ -91,7 +106,7 @@ public:
 #if defined(__APPLE__)
     // iPad only: a 0x90-byte HUD element the constructor creates after the
     // radio (constructor at iPad 0x87ccc); its class is not identified yet.
-    HudElement* ipadComponent112;
+    Unknown87ccc* ipadComponent112;
 #endif
     HudElement* component112;
     Background* component116;

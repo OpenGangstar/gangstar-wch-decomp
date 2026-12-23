@@ -20,6 +20,10 @@ public:
     virtual int getEndMessage() = 0;
     virtual int getObj1Message() = 0;
     virtual int getObj2Message() = 0;
+#if defined(__APPLE__)
+    // iPad-only slot (0xa4a3c): false, ending the mission, once the passenger is gone or dead.
+    virtual bool checkPassenger();
+#endif
     void init();
     bool inProgress();
     bool finished();

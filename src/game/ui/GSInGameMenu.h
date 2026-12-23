@@ -21,6 +21,10 @@ public:
     }
 private:
     static bool s_skipFadeIn;
+#if defined(__APPLE__)
+    // iPad __data byte 0x4eef46: set while an in-game menu state exists.
+    static bool s_unknown4eef46;
+#endif
 
     unsigned int unknown4;
     unsigned int unknown8;

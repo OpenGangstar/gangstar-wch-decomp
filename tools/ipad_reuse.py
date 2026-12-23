@@ -179,6 +179,10 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
     # Only the image's own symbols are trusted: names from an earlier run are
     # derived from this same solve, and trusting them would feed back.
     trusted = {plain(s.name): s.value & ~1 for s in target.image.defined_symbols()}
+    # Names identified by analysis (names.tsv, with their evidence) are
+    # trusted like the image's own; their bytes are still checked.
+    listed = {name: address for address, name in versions.names(versions.get("ipad")).items()}
+    trusted.update(listed)
     for _, obj in units:
         for index, (_, name) in enumerate(obj.functions):
             if name not in trusted and name not in candidates:
@@ -202,7 +206,7 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
                 continue
             seen.add(name)
             result = check_function(obj, index, target)
-            found_by = "solve" if name in solved else "pair"
+            found_by = "solve" if name in solved else "name" if name in listed else "pair"
             address = target.by_name.get(name)
             if result.verdict in ("UNPLACED", "DIFFERS") and name not in solved:
                 # A solved name's address is taken: it cannot be found again.

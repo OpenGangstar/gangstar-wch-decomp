@@ -488,31 +488,31 @@ extern "C" void _ZN21EvUpDownStickReleasedD1Ev(void*) __attribute__((weak));
 #if defined(__APPLE__)
 void AnalogStick::processTouchRelease()
 {
-    if (!(flags & 1u))
-        return;
-
-    unsigned int horizontalStorage[sizeof(EvLeftRightStickReleased) / sizeof(unsigned int)];
-    unsigned int verticalStorage[sizeof(EvUpDownStickReleased) / sizeof(unsigned int)];
-    unsigned int stickStorage[sizeof(EvStickReleased) / sizeof(unsigned int)];
-    if (flags & 2u) {
-        // The iPad never destroys these events (trivial storage reuse).
-        if (mode == Mode0) {
-            EventManager* events = Application::GetInstance()->GetEventManager();
-            EvLeftRightStickReleased* event = new (horizontalStorage) EvLeftRightStickReleased(releasedHorizontal, displacementX);
-            events->raise(*event);
-        } else if (mode == Mode1) {
-            EventManager* events = Application::GetInstance()->GetEventManager();
-            EvUpDownStickReleased* event = new (verticalStorage) EvUpDownStickReleased(releasedVertical, displacementX);
-            events->raise(*event);
-        } else {
-            EventManager* events = Application::GetInstance()->GetEventManager();
-            EvStickReleased* event = new (stickStorage) EvStickReleased(displacement, displacementX);
-            events->raise(*event);
+    // The iPad calls unknown56820 (0x56820, vtable +0x48) even when inactive.
+    if (flags & 1u) {
+        unsigned int horizontalStorage[sizeof(EvLeftRightStickReleased) / sizeof(unsigned int)];
+        unsigned int verticalStorage[sizeof(EvUpDownStickReleased) / sizeof(unsigned int)];
+        unsigned int stickStorage[sizeof(EvStickReleased) / sizeof(unsigned int)];
+        if (flags & 2u) {
+            // The iPad never destroys these events (trivial storage reuse).
+            if (mode == Mode0) {
+                EventManager* events = Application::GetInstance()->GetEventManager();
+                EvLeftRightStickReleased* event = new (horizontalStorage) EvLeftRightStickReleased(releasedHorizontal, displacementX);
+                events->raise(*event);
+            } else if (mode == Mode1) {
+                EventManager* events = Application::GetInstance()->GetEventManager();
+                EvUpDownStickReleased* event = new (verticalStorage) EvUpDownStickReleased(releasedVertical, displacementX);
+                events->raise(*event);
+            } else {
+                EventManager* events = Application::GetInstance()->GetEventManager();
+                EvStickReleased* event = new (stickStorage) EvStickReleased(displacement, displacementX);
+                events->raise(*event);
+            }
         }
+        displacementY = 0.0f;
+        magnitude = 0.0f;
+        flags &= ~2u;
     }
-    displacementY = 0.0f;
-    magnitude = 0.0f;
-    flags &= ~2u;
     unknown56820();
 }
 #else
@@ -613,9 +613,9 @@ AnalogStick::AnalogStick(ASprite* image, int baseFrame, int handleFrame)
     const float restX = handlePart->x + (handleModule->width >> 1);
     ipadUnknown68 = restY;
     ipadUnknown64 = restX;
+    stickRadius = static_cast<int>(static_cast<float>((baseModule->width >> 1) - (handleModule->width >> 1)) + 30.0f);
     ipadUnknown72 = restX;
     ipadUnknown76 = restY;
-    stickRadius = static_cast<int>(static_cast<float>((baseModule->width >> 1) - (handleModule->width >> 1)) + 30.0f);
     ipadUnknown40.coordinates[0] = touchRegion.coordinates[0];
     ipadUnknown40.coordinates[1] = touchRegion.coordinates[1];
     ipadUnknown40.coordinates[2] = touchRegion.coordinates[2];

@@ -379,10 +379,14 @@ Menus::InfoAchievements::InfoAchievements()
     : Infos(infoAchievementsName)
 {
     unknown105 = true;
+#if defined(__APPLE__)
+    int ids[] = {11, 18, 15}; // The iPad copies the ids from __const.
+#else
     int ids[3];
     ids[0] = 11;
     ids[1] = 18;
     ids[2] = 15;
+#endif
     widgetIds.append(ids, 3);
 }
 
@@ -401,10 +405,14 @@ static const char infoHelpName[] = "InfoHelp";
 Menus::InfoHelp::InfoHelp()
     : Infos(infoHelpName)
 {
+#if defined(__APPLE__)
+    int ids[] = {18, 15, 13}; // The iPad copies the ids from __const.
+#else
     int ids[3];
     ids[0] = 18;
     ids[1] = 15;
     ids[2] = 13;
+#endif
     widgetIds.append(ids, 3);
     if (s_helpPageCount == 0) {
         for (unsigned i = 0; i < sizeof(s_helpCategories) / sizeof(s_helpCategories[0]); ++i)
@@ -509,9 +517,13 @@ static const char serviceCorruptionName[] = "ServiceCorruption";
 Menus::ServiceCorruption::ServiceCorruption()
     : Services(serviceCorruptionName)
 {
+#if defined(__APPLE__)
+    int ids[] = {16, 5}; // The iPad copies the ids from __const.
+#else
     int ids[2];
     ids[0] = 16;
     ids[1] = 5;
+#endif
     widgetIds.append(ids, 2);
 }
 
@@ -520,10 +532,14 @@ static const char serviceMissionsName[] = "ServiceMissions";
 Menus::ServiceMissions::ServiceMissions()
     : Services(serviceMissionsName)
 {
+#if defined(__APPLE__)
+    int ids[] = {6, 18, 15}; // The iPad copies the ids from __const.
+#else
     int ids[3];
     ids[0] = 6;
     ids[1] = 18;
     ids[2] = 15;
+#endif
     widgetIds.append(ids, 3);
 }
 
@@ -552,6 +568,15 @@ bool Menus::MainMenu::GameContinue() const
     return unknown104;
 }
 
+#if defined(__APPLE__)
+// iPad (0xc88ac): only widget 0, and unknown106 stays uninitialized.
+Menus::MainMenu::MainMenu()
+    : MenuState(mainMenuName), unknown104(false), unknown105(false)
+{
+    const int widgetId = 0;
+    widgetIds.append(&widgetId, 1);
+}
+#else
 Menus::MainMenu::MainMenu()
     : MenuState(mainMenuName), unknown104(false), unknown105(false), unknown106(false)
 {
@@ -560,6 +585,7 @@ Menus::MainMenu::MainMenu()
     ids[1] = 20;
     widgetIds.append(ids, 2);
 }
+#endif
 
 static const char splashName[] = "Splash";
 
@@ -617,6 +643,22 @@ Menus::Achievement::Achievement()
 
 static const char blockingTutorialName[] = "BlockingTutorial";
 
+#if defined(__APPLE__)
+namespace Menus {
+inline __attribute__((noinline)) bool removeWidgetId(gameswf::array<int>* ids, const int& value);
+}
+
+// iPad (0xc937c): removes widget 23 through the weak helper (0xcd340).
+Menus::BlockingTutorial::BlockingTutorial()
+    : Tutorial(blockingTutorialName)
+{
+    gameswf::array<int>* ids = &widgetIds;
+    const int tutorialId = 23;
+    removeWidgetId(ids, tutorialId);
+    const int widgetId = 24;
+    ids->append(&widgetId, 1);
+}
+#else
 Menus::BlockingTutorial::BlockingTutorial()
     : Tutorial(blockingTutorialName)
 {
@@ -627,16 +669,20 @@ Menus::BlockingTutorial::BlockingTutorial()
     const int widgetId = 24;
     ids->append(&widgetId, 1);
 }
+#endif
 
 static const char inGameCarRentalName[] = "InGameCarRental";
 
 Menus::InGameCarRental::InGameCarRental()
     : ServiceCarRental(inGameCarRentalName)
 {
+#if !defined(__APPLE__)
+    // The iPad keeps widget 19 (iPad C2 0xc9100).
     gameswf::array<int>* ids = &widgetIds;
     const int index = findWidgetId(*ids, 19);
     if (index >= 0)
         ids->remove(index);
+#endif
     scale = 0.75f;
 }
 
@@ -645,10 +691,13 @@ static const char inGameWeaponShopName[] = "InGameWeaponShop";
 Menus::InGameWeaponShop::InGameWeaponShop()
     : ServiceWeaponShop(inGameWeaponShopName)
 {
+#if !defined(__APPLE__)
+    // The iPad keeps widget 19 (iPad C2 0xc91b0).
     gameswf::array<int>* ids = &widgetIds;
     const int index = findWidgetId(*ids, 19);
     if (index >= 0)
         ids->remove(index);
+#endif
     scale = 0.75f;
     inGame = true;
 }
@@ -1099,11 +1148,31 @@ Menus::OptionGameSettings::stGameSetting::eOrientation Menus::OptionGameSettings
     return GS3DStuff::s_orientation == 3 ? stGameSetting::Orientation0 : stGameSetting::Orientation1;
 }
 
+#if defined(__APPLE__)
+// iPad (0xc8578): the player chooses the orientation or automatic rotation.
+void Menus::OptionGameSettings::SetOrientation(stGameSetting::eOrientation orientation)
+{
+    switch (orientation) {
+    case stGameSetting::Orientation0:
+        GS3DStuff::SetCurrentOrientation(irr::video::OrthoOrientation3);
+        GS3DStuff::b_isAutoOri = false;
+        break;
+    case stGameSetting::Orientation1:
+        GS3DStuff::SetCurrentOrientation(irr::video::OrthoOrientation1);
+        GS3DStuff::b_isAutoOri = false;
+        break;
+    case stGameSetting::OrientationAuto:
+        GS3DStuff::b_isAutoOri = true;
+        break;
+    }
+}
+#else
 void Menus::OptionGameSettings::SetOrientation(stGameSetting::eOrientation)
 {
     GS3DStuff::SetCurrentOrientation(irr::video::OrthoOrientation0);
     GS3DStuff::b_isAutoOri = false;
 }
+#endif
 
 void Menus::OptionGameSettings::SetOrientation(int orientation)
 {
@@ -1353,10 +1422,10 @@ void Menus::MainMenu::GotFocus()
     MenuState::GotFocus();
     MenuWidget* menu = static_cast<MenuWidget*>(getWidgetByIndex(0));
     menu->SetListener(this);
-    _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 0, 0x1025, FileStream::Exist(SaveGame::GetDefaultFilename()), true);
-    _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 1, 0x1022, true, true);
+    _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 0, PLATFORM_TEXT_ID(0x1025, 0x1023), FileStream::Exist(SaveGame::GetDefaultFilename()), true);
+    _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 1, PLATFORM_TEXT_ID(0x1022, 0x1020), true, true);
     _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 2, PLATFORM_TEXT_ID(0x102e, 0x102c), true, true);
-    _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 3, 0x101d, true, true);
+    _ZN7Widgets8MainMenu13SetButtonInfoENS0_7eButtonEibb(menu, 3, PLATFORM_TEXT_ID(0x101d, 0x1011), true, true);
 }
 
 extern "C" {
@@ -1370,6 +1439,26 @@ void* _ZN12StateMachine11switchStateI9GSLoadingEEPT_v(void*) __attribute__((weak
 namespace {
 const char confirmMenuName[] WCH_SECTION(".rodata.main_menu_confirm") = "Confirm";
 }
+#if defined(__APPLE__)
+extern "C" bool unknown4ee238;
+// iPad (0xc9494): only the new-game confirmation remains; a confirmed new
+// game sets the __data flag 0x4ee238 instead of switching to GSLoading.
+void Menus::MainMenu::Update()
+{
+    MenuState::Update();
+    if (unknown105) {
+        unknown105 = false;
+        Confirm* confirmation = static_cast<Confirm*>(MenuManager::getInstance()->getState(confirmMenuName));
+        if (confirmation->Confirmed()) {
+            unknown104 = false;
+            SoundManager::getInstance()->unknown316fc(214, false, 0, true);
+            unknown4ee238 = true;
+        } else {
+            SoundManager::getInstance()->unknown316fc(219, false, 0, true);
+        }
+    }
+}
+#else
 void Menus::MainMenu::Update()
 {
     MenuState::Update();
@@ -1428,6 +1517,7 @@ void Menus::MainMenu::Update()
         nativeNotifyPause();
     }
 }
+#endif
 
 void Menus::MainMenu::SetPause(bool value)
 {
@@ -1605,6 +1695,23 @@ void Menus::Dialog::SetMessage(int id)
     GetWidget()->SetMessage(id);
 }
 
+#if defined(__APPLE__)
+// iPad (0xc9420): nested tests; the button is read through the state's widget.
+bool Menus::Confirm::Notify(const MenuWidget* widget, int event)
+{
+    MenuState::Notify(widget, event);
+    MenuManager* manager = MenuManager::getInstance();
+    const MenuWidget* dialog = GetWidget();
+    if (widget == dialog) {
+        if (event == 1) {
+            confirmed = static_cast<const Widgets::Dialog*>(dialog)->GetPressedButton() == 11;
+            _ZN11MenuManager3popEb(manager, true);
+            return true;
+        }
+    }
+    return false;
+}
+#else
 bool Menus::Confirm::Notify(const MenuWidget* widget, int event)
 {
     MenuState::Notify(widget, event);
@@ -1617,6 +1724,7 @@ bool Menus::Confirm::Notify(const MenuWidget* widget, int event)
     }
     return false;
 }
+#endif
 
 void Menus::Dialog::GotFocus()
 {
@@ -1628,6 +1736,12 @@ void Menus::Dialog::GotFocus()
 void Menus::Confirm::GotFocus()
 {
     Dialog::GotFocus();
+#if defined(__APPLE__)
+    // iPad (0xcb448): outside the in-game menu the menu buttons are hidden.
+    void* menu = getWidgetByIndex(1);
+    if (!MenuManager::getInstance()->isInGameMenu())
+        _ZN7Widgets6IGMenu11HideButtonsEv(menu);
+#endif
     confirmed = false;
 }
 
@@ -1931,11 +2045,60 @@ static const char storyIcon[] = "story";
 static const char discoveryIcon[] = "discovery";
 static const char performanceIcon[] = "performance";
 const IconEntry icons[3] = {
-    { 0x308d, storyIcon },
-    { 0x309a, discoveryIcon },
-    { 0x30a1, performanceIcon },
+    { PLATFORM_TEXT_ID(0x308d, 0x3096), storyIcon },
+    { PLATFORM_TEXT_ID(0x309a, 0x30a3), discoveryIcon },
+    { PLATFORM_TEXT_ID(0x30a1, 0x30aa), performanceIcon },
 };
 }
+#if defined(__APPLE__)
+namespace retail_achievement_menu {
+static const char txtAchievement[] = "widgetAchievement.anim.txtAchievement";
+static const char txtName[] = "widgetAchievement.anim.txtName";
+static const char txtName2[] = "widgetAchievement.anim.txtName2";
+static const char icon[] = "widgetAchievement.anim.icon";
+static const char berettaSilver[] = "beretta_silver_sel";
+static const char uziSilver[] = "uzi_silver_sel";
+static const char ak47Silver[] = "ak47_silver_sel";
+static const char berettaGold[] = "beretta_gold_sel";
+static const char uziGold[] = "uzi_gold_sel";
+static const char ak47Gold[] = "ak47_gold_sel";
+}
+// iPad (0xca578): categories above 2 are weapon skin unlocks, shown with the
+// second name field and the weapon's icon chosen by the title text id.
+void Menus::Achievement::SetAchievement(const AchievementManager::Achievement* achievement)
+{
+    using namespace retail_achievement_menu;
+    Widgets::Achievement* widget = static_cast<Widgets::Achievement*>(
+        getWidgetByIndex(MenuManager::getInstance(), 10));
+    _ZN7Widgets11Achievement8SetTitleEi(widget, achievement->titleId);
+    if (achievement->unknown0 <= 2) {
+        getMenu()->SetVisible(txtAchievement, true);
+        getMenu()->SetVisible(txtName, true);
+        getMenu()->SetVisible(txtName2, false);
+        getMenu()->SetVisible(icon, true);
+        _ZN7Widgets11Achievement7SetIconEPKc(widget, icons[achievement->unknown0].icon);
+    } else {
+        getMenu()->SetVisible(txtAchievement, false);
+        getMenu()->SetVisible(txtName, false);
+        getMenu()->SetVisible(txtName2, true);
+        getMenu()->SetVisible(icon, true);
+        const char* name;
+        if (achievement->titleId == 0x30d1)
+            name = berettaSilver;
+        else if (achievement->titleId == 0x30d2)
+            name = uziSilver;
+        else if (achievement->titleId == 0x30d3)
+            name = ak47Silver;
+        else if (achievement->titleId == 0x30d4)
+            name = berettaGold;
+        else if (achievement->titleId == 0x30d5)
+            name = uziGold;
+        else
+            name = ak47Gold;
+        _ZN7Widgets11Achievement7SetIconEPKc(widget, name);
+    }
+}
+#else
 void Menus::Achievement::SetAchievement(const AchievementManager::Achievement* achievement)
 {
     Widgets::Achievement* widget = static_cast<Widgets::Achievement*>(
@@ -1943,6 +2106,7 @@ void Menus::Achievement::SetAchievement(const AchievementManager::Achievement* a
     _ZN7Widgets11Achievement8SetTitleEi(widget, achievement->titleId);
     _ZN7Widgets11Achievement7SetIconEPKc(widget, retail_achievement_menu::icons[achievement->unknown0].icon);
 }
+#endif
 
 void Menus::Achievement::Update()
 {

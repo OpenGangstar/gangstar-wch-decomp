@@ -136,6 +136,18 @@ int StringManager::loadPack(unsigned int pack)
 
 extern "C" unsigned int nativeStrlen(const char* text);
 
+#if defined(__APPLE__)
+void strRev(char* text)
+{
+    // iPad: libc strlen, and the loop walks the parameter itself.
+    char* end = text + strlen(text) - 1;
+    while (text < end) {
+        const char value = *text;
+        *text++ = *end;
+        *end-- = value;
+    }
+}
+#else
 void strRev(char* text)
 {
     char* end = text + nativeStrlen(text) - 1;
@@ -146,6 +158,7 @@ void strRev(char* text)
         *end-- = value;
     }
 }
+#endif
 
 #include "../core/NativeStdio.h"
 
@@ -345,7 +358,11 @@ StringManager::~StringManager()
         delete[] styles.at(index)->fontName;
         delete styles.at(index);
     }
+#if defined(__APPLE__)
+    styles.clear();
+#else
     styles.erase(styles.begin(), styles.end());
+#endif
 }
 
 #include "../world/ResStream.h"
@@ -364,8 +381,12 @@ void StringManager::loadStyles(const char* name)
         DataStream& object() { return *reinterpret_cast<DataStream*>(storage); }
     };
     ResStream resource(name, 1);
+#if defined(__APPLE__)
+    DataStream data(resource, DataStream::BigEndian); // iPad: inline empty destructor
+#else
     DataStreamOwner dataOwner(resource, DataStream::BigEndian);
     DataStream& data = dataOwner.object();
+#endif
     const int count = data.ReadInt();
     for (int i = 0; i < count; ++i) {
         int size = data.ReadInt();

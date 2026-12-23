@@ -103,11 +103,20 @@ void NPC::goToLocation(const irr::core::vector3d<float>& point)
 bool NPC::isCop()
 {
     switch (GetMetatype()) {
+#if defined(__APPLE__)
+    // iPad 1.0.0 metatype numbers (one more template below 48, two below 111).
+    case 49:
+    case 50:
+    case 113:
+    case 163:
+    case 164:
+#else
     case 48:
     case 49:
     case 111:
     case 161:
     case 162:
+#endif
         return true;
     default:
         return false;
@@ -540,9 +549,14 @@ void NPC::flee(const irr::core::vector3d<float>& point)
         SoundManager* sound = SoundManager::getInstance();
         int soundId = 91;
         if (!driverBehavior) soundId = 65;
+#if defined(__APPLE__)
+        // iPad 1.0.0: the out-of-line flagged play helper.
+        sound->unknown316fc(soundId, false, 0, true);
+#else
         sound->unknown140 = true;
         sound->playEx(soundId, 0, false, 1.0f, 0, true, 1.0f, 0);
         sound->unknown140 = false;
+#endif
     }
     flags356 |= 2u;
 }
@@ -793,6 +807,33 @@ void NPC::debug(irr::video::IVideoDriver* driver)
 }
 
 #include "../core/Geometry.h"
+#if defined(__APPLE__)
+// iPad 1.0.0: Irrlicht's aabbox3d<float>::isPointInside, weak and out of line
+// (0x54f0c). Geometry.h declares no such member yet, so it is defined here by
+// its mangled name.
+extern "C" bool __attribute__((weak)) _ZNK3irr4core8aabbox3dIfE13isPointInsideERKNS0_8vector3dIfEE(
+    const irr::core::aabbox3d<float>* box, const irr::core::vector3d<float>& p)
+{
+    return p.X >= box->MinEdge.X && p.X <= box->MaxEdge.X && p.Y >= box->MinEdge.Y
+        && p.Y <= box->MaxEdge.Y && p.Z >= box->MinEdge.Z && p.Z <= box->MaxEdge.Z;
+}
+
+// iPad 1.0.0: the wheel tests call the out-of-line isPointInside.
+void NPC::UpdateCarPosIfUnderWheel()
+{
+    if (lastHitVehicle) {
+        const irr::core::aabbox3d<float> bounds=static_cast<irr::scene::ISceneNode*>(skinMesh)->getTransformedBoundingBox();
+        if (_ZNK3irr4core8aabbox3dIfE13isPointInsideERKNS0_8vector3dIfEE(&bounds, lastHitVehicle->wheelPosition0))
+            lastHitVehicle->wheelGroundHeights[0]=bounds.MaxEdge.Z;
+        if (_ZNK3irr4core8aabbox3dIfE13isPointInsideERKNS0_8vector3dIfEE(&bounds, lastHitVehicle->wheelPosition1))
+            lastHitVehicle->wheelGroundHeights[1]=bounds.MaxEdge.Z;
+        if (_ZNK3irr4core8aabbox3dIfE13isPointInsideERKNS0_8vector3dIfEE(&bounds, lastHitVehicle->wheelPosition2))
+            lastHitVehicle->wheelGroundHeights[2]=bounds.MaxEdge.Z;
+        if (_ZNK3irr4core8aabbox3dIfE13isPointInsideERKNS0_8vector3dIfEE(&bounds, lastHitVehicle->wheelPosition3))
+            lastHitVehicle->wheelGroundHeights[3]=bounds.MaxEdge.Z;
+    }
+}
+#else
 void NPC::UpdateCarPosIfUnderWheel()
 {
     if (lastHitVehicle) {
@@ -827,8 +868,14 @@ void NPC::UpdateCarPosIfUnderWheel()
             lastHitVehicle->wheelGroundHeights[3]=bounds.MaxEdge.Z;
     }
 }
+#endif
 
 extern "C" long lrand48();
+#if defined(__APPLE__)
+// The iPad calls the C library's rand(); Android's rand() is lrand48().
+extern "C" int rand();
+#define lrand48 rand
+#endif
 
 void NPC::freeze()
 {
@@ -846,10 +893,15 @@ void NPC::freeze()
     case 1: soundId = 76; if (!driverBehavior) soundId = 73; break;
     default: return;
     }
+#if defined(__APPLE__)
+    // iPad 1.0.0: the out-of-line flagged play helper.
+    SoundManager::getInstance()->unknown316fc(soundId, false, 0, true);
+#else
     SoundManager* sound = SoundManager::getInstance();
     sound->unknown140 = true;
     sound->playEx(soundId, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
 }
 
 void NPC::triggerCombatSFX(int type)
@@ -874,10 +926,15 @@ void NPC::triggerCombatSFX(int type)
         break;
     default: return;
     }
+#if defined(__APPLE__)
+    // iPad 1.0.0: the out-of-line flagged play helper.
+    SoundManager::getInstance()->unknown316fc(soundId, false, 0, true);
+#else
     SoundManager* sound = SoundManager::getInstance();
     sound->unknown140 = true;
     sound->playEx(soundId, 0, false, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
     for (LevelObject* object = GameObjectManager::s_gom->GetFirst(0); object; object = object->next) {
         if (LevelObject::s_type[object->getObjectType()] == 5) {
             NPC* npc = static_cast<NPC*>(object);
@@ -971,6 +1028,49 @@ struct SetTargetNPCView {
 // the store, which gives retail's global register allocation (offset pseudo after
 // the flags pseudo). It forms an address from a possibly null object without
 // dereferencing it.
+#if defined(__APPLE__)
+// iPad 1.0.0: plain members (the layout differs) and the weak isInVehicle copy.
+// The labels follow retail's block order (-Os keeps source block order).
+void NPC::SetTarget(LevelObject* object)
+{
+    int soundId;
+    if (isCop() && !isInVehicle() && !target && object) {
+        switch (lrand48() % 5) {
+        case 2: soundId = 79; goto play;
+        case 4: goto case4;
+        case 0: soundId = 97; goto play;
+        default: break;
+        }
+    }
+store:
+    target = object;
+    if (!(flags356 & 0x2800u))
+        return;
+    if (!object)
+        goto clear;
+    {
+        PlayerTest* player = PlayerTest::GetPlayer();
+        if (!player || object != static_cast<LevelObject*>(player)
+            || static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).isInVehicle())
+            goto typeCheck;
+    }
+    goto clear;
+vehicleCheck:
+    if (static_cast<Character*>(object)->isInVehicle())
+        return;
+clear:
+    flags356 &= ~0x2800u;
+    return;
+case4:
+    soundId = 64;
+play:
+    SoundManager::getInstance()->unknown316fc(soundId, false, 0, true);
+    goto store;
+typeCheck:
+    if (LevelObject::s_type[object->getObjectType()] == 5)
+        goto vehicleCheck;
+}
+#else
 extern "C" void _ZN3NPC9SetTargetEP11LevelObject(NPC* self, LevelObject* object)
 {
     SetTargetCharacterView* c = reinterpret_cast<SetTargetCharacterView*>(self);
@@ -986,10 +1086,15 @@ extern "C" void _ZN3NPC9SetTargetEP11LevelObject(NPC* self, LevelObject* object)
         }
     play:
         {
+#if defined(__APPLE__)
+            // iPad 1.0.0: the out-of-line flagged play helper.
+            SoundManager::getInstance()->unknown316fc(soundId, false, 0, true);
+#else
             SoundManager* sound = SoundManager::getInstance();
             sound->unknown140 = true;
             sound->playEx(soundId, 0, false, 1.0f, 0, true, 1.0f, 0);
             sound->unknown140 = false;
+#endif
         }
     }
 store:
@@ -1023,6 +1128,7 @@ case2:
     soundId = 79;
     goto play;
 }
+#endif
 
 #include "../scripting/ScriptManager.h"
 #include "../core/Geometry.h"

@@ -177,6 +177,40 @@ def read_header(path: Path) -> list[str]:
     return []
 
 
+def names(version: Version) -> dict[int, str]:
+    """Address -> symbol for functions identified by analysis (``names.tsv``).
+
+    A stripped binary keeps no game names. Where a function's identity is
+    established by evidence the solver cannot use (its callers, strings,
+    vtable slot or behaviour, recorded in the ``evidence`` column), the
+    name is listed here. A listed address also starts a function. The name
+    alone credits nothing: the row is matched only when its compiled bytes
+    check EXACT there.
+    """
+    path = version.config / "names.tsv"
+    if not path.exists():
+        return {}
+    return {int(row["address"], 16): row["symbol"] for row in read_tsv(path)}
+
+
+def check_names(version: Version, rows: list[dict]) -> list[str]:
+    path = version.config / "names.tsv"
+    if not path.exists():
+        return []
+    errors, seen = [], {}
+    starts = {int(row["address"], 16) for row in rows}
+    for row in read_tsv(path):
+        where = f"names.tsv {row['address']}"
+        if not row.get("evidence", "").strip() or row["evidence"] == "-":
+            errors.append(f"{where}: no evidence")
+        if int(row["address"], 16) not in starts:
+            errors.append(f"{where}: not a function start in functions.tsv")
+        if row["symbol"] in seen:
+            errors.append(f"{where}: {row['symbol']} also listed at {seen[row['symbol']]}")
+        seen[row["symbol"]] = row["address"]
+    return errors
+
+
 def check_tables() -> int:
     failed = False
     for version in OTHERS:
@@ -185,7 +219,9 @@ def check_tables() -> int:
             print(f"{version.key}: {path.relative_to(ROOT)} is missing", file=sys.stderr)
             failed = True
             continue
-        errors = check_catalogue(read_tsv(path), read_header(path), verified_builds(version))
+        rows = read_tsv(path)
+        errors = check_catalogue(rows, read_header(path), verified_builds(version)) \
+            + check_names(version, rows)
         for error in errors[:30]:
             print(f"{version.key}: {error}", file=sys.stderr)
         failed = failed or bool(errors)

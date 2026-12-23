@@ -65,6 +65,9 @@ public:
     void setSilverSkin();
     void setGoldSkin();
     void clearSkin();
+    // 0x7f290 and 0x7f2dc: a weapon animation's silver and gold variants.
+    static int getSilverAnimation(int animation);
+    static int getGoldAnimation(int animation);
     bool isSilverSkin() const { return silverSkin; }
     bool isGoldSkin() const { return goldSkin; }
 #endif

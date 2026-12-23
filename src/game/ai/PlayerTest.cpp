@@ -862,7 +862,7 @@ void PlayerTest::switchAnim()
         irr::core::quaternion rotation;
         const irr::core::vector3d<float>& up = irr::core::vector3d<float>(0, 0, 1);
         const irr::core::matrix4& matrix = sceneNode->getAbsoluteTransformation();
-        rotation.rotationFromTo(up, irr::core::vector3d<float>(matrix[8], matrix[9], matrix[10]));
+        rotation.rotationFromTo(up, matrixZAxis(matrix));
         static_cast<SavePositionInterface*>(this)->SetRotation(rotation * static_cast<SavePositionInterface*>(this)->GetRotation());
         static_cast<SavePositionInterface*>(this)->setAnimation(character->getSpecificAnimation(165), 1.0f, true, false, false);
         break;
@@ -872,7 +872,7 @@ void PlayerTest::switchAnim()
         irr::core::quaternion rotation;
         const irr::core::vector3d<float>& up = irr::core::vector3d<float>(0, 0, 1);
         const irr::core::matrix4& matrix = sceneNode->getAbsoluteTransformation();
-        rotation.rotationFromTo(up, irr::core::vector3d<float>(matrix[8], matrix[9], matrix[10]));
+        rotation.rotationFromTo(up, matrixZAxis(matrix));
         static_cast<SavePositionInterface*>(this)->SetRotation(rotation * static_cast<SavePositionInterface*>(this)->GetRotation());
         static_cast<SavePositionInterface*>(this)->setAnimation(character->getSpecificAnimation(165), 1.0f, true, false, false);
         break;
@@ -881,7 +881,7 @@ void PlayerTest::switchAnim()
         irr::core::quaternion rotation;
         const irr::core::vector3d<float>& up = irr::core::vector3d<float>(0, 0, 1);
         const irr::core::matrix4& matrix = sceneNode->getAbsoluteTransformation();
-        rotation.rotationFromTo(up, irr::core::vector3d<float>(matrix[8], matrix[9], matrix[10]));
+        rotation.rotationFromTo(up, matrixZAxis(matrix));
         static_cast<SavePositionInterface*>(this)->SetRotation(rotation * static_cast<SavePositionInterface*>(this)->GetRotation());
         unknown372 = 11;
         static_cast<SavePositionInterface*>(this)->setAnimation(-1, 1.0f, false, false, false);

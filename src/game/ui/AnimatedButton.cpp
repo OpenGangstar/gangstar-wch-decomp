@@ -32,10 +32,9 @@ void AnimatedButton::grayOut(bool gray)
 }
 
 #if defined(__APPLE__)
-// Unnamed Weapon.cpp lookups (0x7f290, 0x7f2dc): the silver and gold skin
-// animation for a weapon animation id.
-extern "C" int unknown7f290(int animation);
-extern "C" int unknown7f2dc(int animation);
+// Weapon::getSilverAnimation (0x7f290) and getGoldAnimation (0x7f2dc): the
+// silver and gold skin animation for a weapon animation id.
+#include "../combat/Weapon.h"
 
 namespace {
 // Read-only view of AnimObject's current animation id (+0x10).
@@ -87,10 +86,10 @@ void AnimatedButton::setWeaponAnim(int weapon, bool silver, bool gold)
         break;
     }
     if (silver)
-        animationObject->SetAnim(unknown7f290(
+        animationObject->SetAnim(Weapon::getSilverAnimation(
             reinterpret_cast<AnimObjectAnimationView*>(animationObject)->animation));
     if (gold)
-        animationObject->SetAnim(unknown7f2dc(
+        animationObject->SetAnim(Weapon::getGoldAnimation(
             reinterpret_cast<AnimObjectAnimationView*>(animationObject)->animation));
 }
 #else

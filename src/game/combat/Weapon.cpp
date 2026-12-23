@@ -129,6 +129,36 @@ Weapon::~Weapon()
     if (secondSceneNode) secondSceneNode->drop();
 }
 
+namespace {
+// iPad 1.0.0 (0x466b40): a weapon animation and its silver and gold variants.
+struct SkinAnimation {
+    int normal;
+    int silver;
+    int gold;
+};
+const SkinAnimation skinAnimations[5] = {
+    {16, 52, 51}, {23, 62, 61}, {17, 54, 53}, {22, 60, 59}, {18, 56, 55},
+};
+}
+
+// 0x7f290: the silver variant of a weapon animation (unchanged if none).
+int Weapon::getSilverAnimation(int animation)
+{
+    for (int i = 0; i < 5; i++)
+        if (skinAnimations[i].normal == animation)
+            return skinAnimations[i].silver;
+    return animation;
+}
+
+// 0x7f2dc: the gold variant of a weapon animation (unchanged if none).
+int Weapon::getGoldAnimation(int animation)
+{
+    for (int i = 0; i < 5; i++)
+        if (skinAnimations[i].normal == animation)
+            return skinAnimations[i].gold;
+    return animation;
+}
+
 void Weapon::replaceScene(const irr::core::string<char, irr::core::irrAllocator<char> >& name,
                           irr::scene::ISceneNode*& node, irr::scene::ISceneNode* muzzle)
 {
@@ -627,6 +657,28 @@ void Weapon::shootFromCar(bool flag, const irr::core::vector3d<float>& start,
     playShootSound();
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x7fdec): weapon type 9 launches its own way and reloads.
+void Weapon::shootProjectile(const irr::core::vector3d<float>& direction)
+{
+    if (weaponType == 7 && projectile) {
+        drawMuzzleFlash(muzzle, timeline);
+        static_cast<Rocket*>(projectile)->launch(direction);
+        --clip;
+        projectile = 0;
+    }
+    if (weaponType == 9 && projectile) {
+        drawMuzzleFlash(muzzle, timeline);
+        static_cast<Rocket*>(projectile)->unknown94ea0(direction);
+        --clip;
+        projectile = 0;
+        if (clip > 0)
+            reloadRocket();
+    }
+    lastShot = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+    playShootSound();
+}
+#else
 void Weapon::shootProjectile(const irr::core::vector3d<float>& direction)
 {
     if (weaponType == 7 && projectile) {
@@ -638,6 +690,7 @@ void Weapon::shootProjectile(const irr::core::vector3d<float>& direction)
     lastShot = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
     playShootSound();
 }
+#endif
 
 void Weapon::shoot(bool flag, const irr::core::vector3d<float>& direction,
                    irr::core::vector3d<float>& result)
