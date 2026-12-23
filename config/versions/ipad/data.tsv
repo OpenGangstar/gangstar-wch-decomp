@@ -502,7 +502,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00434fc8	0x10	__TEXT,__cstring	string	8	MenuState.cpp	game	ui	-	matched	linked	MenuManager.cpp,MenuState.cpp	-	-	-
 0x00434fd8	0x14	__TEXT,__cstring	string	8	GSWeaponShopMenu.cpp	game	ui	-	matched	linked	GSWeaponShopMenu.cpp,MenuState.cpp	-	-	-
 0x00434fec	0x10	__TEXT,__cstring	string	4	GSCarRentalMenu.cpp	game	ui	-	matched	linked	GSCarRentalMenu.cpp,MenuState.cpp	-	-	-
-0x00434ffc	0x18	__TEXT,__cstring	string	4	BulletTraceManager.cpp	game	combat	-	pending	unlinked	-	-	-	-
+0x00434ffc	0x18	__TEXT,__cstring	string	4	BulletTraceManager.cpp	game	combat	-	matched	linked	BulletTraceManager.cpp	-	-	-
 0x00435014	0x18	__TEXT,__cstring	string	4	Rocket.cpp	game	combat	-	matched	linked	Rocket.cpp	-	-	-
 0x0043502c	0x1c	__TEXT,__cstring	string	4	Rocket.cpp	game	combat	-	matched	linked	Item.cpp,Rocket.cpp	-	-	-
 0x00435048	0x18	__TEXT,__cstring	string	8	Explosion.cpp	game	combat	-	matched	linked	Explosion.cpp	-	-	-
@@ -25343,7 +25343,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b562c	0x1c	__DATA,__const	object	4	BulletTraceManager.cpp	game	combat	-	matched	linked	BulletTraceManager.cpp	-	-	-
 0x004b5648	0x118	__DATA,__const	object	8	BulletTraceManager.cpp	game	combat	-	matched	linked	BulletTraceManager.cpp	-	-	-
 0x004b5760	0xc	__DATA,__const	object	8	BulletTraceManager.cpp	game	combat	-	matched	linked	BulletTraceManager.cpp	-	-	-
-0x004b576c	0x3c	__DATA,__const	object	4	BulletTraceManager.cpp	game	combat	-	matched	linked	BulletTraceManager.cpp	-	-	-
+0x004b576c	0x3c	__DATA,__const	object	4	BulletTraceManager.cpp	game	combat	-	pending	unlinked	-	-	-	-
 0x004b57a8	0x118	__DATA,__const	object	8	BulletTraceManager.cpp	game	combat	-	matched	linked	BulletTraceManager.cpp	-	-	-
 0x004b58c0	0xc	__DATA,__const	object	8	BulletTraceManager.cpp	game	combat	-	matched	linked	BulletTraceManager.cpp	-	-	-
 0x004b58cc	0x18	__DATA,__const	object	4	BulletTraceManager.cpp	game	combat	-	pending	unlinked	-	-	-	-
@@ -28374,7 +28374,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ee228	0x4	__DATA,__data	object	8	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x004ee22c	0x4	__DATA,__data	object	4	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x004ee230	0x4	__DATA,__data	object	8	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
-0x004ee234	0x4	__DATA,__data	object	4	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004ee234	0x4	__DATA,__data	object	4	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x004ee238	0x4	__DATA,__data	object	8	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x004ee23c	0x4	__DATA,__data	object	4	AIManager.cpp	game	ai	-	matched	unlinked	SideMission.cpp,TaxiSideMission.cpp	-	-	-
 0x004ee240	0x4	__DATA,__data	object	8	Map.cpp	game	world	-	matched	unlinked	MiniMap.cpp,PlayerTest.cpp	-	-	-
@@ -28430,7 +28430,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ee65c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee660	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee664	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
-0x004ee668	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
+0x004ee668	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee66c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee670	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
 0x004ee674	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-

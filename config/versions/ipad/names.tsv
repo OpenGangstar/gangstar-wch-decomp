@@ -1491,3 +1491,13 @@ address	symbol	evidence
 0x0002681c	_ZN9StateBase6draw2dEPK12StateMachine	draw2d slot of the state vtables that inherit it (GSLoading, GSWeaponShopMenu, GSCarRentalMenu, GSBlockingTutorial)
 0x00065d6c	_ZNK7MiniMap6draw2dEv	draw2d slot of the MiniMap vtable 0x4b339c
 0x00065d64	_ZThn4_NK7MiniMap6draw2dEv	draw2d thunk slot +0x6c of the MiniMap vtable 0x4b339c
+0x002ce558	_ZN3irr5scene10ISceneNodeC2EiRKNS_4core8vector3dIfEERKNS2_10quaternionES6_	base constructor called by BulletTraceManager and CustomSkyBoxSceneNode constructors that are otherwise identical
+0x000a7858	_ZN3irr5scene5SMeshC1Ev	called at this place by Trail::CreateMeshSceneNode, otherwise identical
+0x000a775c	_ZN3irr5scene11CMeshBufferINS_5video9S3DVertexEEC1Ev	called at this place by Trail::CreateMeshSceneNode, otherwise identical
+0x001bf87c	_ZN3irr2io11CFileSystemC2Ev	base constructor called by the otherwise identical CCustomFileSystem constructor
+0x0009452c	_ZN6Rocket7explodeEb	called at this place by the otherwise identical ContactListener::Add; our body differs
+0x0009cfc8	_ZN19CCustomSceneManager5cleanEv	called at this place by the otherwise identical GS3DStuff::unload
+0x00069fa8	_ZN12LODSceneNodeD1Ev	called by the otherwise identical LODSceneNode thunk or deleting destructor
+0x0007d4cc	_ZN24CustomBillboardSceneNode9OnAnimateEj	target of the OnAnimate thunk 0x7d4c4; our body differs
+0x00092b58	_ZN5GaugeC2EP7ASpriteiii	base constructor called by ArmorBar, CarBar and HealthBar constructors that are otherwise identical
+0x00092c48	_ZNK5Gauge6draw2dEv	called by the otherwise identical bar draw2d bodies

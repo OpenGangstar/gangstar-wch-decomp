@@ -5833,7 +5833,7 @@ void Vehicle::unknown3eb9c(bool reflective)
         repairMaterialNode->getMaterial(0).setType(reflective ? 12 : 0);
 }
 // 0x33090 (PlayerTest.cpp): true unless the player drives or changes seats.
-extern "C" bool func_I_00033090(PlayerTest*);
+bool unknown33090(PlayerTest&);
 void Vehicle::Update(int elapsed)
 {
     using irr::core::vector3d;
@@ -6052,7 +6052,7 @@ void Vehicle::Update(int elapsed)
     const unsigned int displayedSpeed = static_cast<unsigned int>(kph);
     _shiftGears(displayedSpeed);
     _ZN7Vehicle12playDriveSfxEj(this, displayedSpeed);
-    if (func_I_00033090(PlayerTest::GetPlayer())) {
+    if (unknown33090(*PlayerTest::GetPlayer())) {
         if (isDoorOpened(true) && !leftDoorTransition) closeDoor(true);
         if (isDoorOpened(false) && !rightDoorTransition) closeDoor(false);
     }

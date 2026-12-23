@@ -3356,7 +3356,7 @@ enum { WCH_CSP_PAD0, WCH_CSP_PAD1, WCH_CSP_PAD2, WCH_CSP_PAD3, WCH_CSP_PAD4, WCH
 // initialized data; the rest is zero until InitWorld/LoadArrays runs.
 #if defined(__APPLE__)
 // The iPad zero-initialises the statics explicitly, so they sit in __data
-// in this order (retail 0x4ee638..0x4ee68c); MATERIAL_TYPE_ROAD stays common.
+// in this order (retail 0x4ee638..0x4ee68c).
 unsigned short*** PhysicAttributes::s_neighbors = 0;
 irr::core::array<unsigned short>** PhysicAttributes::s_overlapping = 0;
 unsigned char** PhysicAttributes::s_neighborsWrongWay = 0;
@@ -3370,6 +3370,7 @@ b2World* PhysicAttributes::s_world = 0;
 b2Body* PhysicAttributes::s_groundBody = 0;
 unsigned short _ZN16PhysicAttributes22m_AStarStatusIncrementE = 0;
 float** PhysicAttributes::s_nodeCost = 0;
+int PhysicAttributes::MATERIAL_TYPE_ROAD = 0;
 int PhysicAttributes::MATERIAL_TYPE_SIDEWALK = 1;
 int PhysicAttributes::MATERIAL_TYPE_PARK = 2;
 int PhysicAttributes::MATERIAL_TYPE_BUILDING_BASE = 3;
@@ -3377,7 +3378,6 @@ int PhysicAttributes::MATERIAL_TYPE_INTERSECTION = 4;
 int PhysicAttributes::MATERIAL_TYPE_CLIFF = 5;
 int PhysicAttributes::MATERIAL_TYPE_WATER = 6;
 int PhysicAttributes::MATERIAL_TYPE_DEATH_WATER = 7;
-int PhysicAttributes::MATERIAL_TYPE_ROAD;
 bool* PhysicAttributes::s_PoolID = 0;
 unsigned short PhysicAttributes::s_currentUsed = 0;
 #else
