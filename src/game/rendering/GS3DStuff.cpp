@@ -3703,7 +3703,7 @@ extern "C" double _ZNK12StateMachine12getTimeStampEv(const StateMachine*);
 extern "C" {
 // iPad data and functions without a recovered name (address in the name).
 extern int* unknown4ee028;      // far value of every performance profile
-extern bool unknown4ee140;
+bool unknown4ee140 = false;     // set while the city is being (re)loaded
 extern bool unknown4eef45;
 int unknown4ee234 = 0;          // frames until the loading state is left
 bool unknown4ee238 = false;
@@ -3719,9 +3719,10 @@ template<class T> struct UpdateVector : public std::vector<T*> {
     __attribute__((noinline)) ~UpdateVector() {}
 };
 
-namespace {
-// The step of the restart sequence update() walks through.
+// The step of the restart sequence update() walks through. Not static: retail
+// keeps it in __data.
 int restartStep = 0;
+namespace {
 bool restartReady;
 
 struct MenuFXOwner {

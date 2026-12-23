@@ -41,7 +41,7 @@ extern bool isInterrupt;
 GSLoading* gsLoading;
 bool isInterrupt;
 #endif
-CCustomMaterialRenderer* Application::s_materialRenderer;
+CCustomMaterialRenderer* Application::s_materialRenderer = 0;
 
 void Application::GetScreenDimensions(int& width, int& height) const
 {
@@ -870,7 +870,7 @@ extern "C" void unknown28dec(EventManager* manager);
 extern "C" void unknown64c78(MiniMap* map, float horizontal, float vertical);
 extern "C" void menuManagerTearDown(MenuManager* manager)
     __asm__("__ZN11MenuManager8tearDownEv");
-static int unknown4ee034;
+int unknown4ee034 = 0;
 extern "C" int unknown4ee234;
 extern "C" bool unknown4ee140;
 extern "C" int sprintf(char* buffer, const char* format, ...);

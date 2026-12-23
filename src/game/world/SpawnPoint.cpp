@@ -51,6 +51,17 @@ struct VehicleSpawnNodeView {
     irr::scene::ISceneNode* node;
 };
 
+#if defined(__APPLE__)
+// The iPad spawns more, further away.
+SpawnPoint::SpawnConstants SpawnPoint::s_carSpawnCst =
+    {3, 7, 500, 1000, 2000, 4000, 72893344, 4500, 100000000, 6000};
+SpawnPoint::SpawnConstants SpawnPoint::s_civSpawnCst =
+    {5, 8, 1000, 2000, 5000, 8000, 20250000, 2500, 36000000, 3500};
+SpawnPoint::SpawnConstants SpawnPoint::s_prisonerSpawnCst =
+    {16, 5, 1000, 2000, 5000, 8000, 20250000, 2500, 36000000, 3500};
+SpawnPoint::SpawnConstants SpawnPoint::s_parkedCarSpawnCst =
+    {11, 5, 500, 1000, 2000, 4000, 14062500, 2200, 34222500, 4500};
+#else
 SpawnPoint::SpawnConstants SpawnPoint::s_carSpawnCst =
     {3, 3, 500, 1000, 2000, 4000, 6250000, 3039, 32397042, 3900};
 SpawnPoint::SpawnConstants SpawnPoint::s_civSpawnCst =
@@ -59,6 +70,7 @@ SpawnPoint::SpawnConstants SpawnPoint::s_prisonerSpawnCst =
     {16, 5, 1000, 2000, 5000, 8000, 4000000, 1000, 9000000, 1700};
 SpawnPoint::SpawnConstants SpawnPoint::s_parkedCarSpawnCst =
     {11, 2, 500, 1000, 2000, 4000, 6250000, 1500, 10240000, 3000};
+#endif
 
 SpawnPoint::Center SpawnPoint::s_innerCenterCiv;
 SpawnPoint::Center SpawnPoint::s_outterCenterCiv;

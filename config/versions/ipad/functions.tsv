@@ -519,7 +519,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0001ef8c	0xac	-	-	-	pending	-	-	-	func_I_0001ef8c	func_I_0001ef8c
 0x0001f038	0x10	-	-	-	pending	-	-	-	func_I_0001f038	func_I_0001f038
 0x0001f048	0x7c	-	-	-	pending	-	-	-	func_I_0001f048	func_I_0001f048
-0x0001f0c4	0x10	game	app	Application.cpp	pending	0x002d3c49	compile	pair	_ZN11Application19GetMaterialRendererEv	Application::GetMaterialRenderer()
+0x0001f0c4	0x10	game	app	Application.cpp	matched	0x002d3c49	compile	pair	_ZN11Application19GetMaterialRendererEv	Application::GetMaterialRenderer()
 0x0001f0d4	0xc	game	app	Application.cpp	matched	0x002d3c5d	compile	pair	_ZN11Application18SetDefaultLanguageEi	Application::SetDefaultLanguage(int)
 0x0001f0e0	0x3c	game	app	Application.cpp	matched	0x002d483d	compile	pair	_ZNK11Application19GetScreenDimensionsERiS0_	Application::GetScreenDimensions(int&, int&) const
 0x0001f11c	0x60	game	app	Application.cpp	matched	-	-	compile	_ZNK11Application12unknown1f11cERfS0_	_ZNK11Application12unknown1f11cERfS0_
@@ -541,7 +541,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0001f890	0x80	game	app	Application.cpp	matched	-	-	compile	_ZN11Application12unknown1f890Ev	_ZN11Application12unknown1f890Ev
 0x0001f910	0xb8	game	app	Application.cpp	matched	-	-	compile	_ZN11Application12unknown1f910EPN3irr14IrrlichtDeviceE	_ZN11Application12unknown1f910EPN3irr14IrrlichtDeviceE
 0x0001f9c8	0x90	game	app	Application.cpp	matched	0x002d3c7d	compile	pair	_ZN11Application10InitIPhoneEPN3irr14IrrlichtDeviceEffff	Application::InitIPhone(irr::IrrlichtDevice*, float, float, float, float)
-0x0001fa58	0x17c	game	app	Application.cpp	pending	0x002d4cd1	compile	pair	_ZN11Application4QuitEv	Application::Quit()
+0x0001fa58	0x17c	game	app	Application.cpp	matched	0x002d4cd1	compile	pair	_ZN11Application4QuitEv	Application::Quit()
 0x0001fbd4	0x114	game	app	Application.cpp	pending	0x002d51f9	compile	pair	_ZN11ApplicationC2Ev	Application::Application()
 0x0001fce8	0x78	game	app	Application.cpp	matched	0x002d528d	compile	pair	_ZN11Application11GetInstanceEv	Application::GetInstance()
 0x0001fd60	0x200	game	app	Application.cpp	matched	0x002d5eb9	compile	pair	_ZN11Application7OnEventERKN3irr6SEventE	Application::OnEvent(irr::SEvent const&)
@@ -942,7 +942,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0002a504	0x118	-	-	-	pending	-	-	-	func_I_0002a504	func_I_0002a504
 0x0002a61c	0x6c	game	rendering	GS3DStuff.cpp	matched	-	-	compile	_ZN9GS3DStuff12unknown2a61cEv	_ZN9GS3DStuff12unknown2a61cEv
 0x0002a688	0x9c	-	-	-	pending	-	-	-	func_I_0002a688	func_I_0002a688
-0x0002a724	0xd8	-	-	-	pending	-	-	-	func_I_0002a724	func_I_0002a724
+0x0002a724	0xd8	game	rendering	GS3DStuff.cpp	matched	-	-	compile	_ZN9GS3DStuff12unknown2a724Ev	_ZN9GS3DStuff12unknown2a724Ev
 0x0002a7fc	0x8	game	rendering	GS3DStuff.cpp	matched	0x002dba74	compile	pair	_ZThn4_N9GS3DStuff7onEventEPK6IEventPK12EventManager	non-virtual thunk to GS3DStuff::onEvent(IEvent const*, EventManager const*)
 0x0002a804	0x5c	game	rendering	GS3DStuff.cpp	matched	0x002dba89	compile	pair	_ZN9GS3DStuff7onEventEPK6IEventPK12EventManager	GS3DStuff::onEvent(IEvent const*, EventManager const*)
 0x0002a860	0x20	game	rendering	GS3DStuff.cpp	matched	0x002dbac9	compile	pair	_ZN9GS3DStuff11setSkyColorEb	GS3DStuff::setSkyColor(bool)
@@ -2509,7 +2509,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0007bee4	0x1c0	game	world	SpawnPoint.cpp	pending	0x003065e5	order	pair	_ZN10SpawnPoint23CreateAllSpawnInstancesEv	SpawnPoint::CreateAllSpawnInstances()
 0x0007c0a4	0xf0	game	world	SpawnPoint.cpp	matched	0x00307029	compile	pair	_ZN10SpawnPoint22ClearAllSpawnInstancesEv	SpawnPoint::ClearAllSpawnInstances()
 0x0007c194	0x47c	game	world	SpawnPoint.cpp	matched	0x00307101	compile	pair	_ZN10SpawnPoint18UpdateSpawnCentersEv	SpawnPoint::UpdateSpawnCenters()
-0x0007c610	0x2c0	game	world	SpawnPoint.cpp	pending	0x00306b11	compile	pair	_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE	SpawnPoint::Load(Structs::SpawnPoint const&)
+0x0007c610	0x2c0	game	world	SpawnPoint.cpp	matched	0x00306b11	compile	pair	_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE	SpawnPoint::Load(Structs::SpawnPoint const&)
 0x0007c8d0	0x58	game	world	SpawnPoint.cpp	matched	0x003064e1	compile	pair	_ZNK10SpawnPoint20GetOutterSpawnCenterEv	SpawnPoint::GetOutterSpawnCenter() const
 0x0007c928	0x58	game	world	SpawnPoint.cpp	matched	0x00306525	compile	pair	_ZNK10SpawnPoint19GetInnerSpawnCenterEv	SpawnPoint::GetInnerSpawnCenter() const
 0x0007c980	0x2c4	game	world	SpawnPoint.cpp	matched	0x003067d5	compile	pair	_ZN10SpawnPoint5spawnEv	SpawnPoint::spawn()
@@ -4660,7 +4660,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000ca81c	0x2c	game	ui	MenuState.cpp	matched	-	-	compile	_ZN5Menus14OptionControls9LostFocusEv	_ZN5Menus14OptionControls9LostFocusEv
 0x000ca848	0x5c	game	ui	MenuState.cpp	matched	0x002e7989	compile	pair	_ZN5Menus18OptionGameSettings7RefreshEv	Menus::OptionGameSettings::Refresh()
 0x000ca8a4	0x2c	game	ui	MenuState.cpp	matched	0x002e92c9	compile	pair	_ZN5Menus15ServiceMissions9LostFocusEv	Menus::ServiceMissions::LostFocus()
-0x000ca8d0	0x98	game	ui	MenuState.cpp	pending	-	-	neighbours	func_I_000ca8d0	func_I_000ca8d0
+0x000ca8d0	0x98	game	ui	MenuState.cpp	matched	-	-	compile	_ZN5Menus14OptionControls7RefreshEv	_ZN5Menus14OptionControls7RefreshEv
 0x000ca968	0xc4	game	ui	MenuState.cpp	matched	0x002e8ac9	compile	pair	_ZN5Menus7Options8GotFocusEv	Menus::Options::GotFocus()
 0x000caa2c	0x30	game	ui	MenuState.cpp	matched	0x002e8c95	compile	pair	_ZN5Menus13OptionVolumes9LostFocusEv	Menus::OptionVolumes::LostFocus()
 0x000caa5c	0x58	game	ui	MenuState.cpp	matched	0x002e8c15	compile	pair	_ZN5Menus14OptionLanguage8GotFocusEv	Menus::OptionLanguage::GotFocus()
