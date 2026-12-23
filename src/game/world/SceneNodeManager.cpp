@@ -27,6 +27,32 @@ unsigned int crcReflect(unsigned int value, char bits)
 #include "../core/Sections.h"
 #include "../core/LocalSdkStartupStorage.h"
 #include "../core/LocalStartupText.h"
+#if defined(__APPLE__)
+// The shared headers restate STLport templates in namespace std. This unit has
+// the real library containers, so those restatements get other names here.
+#define allocator wchStlportAllocator
+#define less wchStlportLess
+#define pair wchStlportPair
+#define vector wchStlportVector
+#define __true_type wchStlportTrueType
+#define __false_type wchStlportFalseType
+#include "../core/NativeStdio.h"
+#include "../app/Application.h"
+#include "../core/SceneNode.h"
+#include "../core/IrrlichtDevice.h"
+#include "../core/Collada.h"
+#include "../core/FactoryFileSystem.h"
+#include "../core/ObservedString.h"
+#include "LevelObject.h"
+#undef allocator
+#undef less
+#undef pair
+#undef vector
+#undef __true_type
+#undef __false_type
+#define WCH_SCENE_NODE_MANAGER_UNIT // the header gives this unit the library containers
+#include "SceneNodeManager.h"
+#else
 #include "SceneNodeManager.h"
 #include "../core/NativeStdio.h"
 #include "../app/Application.h"
@@ -36,6 +62,7 @@ unsigned int crcReflect(unsigned int value, char bits)
 #include "../core/FactoryFileSystem.h"
 #include "../core/ObservedString.h"
 #include "LevelObject.h"
+#endif
 
 extern "C" void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(
     void*, const char*) __attribute__((weak));
@@ -140,6 +167,30 @@ SceneNodeManager::Pool::Pool(const char* poolName, irr::collada::CColladaFactory
     strcpy(name, poolName);
 }
 
+#if defined(__APPLE__)
+bool SceneNodeManager::drop(int poolID, const irr::scene::ISceneNode* node)
+{
+    if (!node || poolID < 0 || static_cast<unsigned int>(poolID) >= pools.size())
+        return false;
+    Pool* pool = pools[poolID];
+    const int size = pool->nodes.size();
+    for (int i = size - 1; pool->activeCount != 0 && i > size - pool->activeCount - 1; --i) {
+        if (pool->nodes[i]->sceneNode == node) {
+            pool->nodes[i]->available = true;
+            pool->lastResizeTime = pool->nodes[i]->unknown12 =
+                Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+            if (size - pool->activeCount != i) {
+                Node* entry = pool->nodes[i];
+                pool->nodes[i] = pool->nodes[size - pool->activeCount];
+                pool->nodes[size - pool->activeCount] = entry;
+            }
+            --pool->activeCount;
+            return true;
+        }
+    }
+    return false;
+}
+#else
 // The found block is placed first in the source and the search is entered
 // by goto, which gives reload's block walk retail's register rotation. The
 // node accesses use a second index j that always equals i; reassigning it in
@@ -183,7 +234,17 @@ start:
     }
     }
 }
+#endif
 
+#if defined(__APPLE__)
+SceneNodeManager::Pool::~Pool()
+{
+    delete[] name;
+    for (Node** entry = &*nodes.begin(); entry != &*nodes.end(); ++entry)
+        delete *entry;
+    nodes.clear();
+}
+#else
 SceneNodeManager::Pool::~Pool()
 {
     delete[] name;
@@ -191,6 +252,7 @@ SceneNodeManager::Pool::~Pool()
         delete *entry;
     nodes.clear();
 }
+#endif
 
 SceneNodeManager::SceneNodeManager()
 {
@@ -211,6 +273,15 @@ SceneNodeManager* SceneNodeManager::getInstance()
     return &sceneNodeManager;
 }
 
+#if defined(__APPLE__)
+void SceneNodeManager::tearDown()
+{
+    for (std::vector<Pool*>::iterator entry = pools.begin(); entry != pools.end(); ++entry)
+        delete *entry;
+    pools.clear();
+    poolIndex.clear();
+}
+#else
 extern "C" void _ZN9stlp_priv8_Rb_treeIiSt4lessIiESt4pairIKiiENS_10_Select1stIS5_EENS_11_MapTraitsTIS5_EESaIS5_EE8_M_eraseEPNS_18_Rb_tree_node_baseE(
     void* tree, void* root) __attribute__((weak));
 
@@ -238,6 +309,7 @@ inline SceneNodeManager::PoolIndex::~PoolIndex()
 {
     clear();
 }
+#endif
 
 SceneNodeManager::~SceneNodeManager()
 {
@@ -282,6 +354,34 @@ irr::scene::ISceneNode* SceneNodeManager::grab(int poolID, LevelObject* owner,
     return entry->sceneNode;
 }
 
+#if defined(__APPLE__)
+void SceneNodeManager::Pool::extend(int requested)
+{
+    if (requested - constructedCount > 0) {
+        const int previousSize = nodes.size();
+        if (requested > previousSize) {
+            nodes.resize(requested);
+            lastResizeTime = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+            while (constructedCount < requested) {
+                Node*& slot = nodes[constructedCount++];
+                slot = new Node(irr::collada::CColladaDatabase::constructScene(name, factory));
+            }
+
+            if (activeCount > 0) {
+            unsigned int index = 0; // unsigned: sets the operand order of the loop test
+            do {
+                Node* previous = nodes[previousSize - index - 1];
+                nodes[previousSize - index - 1] = nodes[constructedCount - index - 1];
+                nodes[constructedCount - index - 1] = previous;
+                ++index;
+            } while (activeCount > static_cast<int>(index));
+            }
+        } else {
+            constructedCount = requested;
+        }
+    }
+}
+#else
 void SceneNodeManager::Pool::extend(int requested)
 {
     if (requested - constructedCount <= 0)
@@ -304,7 +404,48 @@ void SceneNodeManager::Pool::extend(int requested)
         constructedCount = requested;
     }
 }
+#endif
 
+#if defined(__APPLE__)
+int SceneNodeManager::findOrCreatePool(const char* name, int size,
+    irr::collada::CColladaFactory* factory)
+{
+    irr::io::IFileSystem* fileSystem = Application::GetInstance()->GetDevice()->getFileSystem();
+    // The temporary path string, spelled out: the iPad inlines this destructor but not path's.
+    struct SourcePath {
+        irr::scene::quake3::LocalStringStorage source;
+        __attribute__((always_inline)) SourcePath(const char* text)
+        {
+        source.array = 0;
+        source.allocated = 0;
+        source.used = 0;
+        source.reference = false;
+        _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(&source, text);
+        }
+        __attribute__((always_inline)) ~SourcePath()
+        {
+        if (!source.reference && source.array && source.array != source.inlineBuffer)
+            ::operator delete(source.array);
+        }
+        const irr::io::FilePath& path() const { return reinterpret_cast<const irr::io::FilePath&>(source); }
+    };
+    irr::io::FilePath path = fileSystem->getAbsolutePath(SourcePath(name).path());
+    const int key = crc(path.c_str());
+    int poolID = getPoolID(key);
+    Pool* pool = 0;
+    if (poolID == -1) {
+        poolID = pools.size();
+        pool = new Pool(path.c_str(), factory, 0);
+        pools.push_back(pool);
+        poolIndex[key] = poolID;
+    } else {
+        pool = pools[poolID];
+    }
+    if (pool->constructedCount < size)
+        pool->extend(size);
+    return poolID;
+}
+#else
 extern "C" int& _ZNSt3mapIiiSt4lessIiESaISt4pairIKiiEEEixIiEERiRKT_(
     void* map, const int& key) __attribute__((weak));
 
@@ -328,6 +469,7 @@ int SceneNodeManager::findOrCreatePool(const char* name, int size,
         pool->extend(size);
     return poolID;
 }
+#endif
 
 void operator delete(void*) throw();
 extern "C" {
@@ -391,6 +533,13 @@ bool SceneNodeManager::manage(int poolID, LevelObject* owner, int count)
     return true;
 }
 
+#if defined(__APPLE__)
+int SceneNodeManager::getPoolID(int key) const
+{
+    PoolMap::const_iterator result = poolIndex.find(key);
+    return result == poolIndex.end() ? -1 : result->second;
+}
+#else
 // Modified restricted adaptation of licensed STLport _tree.h _M_find.
 // Original cached Android source commit: e64e7c849b0b659d3e198e4efaed563601e554be.
 // PoolIndex uses observed native storage; this is not a full STL implementation.
@@ -420,6 +569,7 @@ int SceneNodeManager::getPoolID(int key) const
     PoolIndex::Iterator result = poolIndex.find(key);
     return result == poolIndex.end() ? -1 : result->second;
 }
+#endif
 
 // File-local layout views for the report: the class keeps its pools, pool
 // and node types private and the report method is not declared in the header.

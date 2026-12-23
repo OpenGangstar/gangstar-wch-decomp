@@ -216,7 +216,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00433c01	0x1e	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
 0x00433c1f	0x10	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
 0x00433c2f	0x21	__TEXT,__cstring	string	1	-	objc	-	-	excluded	excluded	-	-	-	-
-0x00433c50	0x18	__TEXT,__cstring	string	8	StateMachine.cpp	game	ai	-	matched	linked	GS3DStuff.cpp,MenuManager.cpp,ScriptManager.cpp,StateMachine.cpp,StringManager.cpp	-	-	-
+0x00433c50	0x18	__TEXT,__cstring	string	8	StateMachine.cpp	game	ai	-	matched	linked	GS3DStuff.cpp,MenuManager.cpp,SceneNodeManager.cpp,ScriptManager.cpp,StateMachine.cpp,StringManager.cpp	-	-	-
 0x00433c68	0x4	__TEXT,__cstring	string	8	MenuState.cpp	game	ui	-	matched	linked	MenuState.cpp	-	-	-
 0x00433c6c	0xc	__TEXT,__cstring	string	4	GSLoading.cpp	game	app	-	matched	linked	GSLoading.cpp	-	-	-
 0x00433c78	0x14	__TEXT,__cstring	string	8	GSLoading.cpp	game	app	-	matched	linked	GSLoading.cpp	-	-	-
@@ -341,7 +341,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00434514	0x10	__TEXT,__cstring	string	4	WeaponManager.cpp	game	combat	-	matched	linked	NPC.cpp,WeaponManager.cpp	-	-	-
 0x00434524	0x10	__TEXT,__cstring	string	4	NPC.cpp	game	ai	-	matched	linked	NPC.cpp,WeaponManager.cpp	-	-	-
 0x00434534	0x3c	__TEXT,__cstring	string	4	AnalogStick.cpp	game	input	-	matched	linked	AnalogStick.cpp	-	-	-
-0x00434570	0x34	__TEXT,__cstring	string	8	Wheel.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x00434570	0x34	__TEXT,__cstring	string	8	Wheel.cpp	game	vehicles	-	matched	linked	Wheel.cpp	-	-	-
 0x004345a4	0x10	__TEXT,__cstring	string	4	Script.cpp	game	scripting	-	pending	unlinked	-	-	-	-
 0x004345b4	0x18	__TEXT,__cstring	string	4	MissionConditionDriveWell.cpp	game	missions	-	matched	linked	MissionConditionDriveWell.cpp	-	-	-
 0x004345cc	0x28	__TEXT,__cstring	string	4	MissionConditionDriveWell.cpp	game	missions	-	matched	linked	MissionConditionDriveWell.cpp	-	-	-
@@ -359,7 +359,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004346dc	0x1c	__TEXT,__cstring	string	4	ScriptManager.cpp	game	scripting	-	matched	linked	ScriptManager.cpp	-	-	-
 0x004346f8	0x1c	__TEXT,__cstring	string	8	ScriptManager.cpp	game	scripting	-	matched	linked	ScriptManager.cpp	-	-	-
 0x00434714	0xc	__TEXT,__cstring	string	4	ScriptManager.cpp	game	scripting	-	matched	linked	MenuState.cpp,ScriptManager.cpp	-	-	-
-0x00434720	0x10	__TEXT,__cstring	string	8	CustomSkyBoxSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x00434720	0x10	__TEXT,__cstring	string	8	CustomSkyBoxSceneNode.cpp	game	rendering	-	matched	linked	CustomSkyBoxSceneNode.cpp	-	-	-
 0x00434730	0x48	__TEXT,__cstring	string	8	SoundManager.cpp	game	audio	-	matched	linked	SoundManager.cpp	-	-	-
 0x00434778	0x8	__TEXT,__cstring	string	8	SoundManager.cpp	game	audio	-	pending	unlinked	-	-	-	-
 0x00434780	0x4	__TEXT,__cstring	string	8	SoundManager.cpp	game	audio	-	pending	unlinked	-	-	-	-
@@ -367,7 +367,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0043478c	0x8	__TEXT,__cstring	string	4	SoundManager.cpp	game	audio	-	pending	unlinked	-	-	-	-
 0x00434794	0x14	__TEXT,__cstring	string	4	SoundManager.cpp	game	audio	-	pending	unlinked	-	-	-	-
 0x004347a8	0x14	__TEXT,__cstring	string	8	Character.cpp	game	characters	-	matched	linked	Character.cpp	-	-	-
-0x004347bc	0x8	__TEXT,__cstring	string	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004347bc	0x8	__TEXT,__cstring	string	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004347c4	0x10	__TEXT,__cstring	string	4	Lock.cpp	game	core	-	matched	linked	Lock.cpp	-	-	-
 0x004347d4	0x38	__TEXT,__cstring	string	4	AIManager.cpp	game	ai	-	matched	linked	AIManager.cpp	-	-	-
 0x0043480c	0x18	__TEXT,__cstring	string	4	Weapon.cpp	game	combat	-	matched	linked	Weapon.cpp	-	-	-
@@ -518,8 +518,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004350f0	0x4	__TEXT,__cstring	string	8	Achievements.cpp	game	meta	-	matched	linked	Achievements.cpp	-	-	-
 0x004350f4	0x10	__TEXT,__cstring	string	4	Achievements.cpp	game	meta	-	matched	linked	Achievements.cpp	-	-	-
 0x00435104	0xc	__TEXT,__cstring	string	4	SideMission.cpp	game	missions	-	matched	linked	SideMission.cpp	-	-	-
-0x00435110	0xc	__TEXT,__cstring	string	8	Trail.cpp	game	world	-	pending	unlinked	-	-	-	-
-0x0043511c	0xc	__TEXT,__cstring	string	4	Trail.cpp	game	world	-	pending	unlinked	-	-	-	-
+0x00435110	0xc	__TEXT,__cstring	string	8	Trail.cpp	game	world	-	matched	linked	Trail.cpp	-	-	-
+0x0043511c	0xc	__TEXT,__cstring	string	4	Trail.cpp	game	world	-	matched	linked	Trail.cpp	-	-	-
 0x00435128	0x18	__TEXT,__cstring	string	8	Preferences.cpp	game	ui	-	matched	linked	Preferences.cpp	-	-	-
 0x00435140	0x18	__TEXT,__cstring	string	8	Race.cpp	game	meta	-	matched	linked	Race.cpp	-	-	-
 0x00435158	0xc	__TEXT,__cstring	string	8	-	-	-	-	excluded	excluded	-	-	-	-
@@ -15897,7 +15897,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x0047f210	0x10	__TEXT,__const	literal	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x0047f220	0x4	__TEXT,__const	string	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x0047f224	0x40	__TEXT,__const	literal	4	-	-	-	-	excluded	excluded	-	-	-	-
-0x0047f264	0x10	__TEXT,__const	literal	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x0047f264	0x10	__TEXT,__const	literal	4	SceneNodeManager.cpp	game	world	-	matched	linked	SceneNodeManager.cpp	-	-	-
 0x0047f274	0x1c	__TEXT,__const	literal	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x0047f290	0x4	__TEXT,__const	string	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x0047f294	0x5c	__TEXT,__const	literal	4	-	-	-	-	excluded	excluded	-	-	-	-
@@ -25138,7 +25138,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b1aa8	0x2c	__DATA,__const	object	8	FileSystemWin32.cpp	game	persistence	-	pending	unlinked	-	-	-	-
 0x004b1ad4	0x2c	__DATA,__const	object	4	FileSystemWin32.cpp	game	persistence	-	pending	unlinked	-	-	-	-
 0x004b1b00	0x64	__DATA,__const	object	8	TouchScreenBase.cpp	game	input	-	matched	linked	TouchScreenBase.cpp	-	-	-
-0x004b1b64	0x10	__DATA,__const	object	4	TouchScreenBase.cpp	game	input	-	matched	linked	AnalogStick.cpp,MenuManager.cpp,TouchScreenBase.cpp,TouchScreenIPhone.cpp,TouchScreenWin32.cpp,Wheel.cpp	-	-	-
+0x004b1b64	0x10	__DATA,__const	object	4	TouchScreenBase.cpp	game	input	-	matched	linked	AnalogStick.cpp,MenuManager.cpp,TouchScreenBase.cpp,TouchScreenIPhone.cpp,TouchScreenWin32.cpp	-	-	-
 0x004b1b74	0x10	__DATA,__const	object	4	TouchScreenBase.cpp	game	input	-	matched	linked	TouchScreenBase.cpp	-	-	-
 0x004b1b84	0x64	__DATA,__const	object	4	TouchScreenBase.cpp	game	input	-	pending	unlinked	-	-	-	-
 0x004b1be8	0x14	__DATA,__const	object	8	EventManager.cpp	game	scripting	-	matched	linked	EventManager.cpp	-	-	-
@@ -25161,44 +25161,44 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b1f3c	0x18	__DATA,__const	object	4	GameObjectManager.cpp	game	world	-	matched	linked	GameObjectManager.cpp	-	-	-
 0x004b1f54	0x14	__DATA,__const	object	4	Character.cpp	game	characters	-	matched	linked	Character.cpp,GameObjectManager.cpp,Script.cpp	-	-	-
 0x004b1f68	0xa8	__DATA,__const	object	8	LevelObject.cpp	game	world	-	matched	linked	LevelObject.cpp	-	-	-
-0x004b2010	0x10	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2010	0x10	__DATA,__const	object	8	World.cpp	game	world	-	matched	linked	World.cpp	-	-	-
 0x004b2020	0xbc	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
 0x004b20dc	0x14	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	matched	linked	CopVehicleController.cpp,Vehicle.cpp	-	-	-
 0x004b20f0	0x14	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x004b2104	0x5c	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
-0x004b2160	0x44	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004b21a4	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2160	0x44	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004b21a4	0x1c	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
 0x004b21c0	0x12c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b22ec	0x28	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b22ec	0x28	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
 0x004b2314	0x12c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b2440	0x28	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2440	0x28	__DATA,__const	object	8	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b2468	0x12c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b2594	0x28	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2594	0x28	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
 0x004b25bc	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b26e4	0x28	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b26e4	0x28	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b270c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b2824	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
-0x004b2830	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2824	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b2830	0x18	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
 0x004b2848	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b2868	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b2874	0x38	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b28ac	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b28ac	0x1c	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b28c8	0x128	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b29f0	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004b29fc	0x3c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b29f0	0xc	__DATA,__const	object	8	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b29fc	0x3c	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b2a38	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b2b50	0x24	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2b50	0x24	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b2b74	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b2b94	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b2ba0	0x20	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004b2bc0	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2ba0	0x20	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004b2bc0	0xc	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
 0x004b2bcc	0x44	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
-0x004b2c10	0x18	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b2c28	0x44	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004b2c6c	0x18	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b2c84	0x44	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2c10	0x18	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004b2c28	0x44	__DATA,__const	object	8	CColladaMorphingMesh.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b2c6c	0x18	__DATA,__const	object	4	CColladaMorphingMesh.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b2c84	0x44	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
 0x004b2cc8	0x18	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b2ce0	0x34	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b2ce0	0x34	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
 0x004b2d14	0xc	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b2d20	0x14	__DATA,__const	object	8	VirtualButton.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x004b2d34	0x1c	__DATA,__const	object	4	CDrivingControlHandler.cpp	game	input	-	pending	unlinked	-	-	-	-
@@ -25222,8 +25222,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b30a8	0x88	__DATA,__const	object	8	HudElement.cpp	game	hud	-	matched	linked	HudElement.cpp	-	-	-
 0x004b3130	0x88	__DATA,__const	object	8	VirtualButton.cpp	game	ui	-	matched	linked	VirtualButton.cpp	-	-	-
 0x004b31b8	0x88	__DATA,__const	object	8	Wheel.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
-0x004b3240	0x14	__DATA,__const	object	8	Wheel.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
-0x004b3254	0x14	__DATA,__const	object	4	Wheel.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004b3240	0x14	__DATA,__const	object	8	Wheel.cpp	game	vehicles	-	matched	linked	Wheel.cpp	-	-	-
+0x004b3254	0x14	__DATA,__const	object	4	Wheel.cpp	game	vehicles	-	matched	linked	Wheel.cpp	-	-	-
 0x004b3268	0xb0	__DATA,__const	object	8	Checkpoint.cpp	game	missions	-	matched	linked	Checkpoint.cpp	-	-	-
 0x004b3318	0x1c	__DATA,__const	object	8	Camera.cpp	game	core	-	matched	linked	Camera.cpp	-	-	-
 0x004b3334	0x1c	__DATA,__const	object	4	FollowCamera.cpp	game	core	-	matched	linked	FollowCamera.cpp	-	-	-
@@ -25236,18 +25236,18 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b355c	0xc	__DATA,__const	object	4	CustomSkyBoxSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b3568	0x3c	__DATA,__const	object	8	CustomSkyBoxSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b35a4	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b36bc	0xc	__DATA,__const	object	4	CustomSkyBoxSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004b36bc	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b36c8	0x18	__DATA,__const	object	8	CustomSkyBoxSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b36e0	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b3700	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b370c	0xcc	__DATA,__const	object	4	SceneCamera.cpp	game	core	-	matched	linked	SceneCamera.cpp	-	-	-
-0x004b37d8	0x1c	__DATA,__const	object	8	as_color_transform.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004b37d8	0x1c	__DATA,__const	object	8	LODSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b37f4	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b390c	0xc	__DATA,__const	object	4	as_color_transform.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
-0x004b3918	0x3c	__DATA,__const	object	8	as_color_transform.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
+0x004b390c	0xc	__DATA,__const	object	4	LODSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004b3918	0x3c	__DATA,__const	object	8	LODSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b3954	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b3a6c	0xc	__DATA,__const	object	4	as_color_transform.cpp	gameswf	-	-	excluded	excluded	-	-	-	-
-0x004b3a78	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b3a6c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b3a78	0x18	__DATA,__const	object	8	LODSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b3a90	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b3ab0	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b3abc	0x14	__DATA,__const	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
@@ -25255,37 +25255,37 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b3af0	0x14	__DATA,__const	object	8	SoundManager.cpp	game	audio	-	matched	linked	SoundManager.cpp	-	-	-
 0x004b3b04	0xf0	__DATA,__const	object	4	Character.cpp	game	characters	-	pending	unlinked	-	-	-	-
 0x004b3bf4	0x10	__DATA,__const	object	4	SpawnPoint.cpp	game	world	-	matched	linked	SpawnPoint.cpp	-	-	-
-0x004b3c04	0x10	__DATA,__const	object	4	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b3c14	0x44	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004b3c04	0x10	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004b3c14	0x44	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b3c58	0x11c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b3d74	0xc	__DATA,__const	object	4	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b3d80	0x5c	__DATA,__const	object	8	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b3ddc	0x40	__DATA,__const	object	4	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b3d74	0xc	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004b3d80	0x5c	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004b3ddc	0x40	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b3e1c	0x11c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b3f38	0x28	__DATA,__const	object	8	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b3f38	0x28	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b3f60	0x11c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b407c	0x28	__DATA,__const	object	4	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b407c	0x28	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b40a4	0x11c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b41c0	0x28	__DATA,__const	object	8	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b41c0	0x28	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b41e8	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b4300	0xc	__DATA,__const	object	8	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b430c	0x18	__DATA,__const	object	4	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b4300	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b430c	0x18	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
 0x004b4324	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b4344	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b4350	0x10	__DATA,__const	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b4360	0x40	__DATA,__const	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b4350	0x10	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b4360	0x40	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b43a0	0x11c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b44bc	0xc	__DATA,__const	object	4	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b44c8	0x58	__DATA,__const	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b44bc	0xc	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b44c8	0x58	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b4520	0x11c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b463c	0x28	__DATA,__const	object	4	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b463c	0x28	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b4664	0x11c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b4780	0x28	__DATA,__const	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b4780	0x28	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b47a8	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b48c0	0x24	__DATA,__const	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b48c0	0x24	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b48e4	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b4904	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b4910	0xc	__DATA,__const	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b4910	0xc	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b491c	0x5c	__DATA,__const	object	4	Item.cpp	game	meta	-	matched	linked	Item.cpp,Lock.cpp	-	-	-
 0x004b4978	0x14	__DATA,__const	object	8	AIManager.cpp	game	ai	-	matched	linked	AIManager.cpp	-	-	-
 0x004b498c	0x14	__DATA,__const	object	4	AIManager.cpp	game	ai	-	matched	linked	AIManager.cpp,WantedLevelManager.cpp	-	-	-
@@ -25345,7 +25345,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b5760	0xc	__DATA,__const	object	8	BulletTraceManager.cpp	game	combat	-	pending	unlinked	-	-	-	-
 0x004b576c	0x3c	__DATA,__const	object	4	BulletTraceManager.cpp	game	combat	-	pending	unlinked	-	-	-	-
 0x004b57a8	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b58c0	0xc	__DATA,__const	object	8	BulletTraceManager.cpp	game	combat	-	pending	unlinked	-	-	-	-
+0x004b58c0	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b58cc	0x18	__DATA,__const	object	4	BulletTraceManager.cpp	game	combat	-	pending	unlinked	-	-	-	-
 0x004b58e4	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b5904	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25376,7 +25376,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b648c	0x190	__DATA,__const	object	4	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b661c	0x28	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b6644	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b675c	0xc	__DATA,__const	object	4	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b675c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b6768	0x18	__DATA,__const	object	8	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b6780	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b67a0	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25394,7 +25394,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b70e4	0x190	__DATA,__const	object	4	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b7274	0x28	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b729c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b73b4	0xc	__DATA,__const	object	4	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b73b4	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b73c0	0x18	__DATA,__const	object	8	CCustomSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b73d8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b73f8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25424,9 +25424,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b7be8	0x134	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b7d1c	0x28	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004b7d44	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b7e6c	0x28	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b7e6c	0x28	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b7e94	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b7fac	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b7fac	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b7fb8	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004b7fd0	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b7ff0	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25437,9 +25437,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b81ac	0x134	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b82e0	0x28	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004b8308	0x128	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b8430	0x28	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b8430	0x28	__DATA,__const	object	8	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b8458	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b8570	0x24	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004b8570	0x24	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b8594	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b85b4	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b85c0	0x88	__DATA,__const	object	8	ToggleButton.cpp	game	ui	-	matched	linked	ToggleButton.cpp	-	-	-
@@ -25564,13 +25564,13 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b9c60	0x3c	__DATA,__const	object	8	GSInGameMenu.cpp	game	ui	-	matched	linked	GSInGameMenu.cpp	-	-	-
 0x004b9c9c	0x3c	__DATA,__const	object	4	GSBlockingTutorial.cpp	game	ui	-	pending	unlinked	-	-	-	-
 0x004b9cd8	0x1c	__DATA,__const	object	8	MissionConditionPhotographQuickly.cpp	game	missions	-	matched	linked	MissionConditionPhotographQuickly.cpp	-	-	-
-0x004b9cf4	0xc	__DATA,__const	object	4	CCustomIrrFactory.cpp	game	core	-	pending	unlinked	-	-	-	-
+0x004b9cf4	0xc	__DATA,__const	object	4	CCustomFileSystem.cpp	game	core	-	pending	unlinked	-	-	-	-
 0x004b9d00	0x6c	__DATA,__const	object	8	CFileSystem.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b9d6c	0xc	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b9d78	0x24	__DATA,__const	object	8	CCustomIrrFactory.cpp	game	core	-	pending	unlinked	-	-	-	-
+0x004b9d6c	0xc	__DATA,__const	object	4	CCustomFileSystem.cpp	game	core	-	pending	unlinked	-	-	-	-
+0x004b9d78	0x24	__DATA,__const	object	8	CCustomFileSystem.cpp	game	core	-	pending	unlinked	-	-	-	-
 0x004b9d9c	0x6c	__DATA,__const	object	4	CFileSystem.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b9e08	0x18	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b9e20	0x6c	__DATA,__const	object	8	CCustomIrrFactory.cpp	game	core	-	pending	unlinked	-	-	-	-
+0x004b9e08	0x18	__DATA,__const	object	8	CFileSystem.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004b9e20	0x6c	__DATA,__const	object	8	CCustomFileSystem.cpp	game	core	-	pending	unlinked	-	-	-	-
 0x004b9e8c	0xc	__DATA,__const	object	4	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b9e98	0x84	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b9f1c	0xa8	__DATA,__const	object	4	LevelObject.cpp	game	world	-	pending	unlinked	-	-	-	-
@@ -25589,7 +25589,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ba650	0x190	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ba7e0	0x28	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ba808	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004ba920	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004ba920	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ba92c	0x18	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ba944	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ba964	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25682,9 +25682,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bbeac	0x2c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004bbed8	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004bbef4	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004bc01c	0x28	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004bc01c	0x28	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bc044	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004bc15c	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004bc15c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bc168	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004bc180	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bc1a0	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25776,7 +25776,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bd7fc	0xc	__DATA,__const	object	4	CSkyBoxSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bd808	0x3c	__DATA,__const	object	8	CSkyBoxSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bd844	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004bd95c	0xc	__DATA,__const	object	4	CSkyBoxSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004bd95c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bd968	0x18	__DATA,__const	object	8	CSkyBoxSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bd980	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bd9a0	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25798,7 +25798,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bdd6c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bde84	0x28	__DATA,__const	object	4	CTextSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bdeac	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004bdfc4	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004bdfc4	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bdfd0	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004bdfe8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004be008	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25812,7 +25812,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004be1f4	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004be30c	0x28	__DATA,__const	object	4	CTextSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004be334	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004be44c	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004be44c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004be458	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004be470	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004be490	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25823,7 +25823,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004be5fc	0x24	__DATA,__const	vtt	4	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene14ITextSceneNodeE	-	VTT for irr::scene::ITextSceneNode
 0x004be620	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene14ITextSceneNodeE4_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::ITextSceneNode
 0x004be63c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004be754	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004be754	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004be760	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene14ITextSceneNodeE4_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::ITextSceneNode
 0x004be778	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004be798	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25930,7 +25930,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004bfe20	0x17c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bff9c	0x28	__DATA,__const	object	4	CAnimatedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004bffc4	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c00dc	0xc	__DATA,__const	object	4	CAnimatedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c00dc	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c00e8	0x18	__DATA,__const	object	8	CAnimatedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0100	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0120	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25940,19 +25940,19 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c02d0	0x20	__DATA,__const	vtt	8	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene22IAnimatedMeshSceneNodeE	-	VTT for irr::scene::IAnimatedMeshSceneNode
 0x004c02f0	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene22IAnimatedMeshSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::IAnimatedMeshSceneNode
 0x004c030c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c0424	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c0424	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0430	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene22IAnimatedMeshSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::IAnimatedMeshSceneNode
 0x004c0448	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0468	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0474	0x40	__DATA,__const	object	4	COctTreeTriangleSelector.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c04b4	0x40	__DATA,__const	object	4	CMetaTriangleSelector.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c04f4	0x40	__DATA,__const	vtable	4	CMetaTriangleSelector.cpp	irrlicht	-	-	excluded	excluded	-	_ZTVN3irr5scene17ITriangleSelectorE	-	vtable for irr::scene::ITriangleSelector
-0x004c0534	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c0534	0x1c	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0550	0x11c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c066c	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
-0x004c0678	0x3c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c066c	0xc	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c0678	0x3c	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c06b4	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c07cc	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c07cc	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c07d8	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004c07f0	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0810	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -25972,7 +25972,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c0c78	0x170	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0de8	0x28	__DATA,__const	object	8	CCameraFPSSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0e10	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c0f28	0xc	__DATA,__const	object	8	CCameraSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c0f28	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0f34	0x18	__DATA,__const	object	4	CCameraSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0f4c	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c0f6c	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26024,9 +26024,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c1ccc	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c1df4	0x28	__DATA,__const	object	4	CWaterSurfaceSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c1e1c	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c1f44	0x28	__DATA,__const	object	4	CWaterSurfaceSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c1f44	0x28	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c1f6c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c2084	0xc	__DATA,__const	object	4	CWaterSurfaceSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c2084	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2090	0x18	__DATA,__const	object	8	CWaterSurfaceSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c20a8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c20c8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26040,7 +26040,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c22dc	0x124	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2400	0x28	__DATA,__const	object	8	CLightSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2428	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c2540	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c2540	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c254c	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004c2564	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2584	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26076,7 +26076,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c2a98	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2ab8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2ac4	0x84	__DATA,__const	object	4	CFileSystem.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c2b48	0x84	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c2b48	0x84	__DATA,__const	object	8	CFileSystem.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2bcc	0xd8	__DATA,__const	object	4	-	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2ca4	0xd8	__DATA,__const	object	4	-	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c2d7c	0xc8	__DATA,__const	object	4	-	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26135,7 +26135,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c397c	0xc	__DATA,__const	object	4	CQuake3ShaderSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c3988	0x3c	__DATA,__const	object	8	COctTreeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c39c4	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c3adc	0xc	__DATA,__const	object	4	COctTreeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c3adc	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c3ae8	0x18	__DATA,__const	object	8	COctTreeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c3b00	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c3b20	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26147,7 +26147,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c3d0c	0x170	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c3e7c	0x28	__DATA,__const	object	4	CParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c3ea4	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c3fbc	0xc	__DATA,__const	object	4	CParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c3fbc	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c3fc8	0x18	__DATA,__const	object	8	CParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c3fe0	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4000	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26159,19 +26159,19 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c41e4	0x20	__DATA,__const	vtt	4	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene24IParticleSystemSceneNodeE	-	VTT for irr::scene::IParticleSystemSceneNode
 0x004c4204	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene24IParticleSystemSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::IParticleSystemSceneNode
 0x004c4220	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c4338	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c4338	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4344	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene24IParticleSystemSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::IParticleSystemSceneNode
 0x004c435c	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c437c	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4388	0x1c	__DATA,__const	object	8	CTerrainSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c43a4	0x16c	__DATA,__const	object	4	CTerrainSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c43a4	0x16c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4510	0xc	__DATA,__const	object	8	CTerrainSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c451c	0x2c	__DATA,__const	object	4	CTerrainSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4548	0x1c	__DATA,__const	object	8	CTerrainSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4564	0x15c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c46c0	0x28	__DATA,__const	object	8	CTerrainSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c46e8	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c4800	0xc	__DATA,__const	object	8	CTerrainSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c4800	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c480c	0x18	__DATA,__const	object	4	CTerrainSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4824	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4844	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26181,7 +26181,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c49d4	0x20	__DATA,__const	vtt	4	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene17ITerrainSceneNodeE	-	VTT for irr::scene::ITerrainSceneNode
 0x004c49f4	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene17ITerrainSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::ITerrainSceneNode
 0x004c4a10	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c4b28	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c4b28	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4b34	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene17ITerrainSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::ITerrainSceneNode
 0x004c4b4c	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c4b6c	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26256,7 +26256,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c59fc	0x120	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c5b1c	0x28	__DATA,__const	object	4	CDummyTransformationSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c5b44	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c5c5c	0xc	__DATA,__const	object	4	CDummyTransformationSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c5c5c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c5c68	0x18	__DATA,__const	object	8	CDummyTransformationSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c5c80	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c5ca0	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26266,7 +26266,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c5df4	0x20	__DATA,__const	vtt	4	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene29IDummyTransformationSceneNodeE	-	VTT for irr::scene::IDummyTransformationSceneNode
 0x004c5e14	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene29IDummyTransformationSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::IDummyTransformationSceneNode
 0x004c5e30	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c5f48	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c5f48	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c5f54	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene29IDummyTransformationSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::IDummyTransformationSceneNode
 0x004c5f6c	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c5f8c	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26316,7 +26316,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c6aa4	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c6bcc	0x28	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c6bf4	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c6d0c	0xc	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c6d0c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c6d18	0x18	__DATA,__const	object	8	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c6d30	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c6d50	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26376,7 +26376,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c7b34	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c7c4c	0x28	__DATA,__const	object	4	CBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c7c74	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c7d8c	0xc	__DATA,__const	object	4	CBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004c7d8c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c7d98	0x18	__DATA,__const	object	8	CBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c7db0	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c7dd0	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26387,7 +26387,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004c7f48	0x24	__DATA,__const	vtt	8	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene19IBillboardSceneNodeE	-	VTT for irr::scene::IBillboardSceneNode
 0x004c7f6c	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene19IBillboardSceneNodeE4_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::IBillboardSceneNode
 0x004c7f88	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004c80a0	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004c80a0	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c80ac	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene19IBillboardSceneNodeE4_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::IBillboardSceneNode
 0x004c80c4	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004c80e4	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26523,7 +26523,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ca0b8	0x120	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ca1d8	0x28	__DATA,__const	object	8	CShadowVolumeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ca200	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004ca318	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004ca318	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ca324	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004ca33c	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ca35c	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26533,7 +26533,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ca4b0	0x20	__DATA,__const	vtt	8	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene22IShadowVolumeSceneNodeE	-	VTT for irr::scene::IShadowVolumeSceneNode
 0x004ca4d0	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene22IShadowVolumeSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::IShadowVolumeSceneNode
 0x004ca4ec	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004ca604	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004ca604	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ca610	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene22IShadowVolumeSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::IShadowVolumeSceneNode
 0x004ca628	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ca648	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26785,9 +26785,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004cff20	0x2c	__DATA,__const	object	8	CSphereSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004cff4c	0x1c	__DATA,__const	object	4	CSphereSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004cff68	0x128	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d0090	0x28	__DATA,__const	object	8	CSphereSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004d0090	0x28	__DATA,__const	object	8	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d00b8	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d01d0	0xc	__DATA,__const	object	8	CSphereSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004d01d0	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d01dc	0x18	__DATA,__const	object	4	CSphereSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d01f4	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d0214	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26810,7 +26810,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d0570	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004d057c	0x3c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004d05b8	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d06d0	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004d06d0	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d06dc	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004d06f4	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d0714	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26877,7 +26877,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d17bc	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004d17c8	0x3c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004d1804	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d191c	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004d191c	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d1928	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004d1940	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d1960	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26897,7 +26897,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d1c00	0x134	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d1d34	0x28	__DATA,__const	object	4	CBoneSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d1d5c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d1e74	0xc	__DATA,__const	object	4	CBoneSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004d1e74	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d1e80	0x18	__DATA,__const	object	8	CBoneSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d1e98	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d1eb8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -26908,7 +26908,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d2030	0x20	__DATA,__const	vtt	8	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene14IBoneSceneNodeE	-	VTT for irr::scene::IBoneSceneNode
 0x004d2050	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene14IBoneSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::IBoneSceneNode
 0x004d206c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d2184	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004d2184	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d2190	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene14IBoneSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::IBoneSceneNode
 0x004d21a8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d21c8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27137,7 +27137,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d5728	0x138	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d5860	0x28	__DATA,__const	object	8	CVolumeLightSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d5888	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d59a0	0xc	__DATA,__const	object	8	CVolumeLightSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004d59a0	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d59ac	0x18	__DATA,__const	object	4	CVolumeLightSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d59c4	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d59e4	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27147,7 +27147,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d5b50	0x20	__DATA,__const	vtt	8	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene21IVolumeLightSceneNodeE	-	VTT for irr::scene::IVolumeLightSceneNode
 0x004d5b70	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene21IVolumeLightSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::IVolumeLightSceneNode
 0x004d5b8c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d5ca4	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004d5ca4	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d5cb0	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene21IVolumeLightSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::IVolumeLightSceneNode
 0x004d5cc8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d5ce8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27238,7 +27238,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d7090	0x170	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d7200	0x28	__DATA,__const	object	8	CCameraFPSSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d7228	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d7340	0xc	__DATA,__const	object	8	CCameraTargetTrackerSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004d7340	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d734c	0x18	__DATA,__const	object	4	CCameraTargetTrackerSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d7364	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d7384	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27271,7 +27271,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d78dc	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d78fc	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d7908	0x140	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d7a48	0x44	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004d7a48	0x44	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d7a8c	0x18	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d7aa4	0x20	__DATA,__const	object	4	CIrrFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d7ac4	0x88	__DATA,__const	object	4	CColladaAnimationTrack.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27300,7 +27300,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d8284	0x170	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d83f4	0x28	__DATA,__const	object	4	CCameraFPSSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d841c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d8534	0xc	__DATA,__const	object	4	CColladaCameraSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004d8534	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d8540	0x18	__DATA,__const	object	8	CColladaCameraSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d8558	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d8578	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27310,7 +27310,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004d8730	0x20	__DATA,__const	vtt	8	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene16ICameraSceneNodeE	-	VTT for irr::scene::ICameraSceneNode
 0x004d8750	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene16ICameraSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::ICameraSceneNode
 0x004d876c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004d8884	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004d8884	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d8890	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene16ICameraSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::ICameraSceneNode
 0x004d88a8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004d88c8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27579,7 +27579,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004dba28	0xc	__DATA,__const	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dba34	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr7collada15particle_system24CDeflectorForceSceneNodeE0_NS_5scene10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::collada::particle_system::CDeflectorForceSceneNode
 0x004dba50	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dbb68	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004dbb68	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dbb74	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr7collada15particle_system24CDeflectorForceSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::collada::particle_system::CDeflectorForceSceneNode
 0x004dbb8c	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dbbac	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27589,7 +27589,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004dbcfc	0x20	__DATA,__const	vtt	4	-	-	-	-	excluded	excluded	-	_ZTTN3irr7collada15particle_system15CForceSceneNodeE	-	VTT for irr::collada::particle_system::CForceSceneNode
 0x004dbd1c	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr7collada15particle_system15CForceSceneNodeE0_NS_5scene10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::collada::particle_system::CForceSceneNode
 0x004dbd38	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dbe50	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004dbe50	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dbe5c	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr7collada15particle_system15CForceSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::collada::particle_system::CForceSceneNode
 0x004dbe74	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dbe94	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27604,7 +27604,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004dc160	0xc	__DATA,__const	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dc16c	0x1c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr7collada15particle_system19CWindForceSceneNodeE0_NS_5scene10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::collada::particle_system::CWindForceSceneNode
 0x004dc188	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dc2a0	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004dc2a0	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dc2ac	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	_ZTCN3irr7collada15particle_system19CWindForceSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::collada::particle_system::CWindForceSceneNode
 0x004dc2c4	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dc2e4	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27618,7 +27618,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004dc5a4	0xc	__DATA,__const	object	4	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dc5b0	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr7collada15particle_system22CGravityForceSceneNodeE0_NS_5scene10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::collada::particle_system::CGravityForceSceneNode
 0x004dc5cc	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dc6e4	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004dc6e4	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dc6f0	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr7collada15particle_system22CGravityForceSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::collada::particle_system::CGravityForceSceneNode
 0x004dc708	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dc728	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27640,9 +27640,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004dcb14	0x2c	__DATA,__const	object	4	CColladaMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dcb40	0x1c	__DATA,__const	object	8	CColladaMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dcb5c	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dcc84	0x28	__DATA,__const	object	4	CColladaMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004dcc84	0x28	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dccac	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dcdc4	0xc	__DATA,__const	object	4	CColladaMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004dcdc4	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dcdd0	0x18	__DATA,__const	object	8	CColladaMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dcde8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dce08	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27668,14 +27668,14 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004dd2b8	0x4c	__DATA,__const	object	8	CGUITTFont.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd304	0x1c	__DATA,__const	object	4	CColladaSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd320	0x12c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dd44c	0xc	__DATA,__const	object	4	CColladaSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004dd44c	0xc	__DATA,__const	object	4	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd458	0x54	__DATA,__const	object	8	CColladaSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd4ac	0x12c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd5d8	0x28	__DATA,__const	object	8	CColladaSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd600	0x128	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dd728	0x28	__DATA,__const	object	8	CColladaSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004dd728	0x28	__DATA,__const	object	8	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd750	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004dd868	0xc	__DATA,__const	object	8	CColladaSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004dd868	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd874	0x18	__DATA,__const	object	4	CColladaSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd88c	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004dd8ac	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27702,7 +27702,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004dde30	0x124	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ddf54	0x28	__DATA,__const	object	4	CLightSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ddf7c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004de094	0xc	__DATA,__const	object	4	CColladaLightSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004de094	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de0a0	0x18	__DATA,__const	object	8	CColladaLightSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de0b8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de0d8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27712,20 +27712,20 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004de230	0x20	__DATA,__const	vtt	8	-	-	-	-	excluded	excluded	-	_ZTTN3irr5scene15ILightSceneNodeE	-	VTT for irr::scene::ILightSceneNode
 0x004de250	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene15ILightSceneNodeE0_NS0_10ISceneNodeE	-	construction vtable for irr::scene::ISceneNode-in-irr::scene::ILightSceneNode
 0x004de26c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004de384	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004de384	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de390	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	_ZTCN3irr5scene15ILightSceneNodeE0_NS_2io26IAttributeExchangingObjectE	-	construction vtable for irr::io::IAttributeExchangingObject-in-irr::scene::ILightSceneNode
 0x004de3a8	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de3c8	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de3d4	0x64	__DATA,__const	vtable	4	-	-	-	-	excluded	excluded	-	_ZTVN3irr7collada15animation_track13CLightColorExE	-	vtable for irr::collada::animation_track::CLightColorEx
-0x004de438	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004de438	0x1c	__DATA,__const	object	8	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de454	0x11c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004de570	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004de57c	0x48	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004de570	0xc	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004de57c	0x48	__DATA,__const	object	4	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de5c4	0x11c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004de6e0	0x28	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
+0x004de6e0	0x28	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de708	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004de820	0xc	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004de82c	0x18	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004de820	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004de82c	0x18	__DATA,__const	object	4	CColladaSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de844	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de864	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004de870	0xc	__DATA,__const	object	8	IColladaSceneNodeAnimator.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -27754,7 +27754,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004deeb4	0xc	__DATA,__const	object	4	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004deec0	0x3c	__DATA,__const	object	8	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004deefc	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004df014	0xc	__DATA,__const	object	4	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004df014	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004df020	0x18	__DATA,__const	object	8	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004df038	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004df058	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -28038,9 +28038,9 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004e4034	0x2c	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e4060	0x1c	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e407c	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e41a4	0x28	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004e41a4	0x28	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e41cc	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e42e4	0xc	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004e42e4	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e42f0	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e4308	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4328	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -28064,12 +28064,12 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004e46bc	0x38	__DATA,__const	object	4	CColladaBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e46f4	0x1c	__DATA,__const	object	4	CColladaBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4710	0x11c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e482c	0xc	__DATA,__const	object	4	CColladaBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004e482c	0xc	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4838	0x1c	__DATA,__const	object	8	CColladaBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4854	0x11c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e4970	0x28	__DATA,__const	object	8	CColladaBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004e4970	0x28	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4998	0x118	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e4ab0	0xc	__DATA,__const	object	8	CColladaBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004e4ab0	0xc	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4abc	0x18	__DATA,__const	object	4	CColladaBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4ad4	0x20	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4af4	0xc	__DATA,__const	object	4	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
@@ -28090,20 +28090,20 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004e4d38	0x18	__DATA,__const	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004e4d50	0x21c	__DATA,__const	object	8	CColladaInstancedSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4f6c	0x14	__DATA,__const	object	4	-	-	-	-	excluded	excluded	-	-	-	-
-0x004e4f80	0x1c	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004e4f80	0x1c	__DATA,__const	object	8	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e4f9c	0x12c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e50c8	0xc	__DATA,__const	object	8	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e50d4	0x44	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004e50d4	0x44	__DATA,__const	object	4	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e5118	0x1c	__DATA,__const	object	8	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e5134	0x12c	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e5260	0x28	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004e5260	0x28	__DATA,__const	object	8	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e5288	0x12c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e53b4	0x28	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004e53b4	0x28	__DATA,__const	object	4	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e53dc	0x128	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e5504	0x28	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004e5504	0x28	__DATA,__const	object	4	CCubeSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e552c	0x118	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004e5644	0xc	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
-0x004e5650	0x18	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004e5644	0xc	__DATA,__const	object	4	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004e5650	0x18	__DATA,__const	object	8	CColladaModularSkinnedMeshSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e5668	0x20	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e5688	0xc	__DATA,__const	object	8	CSceneManager.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004e5694	0x28	__DATA,__const	object	4	b2CircleShape.cpp	box2d	-	-	excluded	excluded	-	-	-	-
@@ -28418,18 +28418,18 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ee604	0x8	__DATA,__data	object	4	MiniMap.cpp	game	hud	-	matched	linked	MiniMap.cpp	-	-	-
 0x004ee60c	0x24	__DATA,__data	object	4	TargetMarker.cpp	game	hud	-	pending	unlinked	-	-	-	-
 0x004ee630	0x8	__DATA,__data	object	8	TargetMarker.cpp	game	hud	-	pending	unlinked	-	-	-	-
-0x004ee638	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x004ee63c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x004ee640	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x004ee644	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x004ee648	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x004ee64c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
+0x004ee638	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
+0x004ee63c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
+0x004ee640	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
+0x004ee644	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
+0x004ee648	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
+0x004ee64c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee650	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee654	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee658	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee65c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee660	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
-0x004ee664	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
+0x004ee664	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee668	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
 0x004ee66c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee670	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
@@ -28455,7 +28455,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004eeb54	0x4	__DATA,__data	object	4	SpawnPoint.cpp	game	world	-	matched	linked	SpawnPoint.cpp	-	-	-
 0x004eeb58	0x4	__DATA,__data	object	8	SpawnPoint.cpp	game	world	-	matched	linked	SpawnPoint.cpp	-	-	-
 0x004eeb5c	0xc	__DATA,__data	object	4	SpawnPoint.cpp	game	world	-	matched	linked	SpawnPoint.cpp	-	-	-
-0x004eeb68	0x14	__DATA,__data	object	8	CColladaFactory.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
+0x004eeb68	0x14	__DATA,__data	object	8	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004eeb7c	0x8	__DATA,__data	object	4	CopController.cpp	game	ai	-	matched	linked	CopController.cpp	-	-	-
 0x004eeb84	0x10	__DATA,__data	object	4	WantedLevelManager.cpp	game	missions	-	pending	unlinked	-	-	-	-
 0x004eeb94	0x1c	__DATA,__data	object	4	StringManager.cpp	game	persistence	-	matched	linked	StringManager.cpp	-	-	-
@@ -28508,7 +28508,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004eef94	0x8	__DATA,__data	object	4	-	-	-	-	excluded	excluded	-	_ZZN3irr5scene6quake311getTexturesERNS_4core5arrayIPNS_5video8ITextureENS2_12irrAllocatorIS6_EEEERKNS2_6stringIcNS7_IcEEEERjPNS_2io11IFileSystemEPNS4_12IVideoDriverEE9extension	-	irr::scene::quake3::getTextures(irr::core::array<irr::video::ITexture*, irr::core::irrAllocator<irr::video::ITexture*> >&, irr::core::string<char, irr::core::irrAllocator<char> > const&, unsigned int&, irr::io::IFileSystem*, irr::video::IVideoDriver*)::extension
 0x004eef9c	0x8	__DATA,__data	object	4	-	-	-	-	excluded	excluded	-	_ZZN3irr5scene6quake310isDisabledERKNS_4core6stringIcNS2_12irrAllocatorIcEEEEE8funclist	-	irr::scene::quake3::isDisabled(irr::core::string<char, irr::core::irrAllocator<char> > const&)::funclist
 0x004eefa4	0x40	__DATA,__data	object	4	-	-	-	-	excluded	excluded	-	-	-	-
-0x004eefe4	0x400	__DATA,__data	object	4	-	-	-	-	excluded	excluded	-	-	-	-
+0x004eefe4	0x400	__DATA,__data	object	4	CFileSystem.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004ef3e4	0x204c	__DATA,__data	object	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f1430	0x4	__DATA,__data	object	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f1434	0x4	__DATA,__data	object	4	-	-	-	-	excluded	excluded	-	-	-	-
@@ -29201,8 +29201,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004f3530	0x8	__DATA,__bss	bss	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f3538	0x8	__DATA,__bss	bss	8	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f3540	0x8	__DATA,__bss	bss	8	-	-	-	-	excluded	excluded	-	-	-	-
-0x004f3548	0x8	__DATA,__bss	bss	8	World.cpp	game	world	-	pending	unlinked	-	-	-	-
-0x004f3550	0x14	__DATA,__bss	bss	8	World.cpp	game	world	-	pending	unlinked	-	-	-	-
+0x004f3548	0x8	__DATA,__bss	bss	8	World.cpp	game	world	-	matched	linked	World.cpp	-	-	-
+0x004f3550	0x14	__DATA,__bss	bss	8	World.cpp	game	world	-	matched	linked	World.cpp	-	-	-
 0x004f3564	0x20	__DATA,__bss	bss	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f3584	0xc	__DATA,__bss	bss	4	-	-	-	-	excluded	excluded	-	-	-	-
 0x004f3590	0x8	__DATA,__bss	bss	8	-	-	-	-	excluded	excluded	-	-	-	-

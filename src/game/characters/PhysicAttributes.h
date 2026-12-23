@@ -26,7 +26,16 @@ class PhysicAttributes {
         }
 #if defined(__APPLE__)
         // iPad keeps the array destructor weak and out of line (0x71a84).
-        ~PathArray() __attribute__((noinline)) { if (free_when_destroyed) ::operator delete(data); }
+        // Irrlicht's element loop, empty here, keeps it from being inlined.
+        template<class E> static void destruct(E* element) { element->~E(); }
+        ~PathArray()
+        {
+            if (free_when_destroyed) {
+                for (unsigned int i = 0; i < used; ++i)
+                    destruct(&reinterpret_cast<unsigned int*>(data)[i]);
+                ::operator delete(data);
+            }
+        }
 #endif
     };
 public:

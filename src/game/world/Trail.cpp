@@ -58,30 +58,36 @@ Trail::~Trail()
     CleanUp();
 }
 
+#if defined(__APPLE__)
+// The Y square comes first: it sets the registers of both differences. The + 0.0f is the squared Z.
+static inline float trailDistanceSquared(float deltaX, float deltaY)
+{
+    const float squareY = deltaY * deltaY;
+    const float squareX = deltaX * deltaX;
+    return squareX + squareY + 0.0f;
+}
+#endif
+
 bool Trail::Update(irr::core::vector3d<float>& left, irr::core::vector3d<float>& right, bool force)
 {
 #if defined(__APPLE__)
-    // iPad: the refresh-only arm is written last (retail block order); each
-    // path has its own plain AddPoint call (merged again by cross-jumping).
-    if (activePointCount > 1) {
-        const irr::core::vector3d<float> delta(left.X - lastAddedPoint.X, left.Y - lastAddedPoint.Y, 0.0f);
-        if (force || delta.getLengthSQ() > trailScaleSquared) {
-            if (unknown76) {
-                AddPoint(lastAddedPoint, right, true);
-                AddPoint(left, right, true);
-                AddPoint(left, right, false);
-                unknown76 = false;
-                return true;
-            }
-            AddPoint(left, right, false);
-            return true;
-        } else {
-            goto refresh;
-        }
+    if (activePointCount <= 1) {
+        AddPoint(left, right, false);
+        return true;
     }
-    AddPoint(left, right, false);
-    return true;
-refresh:
+    const float deltaX = left.X - lastAddedPoint.X;
+    const float deltaY = left.Y - lastAddedPoint.Y;
+    if (force || trailDistanceSquared(deltaX, deltaY) > trailScaleSquared) {
+        if (unknown76) {
+            AddPoint(lastAddedPoint, right, true);
+            AddPoint(left, right, true);
+            AddPoint(left, right, false);
+            unknown76 = false;
+            return true;
+        }
+        AddPoint(left, right, false);
+        return true;
+    }
     points[0].remainingLife = trailLifetime;
     points[0].left = left;
     points[0].right = right;
@@ -209,7 +215,14 @@ static void __tcf_2()
 }
 }
 
+#if defined(__APPLE__)
+#include "../core/IPadS3DVertex.h"
+#endif
+
 namespace {
+#if defined(__APPLE__)
+typedef irr::video::S3DVertex TrailVertex; // the iPad copies it with the shared 0x69508
+#else
 struct TrailVertex {
     irr::core::vector3d<float> position;
     irr::core::vector3d<float> normal;
@@ -226,6 +239,7 @@ struct TrailVertex {
         v = other.v;
     }
 };
+#endif
 
 struct TrailMeshBufferView {
     unsigned char unknown0[120];
@@ -268,12 +282,14 @@ void Trail::AddPoint(irr::core::vector3d<float>& left,
 
 namespace irr {
 namespace video {
+#if !defined(__APPLE__)
 struct S3DVertex {
     core::vector3d<float> position;
     core::vector3d<float> normal;
     SColor color;
     float textureCoordinates[2];
 };
+#endif
 }
 namespace scene {
 template <class Vertex>
@@ -316,6 +332,17 @@ public:
         const irr::core::vector3d<float>&, const irr::core::vector3d<float>&, bool);
 };
 
+#if defined(__APPLE__)
+// 0xa7308: Irrlicht's SMesh::addMeshBuffer, out of line on the iPad.
+static void addTrailMeshBuffer(irr::scene::SMesh* mesh, irr::scene::IMeshBuffer* buffer) __attribute__((noinline));
+static void addTrailMeshBuffer(irr::scene::SMesh* mesh, irr::scene::IMeshBuffer* buffer)
+{
+    if (buffer) {
+        ++static_cast<irr::scene::CMeshBuffer<irr::video::S3DVertex>*>(buffer)->references;
+        mesh->meshBuffers.push_back(buffer);
+    }
+}
+#endif
 void Trail::CreateMeshSceneNode()
 {
     using namespace irr;
@@ -326,6 +353,20 @@ void Trail::CreateMeshSceneNode()
     buffer->vertices.used = usedVertices;
 
     indices = new unsigned short[indexCount];
+#if defined(__APPLE__)
+    for (int i = 1; i < trailPointCount; ++i) {
+        const int index = i * 6;
+        const unsigned short vertex = (i - 1) * 2;
+        const int following = i * 2;
+        const int right = vertex + 1;
+        indices[index - 6] = vertex;
+        indices[index - 5] = right;
+        indices[index - 4] = following;
+        indices[index - 3] = vertex + 3;
+        indices[index - 2] = following;
+        indices[index - 1] = right;
+    }
+#else
     int i = 1;
     int index = 6;
     for (; i < trailPointCount; ++i, index += 6) {
@@ -339,12 +380,17 @@ void Trail::CreateMeshSceneNode()
         indices[index - 2] = following;
         indices[index - 1] = right;
     }
+#endif
 
     scene::SMesh* mesh = static_cast<scene::SMesh*>(::operator new(sizeof(scene::SMesh)));
     _ZN3irr5scene5SMeshC1Ev(mesh);
+#if defined(__APPLE__)
+    addTrailMeshBuffer(mesh, buffer);
+#else
     scene::IMeshBuffer* meshBuffer = buffer;
     ++buffer->references;
     mesh->meshBuffers.push_back(meshBuffer);
+#endif
     buffer->drop();
 
     scene::ISceneManager* sceneManager = Application::GetInstance()->GetDevice()->getSceneManager();

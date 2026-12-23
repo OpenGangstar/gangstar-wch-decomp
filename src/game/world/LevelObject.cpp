@@ -598,6 +598,175 @@ struct MovementRotationView { b2Vec2 column1, column2; };
 struct MovementScalarView { float value; };
 struct MovementBodyView { unsigned int unknown0; b2Vec2 position; MovementScalarView rotation[4]; };
 
+#if defined(__APPLE__)
+inline bool wchEqual(const b2Vec2& a, const b2Vec2& b) { return a.x == b.x && a.y == b.y; }
+bool LevelObject::canGoToPoint(const irr::core::vector3d<float>& target,
+    irr::core::vector3d<float>& point, irr::core::vector3d<float>& adjusted)
+{
+    using irr::core::vector3d;
+    b2World* world = PhysicAttributes::s_world;
+    float radius;
+    int category = LevelObject::getSpawnType();
+    // No code: discarded pure getters. Their SSA names are recycled for the hitPoint PHIs,
+    // which sets the operand order of the additions below.
+    LevelObject::getSpawnType();
+    LevelObject::getSpawnType();
+    LevelObject::getSpawnType();
+    LevelObject::getSpawnType();
+    LevelObject::getSpawnType();
+    LevelObject::getSpawnType();
+    if (LevelObject::getSpawnType() == 3) radius = 1.5f;
+    else if (LevelObject::getSpawnType() == 5 || LevelObject::getSpawnType() == 8) radius = 0.5f;
+    else radius = 0.0f;
+    b2Shape* shapes[100] = {0};
+    b2AABB bounds;
+    if (GetPosition().X > target.X) {
+        bounds.lowerBound.x = target.X / 100.0f - radius;
+        bounds.upperBound.x = GetPosition().X / 100.0f + radius;
+    } else {
+        bounds.lowerBound.x = GetPosition().X / 100.0f - radius;
+        bounds.upperBound.x = target.X / 100.0f + radius;
+    }
+    if (GetPosition().Y > target.Y) {
+        bounds.lowerBound.y = target.Y / 100.0f - radius;
+        bounds.upperBound.y = GetPosition().Y / 100.0f + radius;
+    } else {
+        bounds.lowerBound.y = GetPosition().Y / 100.0f - radius;
+        bounds.upperBound.y = target.Y / 100.0f + radius;
+    }
+    world->Query(bounds, shapes, 100);
+    vector3d<float> hitPoint;
+    b2Vec2 closestNormal;
+    float fraction = 1.0f;
+    b2Vec2 shapeNormal;
+    vector3d<float> direction = target - GetPosition();
+    direction.normalize();
+    typedef vector3d<float> Vector;
+    Vector perpendicular(direction.Y, -direction.X, 0.0f);
+    b2Segment first, second;
+    first.p1.x = GetPosition().X / 100.0f - (radius * perpendicular.X);
+    first.p1.y = GetPosition().Y / 100.0f - (radius * perpendicular.Y);
+    first.p2.x = target.X / 100.0f - (radius * perpendicular.X);
+    first.p2.y = target.Y / 100.0f - (radius * perpendicular.Y);
+    second.p1.x = (radius * perpendicular.X) + GetPosition().X / 100.0f;
+    second.p1.y = (radius * perpendicular.Y) + GetPosition().Y / 100.0f;
+    second.p2.x = (radius * perpendicular.X) + target.X / 100.0f;
+    second.p2.y = (radius * perpendicular.Y) + target.Y / 100.0f;
+    float closest = 1.0f;
+    b2Shape* closestShape;
+    bool usedSecond = false;
+    for (int i = 0; i < 100; ++i) {
+        if (!shapes[i]) break;
+        if ((shapes[i]->GetFilterData().categoryBits == 0 && (shapes[i]->GetFilterData().groupIndex != unknown24->getIndex() + 1 || shapes[i]->GetFilterData().maskBits == 0)) || shapes[i]->IsSensor() ) continue;
+
+        b2Body* body = shapes[i]->GetBody();
+        PhysicsBodyData* data = static_cast<PhysicsBodyData*>(body->GetUserData());
+        if (data && (data->owner == this || !data->owner)) continue;
+        if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &shapeNormal, first, 1.0f)) {
+            if (data->node) {
+                // Keep both height bounds across the following virtual getters.
+                irr::core::aabbox3d<float> box = data->node->getTransformedBoundingBox();
+                hitPoint = GetPosition() + (target - GetPosition()) * fraction;
+                if (box.MinEdge.Z > hitPoint.Z || box.MaxEdge.Z < hitPoint.Z) continue;
+            } else if (data->lowerHeight != data->upperHeight) {
+                hitPoint = GetPosition() + (target - GetPosition()) * fraction;
+                if (hitPoint.Z < data->lowerHeight || hitPoint.Z > data->upperHeight) continue;
+            }
+            if (fraction < closest) {
+                closestShape = shapes[i];
+                closestNormal = shapeNormal;
+                closest = fraction;
+                usedSecond = false;
+            }
+        } else if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &shapeNormal, second, 1.0f)) {
+            if (data->node) {
+                // Keep both height bounds across the following virtual getters.
+                irr::core::aabbox3d<float> box = data->node->getTransformedBoundingBox();
+                hitPoint = GetPosition() + (target - GetPosition()) * fraction;
+                if (box.MinEdge.Z > hitPoint.Z || box.MaxEdge.Z < hitPoint.Z) continue;
+            } else if (data->lowerHeight != data->upperHeight) {
+                hitPoint = GetPosition() + (target - GetPosition()) * fraction;
+                if (hitPoint.Z < data->lowerHeight || hitPoint.Z > data->upperHeight) continue;
+            }
+            if (fraction < closest) {
+                closestShape = shapes[i];
+                closestNormal = shapeNormal;
+                closest = fraction;
+                usedSecond = true;
+            }
+        }
+    }
+    if (closest != 1.0f) {
+        int type = reinterpret_cast<MovementShapeTypeView*>(closestShape)->type;
+        if (type == 0) {
+            b2Body* body = closestShape->GetBody();
+            const b2XForm& transform = body->GetXForm();
+            PhysicsBodyData* data = static_cast<PhysicsBodyData*>(body->GetUserData());
+            if (data->owner->LevelObject::getSpawnType() == 3) {
+                float bodyX, bodyY, lineX, lineY;
+                if (usedSecond) {
+                    bodyX = (transform.position.x - second.p1.x) * 100.0f;
+                    bodyY = (transform.position.y - second.p1.y) * 100.0f;
+                    lineX = (second.p2.x - second.p1.x) * 100.0f;
+                    lineY = (second.p2.y - second.p1.y) * 100.0f;
+                } else {
+                    bodyX = (transform.position.x - first.p1.x) * 100.0f;
+                    bodyY = (transform.position.y - first.p1.y) * 100.0f;
+                    lineX = (first.p2.x - first.p1.x) * 100.0f;
+                    lineY = (first.p2.y - first.p1.y) * 100.0f;
+                }
+                if (bodyY * lineX - bodyX * lineY <= 0.0f)
+                    adjusted = hitPoint - perpendicular * (radius * 100.0f + 50.0f);
+                else {
+                    adjusted = hitPoint;
+                    adjusted += perpendicular * (radius * 100.0f + 50.0f);
+                }
+            } else {
+                // Snapshot the unscaled center; each side scales its own coordinates.
+                b2Vec2 bodyCenter = transform.position;
+                if (usedSecond)
+                    adjusted = vector3d<float>(bodyCenter.x * 100.0f, bodyCenter.y * 100.0f, hitPoint.Z) - perpendicular * (radius * 100.0f + 75.0f);
+                else
+                    adjusted = vector3d<float>(bodyCenter.x * 100.0f, bodyCenter.y * 100.0f, hitPoint.Z) + perpendicular * (radius * 100.0f + 75.0f);
+            }
+        } else if (reinterpret_cast<MovementShapeTypeView*>(closestShape)->type == 1) {
+            const MovementPolygonView* polygon = reinterpret_cast<const MovementPolygonView*>(closestShape);
+            const b2XForm& transform = closestShape->GetBody()->GetXForm();
+            int edge;
+            for (edge = 0; edge < 4; ++edge)
+                if (wchEqual(closestNormal, b2Mul(*reinterpret_cast<const b2Mat22*>(transform.rotation), polygon->normals[edge]))) break;
+            float bodyX, bodyY, lineX, lineY;
+            if (usedSecond) {
+                bodyX = (transform.position.x - second.p1.x) * 100.0f;
+                bodyY = (transform.position.y - second.p1.y) * 100.0f;
+                lineX = (second.p2.x - second.p1.x) * 100.0f;
+                lineY = (second.p2.y - second.p1.y) * 100.0f;
+            } else {
+                bodyX = (transform.position.x - first.p1.x) * 100.0f;
+                bodyY = (transform.position.y - first.p1.y) * 100.0f;
+                lineX = (first.p2.x - first.p1.x) * 100.0f;
+                lineY = (first.p2.y - first.p1.y) * 100.0f;
+            }
+            vector3d<float> center(transform.position.x * 100.0f, transform.position.y * 100.0f, hitPoint.Z);
+            b2Vec2 vertex;
+            if (bodyY * lineX - bodyX * lineY > 0.0f)
+                vertex = b2Mul(closestShape->GetBody()->GetXForm(), polygon->vertices[(edge + 1) % 4]);
+            else vertex = b2Mul(closestShape->GetBody()->GetXForm(), polygon->vertices[edge]);
+            vector3d<float> corner(vertex.x * 100.0f, vertex.y * 100.0f, hitPoint.Z);
+            center = corner - center;
+            center.normalize();
+            adjusted = corner + center * (radius * 100.0f + 50.0f);
+        }
+    }
+    // Retail materializes this call but never reads its returned coordinates.
+    vector3d<float> unused = GetPosition();
+    vector3d<float> base = GetPosition();
+    vector3d<float> delta = target - GetPosition();
+    vector3d<float> scaled = delta * closest;
+    point = scaled + base;
+    return closest == 1.0f;
+}
+#else
 bool LevelObject::canGoToPoint(const irr::core::vector3d<float>& target,
     irr::core::vector3d<float>& point, irr::core::vector3d<float>& adjusted)
 {
@@ -791,6 +960,7 @@ bool LevelObject::canGoToPoint(const irr::core::vector3d<float>& target,
     point = scaled + base;
     return closest == 1.0f;
 }
+#endif
 
 bool LevelObject::canGoToPoint(const irr::core::vector3d<float>& target)
 {
@@ -847,6 +1017,121 @@ bool LevelObject::canGoToPoint(const irr::core::vector3d<float>& target)
 }
 #include "MeshCollision.h"
 #include "../core/MeshSceneInterfaces.h"
+#if defined(__APPLE__)
+bool LevelObject::CastRay(const irr::core::vector3d<float>& start,
+    const irr::core::vector3d<float>& direction, irr::core::vector3d<float>& point,
+    irr::core::vector3d<float>& normal, LevelObject*& object, bool detailed)
+{
+    b2World* world = PhysicAttributes::s_world;
+    b2Shape* shapes[256] = {0}; // iPad: 256 entries, Android 100
+    b2AABB bounds;
+    if (direction.X < -5.0f) {
+        bounds.lowerBound.x = (direction.X + start.X) / 100.0f;
+        bounds.upperBound.x = start.X / 100.0f;
+    } else if (direction.X > 5.0f) {
+        bounds.lowerBound.x = start.X / 100.0f;
+        bounds.upperBound.x = (start.X + direction.X) / 100.0f;
+    } else {
+        bounds.lowerBound.x = (start.X - 5.0f) / 100.0f;
+        bounds.upperBound.x = (5.0f + start.X) / 100.0f;
+    }
+    if (direction.Y < -5.0f) {
+        bounds.lowerBound.y = (direction.Y + start.Y) / 100.0f;
+        bounds.upperBound.y = start.Y / 100.0f;
+    } else if (direction.Y > 5.0f) {
+        bounds.lowerBound.y = start.Y / 100.0f;
+        bounds.upperBound.y = (start.Y + direction.Y) / 100.0f;
+    } else {
+        bounds.lowerBound.y = (start.Y - 5.0f) / 100.0f;
+        bounds.upperBound.y = (5.0f + start.Y) / 100.0f;
+    }
+    world->Query(bounds, shapes, 256);
+    float fraction = 1.0f;
+    b2Vec2 shapeNormal;
+    b2Segment segment;
+    segment.p1.x = start.X / 100.0f;
+    segment.p1.y = start.Y / 100.0f;
+    segment.p2.x = (start.X + direction.X) / 100.0f;
+    segment.p2.y = (start.Y + direction.Y) / 100.0f;
+    float closest = 1.0f;
+    bool player = reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())) == this ||
+        (static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle() &&
+        static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle() == this);
+    b2Vec2 closestNormal;
+    for (int i = 0; i < 256; ++i) {
+        if (!shapes[i]) break;
+        PhysicsBodyData* data = static_cast<PhysicsBodyData*>(shapes[i]->GetBody()->GetUserData());
+        bool locked = false;
+        if (data) {
+            if (data->owner == this) continue;
+            if (data->owner == Lock::getInstance()->target) locked = true;
+        }
+        if ((player && !locked && shapes[i]->GetFilterData().categoryBits == 0 && (shapes[i]->GetFilterData().groupIndex != unknown24->getIndex() + 1 || shapes[i]->GetFilterData().maskBits == 0)) || shapes[i]->IsSensor()) continue;
+        if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &shapeNormal, segment, 1.0f)) {
+            if (data->node) {
+                irr::scene::ISceneNode* node = data->node;
+                if (!detailed || data->owner->LevelObject::getSpawnType() == 5) {
+                    if (!player || !locked) {
+                        const irr::core::aabbox3d<float>& box = node->getTransformedBoundingBox();
+                        float low = box.MinEdge.Z;
+                        float high = box.MaxEdge.Z;
+                        float height = (direction * fraction + start).Z;
+                        if (data->owner->LevelObject::getSpawnType() == 5 && direction.Z < 0.0f) {
+                            irr::core::vector3d<float> falling = direction;
+                            falling.normalize();
+                            height += (falling * 50.0f).Z;
+                        }
+                        // No code: the hint only orders the register priorities of closest and high.
+                        if (__builtin_expect(height < low || height > high, 0)) continue;
+                    }
+                } else {
+                    irr::core::line3d<float> ray(start, start + direction);
+                    irr::scene::IMesh* mesh = 0;
+                    switch (data->node->getType()) {
+                    case 0x73656164:
+                    case 0x4d656164:
+                        if (!reinterpret_cast<CollisionColladaNodeView*>(data->node)->source->collisionFlag)
+                            mesh = static_cast<irr::scene::IMeshSceneNode*>(data->node)->getMesh();
+                        break;
+                    case 0x6873656d:
+                    case 0x6d656164:
+                    case 0x6e736762:
+                    case 0x6e736162:
+                        mesh = static_cast<irr::scene::IMeshSceneNode*>(data->node)->getMesh();
+                        break;
+                    case 0x68736d61: {
+                            irr::scene::IAnimatedMeshSceneNode* animated = static_cast<irr::scene::IAnimatedMeshSceneNode*>(data->node);
+                            mesh = animated->getMesh()->getMesh((int) animated->getFrameNr(), 255, -1, -1);
+                            break;
+                        }
+                    default: goto accept;
+                    }
+                    if (mesh) {
+                        MeshCollision collision(mesh, node);
+                        if (!collision.isRayCollideMesh(ray)) continue;
+                    }
+                }
+            } else if (data->lowerHeight != data->upperHeight) {
+                float height = (direction * fraction + start).Z;
+                if (data->lowerHeight > height || data->upperHeight < height) continue;
+            }
+        accept:
+            if (closest > fraction) {
+                closest = fraction;
+                closestNormal = shapeNormal;
+                if (data->owner) object = data->owner;
+                else object = 0;
+            }
+        }
+    }
+    float heightFraction = unknown24->IntersectSegmentWithHeightMap(start, start + direction, point, normal);
+    if (closest < heightFraction) {
+        point = direction * closest + start;
+        normal = irr::core::vector3d<float>(closestNormal.x, closestNormal.y, 0.0f);
+    } else object = 0;
+    return heightFraction == 1.0f && closest == 1.0f;
+}
+#else
 bool LevelObject::CastRay(const irr::core::vector3d<float>& start,
     const irr::core::vector3d<float>& direction, irr::core::vector3d<float>& point,
     irr::core::vector3d<float>& normal, LevelObject*& object, bool detailed)
@@ -979,6 +1264,7 @@ bool LevelObject::CastRay(const irr::core::vector3d<float>& start,
     // Match note: no-code branch hint; shapes bb-reorder of the bounds blocks.
     return __builtin_expect(heightFraction == 1.0f, 1) && closest == 1.0f;
 }
+#endif
 
 
 // Static members. Retail initializes only the first element of each table;

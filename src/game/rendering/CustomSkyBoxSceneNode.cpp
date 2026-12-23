@@ -41,6 +41,16 @@ inline void setSkyTextureUnknown39(irr::video::ITexture* texture, unsigned char 
     if (view->unknown39 != value) { view->unknown39 = value; view->filterDirtyFlags |= 8; }
 }
 }
+#if defined(__APPLE__)
+// 0x69374: the iPad sets both filters in one out-of-line function, which
+// Map.cpp calls too. Its retail name is not known.
+extern "C" void _ZN3irr5video8ITexture12unknown69374Eh(irr::video::ITexture* texture, unsigned char value)
+{
+    setSkyTextureUnknown38(texture, value);
+    setSkyTextureUnknown39(texture, value);
+}
+#define setSkyTextureFilters _ZN3irr5video8ITexture12unknown69374Eh
+#endif
 
 extern "C" {
 static void __tcf_2() __attribute__((used));
@@ -129,7 +139,120 @@ struct SkyColorView {
     unsigned char before[0x880];
     irr::video::SColor c0, c1, c2, c3;
 };
+#if defined(__APPLE__)
+// The four scheme colours, seen through the word-aligned object.
+struct IPadSkyColors { unsigned int before[0x220]; irr::video::SColor colors[4]; };
+#define WCH_SKY_COLOR_IPAD(index) (reinterpret_cast<const IPadSkyColors*>(this)->colors[index])
+#endif
 
+#if defined(__APPLE__)
+// The iPad builds each vertex with an out-of-line constructor and copies it, and
+// each colour scheme has its own heights.
+void CustomSkyBoxSceneNode::setSkyColor(bool enabled)
+{
+    using irr::video::SColor;
+    SkyColorView* view = reinterpret_cast<SkyColorView*>(this);
+    if (enabled) {
+        view->c3 = SColor(255, 255, 255, 255);
+        view->c2 = SColor(255, 150, 210, 220);
+        view->c1 = SColor(255, 115, 153, 177);
+        view->c0 = SColor(255, 55, 82, 95);
+        vertices[0] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.25f);
+        vertices[1] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.25f);
+        vertices[2] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.5f);
+        vertices[3] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.5f);
+        vertices[4] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.75f);
+        vertices[5] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.75f);
+        vertices[6] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 1.0f);
+        vertices[7] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 1.0f);
+        vertices[8] = SkyVertex(4560.0f, 783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.125f);
+        vertices[9] = SkyVertex(4560.0f, 783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.125f);
+        vertices[10] = SkyVertex(4560.0f, 783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.375f);
+        vertices[11] = SkyVertex(-4560.0f, 783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.375f);
+        vertices[12] = SkyVertex(-4560.0f, 783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.625f);
+        vertices[13] = SkyVertex(-4560.0f, 783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.625f);
+        vertices[14] = SkyVertex(-4560.0f, 783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.875f);
+        vertices[15] = SkyVertex(4560.0f, 783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.875f);
+        vertices[16] = SkyVertex(4560.0f, 2090.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[17] = SkyVertex(4560.0f, 2090.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.0f);
+        vertices[18] = SkyVertex(4560.0f, 2090.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.25f);
+        vertices[19] = SkyVertex(-4560.0f, 2090.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.25f);
+        vertices[20] = SkyVertex(-4560.0f, 2090.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.5f);
+        vertices[21] = SkyVertex(-4560.0f, 2090.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.5f);
+        vertices[22] = SkyVertex(-4560.0f, 2090.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.75f);
+        vertices[23] = SkyVertex(4560.0f, 2090.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.75f);
+        vertices[24] = SkyVertex(4560.0f, 2090.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[25] = SkyVertex(4560.0f, 2090.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[26] = SkyVertex(4560.0f, 2090.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[27] = SkyVertex(-4560.0f, 2090.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[28] = SkyVertex(-4560.0f, 2090.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[29] = SkyVertex(-4560.0f, 2090.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[30] = SkyVertex(-4560.0f, 2090.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[31] = SkyVertex(4560.0f, 2090.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[32] = SkyVertex(4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[33] = SkyVertex(4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[34] = SkyVertex(4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[35] = SkyVertex(-4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[36] = SkyVertex(-4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[37] = SkyVertex(-4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[38] = SkyVertex(-4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[39] = SkyVertex(4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[40] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+        vertices[41] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+        vertices[42] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+        vertices[43] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+    } else {
+        view->c3 = SColor(255, 255, 255, 255);
+        view->c2 = SColor(255, 255, 255, 255);
+        view->c1 = SColor(255, 255, 242, 160);
+        view->c0 = SColor(150, 255, 235, 50);
+        vertices[0] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.25f);
+        vertices[1] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.25f);
+        vertices[2] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.5f);
+        vertices[3] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.5f);
+        vertices[4] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.75f);
+        vertices[5] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.75f);
+        vertices[6] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 1.0f);
+        vertices[7] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 1.0f);
+        vertices[8] = SkyVertex(4560.0f, 261.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.125f);
+        vertices[9] = SkyVertex(4560.0f, 261.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.125f);
+        vertices[10] = SkyVertex(4560.0f, 261.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.375f);
+        vertices[11] = SkyVertex(-4560.0f, 261.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.375f);
+        vertices[12] = SkyVertex(-4560.0f, 261.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.625f);
+        vertices[13] = SkyVertex(-4560.0f, 261.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.625f);
+        vertices[14] = SkyVertex(-4560.0f, 261.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.875f);
+        vertices[15] = SkyVertex(4560.0f, 261.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.875f);
+        vertices[16] = SkyVertex(4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[17] = SkyVertex(4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.0f);
+        vertices[18] = SkyVertex(4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.25f);
+        vertices[19] = SkyVertex(-4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.25f);
+        vertices[20] = SkyVertex(-4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.5f);
+        vertices[21] = SkyVertex(-4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.5f);
+        vertices[22] = SkyVertex(-4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.75f);
+        vertices[23] = SkyVertex(4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.75f);
+        vertices[24] = SkyVertex(4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[25] = SkyVertex(4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[26] = SkyVertex(4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[27] = SkyVertex(-4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[28] = SkyVertex(-4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[29] = SkyVertex(-4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[30] = SkyVertex(-4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[31] = SkyVertex(4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+        vertices[32] = SkyVertex(4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[33] = SkyVertex(4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[34] = SkyVertex(4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[35] = SkyVertex(-4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[36] = SkyVertex(-4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[37] = SkyVertex(-4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[38] = SkyVertex(-4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[39] = SkyVertex(4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+        vertices[40] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+        vertices[41] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+        vertices[42] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+        vertices[43] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+    }
+}
+#else
 void CustomSkyBoxSceneNode::setSkyColor(bool enabled)
 {
     using irr::video::SColor;
@@ -190,6 +313,7 @@ void CustomSkyBoxSceneNode::setSkyColor(bool enabled)
     setVertex(vertices[42], -4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, view->c3, 0.0f, 0.0f);
     setVertex(vertices[43], -4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, view->c3, 0.0f, 0.0f);
 }
+#endif
 
 irr::scene::ISceneNode* CustomSkyBoxSceneNode::clone(irr::scene::ISceneNode*, irr::scene::ISceneManager*)
 {
@@ -233,23 +357,80 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(irr::video::ITexture* texture, irr:
     (void)driver;
 
     setAutomaticCulling(scene::EAC_OFF);
+#if defined(__APPLE__)
+    boundingBox.MaxEdge = irr::core::vector3d<float>(0, 0, 0);
+    boundingBox.MinEdge = boundingBox.MaxEdge;
+#else
     boundingBox.reset(0, 0, 0);
+#endif
     material.setType(28);
     material.setFlag(video::MaterialFlag4, false);
     material.setFlag(video::MaterialFlag2, false);
     material.setFlag(video::MaterialFlag256, false);
     material.setFlag(video::MaterialFlag16, false);
+#if defined(__APPLE__)
+    setSkyTextureFilters(texture, 1);
+    material.setTexture(0, texture);
+    setSkyTextureFilters(texture, 1);
+#else
     setSkyTextureUnknown38(texture, 1);
     setSkyTextureUnknown39(texture, 1);
     setSkyMaterialTexture(material, 0, texture);
     setSkyTextureUnknown38(texture, 1);
     setSkyTextureUnknown39(texture, 1);
+#endif
 
     SkyColorView* view = reinterpret_cast<SkyColorView*>(this);
     view->c3 = SColor(255, 225, 184, 140);
     view->c2 = SColor(255, 255, 255, 255);
     view->c1 = SColor(255, 255, 242, 160);
     view->c0 = SColor(150, 255, 235, 50);
+#if defined(__APPLE__)
+    vertices[0] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.25f);
+    vertices[1] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.25f);
+    vertices[2] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.5f);
+    vertices[3] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.5f);
+    vertices[4] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.75f);
+    vertices[5] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 0.75f);
+    vertices[6] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 1.0f);
+    vertices[7] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 1.0f, 1.0f);
+    vertices[8] = SkyVertex(4560.0f, 261.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.125f);
+    vertices[9] = SkyVertex(4560.0f, 261.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.125f);
+    vertices[10] = SkyVertex(4560.0f, 261.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.375f);
+    vertices[11] = SkyVertex(-4560.0f, 261.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.375f);
+    vertices[12] = SkyVertex(-4560.0f, 261.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.625f);
+    vertices[13] = SkyVertex(-4560.0f, 261.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.625f);
+    vertices[14] = SkyVertex(-4560.0f, 261.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 0.0f, 0.875f);
+    vertices[15] = SkyVertex(4560.0f, 261.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(2), 1.0f, 0.875f);
+    vertices[16] = SkyVertex(4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[17] = SkyVertex(4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.0f);
+    vertices[18] = SkyVertex(4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.25f);
+    vertices[19] = SkyVertex(-4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.25f);
+    vertices[20] = SkyVertex(-4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.5f);
+    vertices[21] = SkyVertex(-4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.5f);
+    vertices[22] = SkyVertex(-4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.75f);
+    vertices[23] = SkyVertex(4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 1.0f, 0.75f);
+    vertices[24] = SkyVertex(4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[25] = SkyVertex(4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[26] = SkyVertex(4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[27] = SkyVertex(-4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[28] = SkyVertex(-4560.0f, 1306.25f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[29] = SkyVertex(-4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[30] = SkyVertex(-4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[31] = SkyVertex(4560.0f, 1306.25f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(1), 0.0f, 0.0f);
+    vertices[32] = SkyVertex(4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+    vertices[33] = SkyVertex(4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+    vertices[34] = SkyVertex(4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+    vertices[35] = SkyVertex(-4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+    vertices[36] = SkyVertex(-4560.0f, 4560.0f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+    vertices[37] = SkyVertex(-4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+    vertices[38] = SkyVertex(-4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+    vertices[39] = SkyVertex(4560.0f, 4560.0f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(0), 0.0f, 0.0f);
+    vertices[40] = SkyVertex(4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+    vertices[41] = SkyVertex(4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+    vertices[42] = SkyVertex(-4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+    vertices[43] = SkyVertex(-4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, WCH_SKY_COLOR_IPAD(3), 0.0f, 0.0f);
+#else
     setVertex(vertices[0], 4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, view->c3, 0.0f, 0.25f);
     setVertex(vertices[1], 4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, view->c3, 1.0f, 0.25f);
     setVertex(vertices[2], 4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, view->c3, 0.0f, 0.5f);
@@ -298,6 +479,7 @@ CustomSkyBoxSceneNode::CustomSkyBoxSceneNode(irr::video::ITexture* texture, irr:
     setVertex(vertices[41], 4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, color, 0.0f, 0.0f);
     setVertex(vertices[42], -4560.0f, -783.75f, -4560.0f, 0.0f, 1.0f, 0.0f, color, 0.0f, 0.0f);
     setVertex(vertices[43], -4560.0f, -783.75f, 4560.0f, 0.0f, 1.0f, 0.0f, color, 0.0f, 0.0f);
+#endif
 
     unsigned short* index = indices;
     for (int i = 0; i < 8; i += 2) {

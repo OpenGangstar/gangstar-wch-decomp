@@ -20,6 +20,11 @@
 #include "../core/MeshSceneInterfaces.h"
 #include "../vehicles/Vehicle.h"
 
+#if defined(__APPLE__)
+// armv7 has pld: the Android build's no-code prefetch hints would emit one, and retail has none.
+#define __builtin_prefetch(...) ((void)0)
+#endif
+
 // Observed prefix of the Box2D contact record.
 struct b2ContactPoint {
     b2Shape* shape1;
@@ -73,9 +78,27 @@ void ContactListener::Result(const b2ContactResult*)
 #include "../ai/NPC.h"
 extern "C" bool _ZNK3irr4core8vector3dIfE6equalsERKS2_f(
     const irr::core::vector3d<float>* self, const irr::core::vector3d<float>& other, float tolerance) __attribute__((weak));
-// Character::destination (+92) is private; read it through a file-local view.
+#if defined(__APPLE__)
+// Irrlicht core::equals(f32, f32, f32).
+static inline bool FloatsEqual(const float a, const float b, const float tolerance)
+{
+    return (a + tolerance >= b) && (a - tolerance <= b);
+}
+// iPad: Irrlicht's vector3d<float>::equals, weak and out of line (0x31d94).
+extern "C" bool _ZNK3irr4core8vector3dIfE6equalsERKS2_f(
+    const irr::core::vector3d<float>* self, const irr::core::vector3d<float>& other, float tolerance)
+{
+    return FloatsEqual(self->X, other.X, tolerance) && FloatsEqual(self->Y, other.Y, tolerance)
+        && FloatsEqual(self->Z, other.Z, tolerance);
+}
+#endif
+// Character::destination (+92, iPad +116) is private; read it through a file-local view.
 struct CharacterDestinationView {
+#if defined(__APPLE__)
+    unsigned char unknown0[116];
+#else
     unsigned char unknown0[92];
+#endif
     irr::core::vector3d<float> destination;
 };
 static inline bool IsCategory(unsigned int category, unsigned int value)
@@ -112,7 +135,11 @@ void ContactListener::Persist(const b2ContactPoint* point)
             }
         }
         }
+#if defined(__APPLE__)
+    } else if (!first && secondData) {
+#else
     } else if (__builtin_expect(!first && secondData, 0)) {
+#endif
         if (LevelObject::s_type[second->getObjectType()] == 5) {
             NPC* npc = static_cast<NPC*>(second);
             if ((IsMoving(npc->category428)) && !npc->getPathToFollow()) {
@@ -578,11 +605,22 @@ void PhysicAttributes::UpdateEdgesCollisions(int slot)
     for (int edge = 0; edge < 3; ++edge) {
         unsigned short triangle = s_neighbors[current.unknown0][edge][static_cast<unsigned short>(current.unknown8 / 3)];
         unsigned short region = s_neighbors[current.unknown0][edge + 3][static_cast<unsigned short>(current.unknown8 / 3)];
+#if defined(__APPLE__)
+        // The flag is retail's zero for the inner index too.
+        bool border = triangle == 65535 || region == 65535;
+        if (!border) {
+#else
         if (triangle != 65535 && region != 65535) {
+#endif
             unsigned short* adjacent = static_cast<irr::scene::IMeshSceneNode*>(s_heightmap)->getMesh()->getMeshBuffer(region)->getIndices();
             for (int vertex = 0; vertex < 3; ++vertex) {
                 unsigned short candidate = adjacent[triangle + vertex];
+#if defined(__APPLE__)
+                if (adjacent[triangle + vertex] != indices[current.unknown8] && adjacent[triangle + vertex] != indices[current.unknown8 + 1]
+                    && adjacent[triangle + vertex] != indices[current.unknown8 + 2]) {
+#else
                 if (candidate != indices[current.unknown8] && candidate != indices[current.unknown8 + 1] && candidate != indices[current.unknown8 + 2]) {
+#endif
                     AddCollisionShapes(slot, candidate);
                     break;
                 }
@@ -603,8 +641,15 @@ void PhysicAttributes::Clean()
     if(s_heightmap) {
         int count=static_cast<irr::scene::IMeshSceneNode*>(s_heightmap)->getMesh()->getMeshBufferCount();
         for(int i=0;i<count;++i) {
+#if defined(__APPLE__)
+            // The byte offset is computed before the inner loop, which keeps that loop's setup block in retail's place.
+            const unsigned int offset=i*sizeof(unsigned short**);
+            for(int j=0;j<8;++j)
+                cleanPhysicArray((*reinterpret_cast<unsigned short***>(reinterpret_cast<char*>(s_neighbors)+offset))[j]);
+#else
             for(int j=0;j<8;++j)
                 cleanPhysicArray(s_neighbors[i][j]);
+#endif
             cleanPhysicArray(s_neighbors[i]);
             cleanPhysicArray(s_neighborsWrongWay[i]);
             SafeDeleteArray(s_overlapping[i]);
@@ -653,13 +698,20 @@ void PhysicAttributes::Init(unsigned short region,unsigned short surface,const i
 #include "../core/Debug_Log.h"
 void* operator new[](__SIZE_TYPE__);
 static const char loadArraysMode[]="rb";
+#if !defined(__APPLE__)
 static const char loadArraysError[]="ERROR-fopen=0: PhysicAttributes::LoadArrays-fullname='%s' \n";
+#endif
 void PhysicAttributes::LoadArrays(char* filename)
 {
+#if defined(__APPLE__)
+    // iPad opens the name it is given.
+    NativeFile* file=fopen(filename,loadArraysMode);
+#else
     char fullName[255];
     ekd_makestringfile255(filename,fullName);
     NativeFile* file=fopen(fullName,loadArraysMode);
     if(!file) ekd_debug_out(loadArraysError,fullName);
+#endif
     int count=0;
     fread(&count,4,1,file);
     s_neighborsCnt=new unsigned short[count];
@@ -670,12 +722,22 @@ void PhysicAttributes::LoadArrays(char* filename)
     for(int i=0;i<count;++i) {
         s_neighbors[i]=new unsigned short*[8];
         s_neighborsWrongWay[i]=new unsigned char[static_cast<unsigned short>(s_neighborsCnt[i]/3)];
+#if defined(__APPLE__)
+            // iPad: the count is reached by pointer arithmetic, which orders the load operands as in retail.
+        s_overlapping[i]=new irr::core::array<unsigned short>[static_cast<unsigned short>(*(s_neighborsCnt+i)/3)];
+#else
         s_overlapping[i]=new irr::core::array<unsigned short>[static_cast<unsigned short>(s_neighborsCnt[i]/3)];
+#endif
     }
     for(int i=0;i<count;++i) {
         for(int j=0;j<8;++j) {
             *reinterpret_cast<unsigned short**>(reinterpret_cast<unsigned char*>(s_neighbors[i])+j*4)=new unsigned short[static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3)];
+#if defined(__APPLE__)
+            // iPad: plain element address.
+            fread(*(s_neighbors[i]+j),2,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3),file);
+#else
             fread(*reinterpret_cast<unsigned short**>(reinterpret_cast<unsigned char*>(s_neighbors[i])+j*4),2,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3),file);
+#endif
         }
     }
     for(int i=0;i<count;++i)
@@ -702,7 +764,12 @@ void PhysicAttributes::LoadArrays(char* filename)
             for(int k=0;k<overlapLength/2;++k) {
                 unsigned short pair[2];
                 fread(pair,2,2,file);
+#if defined(__APPLE__)
+            // iPad: byte offset first.
+                ((*reinterpret_cast<irr::core::array<unsigned short>**>(i*4+reinterpret_cast<unsigned char*>(s_overlapping)))[j]).push_back(pair[0]);
+#else
                 s_overlapping[i][j].push_back(pair[0]);
+#endif
                 s_overlapping[i][j].push_back(pair[1]);
             }
         }
@@ -779,6 +846,113 @@ static inline irr::core::vector3d<float> subSteal(const irr::core::vector3d<floa
     return irr::core::vector3d<float>(a.X - b.X, steal = a.Y - b.Y, a.Z - b.Z);
 }
 
+#if defined(__APPLE__)
+// Loads triangle info.unknown8 of mesh buffer info.unknown0 into the slot vertices.
+#define WCH_LOAD_TRIANGLE \
+    { \
+        IMeshBuffer* mesh = static_cast<IMeshSceneNode*>(info.heightmap)->getMesh()->getMeshBuffer(info.unknown0); \
+        unsigned short* indices = mesh->getIndices(); \
+        info.vector12 = origin + mesh->getPosition(indices[info.unknown8]); \
+        info.vector24 = origin + mesh->getPosition(indices[info.unknown8 + 1]); \
+        info.vector36 = origin + mesh->getPosition(indices[info.unknown8 + 2]); \
+    }
+// The overlap counter is signed for edge 0 only: the signedness decides GCC's operand order in the loop test.
+#define WCH_INDEX_TYPE_0 int
+#define WCH_INDEX_TYPE_1 unsigned int
+#define WCH_INDEX_TYPE_2 unsigned int
+// Crosses edge `row` (0: ab, 1: bc, 2: ca) to the adjacent or an overlapping triangle.
+#define WCH_SEGMENT_EDGE_IPAD(row) \
+    { \
+        unsigned short** const neighbors = s_neighbors[info.unknown0]; \
+        const unsigned short tri = info.unknown8 / 3; \
+        const unsigned short next = neighbors[row][tri]; \
+        const unsigned short nextBuffer = neighbors[row + 3][tri]; \
+        const unsigned int buffer = info.unknown0; \
+        if (next == 0xffff || (s_neighbors[nextBuffer][7][(unsigned short)(next / 3)] & 3) == 1 \
+            || (s_neighbors[nextBuffer][7][(unsigned short)(next / 3)] & 3) == 2 \
+            || (s_neighbors[nextBuffer][7][(unsigned short)(next / 3)] & 0xfffc) == s_currentUsed) { \
+            for (WCH_INDEX_TYPE_##row i = 0; i < s_overlapping[buffer][tri].used; i += 2) { \
+                info.unknown0 = elementAt(s_overlapping[buffer][tri], i); \
+                info.unknown8 = elementAt(s_overlapping[buffer][tri], i + 1); \
+            if ((s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) == 1 || (s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) == 2 \
+                || (s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 0xfffc) == s_currentUsed) \
+                continue; \
+                WCH_LOAD_TRIANGLE \
+                pa = end - info.vector12; \
+                pb = end - info.vector24; \
+                pc = end - info.vector36; \
+                ab = info.vector24 - info.vector12; \
+                bc = info.vector36 - info.vector24; \
+                ca = info.vector12 - info.vector36; \
+                if (SegmentsIntersect(start, end, info.vector12, info.vector24) \
+                    || SegmentsIntersect(start, end, info.vector24, info.vector36) \
+                    || SegmentsIntersect(start, end, info.vector36, info.vector12)) \
+                    return IntersectSegmentWithHeightMap(info, plane, start, end, hit, normal); \
+                if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f \
+                    && pb.Y * bc.X - pb.X * bc.Y >= 0.0f \
+                    && pc.Y * ca.X - pc.X * ca.Y >= 0.0f) \
+                    return IntersectSegmentWithHeightMap(info, plane, start, end, hit, normal); \
+            } \
+        } else { \
+            info.unknown0 = nextBuffer; \
+            info.unknown8 = next; \
+            info.heightmap = s_heightmap; \
+            WCH_LOAD_TRIANGLE \
+            info.vector48 = irr::core::crossProductOf(info.vector12 - info.vector24, info.vector36 - info.vector24).normalize(); \
+            info.unknown60 = true; \
+            return IntersectSegmentWithHeightMap(info, plane, start, end, hit, normal); \
+        } \
+    }
+
+bool PhysicAttributes::IntersectSegmentWithHeightMap(PhysicInfo& info, const irr::core::plane3d<float>& plane,
+    const irr::core::vector3d<float>& start, const irr::core::vector3d<float>& end,
+    irr::core::vector3d<float>& hit, irr::core::vector3d<float>& normal)
+{
+    using irr::core::vector3d;
+    using irr::scene::IMeshBuffer;
+    using irr::scene::IMeshSceneNode;
+
+    const vector3d<float> a = info.vector12;
+    const vector3d<float> b = info.vector24;
+    const vector3d<float> c = info.vector36;
+    vector3d<float> pa = end - a, pb = end - b, pc = end - c, ab = b - a, bc = c - b, ca = a - c;
+    const vector3d<float> d = end - start;
+    const vector3d<float> sa = a - start;
+    const vector3d<float> sb = b - start;
+    const vector3d<float> sc = c - start;
+    const vector3d<float> origin = info.heightmap->getAbsolutePosition();
+    s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)]
+        = (s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) | s_currentUsed;
+
+    if (plane.classifyPointRelation(a) == irr::core::ISREL3D_FRONT
+        || plane.classifyPointRelation(b) == irr::core::ISREL3D_FRONT
+        || plane.classifyPointRelation(c) == irr::core::ISREL3D_FRONT) {
+        const irr::core::triangle3d<float> triangle(a, b, c);
+        const irr::core::line3d<float> line(start, end);
+        if (_ZNK3irr4core10triangle3dIfE30getIntersectionWithLimitedLineERKNS0_6line3dIfEERNS0_8vector3dIfEE(
+                &triangle, line, hit)) {
+            normal = ab.crossProduct(bc).normalize();
+            return true;
+        }
+    }
+
+    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f
+        && (d.X * sa.Y - d.Y * sa.X) * (d.X * sb.Y - d.Y * sb.X) < 0.0f)
+        WCH_SEGMENT_EDGE_IPAD(0)
+    if (pb.Y * bc.X - pb.X * bc.Y < 0.0f
+        && (d.X * sb.Y - d.Y * sb.X) * (d.X * sc.Y - d.Y * sc.X) < 0.0f)
+        WCH_SEGMENT_EDGE_IPAD(1)
+    if (pc.Y * ca.X - pc.X * ca.Y < 0.0f
+        && (d.X * sc.Y - d.Y * sc.X) * (d.X * sa.Y - d.Y * sa.X) < 0.0f)
+        WCH_SEGMENT_EDGE_IPAD(2)
+    return false;
+}
+#undef WCH_LOAD_TRIANGLE
+#undef WCH_INDEX_TYPE_0
+#undef WCH_INDEX_TYPE_1
+#undef WCH_INDEX_TYPE_2
+#undef WCH_SEGMENT_EDGE_IPAD
+#else
 // Loop 0 reads pa.Y into a local before the SegmentsIntersect calls (no code: the value is already in a
 // register). This drops one dead SRA copy from the tail-duplicated check, so one fewer SSA name sits on
 // the free list when ivopts runs and the loop-0 latch cast name lands above its used load (0xe74 order).
@@ -977,6 +1151,7 @@ bool PhysicAttributes::IntersectSegmentWithHeightMap(PhysicInfo& info, const irr
 #undef WCH_PB0
 #undef WCH_PB1
 #undef WCH_PB2
+#endif
 
 // No-code DECL_UID pad (7 enumerators; 8 before the static member definitions at the end of the file):
 // keeps later functions' UID-sensitive ordering (AddCollisionShapes,
@@ -1113,6 +1288,113 @@ static inline unsigned short& OverlapAt(irr::core::array<unsigned short>& overla
     gh_done_##row: ; \
     }
 
+#if defined(__APPLE__)
+// Loads triangle info.unknown8 of mesh buffer info.unknown0 into the slot vertices.
+#define GH_LOAD_TRIANGLE_IPAD(offset) \
+    { \
+        irr::scene::IMeshBuffer* meshBuffer = static_cast<irr::scene::IMeshSceneNode*>(info.heightmap) \
+            ->getMesh()->getMeshBuffer(info.unknown0); \
+        unsigned short* indices = meshBuffer->getIndices(); \
+        info.vector12 = offset + meshBuffer->getPosition(indices[info.unknown8]); \
+        info.vector24 = offset + meshBuffer->getPosition(indices[info.unknown8 + 1]); \
+        info.vector36 = offset + meshBuffer->getPosition(indices[info.unknown8 + 2]); \
+    }
+// Crosses edge `row` (0: ab, 1: bc, 2: ca) to the adjacent or an overlapping triangle.
+#define GH_CROSS_EDGE_IPAD(row) \
+    { \
+        const vector3d<float> offset = info.heightmap->getAbsolutePosition(); \
+        unsigned short** const neighbors = PA::s_neighbors[info.unknown0]; \
+        const unsigned short tri = info.unknown8 / 3; \
+        const unsigned short next = neighbors[row][tri]; \
+        const unsigned short nextBuffer = neighbors[row + 3][tri]; \
+        const unsigned int buffer = info.unknown0; \
+        const unsigned int index = info.unknown8; \
+        if (next == 0xffff \
+            || (PA::s_neighbors[nextBuffer][7][(unsigned short)(next / 3)] & 3) == 1 \
+            || (PA::s_neighbors[nextBuffer][7][(unsigned short)(next / 3)] & 3) == 2 \
+            || (PA::s_neighbors[nextBuffer][7][(unsigned short)(next / 3)] & 0xfffc) == PA::s_currentUsed) { \
+                const int count = PA::s_overlapping[buffer][tri].used - 2; \
+            for (int k = 0; k < count; k += 2) { \
+                info.unknown0 = OverlapAt(PA::s_overlapping[buffer][tri], k); \
+                info.unknown8 = OverlapAt(PA::s_overlapping[buffer][tri], k + 1); \
+                if ((PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) == 1 || (PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) == 2 || (PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 0xfffc) == PA::s_currentUsed) \
+                    continue; \
+                GH_LOAD_TRIANGLE_IPAD(offset) \
+                GH_EDGE_DIFFS(); \
+                if (PA::SegmentsIntersect(info.unknown64, position, info.vector12, info.vector24) \
+                    || PA::SegmentsIntersect(info.unknown64, position, info.vector24, info.vector36) \
+                    || PA::SegmentsIntersect(info.unknown64, position, info.vector36, info.vector12)) \
+                    return _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(self, slot, position, true, false); \
+                if (pa.Y * ab.X - pa.X * ab.Y >= 0.0f \
+                    && pb.Y * bc.X - pb.X * bc.Y >= 0.0f \
+                    && pc.Y * ca.X - pc.X * ca.Y >= 0.0f) \
+                    return _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(self, slot, position, false, false); \
+            } \
+            if (slot == 0) { \
+                irr::scene::IMeshBuffer* meshBuffer = static_cast<irr::scene::IMeshSceneNode*>(info.heightmap) \
+                    ->getMesh()->getMeshBuffer(buffer); \
+                unsigned short* indices = meshBuffer->getIndices(); \
+                vector3d<float> middle; \
+                middle = (meshBuffer->getPosition(indices[index]) \
+                    + meshBuffer->getPosition(indices[index + 1]) + meshBuffer->getPosition(indices[index + 2])) / 3.0f; \
+                _ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo( \
+                    self, PA::s_heightmap, position, info); \
+            } \
+        } else { \
+            info.unknown0 = nextBuffer; \
+            info.unknown8 = next; \
+            info.heightmap = PA::s_heightmap; \
+            GH_LOAD_TRIANGLE_IPAD(offset) \
+            info.vector48 = irr::core::crossProductOf(info.vector12 - info.vector24, info.vector36 - info.vector24).normalize(); \
+            info.unknown60 = true; \
+            return _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(self, slot, position, useHeightmap, false); \
+        } \
+    }
+
+extern "C" float _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(
+    PhysicAttributes* self, int slot, const irr::core::vector3d<float>& position, bool useHeightmap, bool detailed)
+{
+    using irr::core::vector3d;
+    typedef PhysicAttributes PA;
+    PhysicInfo& info = self->info[slot];
+    vector3d<float> pa = position - info.vector12, pb = position - info.vector24,
+        pc = position - info.vector36, ab = info.vector24 - info.vector12,
+        bc = info.vector36 - info.vector24, ca = info.vector12 - info.vector36;
+    PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)]
+        = (PA::s_neighbors[info.unknown0][7][(unsigned short)(info.unknown8 / 3)] & 3) | PA::s_currentUsed;
+
+    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f
+        && (!useHeightmap || PA::SegmentsIntersect(info.unknown64, position, info.vector12, info.vector24)))
+        GH_CROSS_EDGE_IPAD(0)
+    if (pb.Y * bc.X - pb.X * bc.Y < 0.0f
+        && (!useHeightmap || PA::SegmentsIntersect(info.unknown64, position, info.vector24, info.vector36)))
+        GH_CROSS_EDGE_IPAD(1)
+    if (pc.Y * ca.X - pc.X * ca.Y < 0.0f
+        && (!useHeightmap || PA::SegmentsIntersect(info.unknown64, position, info.vector36, info.vector12)))
+        GH_CROSS_EDGE_IPAD(2)
+
+    if (info.unknown60 || (info.onGround && !info.wasOnGround))
+        self->UpdateEdgesCollisions(slot);
+    const float inverse = 1.0f / (ab.X * -ca.Y + ab.Y * ca.X);
+    const float u = ((position.X - info.vector24.X) * (info.vector24.Y - info.vector36.Y)
+        - (info.vector24.X - info.vector36.X) * (position.Y - info.vector24.Y)) * inverse;
+    const float v = ((position.X - info.vector36.X) * (info.vector36.Y - info.vector12.Y)
+        - (info.vector36.X - info.vector12.X) * (position.Y - info.vector36.Y)) * inverse;
+    const float w = 1.0f - v - u;
+    if (u < 0.0f || u > 1.0f || v < 0.0f || v > 1.0f || w < 0.0f || w > 1.0f) {
+        if (slot == 0 || !detailed) {
+            const vector3d<float> middle = (info.vector12 + info.vector24 + info.vector36) / 3.0f;
+            _ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo(
+                self, PA::s_heightmap, position, info);
+        }
+        return 999999.0f;
+    }
+    return ab.Z * v + info.vector12.Z - ca.Z * w;
+}
+
+#undef GH_LOAD_TRIANGLE_IPAD
+#undef GH_CROSS_EDGE_IPAD
+#else
 extern "C" float _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(
     PhysicAttributes* self, int slot, const irr::core::vector3d<float>& position, bool useHeightmap, bool detailed)
 {
@@ -1174,6 +1456,7 @@ extern "C" float _ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb(
     return ab.Z * v + info.vector12.Z - ca.Z * w;
 }
 
+#endif
 #undef GH_CROSS_EDGE
 #undef GH_FOR_0
 #undef GH_I0_0
@@ -1342,9 +1625,17 @@ float PhysicAttributes::IntersectSegmentWithHeightMap(const irr::core::vector3d<
 }
 
 
+#if defined(__APPLE__)
+extern "C" int rand();
+extern "C" int abs(int);
+#define lrand48 rand // the iPad build calls rand()
+#else
 extern "C" long lrand48();
+#endif
 extern "C" float fabsf(float);
+#if !defined(__APPLE__)
 extern "C" long lrand48();
+#endif
 // Whether `side` is one of the two wrong-way edges recorded in `wrongWay`.
 static inline bool GNIsWrongWay(unsigned char wrongWay, int side)
 {
@@ -1365,6 +1656,127 @@ static inline bool GNIsWrongWayAt(int side, unsigned char* const* table, unsigne
     return side + 1 == (table[buffer][tri] & 3) || side + 1 == ((table[buffer][tri] >> 2) & 3);
 }
 
+#if defined(__APPLE__)
+irr::core::vector3d<float> PhysicAttributes::GetNextRandomPos(int slot, int mode, irr::core::vector3d<float> position)
+{
+    using irr::core::vector3d;
+    PhysicInfo& physic = info[slot];
+    if (physic.unknown8 == 0xffff)
+        return position;
+    irr::scene::IMeshBuffer* meshBuffer = static_cast<irr::scene::IMeshSceneNode*>(s_heightmap)
+        ->getMesh()->getMeshBuffer(physic.unknown0);
+    unsigned short* indices = meshBuffer->getIndices();
+    const unsigned short buffer = physic.unknown80;
+    const int previous = physic.unknown78;
+    const unsigned short side = physic.unknown76;
+    if (side == 0xffff) {
+        vector3d<float> middle;
+        int i;
+        float best = 9999999.0f;
+        int bestEdge = 0;
+        for (i = 0; i < 3; ++i) {
+            const unsigned short tri = physic.unknown8 / 3;
+            const unsigned short next = s_neighbors[physic.unknown0][i][tri];
+            const unsigned short neighbor = s_neighbors[physic.unknown0][i + 3][tri];
+            if (next == 0xffff || s_nodeCost[mode][neighbor] == 999.0f)
+                continue;
+            if (mode == 1) {
+                if (GNIsWrongWay(s_neighborsWrongWay[physic.unknown0][tri], i))
+                    continue;
+            }
+            const vector3d<float>& p0 = meshBuffer->getPosition(indices[physic.unknown8 + i]);
+            const vector3d<float>& p1 = meshBuffer->getPosition(indices[(i + 1) % 3 + physic.unknown8]);
+            middle = (p0 + p1) / 2.0f + s_heightmap->getAbsolutePosition();
+            const float distance = middle.getDistanceFromSQ(position);
+            if (distance < best) {
+                best = distance;
+                bestEdge = i;
+            }
+        }
+        physic.unknown76 = bestEdge;
+        physic.unknown78 = physic.unknown8;
+        physic.unknown80 = physic.unknown0;
+    } else {
+        // Byte offset computed first: retail adds side * 4 before the row load.
+        const int sideOffset = side * 4;
+        const int tri = previous / 3;
+        physic.unknown78 = (*reinterpret_cast<unsigned short**>(reinterpret_cast<char*>(s_neighbors[buffer]) + sideOffset))[tri];
+        physic.unknown80 = s_neighbors[buffer][side + 3][tri];
+    }
+
+    bool wrapped = false;
+    int chosen = -1;
+    const int start = lrand48() % 3;
+    int i = start;
+    while (!(wrapped && i == start)) {
+        if (i > 2) {
+            wrapped = true;
+            i = 0;
+            if (i == start)
+                break;
+        }
+        const unsigned short tri = (unsigned short)(physic.unknown78 / 3);
+        const unsigned short next = s_neighbors[physic.unknown80][i][tri];
+        const unsigned short neighbor = s_neighbors[physic.unknown80][i + 3][tri];
+        if (!(next == 0xffff || s_nodeCost[mode][neighbor] == 999.0f)) {
+            if (next == previous)
+                chosen = i;
+            else if (mode != 1 || !GNIsWrongWayAt(i, s_neighborsWrongWay, physic.unknown80, tri)) {
+                chosen = i;
+                break;
+            }
+        }
+        ++i;
+    }
+
+    int exitEdge = chosen;
+    // Fallback first, then the mode 1 default: this block order sets retail's
+    // reload register rotation.
+    if (mode != 1 && chosen == -1) {
+        unsigned short surface;
+        const vector3d<float> destination = GetRandomDestination(MATERIAL_TYPE_SIDEWALK, surface, position, 0.0f, 0.0f);
+        physic.unknown80 = MATERIAL_TYPE_SIDEWALK;
+        physic.unknown78 = surface;
+        physic.unknown76 = 0xffff;
+        return destination;
+    }
+    if (chosen == -1)
+        exitEdge = 0;
+    if (mode == 1 && exitEdge + 1 == ((s_neighborsWrongWay[physic.unknown80][(unsigned short)(physic.unknown78 / 3)] >> 4) & 3)) {
+        const unsigned short tri = physic.unknown78 / 3;
+        const unsigned int oldTri = physic.unknown78;
+        const int oldBuffer = physic.unknown80;
+        physic.unknown78 = s_neighbors[oldBuffer][exitEdge][tri];
+        physic.unknown80 = s_neighbors[oldBuffer][exitEdge + 3][tri];
+        const unsigned short nextTri = physic.unknown78 / 3;
+        for (int j = 0; j < 3; ++j) {
+            if (s_neighbors[physic.unknown80][j][nextTri] == oldTri
+                && s_neighbors[physic.unknown80][j + 3][nextTri] == oldBuffer) {
+                physic.unknown76 = (j + 1) % 3;
+                break;
+            }
+        }
+    } else {
+        physic.unknown76 = exitEdge;
+    }
+    if (physic.unknown80 == MATERIAL_TYPE_ROAD
+        && s_neighbors[physic.unknown80][physic.unknown76 + 3][(unsigned short)(physic.unknown78 / 3)] == MATERIAL_TYPE_INTERSECTION)
+        physic.unknown84 = true;
+
+    irr::scene::IMeshBuffer* edgeBuffer = static_cast<irr::scene::IMeshSceneNode*>(s_heightmap)
+        ->getMesh()->getMeshBuffer(physic.unknown80);
+    unsigned short* edgeIndices = edgeBuffer->getIndices();
+    const vector3d<float> edge = edgeBuffer->getPosition(edgeIndices[(physic.unknown76 + 1) % 3 + physic.unknown78])
+        - edgeBuffer->getPosition(edgeIndices[physic.unknown78 + physic.unknown76]);
+    int lanes = (s_neighborsWrongWay[physic.unknown80][(unsigned short)(physic.unknown78 / 3)] & 0xc0) >> 6;
+    if (lanes == 0)
+        lanes = 1;
+    if (physic.unknown82 > lanes)
+        physic.unknown82 = lanes;
+    return edgeBuffer->getPosition(edgeIndices[physic.unknown78 + physic.unknown76])
+        + edge * (physic.unknown82 * 2.0f - 1.0f) / (lanes * 2.0f) + s_heightmap->getAbsolutePosition();
+}
+#else
 irr::core::vector3d<float> PhysicAttributes::GetNextRandomPos(int slot, int mode, irr::core::vector3d<float> position)
 {
     using irr::core::vector3d;
@@ -1504,6 +1916,55 @@ irr::core::vector3d<float> PhysicAttributes::GetNextRandomPos(int slot, int mode
     return edgeBuffer->getPosition(edgeIndices[physic.unknown78 + physic.unknown76])
         + edge * (physic.unknown82 * 2.0f - 1.0f) * width + s_heightmap->getAbsolutePosition();
 }
+#endif
+#if defined(__APPLE__)
+irr::core::vector3d<float> PhysicAttributes::GetRandomDestination(unsigned short material, unsigned short& surface,
+    const irr::core::vector3d<float>& origin, float minimum, float maximum)
+{
+    const int start = static_cast<int>(lrand48() % s_neighborsCnt[material]) / 3;
+    minimum *= minimum;
+    maximum *= maximum;
+    const float middle = (minimum + maximum) * 0.5f;
+    irr::core::vector3d<float> best(0.0f, 0.0f, 0.0f);
+    irr::core::vector3d<float> center;
+    float bestDistance = 1.0e9f;
+    if (start > 1) {
+        for (int i = start; i != start - 1; ++i) {
+            if (i >= static_cast<unsigned short>(s_neighborsCnt[material] / 3))
+                i = 0;
+            const unsigned short triangle = i * 3;
+            center = GetTriCenter(material, triangle);
+            const float distance = center.getDistanceFromSQ(origin);
+            if (minimum <= distance && maximum >= distance) {
+                surface = triangle;
+                return center;
+            }
+            if (abs(distance - middle) < bestDistance) {
+                surface = triangle;
+                bestDistance = abs(distance - middle);
+                best = center;
+            }
+        }
+    } else {
+        for (int i = 0; i < static_cast<unsigned short>(s_neighborsCnt[material] / 3); ++i) {
+            const unsigned short triangle = i * 3;
+            center = GetTriCenter(material, triangle);
+            const float distance = center.getDistanceFromSQ(origin);
+            if (minimum <= distance && maximum >= distance) {
+                surface = triangle;
+                return center;
+            }
+            if (abs(distance - middle) < bestDistance) {
+                surface = triangle;
+                bestDistance = abs(distance - middle);
+                best = center;
+            }
+        }
+    }
+    return best;
+}
+
+#else
 irr::core::vector3d<float> PhysicAttributes::GetRandomDestination(unsigned short material, unsigned short& surface,
     const irr::core::vector3d<float>& origin, float minimum, float maximum)
 {
@@ -1550,6 +2011,7 @@ irr::core::vector3d<float> PhysicAttributes::GetRandomDestination(unsigned short
     return best;
 }
 
+#endif
 // Irrlicht ISceneNode::getAbsolutePosition() copy.
 static inline irr::core::vector3d<float> SHAbsolutePosition(irr::scene::ISceneNode* node)
 {
@@ -1633,6 +2095,72 @@ static inline irr::core::vector3d<float> GetBoxCenter(const irr::core::aabbox3d<
     return (box.MinEdge + box.MaxEdge) * 0.5f;
 }
 
+#if defined(__APPLE__)
+// iPad: Irrlicht's aabbox3d<float>::isPointInside (0x54f0c) and getCenter (0x31e20) are weak and out of
+// line. Geometry.h declares no such members, so they are defined here by their mangled names.
+extern "C" bool __attribute__((weak)) _ZNK3irr4core8aabbox3dIfE13isPointInsideERKNS0_8vector3dIfEE(
+    const irr::core::aabbox3d<float>* box, const irr::core::vector3d<float>& p)
+{
+    return p.X >= box->MinEdge.X && p.X <= box->MaxEdge.X && p.Y >= box->MinEdge.Y
+        && p.Y <= box->MaxEdge.Y && p.Z >= box->MinEdge.Z && p.Z <= box->MaxEdge.Z;
+}
+extern "C" irr::core::vector3d<float> __attribute__((weak)) _ZNK3irr4core8aabbox3dIfE9getCenterEv(
+    const irr::core::aabbox3d<float>* box)
+{
+    return (box->MinEdge + box->MaxEdge) / 2.0f;
+}
+// Not declared in PhysicAttributes.h; defined through its mangled name.
+extern "C" void _ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo(
+    PhysicAttributes* self, irr::scene::ISceneNode* node, const irr::core::vector3d<float>& position, PhysicInfo& info)
+{
+    using irr::core::vector3d;
+
+    int type = node->getType();
+    if (type == 0x6d656164 || type == 0x73656164) {
+        const irr::core::aabbox3d<float>& box = node->getTransformedBoundingBox();
+        if (_ZNK3irr4core8aabbox3dIfE13isPointInsideERKNS0_8vector3dIfEE(&box, vector3d<float>(position.X, position.Y, _ZNK3irr4core8aabbox3dIfE9getCenterEv(&node->getTransformedBoundingBox()).Z))) {
+            for (int i = 0; static_cast<irr::scene::IMeshSceneNode*>(node)->getMesh()->getMeshBufferCount() > (unsigned int)i; ++i) {
+                irr::scene::IMeshBuffer* buffer = static_cast<irr::scene::IMeshSceneNode*>(node)->getMesh()->getMeshBuffer(i);
+                unsigned short* indices = buffer->getIndices();
+                const vector3d<float> offset = node->getAbsolutePosition();
+                for (unsigned int j = 0; j < buffer->getIndexCount(); j += 3) {
+                    int flags = PhysicAttributes::s_neighbors[i][7][j / 3] & 3;
+                    if (flags == 1 || flags == 2)
+                        continue;
+                    const vector3d<float> a = offset + buffer->getPosition(indices[j]);
+                    const vector3d<float> b = offset + buffer->getPosition(indices[j + 1]);
+                    const vector3d<float> c = offset + buffer->getPosition(indices[j + 2]);
+                    const vector3d<float> pa = position - a;
+                    const vector3d<float> pb = position - b;
+                    const vector3d<float> pc = position - c;
+                    const vector3d<float> ab = b - a;
+                    const vector3d<float> bc = c - b;
+                    const vector3d<float> ca = a - c;
+                    if (pa.Y * ab.X - pa.X * ab.Y < 0.0f || pb.Y * bc.X - pb.X * bc.Y < 0.0f || pc.Y * ca.X - pc.X * ca.Y < 0.0f)
+                        continue;
+                    info.unknown0 = i;
+                    info.heightmap = node;
+                    info.unknown8 = j;
+                    info.vector12 = a;
+                    info.vector24 = b;
+                    info.vector36 = c;
+                    const vector3d<float> ba = info.vector12 - info.vector24;
+                    const vector3d<float> cb = info.vector36 - info.vector24;
+                    info.vector48 = cb.crossProduct(ba).normalize();
+                    info.unknown60 = true;
+                    info.unknown64 = position;
+                    return;
+                }
+            }
+        }
+    }
+    for (irr::scene::SceneNodeList::Node* child = node->getChildren().begin();
+         child != node->getChildren().end(); child = child->next)
+        _ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo(
+            self, child->value, position, info);
+}
+
+#else
 // Not declared in PhysicAttributes.h; defined through its mangled name.
 extern "C" void _ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo(
     PhysicAttributes* self, irr::scene::ISceneNode* node, const irr::core::vector3d<float>& position, PhysicInfo& info)
@@ -1690,6 +2218,7 @@ extern "C" void _ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneN
             self, child->value, position, info);
 }
 
+#endif
 PhysicAttributes::PhysicAttributes(int type, b2Body* b)
 {
     infoCount = type;
@@ -1728,6 +2257,21 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
 {
     const b2FilterData& filter1 = first->GetFilterData();
     const b2FilterData& filter2 = second->GetFilterData();
+#if defined(__APPLE__)
+    if (filter1.categoryBits == 0 && filter1.groupIndex == 0 && filter1.maskBits == 0)
+        return false;
+    if (filter2.categoryBits == 0 && filter2.groupIndex == 0 && filter2.maskBits == 0)
+        return false;
+    // Written with jumps: retail keeps the first mask test after the body, next to the shared return false.
+    if (!((filter1.categoryBits == 0 || filter2.categoryBits == 0) && filter1.groupIndex == filter2.groupIndex))
+        goto testFirstMask;
+    goto collide;
+testSecondMask:
+    if ((filter1.categoryBits & filter2.maskBits) == 0)
+        return false;
+collide:
+    {
+#else
     if (IsEmptyFilter(filter1) || IsEmptyFilter(filter2))
         return false;
     bool collide = ((filter1.categoryBits == 0 || filter2.categoryBits == 0) && filter1.groupIndex == filter2.groupIndex)
@@ -1736,6 +2280,7 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
             && (__builtin_prefetch(&filter2), (filter1.categoryBits & filter2.maskBits) != 0));
     if (!collide)
         return false;
+#endif
 
     const PhysicsBodyData* data1 = static_cast<const PhysicsBodyData*>(first->GetBody()->GetUserData());
     if (!data1)
@@ -1757,14 +2302,24 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
         if (type == 5 || static_cast<LevelObject*>(PlayerTest::GetPlayer()) == owner) {
             // Retail re-reads data1->owner after the GetPlayer() call.
             LevelObject* object = data1->owner;
+#if defined(__APPLE__)
+            // iPad calls the out-of-line height helper (0x62298).
+            low1 = static_cast<Character*>(object)->groundHeight() - 25.0f;
+#else
             low1 = object->GetPosition().Z - reinterpret_cast<ContactHeightOwner*>(object)->heightOffset - 25.0f;
+#endif
             high1 = low1 + 150.0f + 25.0f;
         } else {
             const irr::core::aabbox3d<float>& box = data1->node->getTransformedBoundingBox();
             low1 = box.MinEdge.Z;
             high1 = box.MaxEdge.Z;
         }
+#if defined(__APPLE__)
+    } else if (__builtin_expect(data1->unknown24 != 0, 1)) {
+        // No code: the hint only sets block frequencies, which order register priorities as in retail.
+#else
     } else if (data1->unknown24) {
+#endif
         low1 = irr::core::min_(data1->unknown20, irr::core::min_(data1->unknown16, irr::core::min_(data1->upperHeight, data1->lowerHeight)));
         high1 = irr::core::max_(irr::core::max_(irr::core::max_(data1->lowerHeight, data1->upperHeight), data1->unknown16), data1->unknown20);
     } else {
@@ -1784,7 +2339,12 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
         if (type == 5 || static_cast<LevelObject*>(PlayerTest::GetPlayer()) == owner) {
             // Retail re-reads data2->owner after the GetPlayer() call.
             LevelObject* object = data2->owner;
+#if defined(__APPLE__)
+            // iPad calls the out-of-line height helper (0x62298).
+            low2 = static_cast<Character*>(object)->groundHeight() - 25.0f;
+#else
             low2 = object->GetPosition().Z - reinterpret_cast<ContactHeightOwner*>(object)->heightOffset - 25.0f;
+#endif
             high2 = low2 + 150.0f + 25.0f;
         } else {
             const irr::core::aabbox3d<float>& box = data2->node->getTransformedBoundingBox();
@@ -1792,6 +2352,9 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
             high2 = box.MaxEdge.Z;
         }
     } else if (data2->unknown24) {
+#if defined(__APPLE__)
+        low2 = irr::core::min_(data2->unknown20, irr::core::min_(data2->unknown16, irr::core::min_(data2->upperHeight, data2->lowerHeight)));
+#else
         // Same min_ chain as data1, written as in-place updates of low2.
         const float& lowest = irr::core::min_(data2->upperHeight, data2->lowerHeight);
         if (data2->unknown16 < lowest)
@@ -1800,6 +2363,7 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
             low2 = lowest;
         if (data2->unknown20 < low2)
             low2 = data2->unknown20;
+#endif
         high2 = irr::core::max_(irr::core::max_(irr::core::max_(data2->lowerHeight, data2->upperHeight), data2->unknown16), data2->unknown20);
     } else {
         if (filter1.categoryBits == 0 || filter2.categoryBits == 0
@@ -1813,8 +2377,13 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
 
     bool overlap = low1 < high2 && high1 > low2;
     if (data1->unknown24) {
+#if defined(__APPLE__)
+        b2Body* body2 = second->GetBody();
+        b2Body* body1 = first->GetBody();
+#else
         b2Body* body1 = first->GetBody();
         b2Body* body2 = second->GetBody();
+#endif
         if (body2->linearVelocity.x * body1->transform.rotation[2] + body2->linearVelocity.y * body1->transform.rotation[3] > 0.0f) {
             data2->owner->getPhysicAttributes()->SetCurrentJumpShape(first);
             return false;
@@ -1832,6 +2401,13 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
         __builtin_prefetch(data2);
     }
     return overlap;
+#if defined(__APPLE__)
+    }
+testFirstMask:
+    if ((filter1.maskBits & filter2.categoryBits) != 0)
+        goto testSecondMask;
+    return false;
+#endif
 }
 
 #include "PlayerTest.h"
@@ -1844,15 +2420,217 @@ bool ContactFilter::ShouldCollide(b2Shape* first, b2Shape* second)
 enum { CL_PAD0 };
 extern "C" float sqrtf(float);
 // Probe views of private retail fields (Rocket +60/+92, Character +92, NPC +356/+428).
+#if defined(__APPLE__)
+struct ContactRocketView { unsigned char unknown0[84]; LevelObject* owner; unsigned char unknown88[29]; bool exploded; };
+struct ContactNpcView {
+    unsigned char unknown0[116]; irr::core::vector3d<float> destination;
+    unsigned char unknown128[252]; unsigned int flags356;
+    unsigned char unknown384[68]; unsigned int category428;
+};
+#else
 struct ContactRocketView { unsigned char unknown0[60]; LevelObject* owner; unsigned char unknown64[28]; bool exploded; };
 struct ContactNpcView {
     unsigned char unknown0[92]; irr::core::vector3d<float> destination;
     unsigned char unknown104[252]; unsigned int flags356;
     unsigned char unknown360[68]; unsigned int category428;
 };
+#endif
 // Integer view of Character::lastHitVehicle (+196): the retail null test is
 // not predicted by the pointer heuristic, which sets the hit-by-car block weight.
 struct ContactCharacterView { unsigned char unknown0[196]; unsigned int lastHitVehicle; };
+#if defined(__APPLE__)
+void ContactListener::Add(const b2ContactPoint* point)
+{
+    const PhysicsBodyData* firstData = static_cast<const PhysicsBodyData*>(point->shape1->GetBody()->GetUserData());
+    LevelObject* first = 0;
+    if (firstData)
+        first = firstData->owner;
+    const PhysicsBodyData* secondData = static_cast<const PhysicsBodyData*>(point->shape2->GetBody()->GetUserData());
+    LevelObject* second = 0;
+    if (secondData)
+        second = secondData->owner;
+
+    if (first && LevelObject::s_type[first->getObjectType()] == 12) {
+        if (second && (reinterpret_cast<ContactRocketView*>(first)->owner == second || point->shape2->IsSensor()))
+            return;
+        if (!reinterpret_cast<ContactRocketView*>(first)->exploded) {
+            if (second && LevelObject::s_type[second->getObjectType()] == 3) {
+                if (second->isDead()) { static_cast<Rocket*>(first)->explode(true); return; }
+                static_cast<Vehicle*>(second)->unknown924 = 5000;
+                static_cast<Rocket*>(first)->explode(false);
+                return;
+            }
+            static_cast<Rocket*>(first)->explode(true);
+            return;
+        }
+    }
+    if (second && LevelObject::s_type[second->getObjectType()] == 12) {
+        if (first && (reinterpret_cast<ContactRocketView*>(second)->owner == first || point->shape1->IsSensor()))
+            return;
+        if (!reinterpret_cast<ContactRocketView*>(second)->exploded) {
+            if (first && LevelObject::s_type[first->getObjectType()] == 3) {
+                if (first->isDead()) { static_cast<Rocket*>(second)->explode(true); return; }
+                static_cast<Vehicle*>(first)->unknown924 = 5000;
+                static_cast<Rocket*>(second)->explode(false);
+                return;
+            }
+            static_cast<Rocket*>(second)->explode(true);
+            return;
+        }
+    }
+    if (point->shape1->IsSensor() && first && LevelObject::s_type[first->getObjectType()] == 3) {
+        if (point->shape2->IsSensor())
+            return;
+        Vehicle* vehicle = static_cast<Vehicle*>(first);
+        ++vehicle->sensorContactCount;
+        if (vehicle->turnSoundPlaying)
+            return;
+        if (!(vehicle->flags344 & 0x800))
+            return;
+        if (vehicle->isDead())
+            return;
+        if (PlayerTest::GetPlayer() == second || PlayerTest::GetPlayer()->getVehicle() == second)
+            vehicle->playHorn();
+        return;
+    }
+    if (point->shape2->IsSensor() && second && LevelObject::s_type[second->getObjectType()] == 3) {
+        if (point->shape1->IsSensor())
+            return;
+        Vehicle* vehicle = static_cast<Vehicle*>(second);
+        ++vehicle->sensorContactCount;
+        if (vehicle->turnSoundPlaying)
+            return;
+        if (!(vehicle->flags344 & 0x800))
+            return;
+        if (vehicle->isDead())
+            return;
+        if (PlayerTest::GetPlayer() == first || PlayerTest::GetPlayer()->getVehicle() == first)
+            vehicle->playHorn();
+        return;
+    }
+
+    bool firstVehicle = false;
+    {
+        if (first && second) {
+            Character* character = 0;
+            Vehicle* vehicle = 0;
+            bool playerDriving = false;
+            bool playerFlag = false;
+            int type = LevelObject::s_type[first->getObjectType()];
+            if (type == 3) {
+                vehicle = static_cast<Vehicle*>(first);
+                if (vehicle->getDriver() == PlayerTest::GetPlayer())
+                    playerDriving = true;
+            } else if (type == 5) {
+                character = static_cast<NPC*>(first);
+            } else if (type == 8) {
+                character = static_cast<PlayerTest*>(first);
+                playerFlag = static_cast<PlayerTest*>(character)->unknown372;
+            }
+            type = LevelObject::s_type[second->getObjectType()];
+            if (type == 3) {
+                vehicle = static_cast<Vehicle*>(second);
+                if (vehicle->getDriver() == PlayerTest::GetPlayer())
+                    playerDriving = true;
+            } else if (type == 5) {
+                character = static_cast<NPC*>(second);
+            } else if (type == 8) {
+                character = static_cast<PlayerTest*>(second);
+                playerFlag = static_cast<PlayerTest*>(character)->unknown372;
+            }
+            if (character && vehicle && vehicle->GetSpeed() > 18.0f && !character->lastHitVehicle
+                && !character->isDying() && !character->isDead() && !playerFlag) {
+                float speed = ({ const b2Vec2 v = point->velocity; sqrtf(v.x * v.x + v.y * v.y); }) / 1000.0f * 3600.0f;
+                if (speed > 18.0f) {
+                    // best is declared before direction so out-of-SSA gives direction the
+                    // lower pseudo and the higher stack slot ([sp,#40]) as in retail.
+                    float best = 0.0f;
+                    int direction = 0;
+                    const irr::core::vector3d<float> axis1 = character->GetFront();
+                    float dot = irr::core::vector3d<float>(-point->velocity.x, -point->velocity.y, 0.0f).dotProduct(axis1);
+                    if (best < dot) {
+                        best = dot;
+                        direction = 1;
+                    }
+                    const irr::core::vector3d<float> axis2 = character->GetRight();
+                    dot = irr::core::vector3d<float>(-point->velocity.x, -point->velocity.y, 0.0f).dotProduct(axis2);
+                    if (best < dot) {
+                        best = dot;
+                        direction = 3;
+                    }
+                    const irr::core::vector3d<float> axis3 = character->GetFront();
+                    dot = irr::core::vector3d<float>(point->velocity.x, point->velocity.y, 0.0f).dotProduct(axis3);
+                    if (best < dot) {
+                        best = dot;
+                        direction = 0;
+                    }
+                    const irr::core::vector3d<float> axis4 = character->GetRight();
+                    dot = irr::core::vector3d<float>(point->velocity.x, point->velocity.y, 0.0f).dotProduct(axis4);
+                    if (best < dot)
+                        direction = 2;
+                    if (!character->isPlayer())
+                        character->SetTarget(vehicle);
+                    else
+                        Application::GetInstance()->GetControlManager()->lock();
+                    character->lastHitVehicle = vehicle;
+                    character->hitByCar(direction, speed, vehicle);
+                    if (playerDriving && !character->isPlayer() && character->getHealth() <= 0) {
+                        PlayerTest::GetPlayer()->onObjectKilled(character);
+                    }
+                }
+            }
+        }
+        if (first && LevelObject::s_type[first->getObjectType()] == 3) {
+            float dot = -point->velocity.x * point->normal.x + -point->velocity.y * point->normal.y;
+            static_cast<Vehicle*>(first)->collision(irr::core::vector3d<float>(point->normal.x * dot, point->normal.y * dot, 0.0f), second ? LevelObject::s_type[second->getObjectType()] : -1);
+            firstVehicle = true;
+        }
+    }
+    // No code: the hint only sets block frequencies, which order register priorities as in retail.
+    if (__builtin_expect(second && LevelObject::s_type[second->getObjectType()] == 3, 0)) {
+        if (firstVehicle) {
+            PlayerTest* player = PlayerTest::GetPlayer();
+            if ((first->GetMetatype() == 38 && player->getVehicle() == second)
+                || (second->GetMetatype() == 38 && player->getVehicle() == first))
+                Application::GetInstance()->GetEventManager()->raise(EvPlayer(4));
+        }
+        float dot = point->normal.x * point->velocity.x + point->normal.y * point->velocity.y;
+        static_cast<Vehicle*>(second)->collision(irr::core::vector3d<float>(point->normal.x * dot, point->normal.y * dot, 0.0f),
+            first ? LevelObject::s_type[first->getObjectType()] : -1);
+    }
+    if (first && !second) {
+        {
+            if (LevelObject::s_type[first->getObjectType()] == 5) {
+                NPC* npc = static_cast<NPC*>(first);
+                ContactNpcView* view = reinterpret_cast<ContactNpcView*>(npc);
+                if ((IsCategory(view->category428, 0) || IsCategory(view->category428, 1) || IsCategory(view->category428, 2)) && !npc->getPathToFollow()) {
+                    irr::core::vector3d<float> side(point->normal.y, -point->normal.x, 0.0f);
+                    if (side.dotProduct(npc->GetFront()) < 0.0f) {
+                        side = -side;
+                    }
+                    npc->setDestination(npc->GetPosition() + side * 500.0f, 100);
+                    if (view->flags356 & 4)
+                        npc->Character::runToLocation(irr::core::vector3d<float>(view->destination));
+                }
+            }
+        }
+    }
+    if (!first && second) {
+            if (LevelObject::s_type[static_cast<NPC*>(second)->getObjectType()] == 5) {
+                NPC* npc = static_cast<NPC*>(second);
+                ContactNpcView* view = reinterpret_cast<ContactNpcView*>(npc);
+                if ((IsCategory(view->category428, 0) || IsCategory(view->category428, 1) || IsCategory(view->category428, 2)) && !npc->getPathToFollow()) {
+                    irr::core::vector3d<float> side(point->normal.y, -point->normal.x, 0.0f);
+                    if (side.dotProduct(npc->GetFront()) < 0.0f)
+                        side = -side;
+                    npc->setDestination(npc->GetPosition() + side * 500.0f, 100);
+                    if (view->flags356 & 4)
+                        npc->Character::runToLocation(irr::core::vector3d<float>(view->destination));
+                }
+            }
+    }
+}
+#else
 void ContactListener::Add(const b2ContactPoint* point)
 {
     const PhysicsBodyData* firstData = static_cast<const PhysicsBodyData*>(point->shape1->GetBody()->GetUserData());
@@ -2125,6 +2903,7 @@ void ContactListener::Add(const b2ContactPoint* point)
             }
     }
 }
+#endif
 #include "../core/PlacementNew.h"
 
 /*
@@ -2226,6 +3005,117 @@ inline T b2Max(T a, T b)
 
 
 extern "C" void _ZN12b2PolygonDefD1Ev(b2PolygonDef*) __attribute__((weak));
+#if defined(__APPLE__)
+// iPad: the same algorithm in its plain form (the Android definition below carries that compiler's hints).
+void PhysicAttributes::AddCollisionShapes(int slot, unsigned short vertex)
+{
+    using irr::core::vector3d;
+    // The slot's byte offset is computed on entry, as in retail.
+    const struct {unsigned int value;} slotOffsetBox={static_cast<unsigned int>(slot)*sizeof(PhysicInfo)};
+    const unsigned int slotOffset=slotOffsetBox.value;
+    int count = s_cliffVertexKeyMap[vertex * 2 + 1];
+    unsigned short start = s_cliffVertexKeyMap[vertex * 2];
+    irr::scene::IMeshBuffer* buffer = static_cast<irr::scene::IMeshSceneNode*>(s_heightmap)->getMesh()->getMeshBuffer(MATERIAL_TYPE_CLIFF);
+    unsigned short* indices = buffer->getIndices();
+    vector3d<float> first, second, third, direction;
+    irr::core::vector2d<float> pointA, pointB;
+    for (int t = 0; t < count; ++t) {
+        unsigned short triangle = *reinterpret_cast<unsigned short*>((start + t) * 2 + reinterpret_cast<unsigned int>(s_cliffTriMap));
+        if (triangle == 65535)
+            continue;
+        int vertexIndex = 0;
+        for (; vertexIndex < 3; ++vertexIndex)
+            if (indices[triangle + vertexIndex] == vertex)
+                break;
+        first = buffer->getPosition(indices[triangle + vertexIndex]) + s_heightmap->getAbsolutePosition();
+        second = buffer->getPosition(indices[triangle + (vertexIndex + 1) % 3]) + s_heightmap->getAbsolutePosition();
+        third = buffer->getPosition(indices[triangle + (vertexIndex + 2) % 3]) + s_heightmap->getAbsolutePosition();
+        vector3d<float> edge1 = first - second;
+        vector3d<float> edge2 = third - second;
+        vector3d<float> normal = edge2.crossProduct(edge1).normalize();
+        if (normal.dotProduct(vector3d<float>(reinterpret_cast<PhysicInfo*>(reinterpret_cast<char*>(info) + slotOffset)->unknown64.X - first.X, reinterpret_cast<PhysicInfo*>(reinterpret_cast<char*>(info) + slotOffset)->unknown64.Y - first.Y, 0.0f)) < 0.0f)
+            continue;
+        if (body && ({ bool away; if (normal.dotProduct(vector3d<float>(body->linearVelocity.x, body->linearVelocity.y, 0.0f)) > 0.0f) away = true; else away = false; away; })) continue;
+        for (int edge = 0; edge < 2; ++edge) {
+            switch (edge) {
+            case 0:
+                direction = first - second;
+                pointA.X = second.X;
+                pointA.Y = second.Y;
+                pointB.X = first.X;
+                pointB.Y = first.Y;
+                if (s_neighbors[MATERIAL_TYPE_CLIFF][vertexIndex + 3][static_cast<unsigned short>(triangle / 3)] == MATERIAL_TYPE_CLIFF)
+                    continue;
+                break;
+            case 1:
+                direction = third - first;
+                pointA.X = first.X;
+                pointA.Y = first.Y;
+                pointB.X = third.X;
+                pointB.Y = third.Y;
+                if (s_neighbors[MATERIAL_TYPE_CLIFF][(vertexIndex + 2) % 3 + 3][static_cast<unsigned short>(triangle / 3)] == MATERIAL_TYPE_CLIFF)
+                    continue;
+                break;
+            }
+            for (int i = 0; i < infoCount; ++i) {
+
+                for (int b = 0; b < 12; ++b) {
+                    b2Body* old = info[i].bodies[b];
+                    if (!old) break;
+                    bool same = pointA.X / 100.0f == old->transform.position.x && pointA.Y / 100.0f == old->transform.position.y; if (same) goto nextEdge;
+                }
+            nextEntry:;
+            }
+            {
+                direction = vector3d<float>(-direction.Y, direction.X, 0.0f);
+                PhysicInfo* entries = info;
+                direction.normalize();
+float deltaY = pointB.Y - pointA.Y;
+float deltaX = pointB.X - pointA.X;
+float scale = infoCount > 1 ? 100.0f : 10.0f;
+                if ((deltaX * deltaX + deltaY * deltaY) / 10000.0f > 0.0064f) {
+                    if (normal.dotProduct(direction) > 0.0f) {
+                        b2BodyDef bodyDef;
+                        bodyDef.position.x = pointA.X / 100.0f;
+                        bodyDef.position.y = pointA.Y / 100.0f;
+                        bodyDef.angle = 0.0f;
+                        float minimumHeight = irr::core::min_(irr::core::min_(second.Z, first.Z), third.Z);
+                        float maximumHeight = irr::core::max_(third.Z, irr::core::max_(first.Z, second.Z));
+                        bodyDef.userData = new PhysicsBodyData(0, 0, minimumHeight, maximumHeight, 0.0f, 0.0f, false, false);
+                        b2Body* created = s_world->CreateBody(&bodyDef);
+                        b2PolygonDef shape;
+                        shape.vertexCount = 4;
+                        shape.vertices[0].x = 0.0f;
+                        shape.vertices[0].y = 0.0f;
+                        shape.vertices[1].x = -direction.X * scale / 100.0f;
+                        shape.vertices[1].y = -direction.Y * scale / 100.0f;
+                        shape.vertices[2].x = (deltaX - direction.X * scale) / 100.0f;
+                        shape.vertices[2].y = (deltaY - direction.Y * scale) / 100.0f;
+                        shape.vertices[3].x = deltaX / 100.0f;
+                        shape.vertices[3].y = deltaY / 100.0f;
+shape.vertexCount = 4;
+shape.density = 1.0f;
+shape.restitution = 0.0f;
+shape.filter.categoryBits = 0;
+shape.filter.maskBits = 65535;
+                        shape.filter.groupIndex = index + 1;
+                        created->CreateShape(&shape);
+                        PhysicInfo* target = reinterpret_cast<PhysicInfo*>(reinterpret_cast<unsigned int>(entries) + slotOffset);
+                        for (int b = 0; b < 12; ++b) {
+                            if (!target->bodies[b]) {
+                                target->bodies[b] = created;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        nextEdge:;
+        }
+    }
+}
+#else
 void PhysicAttributes::AddCollisionShapes(int slot, unsigned short vertex)
 {
     using irr::core::vector3d;
@@ -2305,6 +3195,7 @@ nextEdge:;
         }
     }
 }
+#endif
 // No-code DECL_UID pad (86 enumerators): keeps ContactListener::Add temporaries ordered as in retail.
 enum { WCH_PAD0, WCH_PAD1, WCH_PAD2, WCH_PAD3, WCH_PAD4, WCH_PAD5, WCH_PAD6, WCH_PAD7, WCH_PAD8, WCH_PAD9, WCH_PAD10, WCH_PAD11, WCH_PAD12, WCH_PAD13, WCH_PAD14, WCH_PAD15, WCH_PAD16, WCH_PAD17, WCH_PAD18, WCH_PAD19, WCH_PAD20, WCH_PAD21, WCH_PAD22, WCH_PAD23, WCH_PAD24, WCH_PAD25, WCH_PAD26, WCH_PAD27, WCH_PAD28, WCH_PAD29, WCH_PAD30, WCH_PAD31, WCH_PAD32, WCH_PAD33, WCH_PAD34, WCH_PAD35, WCH_PAD36, WCH_PAD37, WCH_PAD38, WCH_PAD39, WCH_PAD40, WCH_PAD41, WCH_PAD42, WCH_PAD43, WCH_PAD44, WCH_PAD45, WCH_PAD46, WCH_PAD47, WCH_PAD48, WCH_PAD49, WCH_PAD50, WCH_PAD51, WCH_PAD52, WCH_PAD53, WCH_PAD54, WCH_PAD55, WCH_PAD56, WCH_PAD57, WCH_PAD58, WCH_PAD59, WCH_PAD60, WCH_PAD61, WCH_PAD62, WCH_PAD63, WCH_PAD64, WCH_PAD65, WCH_PAD66, WCH_PAD67, WCH_PAD68, WCH_PAD69, WCH_PAD70, WCH_PAD71, WCH_PAD72, WCH_PAD73, WCH_PAD74, WCH_PAD75, WCH_PAD76, WCH_PAD77, WCH_PAD78, WCH_PAD79, WCH_PAD80, WCH_PAD81, WCH_PAD82, WCH_PAD83, WCH_PAD84, WCH_PAD85 };
 

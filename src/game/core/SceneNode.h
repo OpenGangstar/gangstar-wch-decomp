@@ -39,7 +39,11 @@ public:
     IReferenceCounted() : references(1), debugName(0) {}
     virtual ~IReferenceCounted() {}
     bool drop() const __attribute__((weak));
+#if defined(__APPLE__)
+    virtual void onDelete() {} // iPad 0x20578: inline, so every unit emits the class vtable
+#else
     virtual void onDelete();
+#endif
     int references;
     const char* debugName;
 };

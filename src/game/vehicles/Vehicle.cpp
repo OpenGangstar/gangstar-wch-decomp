@@ -317,7 +317,12 @@ struct GearProfile {
     unsigned int gearCount;
     unsigned char unknown[12];
     const unsigned int* shiftSpeeds;
+#if defined(__APPLE__)
+    const float* accelerationFactors;
+    unsigned char unknown24[4];
+#else
     unsigned char unknown20[8];
+#endif
 };
 static GearProfile profiles[4];
 } } }
@@ -1424,7 +1429,15 @@ void Vehicle::setSpeed()
     collisionBody->linearVelocity = velocity;
     leftCollisionBody->linearVelocity = velocity;
     rightCollisionBody->linearVelocity = velocity;
+#if defined(__APPLE__)
+    // Both components are read into locals before the stores: retail's load order.
+    const float velocityX = collisionBody->linearVelocity.x;
+    const float velocityY = collisionBody->linearVelocity.y;
+    reinterpret_cast<b2Vec2&>(unknown116).x = velocityX;
+    reinterpret_cast<b2Vec2&>(unknown116).y = velocityY;
+#else
     reinterpret_cast<b2Vec2&>(unknown116) = b2Vec2(collisionBody->linearVelocity.x, collisionBody->linearVelocity.y);
+#endif
     if (unknown24) {
         const PhysicInfo* info = unknown24->info;
         const unsigned short triangle = info->unknown8;
@@ -2442,6 +2455,48 @@ inline void multiplyVector(b2Vec2& v, float a)
 
 }
 
+#if defined(__APPLE__)
+static inline void scaleVector(b2Vec2& v, const float& a) { v.x *= a; v.y *= a; }
+static inline irr::core::vector3d<float> scaleBy(float s, const irr::core::vector3d<float>& v) { return irr::core::vector3d<float>(s * v.X, s * v.Y, s * v.Z); }
+static inline irr::core::vector3d<float> scaleByValue(irr::core::vector3d<float> v, float s) { return irr::core::vector3d<float>(v.X * s, v.Y * s, v.Z * s); }
+static inline irr::core::vector3d<float> scaleByMember(float s, const irr::core::vector3d<float>& v) { irr::core::vector3d<float> r; r.Z = v.Z * s; r.Y = v.Y * s; r.X = v.X * s; return r; }
+static inline void assignReversed(irr::core::vector3d<float>& v, const irr::core::vector3d<float>& a) { v.Z = a.Z; v.Y = a.Y; v.X = a.X; }
+static inline void assignVector(b2Vec2& v, const b2Vec2& a) { v = a; }
+void Vehicle::getCollisionRect(irr::core::vector3d<float>* corners, float margin)
+{
+    const float scale = margin; // read early: fixes the operand order of the products below
+    (void)scale;
+    if (!isEnabled())
+        return;
+    b2Vec2 points[4];
+    const b2Body* body = collisionBody;
+    for (b2Shape* shape = body->shapeList; shape; shape = shape->next) {
+        const b2PolygonShape* polygon = static_cast<const b2PolygonShape*>(shape);
+        for (int i = 0; i < 4; ++i) {
+            points[i] = b2Mul(body->GetXForm(), polygon->vertices[i]);
+            // Self-assignments emit no code; the statement count keeps GCC from peeling the loop.
+            points[i].x = points[i].x;
+            points[i].y = points[i].y;
+            multiplyVector(points[i], 100.0f);
+        }
+    }
+    corners[0] = irr::core::vector3d<float>(points[0].x, points[0].y, 0.0f);
+    corners[1] = irr::core::vector3d<float>(points[1].x, points[1].y, 0.0f);
+    corners[2] = irr::core::vector3d<float>(points[2].x, points[2].y, 0.0f);
+    corners[3] = irr::core::vector3d<float>(points[3].x, points[3].y, 0.0f);
+    irr::core::vector3d<float> right, front;
+    assignReversed(right, LevelObject::GetRight());
+    front = LevelObject::GetFront();
+    corners[0] += front * margin * 3.0f;
+    corners[0] += right * margin;
+    corners[1] += front * margin * 3.0f;
+    subtractVector(corners[1], right * margin);
+    subtractVector(corners[2], front * margin * 3.0f);
+    subtractVector(corners[2], right * margin);
+    subtractVector(corners[3], front * margin * 3.0f);
+    corners[3] += right * margin;
+}
+#else
 void Vehicle::getCollisionRect(irr::core::vector3d<float>* corners, float margin)
 {
     if (!isEnabled())
@@ -2491,6 +2546,7 @@ void Vehicle::getCollisionRect(irr::core::vector3d<float>* corners, float margin
     subtractVector(corners[3], scaledVector(front, margin) * 3.0f);
     corners[3] += scaledVector(right, margin);
 }
+#endif
 
 void Vehicle::debug(irr::video::IVideoDriver* videoDriver)
 {
@@ -4455,6 +4511,507 @@ struct VehicleSpring {
 };
 #endif
 
+#if defined(__APPLE__)
+// 0x4b704: Irrlicht's two-argument CMatrix4::transformVect, out of line on the iPad.
+static void transformVehicleWheel(const irr::core::matrix4& m, irr::core::vector3d<float>& out,
+    const irr::core::vector3d<float>& in) __attribute__((noinline));
+static void transformVehicleWheel(const irr::core::matrix4& m, irr::core::vector3d<float>& out,
+    const irr::core::vector3d<float>& in)
+{
+    out.X = in.X * m[0] + in.Y * m[4] + in.Z * m[8] + m[12];
+    out.Y = in.X * m[1] + in.Y * m[5] + in.Z * m[9] + m[13];
+    out.Z = in.X * m[2] + in.Y * m[6] + in.Z * m[10] + m[14];
+}
+// 0x4b204: Box2D 2.0.1 b2Body::ApplyForce, out of line on the iPad.
+static void applyVehicleForce(b2Body* body, const b2Vec2& force, const b2Vec2& point) __attribute__((noinline));
+static void applyVehicleForce(b2Body* body, const b2Vec2& force, const b2Vec2& point)
+{
+    VehiclePhysicBodyFields& data = *reinterpret_cast<VehiclePhysicBodyFields*>(body);
+    if (data.flags & 8)
+        wakeVehiclePhysicBody(body);
+    vehiclePhysicAddTo(data.force, force);
+    data.torque += vehiclePhysicCross(vehiclePhysicSub(point, data.center), force);
+}
+// 0x4b274: Box2D 2.0.1 b2Body::ApplyImpulse, out of line on the iPad.
+static void applyVehicleImpulse(b2Body* body, const b2Vec2& impulse, const b2Vec2& point) __attribute__((noinline));
+static void applyVehicleImpulse(b2Body* body, const b2Vec2& impulse, const b2Vec2& point)
+{
+    VehiclePhysicBodyFields& data = *reinterpret_cast<VehiclePhysicBodyFields*>(body);
+    if (data.flags & 8)
+        wakeVehiclePhysicBody(body);
+    vehiclePhysicAddTo(data.linearVelocity, vehiclePhysicScale(data.inverseMass, impulse));
+    data.angularVelocity += data.inverseInertia * vehiclePhysicCross(vehiclePhysicSub(point, data.center), impulse);
+}
+
+// Normal Y (float 13 of 35) of a slot, read as a word of the slot array: retail addresses it from the array start.
+static inline float slotNormalY(const PhysicInfo* slots, int slot)
+{
+    return reinterpret_cast<const float*>(slots)[slot * 35 + 13];
+}
+
+void Vehicle::UpdatePhysic(float elapsed)
+{
+    using irr::core::vector3d;
+    using irr::core::quaternion;
+    using irr::core::clamp;
+    using irr::scene::ITimelineController;
+    if (!((init716 < 0 && init728 < 0 && init720 > 0 && init724 > 0)
+            || (init720 < 0 && init724 < 0 && init716 > 0 && init728 > 0)
+            || (init716 < 0 && init724 < 0 && init728 > 0 && init720 > 0)
+            || (init720 < 0 && init728 < 0 && init724 > 0 && init716 > 0)
+            || !(speed > 0.01f))
+        || init1008 > 0) {
+        init1008 += elapsed * -1000.0f;
+        if (init1008 < 0)
+            init1008 = 0;
+        transformVehicleWheel(sceneNode->getAbsoluteTransformation(), wheelPosition0, *reinterpret_cast<const vector3d<float>*>(&init572));
+        transformVehicleWheel(sceneNode->getAbsoluteTransformation(), wheelPosition1, *reinterpret_cast<const vector3d<float>*>(&init584));
+        transformVehicleWheel(sceneNode->getAbsoluteTransformation(), wheelPosition2, *reinterpret_cast<const vector3d<float>*>(&init596));
+        transformVehicleWheel(sceneNode->getAbsoluteTransformation(), wheelPosition3, *reinterpret_cast<const vector3d<float>*>(&init608));
+    }
+    if (!rightCollisionBody || !leftCollisionBody)
+        return;
+    b2Vec2 leftImpulse = *reinterpret_cast<const b2Vec2*>(&leftCollisionBody->transform.rotation[0]);
+    b2Vec2 rightImpulse = *reinterpret_cast<const b2Vec2*>(&rightCollisionBody->transform.rotation[0]);
+    if (flags344 & 0x800) {
+        const b2Vec2 leftVelocity = leftCollisionBody->linearVelocity;
+        const b2Vec2 rightVelocity = rightCollisionBody->linearVelocity;
+        const float leftScale = -vehiclePhysicDot(leftVelocity, leftImpulse) * mass / 3.0f;
+        leftImpulse.x *= leftScale;
+        leftImpulse.y *= leftScale;
+        const float rightScale = -vehiclePhysicDot(rightVelocity, rightImpulse) * mass / 3.0f;
+        rightImpulse.x *= rightScale;
+        rightImpulse.y *= rightScale;
+    } else {
+        const b2Vec2 leftVelocity = leftCollisionBody->linearVelocity;
+        const b2Vec2 rightVelocity = rightCollisionBody->linearVelocity;
+        const float leftScale = -vehiclePhysicDot(leftVelocity, leftImpulse) * clamp(0.1f, 0.01f, 1.0f) * mass / 3.0f;
+        leftImpulse.x *= leftScale;
+        leftImpulse.y *= leftScale;
+        const float rightScale = -vehiclePhysicDot(rightVelocity, rightImpulse) * clamp(0.15f, 0.01f, 1.0f) * mass / 3.0f;
+        rightImpulse.x *= rightScale;
+        rightImpulse.y *= rightScale;
+    }
+    if (!(flags344 & 0x800)) {
+        const float threshold = skidThreshold;
+        const float m = mass;
+        const float length = vehiclePhysicDot(rightImpulse, rightImpulse);
+        const float inverse = 1000.0f / m;
+        const float stopLimit = threshold * 15000.0f;
+        const float skidLimit = threshold * 20000.0f;
+        const float energy = length * inverse;
+        const float measure = inverse * energy;
+         if (skidAmount > 0) {
+            skidAmount += elapsed;
+            if (skidAmount > 1)
+                skidAmount = 1;
+            const float friction = threshold * 0.3f * m / 1000.0f;
+            // The one-word struct keeps the value in a named register ahead of the products (operand order).
+            const VehiclePhysicWord kept = {1 - skidAmount};
+            const float remaining = kept.v;
+             const float leftScale = remaining + friction * skidAmount;
+            leftImpulse.x *= leftScale;
+            leftImpulse.y *= leftScale;
+            const float rightScale = remaining + friction * 0.25f * skidAmount;
+            rightImpulse.x *= rightScale;
+            rightImpulse.y *= rightScale;
+            if (stopLimit > measure) {
+                skidAmount = 0;
+                if (driver == reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())))
+                    PlayerTest::GetPlayer()->driftFinished();
+            }
+        } else {
+            // Plain skid thresholds; the labels keep retail's block order.
+            float amount;
+            if (skidLimit < measure)
+                goto skidding;
+            {
+                const float fullLimit = threshold * 5000.0f;
+                if (!(measure > fullLimit))
+                    goto skidDone;
+            }
+            if (flags344 & 2)
+                goto fullSkid;
+            goto skidDone;
+        skidding:
+            if (flags344 & 2)
+                goto fullSkid;
+            amount = 0.5f;
+            goto storeSkid;
+        fullSkid:
+            amount = 1.0f;
+        storeSkid:
+            skidAmount = amount;
+        skidDone:;
+         }
+    }
+    b2Vec2 dragVelocity;
+    if (init389 && speed > 0.05f)
+        dragVelocity = rightCollisionBody->linearVelocity;
+    else
+        dragVelocity = b2Vec2(0, 0);
+    const float dragLength = sqrtf(vehiclePhysicDot(dragVelocity, dragVelocity));
+    if (dragLength != 0) {
+        const float scale = init184 / dragLength;
+        dragVelocity.x *= scale;
+        dragVelocity.y *= scale;
+    }
+    const float gain = init392 + init392;
+    const b2Vec2 heading(rightCollisionBody->transform.rotation[2], rightCollisionBody->transform.rotation[3]);
+    b2Vec2 driveForce(-heading.x * gain, -heading.y * gain);
+     vector3d<float> normal = (unknown24->info[1].vector48 + unknown24->info[2].vector48
+        + unknown24->info[3].vector48 + unknown24->info[4].vector48) / 4.0f;
+    normal.normalize();
+    const float weight = normal.X * 0.0f + normal.Y * 0.0f + (float)mass * 9.8f * normal.Z;
+    normal = normal * weight;
+    if (!(unknown511 & 1) && !(flags344 & 0x20)) {
+        if (flags344 & 0x800) {
+            if (unknown509 || unknown508 || unknown507 || unknown506) {
+                const float healthRatio = (float)health / (float)maxHealth;
+                float limit;
+                if (healthRatio > 0.5f)
+                    limit = unknown776;
+                else if (healthRatio < 0.15f)
+                    limit = unknown776 * 0.15f * 2;
+                else
+                    limit = healthRatio * unknown776 * 2;
+            float maximum = limit;
+                if (flags344 & 0x10000000) {
+                    if (PlayerTest::GetPlayer()->getVehicle()) {
+                        maximum = (float)((double)maximum * ((double)turnAmount * -0.7 + 1.0));
+                        const vector3d<float> difference = PlayerTest::GetPlayer()->getVehicle()->GetPosition() - GetPosition();
+                        maximum += maximum * clamp(difference.dotProduct(GetFront()) / 4500.0f, -1.0f, 1.0f) * 0.67f;
+                    }
+                }
+                if (unknown24->info[0].unknown0 == PhysicAttributes::MATERIAL_TYPE_WATER) {
+                    if (speed > 5) {
+                        dragVelocity = rightCollisionBody->linearVelocity;
+                        const float length = sqrtf(vehiclePhysicDot(dragVelocity, dragVelocity));
+                        if (length > 0) {
+                            const float scale = init184 * 5.0f / length;
+                            dragVelocity.x *= scale;
+                            dragVelocity.y *= scale;
+                        }
+                    }
+                    maximum = clamp(maximum, 0.0f, 5.0f);
+                }
+                if (speed < maximum)
+                    goto forceDone;
+                if (init392 < 0)
+                    goto forceDone;
+                driveForce = b2Vec2(0, 0);
+            forceDone:
+                  applyVehicleForce(rightCollisionBody, vehiclePhysicSub(driveForce, dragVelocity), rightCollisionBody->GetXForm().position);
+                applyVehicleImpulse(rightCollisionBody, rightImpulse, rightCollisionBody->GetXForm().position);
+                applyVehicleImpulse(leftCollisionBody, leftImpulse, leftCollisionBody->GetXForm().position);
+            }
+        } else if (unknown509 || unknown508 || unknown507 || unknown506) {
+            const float healthRatio = (float)health / (float)maxHealth;
+            float limit;
+            if (healthRatio > 0.5f)
+                limit = unknown188;
+            else if (healthRatio < 0.15f)
+                limit = unknown188 * 0.15f * 2;
+            else
+                limit = healthRatio * unknown188 * 2;
+            float maximum = limit;
+            if (unknown24->info[0].unknown0 == PhysicAttributes::MATERIAL_TYPE_WATER) {
+                if (speed > 5) {
+                    dragVelocity = rightCollisionBody->linearVelocity;
+                    const float length = sqrtf(vehiclePhysicDot(dragVelocity, dragVelocity));
+                    if (length > 0) {
+                        const float scale = init184 * 5.0f / length;
+                        dragVelocity.x *= scale;
+                        dragVelocity.y *= scale;
+                    }
+                }
+                maximum = clamp(maximum, 0.0f, 5.0f);
+            }
+            if (speed < maximum)
+                goto forceReady;
+            driveForce = b2Vec2(0, 0);
+        forceReady:
+             applyVehicleForce(rightCollisionBody, vehiclePhysicSub(driveForce, dragVelocity), rightCollisionBody->GetXForm().position);
+            applyVehicleImpulse(rightCollisionBody, rightImpulse, rightCollisionBody->GetXForm().position);
+            applyVehicleImpulse(leftCollisionBody, leftImpulse, leftCollisionBody->GetXForm().position);
+        }
+    }
+    if (unknown511 & 1) {
+        int contacts = unknown506;
+        if (unknown507)
+            ++contacts;
+        if (unknown508)
+            ++contacts;
+        if (unknown509)
+            ++contacts;
+        // Both factors are the same clamp, written out twice as retail tests it.
+        const VehiclePhysicWord step = {elapsed};
+        float linearFactor = step.v * (contacts * 0.25f) * -1.5f + 1.0f;
+        float angularFactor;
+        if (linearFactor < 1.0f) {
+            if (linearFactor < 0.0f)
+                angularFactor = 0.0f;
+            else
+                angularFactor = linearFactor;
+        } else {
+            angularFactor = 1.0f;
+        }
+        if (linearFactor < 1.0f) {
+            if (linearFactor < 0.0f)
+                linearFactor = 0.0f;
+        } else {
+            linearFactor = 1.0f;
+        }
+        // Stored through the body view: the second product then keeps the factor as first operand.
+        reinterpret_cast<VehiclePhysicBodyFields*>(leftCollisionBody)->linearVelocity
+            = vehiclePhysicScale(linearFactor, leftCollisionBody->linearVelocity);
+          leftCollisionBody->angularVelocity *= angularFactor;
+        reinterpret_cast<VehiclePhysicBodyFields*>(rightCollisionBody)->linearVelocity
+            = vehiclePhysicScale(linearFactor, rightCollisionBody->linearVelocity);
+          rightCollisionBody->angularVelocity *= angularFactor;
+        if (vehiclePhysicDot(leftCollisionBody->linearVelocity, leftCollisionBody->linearVelocity) + leftCollisionBody->angularVelocity < 0.001f) {
+            Stop();
+            unknown511 = 0;
+        }
+    }
+    // The cliff impulses of the two right wheels start from the left body's velocity, as in retail.
+    if (unknown24->info[1].unknown0 == PhysicAttributes::MATERIAL_TYPE_CLIFF && unknown506)
+        leftCollisionBody->linearVelocity = b2Vec2(leftCollisionBody->linearVelocity.x + unknown24->info[1].vector48.X,
+            leftCollisionBody->linearVelocity.y + slotNormalY(unknown24->info, 1));
+    if (unknown24->info[2].unknown0 == PhysicAttributes::MATERIAL_TYPE_CLIFF && unknown507)
+        leftCollisionBody->linearVelocity = b2Vec2(leftCollisionBody->linearVelocity.x + unknown24->info[2].vector48.X,
+            leftCollisionBody->linearVelocity.y + slotNormalY(unknown24->info, 2));
+    if (unknown24->info[3].unknown0 == PhysicAttributes::MATERIAL_TYPE_CLIFF && unknown508)
+        rightCollisionBody->linearVelocity = b2Vec2(leftCollisionBody->linearVelocity.x + unknown24->info[3].vector48.X,
+            leftCollisionBody->linearVelocity.y + slotNormalY(unknown24->info, 3));
+    if (unknown24->info[4].unknown0 == PhysicAttributes::MATERIAL_TYPE_CLIFF && unknown509)
+        rightCollisionBody->linearVelocity = b2Vec2(leftCollisionBody->linearVelocity.x + unknown24->info[4].vector48.X,
+            leftCollisionBody->linearVelocity.y + slotNormalY(unknown24->info, 4));
+     if (!(unknown511 & 1)) {
+        float steer = turnAmount;
+        if (!(flags344 & 0x800)) {
+            if (steer == 0)
+                steer = 0;
+            else if (steer != 1)
+                steer = (float)__builtin_pow((double)steer, (double)1.6180340051651f);
+        }
+        // Float view of the steering-limit bytes at Android offset 176.
+        const float steeringLimit = *reinterpret_cast<const float*>(&init176);
+        const float turn = steeringLimit * 0.01745329238474369f * steer * (turnLeft ? 1.0f : -1.0f)
+            * (1.0f - speed / unknown188 * init232) * init236;
+        b2Body* const target = leftCollisionBody;
+        target->SetXForm(b2Mul(collisionBody->GetXForm(),
+            b2Vec2((init572 + init584) * 0.5f / 100.0f, (init576 + init588) * 0.5f / 100.0f)), atan2f(collisionBody->GetXForm().rotation[1], collisionBody->GetXForm().rotation[0]) - turn);
+    }
+    const vector3d<float> delta(unknown116 - init104, unknown120 - init108, unknown124 - init112);
+    float acceleration = delta.dotProduct(LevelObject::GetFront());
+    acceleration = acceleration * LevelObject::GetFront().Z * 100.0f * elapsed;
+    const vector3d<float> front = LevelObject::GetFront();
+    float projected = unknown116 * front.X + unknown120 * front.Y + unknown124 * front.Z;
+    projected = projected * LevelObject::GetFront().Z * 100.0f;
+    acceleration = elapsed * -1960.0f + acceleration;
+    init732 += acceleration;
+    init736 += acceleration;
+    init740 += acceleration;
+    init744 += acceleration;
+    if (init700 < 0 && init712 < 0 && init704 > 0 && init708 > 0) {
+        init744 = 0; init732 = 0; init740 = 0; init736 = 0;
+    }
+    if (init704 < 0 && init708 < 0 && init700 > 0 && init712 > 0) {
+        init744 = 0; init732 = 0; init740 = 0; init736 = 0;
+    }
+    if (init700 < 0 && init708 < 0 && init712 > 0 && init704 > 0) {
+        init736 = 0; init744 = 0;
+    }
+    if (init704 < 0 && init712 < 0 && init708 > 0 && init700 > 0) {
+        init732 = 0; init740 = 0;
+    }
+    const bool onJump = unknown24->IsPositionOnJump(GetPosition());
+    if (!init388 && onJump && PlayerTest::GetPlayer()->getVehicle() == this)
+        AchievementManager::s_achievementManager->recordOnJump((int)unknown24->jumpFlags);
+    init388 = (unsigned char)onJump;
+    init652 = unknown24->GetHeight(GetPosition(), 0, false);
+    wheelGroundHeights[0] = unknown506 && unknown24->info[1].heightmap
+        ? unknown24->GetHeight(wheelPosition0, 1, false)
+        : unknown24->GetHeightFrom(0, wheelPosition0, 1);
+    wheelGroundHeights[1] = unknown507 && unknown24->info[2].heightmap
+        ? unknown24->GetHeight(wheelPosition1, 2, false)
+        : unknown24->GetHeightFrom(0, wheelPosition1, 2);
+    wheelGroundHeights[2] = unknown508 && unknown24->info[3].heightmap
+        ? unknown24->GetHeight(wheelPosition2, 3, false)
+        : unknown24->GetHeightFrom(0, wheelPosition2, 3);
+    wheelGroundHeights[3] = unknown509 && unknown24->info[4].heightmap
+        ? unknown24->GetHeight(wheelPosition3, 4, false)
+        : unknown24->GetHeightFrom(0, wheelPosition3, 4);
+    init700 = (wheelGroundHeights[0] - wheelPosition0.Z) * unknown24->info[1].vector48.Z;
+    init704 = (wheelGroundHeights[1] - wheelPosition1.Z) * unknown24->info[2].vector48.Z;
+    init708 = (wheelGroundHeights[2] - wheelPosition2.Z) * unknown24->info[3].vector48.Z;
+    init712 = (wheelGroundHeights[3] - wheelPosition3.Z) * unknown24->info[4].vector48.Z;
+    unknown506 = false;
+    unknown507 = false;
+    unknown508 = false;
+    unknown509 = false;
+    init700 = clamp(init700, -init220, init216);
+    init704 = clamp(init704, -init220, init216);
+    init708 = clamp(init708, -init220, init216);
+    init712 = clamp(init712, -init220, init216);
+    if (init652 < GetPosition().Z + (float)static_cast<unsigned int>(init228) || unknown505) {
+        wheelPosition0.Z += elapsed * init732;
+        wheelPosition1.Z += elapsed * init736;
+        wheelPosition2.Z += elapsed * init740;
+        wheelPosition3.Z += elapsed * init744;
+    }
+    if (wheelPosition0.Z < wheelGroundHeights[0]) {
+        wheelPosition0.Z = wheelGroundHeights[0];
+        init732 = projected;
+    }
+    if (wheelPosition2.Z < wheelGroundHeights[2]) {
+        wheelPosition2.Z = wheelGroundHeights[2];
+        init740 = projected;
+    }
+    if (wheelPosition1.Z < wheelGroundHeights[1]) {
+        wheelPosition1.Z = wheelGroundHeights[1];
+        init736 = projected;
+    }
+    if (wheelPosition3.Z < wheelGroundHeights[3]) {
+        wheelPosition3.Z = wheelGroundHeights[3];
+        init744 = projected;
+    }
+    if (wheelPosition0.Z <= wheelGroundHeights[0] + 1)
+        unknown506 = true;
+    if (wheelPosition1.Z <= wheelGroundHeights[1] + 1)
+        unknown507 = true;
+    if (wheelPosition2.Z <= wheelGroundHeights[2] + 1)
+        unknown508 = true;
+    if (wheelPosition3.Z <= wheelGroundHeights[3] + 1)
+        unknown509 = true;
+    if (!unknown506 && !unknown507 && !unknown508 && !unknown509) {
+        unknown505 = 1;
+    } else if (unknown505) {
+        unknown505 = 0;
+        if (driver == reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())))
+            PlayerTest::GetPlayer()->jumpFinished();
+    }
+    for (int i = 0; i != 4; ++i)
+        reinterpret_cast<VehicleSpring*>(init748)[i].step(elapsed, init208 * 1000.0f, init212);
+    init748[0].Y -= init700 - init716;
+    init748[1].Y -= init704 - init720;
+    init748[2].Y -= init712 - init728;
+    init748[3].Y -= init708 - init724;
+    init748[0].Y = clamp(init748[0].Y, -init220, init216);
+    init748[1].Y = clamp(init748[1].Y, -init220, init216);
+    init748[2].Y = clamp(init748[2].Y, -init220, init216);
+    init748[3].Y = clamp(init748[3].Y, -init220, init216);
+    init716 = init700;
+    init720 = init704;
+    init724 = init708;
+    init728 = init712;
+    if (flags344 & 2) {
+        if (sceneData848 && sceneData852) {
+            if (!((double)repairVisualState->block->value20 < 0.35))
+                goto lightsDone;
+             const quaternion rotation(0, 0, 0);
+            vector3d<float> position = rotation * vector3d<float>(sceneOffset856.X, sceneOffset856.Y, sceneOffset856.Z);
+            sceneData848->setPosition(position);
+            position = rotation * vector3d<float>(sceneOffset868.X, sceneOffset868.Y, sceneOffset868.Z);
+            sceneData852->setPosition(position);
+            if (unknown132 == 3) {
+                lightNodes[0]->setVisible(false);
+                lightNodes[1]->setVisible(false);
+                lightNodes[2]->setVisible(true);
+                lightNodes[3]->setVisible(true);
+                ITimelineController* c0 = (*lightNodes[2]->getAnimators().begin())->getTimelineCtrl();
+                ITimelineController* c1 = (*lightNodes[3]->getAnimators().begin())->getTimelineCtrl();
+                if (c0 && c1) {
+                    c0->jumpTo(c0->startTime);
+                    c1->jumpTo(c1->startTime);
+                    c0->setScale(1);
+                    c1->setScale(1);
+                }
+            } else if (unknown132 == 1) {
+                lightNodes[0]->setVisible(true);
+                lightNodes[1]->setVisible(true);
+                lightNodes[2]->setVisible(false);
+                lightNodes[3]->setVisible(false);
+                ITimelineController* c0 = (*lightNodes[0]->getAnimators().begin())->getTimelineCtrl();
+                ITimelineController* c1 = (*lightNodes[1]->getAnimators().begin())->getTimelineCtrl();
+                if (c0 && c1) {
+                    c0->jumpTo(c0->startTime);
+                    c1->jumpTo(c1->startTime);
+                    c0->setScale(1);
+                    c1->setScale(1);
+                }
+            }
+        }
+    }
+    lightsDone:
+    if (!(flags344 & 2) && sceneData848 && sceneData852) {
+        lightNodes[0]->setVisible(false);
+        lightNodes[1]->setVisible(false);
+        lightNodes[2]->setVisible(false);
+        lightNodes[3]->setVisible(false);
+        ITimelineController* c0 = (*lightNodes[0]->getAnimators().begin())->getTimelineCtrl();
+        ITimelineController* c1 = (*lightNodes[1]->getAnimators().begin())->getTimelineCtrl();
+        ITimelineController* c2 = (*lightNodes[2]->getAnimators().begin())->getTimelineCtrl();
+        ITimelineController* c3 = (*lightNodes[3]->getAnimators().begin())->getTimelineCtrl();
+        if (c0 && c1 && c2 && c3) {
+            c0->jumpTo(c0->startTime);
+            c1->jumpTo(c1->startTime);
+            c0->setScale(0);
+            c1->setScale(0);
+            c2->jumpTo(c0->startTime);
+            c3->jumpTo(c1->startTime);
+            c2->setScale(0);
+            c3->setScale(0);
+        }
+    }
+    // Restarts the tyre trails when not skidding or when a rear wheel is off the ground; the labels keep retail's block order.
+    if (!(flags344 & 2) && skidAmount <= 0)
+        goto lift;
+    if (__builtin_expect(unknown509 != 0, 0))
+        goto check;
+lift:
+    {
+         if (wheelTrails[0])
+            reinterpret_cast<VehiclePhysicTrailView*>(wheelTrails[0])->unknown76 = true;
+        if (wheelTrails[1])
+            reinterpret_cast<VehiclePhysicTrailView*>(wheelTrails[1])->unknown76 = true;
+        if (wheelTrails[2])
+            reinterpret_cast<VehiclePhysicTrailView*>(wheelTrails[2])->unknown76 = true;
+        if (wheelTrails[3])
+            reinterpret_cast<VehiclePhysicTrailView*>(wheelTrails[3])->unknown76 = true;
+    }
+    goto trailsDone;
+check:
+    if (!unknown508)
+        goto lift;
+trailsDone:
+    if (unknown240 == 3 && (flags344 & 0x8000000)) {
+        if (*static_cast<const unsigned int*>(pooledNode884->getVisibility()) == 0) {
+            GS3DStuff::SetMaterialFlag(pooledNode884, static_cast<irr::video::E_MATERIAL_FLAG>(0x200), false);
+            GS3DStuff::SetMaterialFlag(pooledNode884, irr::video::MaterialFlag2, false);
+            GS3DStuff::SetMaterialType(pooledNode884, irr::video::MaterialType13);
+            pooledNode884->setVisible(true);
+            ITimelineController* controller = (*pooledNode884->getAnimators().begin())->getTimelineCtrl();
+            if (controller) {
+                controller->setLoop(true);
+                controller->jumpTo(controller->startTime);
+                controller->setScale(1);
+            }
+        }
+    }
+    // The int view keeps the flag word from being reused, so it is read again as in retail.
+    if (unknown240 == 3 && !(*reinterpret_cast<const int*>(&flags344) & 0x8000000)) {
+        pooledNode884->setVisible(false);
+        ITimelineController* controller = (*pooledNode884->getAnimators().begin())->getTimelineCtrl();
+        if (controller) {
+            controller->setLoop(false);
+            controller->jumpTo(controller->startTime);
+            controller->setScale(0);
+        }
+    }
+}
+#else
 void Vehicle::UpdatePhysic(float elapsed)
 {
     using irr::core::vector3d;
@@ -4940,6 +5497,7 @@ lightDone:
         }
 
 }
+#endif
 
 #include "../characters/PhysicInfo.h"
 namespace {
@@ -4948,6 +5506,137 @@ inline irr::core::vector3d<float> wheelUp(const irr::core::matrix4& m)
     return irr::core::vector3d<float>(m[8], m[9], m[10]);
 }
 }
+#if defined(__APPLE__)
+void Vehicle::step()
+{
+    using irr::core::vector3d;
+    using irr::core::quaternion;
+    using irr::core::matrix4;
+    using irr::core::clamp;
+    if (!isEnabled())
+        return;
+    if (!(flags344 & 0x800))
+        UpdateCarTireTrails(1, 192);
+    flags344 &= ~15u;
+    turnLeft = false;
+    turnAmount = 0.0f;
+    // The Z write-back and the statement order emit no extra code; they fix the register choice.
+    const float previousZ = unknown124;
+    init104 = unknown116;
+    init108 = unknown120;
+    init112 = previousZ;
+    const b2Body* const body = collisionBody;
+    const float velocityY = body->linearVelocity.y;
+    const float velocityX = body->linearVelocity.x;
+    unknown116 = velocityX;
+    unknown120 = velocityY;
+    unknown124 = previousZ;
+    rotationZ = collisionBody->angle * -57.2957763671875f;
+    _setYaw(rotationZ * 0.01745329238474369f);
+    const vector3d<float> delta(unknown116 - init104, unknown120 - init108, unknown124 - init112);
+    const float along = delta.dotProduct(basisY);
+    const float m = mass;
+    const float weight = m * 1600.0f * 9.800000190734863f;
+    const float damping = along * m * 5000.0f;
+    const float front = (weight - damping) / 2.0f;
+    const float rear = (weight + damping) / 2.0f;
+    const float lateral = delta.dotProduct(basisX) * m * 5000.0f / (m * 9.800000190734863f * 2560000.0f);
+    const float left = lateral + 0.0003124999930150807f;
+    const float stiffness = init220 + init216;
+    const float right = 0.0003124999930150807f - lateral;
+    const float n1 = right * front / -9.800000190734863f + init748[1].X;
+    const float d1 = stiffness * n1 / m / 3.0f;
+    const float n2 = rear * right / -9.800000190734863f + init748[2].X;
+    const float d2 = stiffness * n2 / m / 3.0f;
+    const float n3 = rear * left / -9.800000190734863f + init748[3].X;
+    const float d3 = stiffness * n3 / m / 3.0f;
+    const float n0 = left * front / -9.800000190734863f + init748[0].X;
+    init748[0].Y += n0 * stiffness / m / 3.0f;
+    init748[1].Y += d1;
+    init748[2].Y += d2;
+    init748[3].Y += d3;
+    init748[0].Y = clamp(init748[0].Y, -init220, init216);
+    init748[1].Y = clamp(init748[1].Y, -init220, init216);
+    init748[2].Y = clamp(init748[2].Y, -init220, init216);
+    init748[3].Y = clamp(init748[3].Y, -init220, init216);
+    vector3d<float> forward = (wheelUp(sceneNode->getAbsoluteTransformation()) * init748[0].Y + wheelPosition0 + wheelPosition1 + wheelUp(sceneNode->getAbsoluteTransformation()) * init748[1].Y) / 2.0f
+        - (wheelUp(sceneNode->getAbsoluteTransformation()) * init748[2].Y + wheelPosition3 + wheelPosition2 + wheelUp(sceneNode->getAbsoluteTransformation()) * init748[3].Y) / 2.0f;
+    forward.normalize();
+    vector3d<float> side = (wheelUp(sceneNode->getAbsoluteTransformation()) * init748[1].Y + wheelPosition1 + wheelPosition3 + wheelUp(sceneNode->getAbsoluteTransformation()) * init748[2].Y) / 2.0f
+        - (wheelUp(sceneNode->getAbsoluteTransformation()) * init748[0].Y + wheelPosition0 + wheelPosition2 + wheelUp(sceneNode->getAbsoluteTransformation()) * init748[3].Y) / 2.0f;
+    side.normalize();
+    vector3d<float> flatForward = (wheelPosition1 + wheelPosition0) / 2.0f - (wheelPosition3 + wheelPosition2) / 2.0f;
+    vector3d<float> flatSide = (wheelPosition1 + wheelPosition3) / 2.0f - (wheelPosition0 + wheelPosition2) / 2.0f;
+    flatForward.normalize();
+    flatSide.normalize();
+    vector3d<float> normal = irr::core::crossProductOf(flatForward, flatSide);
+    normal.normalize();
+    rotationX = -acosf(clamp(forward.dotProduct(flatForward), -1.0f, 1.0f));
+    rotationY = acosf(clamp(side.dotProduct(flatSide), -1.0f, 1.0f));
+    if (forward.dotProduct(normal) < 0.0f)
+        rotationX = -rotationX;
+    if (side.dotProduct(normal) < 0.0f)
+        rotationY = -rotationY;
+    if (!isDead()) {
+        exterior->setPosition(vector3d<float>(0.0f, 0.0f, (init748[0].Y + init748[1].Y + init748[2].Y + init748[3].Y) / 4.0f));
+        exterior->setRotation(quaternion(-rotationX, -rotationY, 0.0f));
+    } else {
+        exterior->setPosition(vector3d<float>(0.0f, 0.0f, 0.0f));
+        exterior->setRotation(quaternion(0.0f, 0.0f, 0.0f));
+    }
+    const vector3d<float>* const wheelOffsets = reinterpret_cast<const ResetBodyWheelViewApple*>(this)->wheelOffsets;
+    wheelNodes[0]->setPosition(wheelOffsets[0] + vector3d<float>(0.0f, 0.0f, (unsigned int)init228 + init700));
+    wheelNodes[1]->setPosition(wheelOffsets[1] + vector3d<float>(0.0f, 0.0f, (unsigned int)init228 + init704));
+    wheelNodes[2]->setPosition(wheelOffsets[2] + vector3d<float>(0.0f, 0.0f, (unsigned int)init228 + init708));
+    wheelNodes[3]->setPosition(wheelOffsets[3] + vector3d<float>(0.0f, 0.0f, (unsigned int)init228 + init712));
+    vector3d<float> objectPosition = GetPosition();
+    objectPosition.Z = init652 + 3.0f;
+    if (enabledSceneNode)
+        enabledSceneNode->setPosition(objectPosition);
+    vector3d<float> surface;
+    surface = unknown24->info->vector48;
+    quaternion yaw;
+    quaternion ground;
+    if (surface.dotProduct(vector3d<float>(0.0f, 0.0f, 1.0f)) <= -1.0f)
+        ground.fromAngleAxis(3.1415927410125732f, vector3d<float>(0.0f, 0.0f, 1.0f));
+    else
+        ground.rotationFromTo(unknown24->info->vector48, vector3d<float>(0.0f, 0.0f, 1.0f));
+    yaw.fromAngleAxis(rotationZ * 0.01745329238474369f, vector3d<float>(0.0f, 0.0f, 1.0f));
+    const vector3d<float> ground1(wheelPosition1.X, wheelPosition1.Y, wheelGroundHeights[1]);
+    const vector3d<float> ground0(wheelPosition0.X, wheelPosition0.Y, wheelGroundHeights[0]);
+    const vector3d<float> ground3(wheelPosition3.X, wheelPosition3.Y, wheelGroundHeights[3]);
+    const vector3d<float> ground2(wheelPosition2.X, wheelPosition2.Y, wheelGroundHeights[2]);
+    flatForward = -(ground1 + ground0) / 2.0f + (ground3 + ground2) / 2.0f;
+    flatSide = -(ground1 + ground3) / 2.0f + (ground0 + ground2) / 2.0f;
+    flatForward.normalize();
+    flatSide.normalize();
+    normal = irr::core::crossProductOf(flatForward, flatSide);
+    normal.normalize();
+    matrix4 orientation;
+    orientation.mutableElement(0) = flatSide.X;
+    orientation.mutableElement(1) = flatSide.Y;
+    orientation.mutableElement(2) = flatSide.Z;
+    orientation.mutableElement(3) = 0.0f;
+    orientation.mutableElement(4) = flatForward.X;
+    orientation.mutableElement(5) = flatForward.Y;
+    orientation.mutableElement(6) = flatForward.Z;
+    orientation.mutableElement(7) = 0.0f;
+    orientation.mutableElement(8) = normal.X;
+    orientation.mutableElement(9) = normal.Y;
+    orientation.mutableElement(10) = normal.Z;
+    orientation.mutableElement(11) = 0.0f;
+    orientation.mutableElement(12) = 0.0f;
+    orientation.mutableElement(13) = 0.0f;
+    orientation.mutableElement(14) = 0.0f;
+    orientation.mutableElement(15) = 1.0f;
+    if (enabledSceneNode)
+        enabledSceneNode->setRotation(quaternion(orientation));
+    wheelGroundHeights[0] = 0.0f;
+    wheelGroundHeights[1] = 0.0f;
+    wheelGroundHeights[2] = 0.0f;
+    wheelGroundHeights[3] = 0.0f;
+}
+#else
 void Vehicle::step()
 {
     using irr::core::vector3d;
@@ -5075,6 +5764,7 @@ void Vehicle::step()
     // Separate stores in index order give retail spill-slot order for the offset constants.
     wheelGroundHeights[0]=0; wheelGroundHeights[1]=0; wheelGroundHeights[2]=0; wheelGroundHeights[3]=0;
 }
+#endif
 
 
 #include "../characters/PhysicInfo.h"
@@ -5124,6 +5814,252 @@ inline bool isSet(const bool& flag)
     return flag;
 }
 }
+#if defined(__APPLE__)
+// 0x4f1a2c: a graphics settings record owned by GS3DStuff.cpp; the retail name is not known.
+struct VehicleGraphicsSettings {
+    int unknown0;
+    int unknown4;
+    int unknown8;
+    bool unknown12;
+    bool reflections;
+    bool unknown14;
+};
+extern "C" VehicleGraphicsSettings data_I_004f1a2c;
+// Wheel turn for one frame; the "!= 3" form selects -1 first, as the iPad does.
+#define WCH_WHEEL_TURN_IPAD(l) (unknown132 != 3 ? -1.0f : 1.0f) * (l) / 25.0f * static_cast<float>(elapsed) / 16.66666603088379f
+void Vehicle::unknown3eb9c(bool reflective)
+{
+    if (repairMaterialNode)
+        repairMaterialNode->getMaterial(0).setType(reflective ? 12 : 0);
+}
+// 0x33090 (PlayerTest.cpp): true unless the player drives or changes seats.
+extern "C" bool func_I_00033090(PlayerTest*);
+void Vehicle::Update(int elapsed)
+{
+    using irr::core::vector3d;
+    using irr::core::quaternion;
+    using irr::core::clamp;
+    unknown3eb9c(data_I_004f1a2c.reflections);
+    if (explosionFinished && !unknown28) {
+        unknown960Word += elapsed;
+        int alpha = static_cast<int>(static_cast<float>(unknown960Word) / 3000.0f * -255.0f + 255.0f);
+        alpha = clamp(alpha, 0, 255);
+        if (!alpha) {
+            unknown4 |= 0x800;
+            return;
+        }
+    }
+    if (!explosionFinished) {
+        const PhysicInfo* information = unknown24->info;
+        // A named flag keeps the first wheel test of the else branch in its own block.
+        const bool dry = information[0].unknown0 != PhysicAttributes::MATERIAL_TYPE_DEATH_WATER && information[1].unknown0 != PhysicAttributes::MATERIAL_TYPE_DEATH_WATER
+            && information[2].unknown0 != PhysicAttributes::MATERIAL_TYPE_DEATH_WATER && information[3].unknown0 != PhysicAttributes::MATERIAL_TYPE_DEATH_WATER
+            && information[4].unknown0 != PhysicAttributes::MATERIAL_TYPE_DEATH_WATER;
+        if (dry) {
+            if (repairLightNode && isDead()) {
+                unknown924 += elapsed;
+                if (unknown924 > 4999) {
+                    unknown924 = 0;
+                    if (Lock::getInstance()->target == this)
+                        Lock::getInstance()->setTarget(0);
+                    explode();
+                }
+                repairLightNode->setVisible(true);
+                GS3DStuff::SetMaterialFlag(repairLightNode, static_cast<irr::video::E_MATERIAL_FLAG>(2), true);
+                irr::scene::ITimelineController* timeline = (*repairLightNode->getAnimators().begin())->getTimelineCtrl();
+                if (timeline) {
+                    timeline->jumpTo(static_cast<int>((timeline->startTime + timeline->endTime) * 0.5f));
+                    timeline->setScale(1);
+                }
+                if (!skidSoundPlaying && !explosionFlag) {
+                    if (SoundManager::getInstance()->unknown316fc(119, true, 0, false) >= 0)
+                        skidSoundPlaying = true;
+                }
+                repairGlassNode->setVisible(true);
+                timeline = (*repairGlassNode->getAnimators().begin())->getTimelineCtrl();
+                if (timeline) {
+                    timeline->jumpTo(static_cast<int>((timeline->startTime + timeline->endTime) * 0.5f));
+                    timeline->setScale(1);
+                }
+            } else if (repairGlassNode && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.3
+                && static_cast<float>(health) / static_cast<float>(maxHealth) > 0.0f) {
+                GS3DStuff::SetMaterialFlag(repairGlassNode, static_cast<irr::video::E_MATERIAL_FLAG>(2), false);
+                repairGlassNode->setVisible(true);
+                irr::scene::ITimelineController* timeline = (*repairGlassNode->getAnimators().begin())->getTimelineCtrl();
+                if (timeline) {
+                    timeline->jumpTo(static_cast<int>((timeline->startTime + timeline->endTime) * 0.5f));
+                    timeline->setScale(1);
+                }
+            } else {
+                irr::scene::ITimelineController* timeline = (*repairGlassNode->getAnimators().begin())->getTimelineCtrl();
+                if (timeline) {
+                    timeline->jumpTo(timeline->startTime);
+                    timeline->setScale(0);
+                }
+                timeline = (*repairLightNode->getAnimators().begin())->getTimelineCtrl();
+                if (timeline) {
+                    timeline->jumpTo(timeline->startTime);
+                    timeline->setScale(0);
+                }
+                if (skidSoundPlaying) {
+                    SoundManager::getInstance()->stop(119, -1, false);
+                    skidSoundPlaying = false;
+                }
+            }
+            if (repairMaterialNode && !repairFlag420
+                && static_cast<float>(health) / static_cast<float>(maxHealth) < 0.3) {
+                repairMaterialNode->getMaterial(0).setTexture(0, damageTexture);
+                if (repairMaterialNode->getMaterial(0).layers[1].texture)
+                    repairMaterialNode->getMaterial(0).setTexture(1, Application::GetInstance()->GetDevice()->getVideoDriver()->getTexture("./body_reflection_darker.tga"));
+                repairFlag420 = true;
+            }
+        } else if (unknown506 && unknown507 && unknown508 && unknown509) {
+            health = 0;
+            explosionFinished = true;
+            if (PlayerTest::GetPlayer()->getVehicle() == this)
+                PlayerTest::GetPlayer()->health = 0;
+            stopDriving();
+            Stop();
+            Application::GetInstance()->GetEventManager()->raise(EvVehicleDestroyed(this));
+            stopSiren();
+            cleanupTargetDetection();
+            explosionFlag = true;
+            AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
+         }
+
+    } else {
+        if (flags344 & 0x2000000u) {
+            tagForKill(false);
+            ScriptManager::getInstance()->taggedKilled();
+        }
+        irr::scene::ITimelineController* timeline = (*repairGlassNode->getAnimators().begin())->getTimelineCtrl();
+        if (timeline) {
+            timeline->jumpTo(timeline->startTime);
+            timeline->setScale(0);
+        }
+        timeline = (*repairLightNode->getAnimators().begin())->getTimelineCtrl();
+        if (timeline) {
+            timeline->jumpTo(timeline->startTime);
+            timeline->setScale(0);
+        }
+        if (skidSoundPlaying) {
+            SoundManager::getInstance()->stop(119, -1, false);
+            skidSoundPlaying = false;
+        }
+        return;
+    }
+    CheckDestination();
+    const vector3d<float> position = GetPosition();
+    unknown132 = getVelDirec();
+    const unsigned int time = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+    if (flags344 & 0x20000u) {
+        if (unknown128 < vector3d<float>(unknown116, unknown120, unknown124).getLength() / 1000.0f * 3600.0f)
+            flags344 &= ~0x20000u;
+    }
+    if (!(flags344 & 0x800u) && skidAmount <= 0) {
+        if ((unknown132 != 1 && unknown132 != 2) && init136 == 1
+            && (unknown509 || unknown508 || unknown507 || unknown506) && !(flags344 & 0x20000u)) {
+            Stop();
+            flags344 |= 96;
+            init348 = time;
+        }
+        if ((flags344 & 32u) && time - init348 > 199)
+            flags344 &= ~96u;
+    }
+    _processAIFlags();
+    waitElapsed += elapsed;
+    if (unknown992 > 0) turn(true, unknown992);
+    else if (unknown992 < 0) turn(false, -unknown992);
+    const float elapsedFloat = static_cast<float>(elapsed);
+    init389 = false;
+    init392 = 0;
+    if (flags344 & 1) {
+        if (unknown132 == 3) {
+            init392 = init164 * accelerationAmount;
+        } else {
+            const gameloft::vehicle::gear_profiles::GearProfile& profile = gameloft::vehicle::gear_profiles::profiles[gearProfile];
+            const float low = init156 * profile.accelerationFactors[gear - 1];
+            const float high = init156 * profile.accelerationFactors[gear];
+            float fraction;
+            if (gear == 1)
+                fraction = (speed / 1000.0f * 3600.0f) / static_cast<float>(profile.shiftSpeeds[gear - 1]);
+            else
+                fraction = ((speed / 1000.0f * 3600.0f) - static_cast<float>(profile.shiftSpeeds[gear - 2]))
+                    / static_cast<float>(profile.shiftSpeeds[gear - 1] - profile.shiftSpeeds[gear - 2]);
+            fraction = clamp(fraction, 0.0f, 1.0f);
+            init392 = ((high - low) * fraction + low) * accelerationAmount;
+        }
+        init396 += elapsedFloat / -100.0f;
+        if (init396 < 0) init396 = 0;
+        wakeVehicleUpdateBody(collisionBody);
+    } else if (flags344 & 2) {
+        if (init396 < 80) init396 = 80;
+        if (unknown132 == 1) {
+            init392 = -init164 * brakeAmount;
+        } else if (!(flags344 & 0x800u)) {
+            if (!(flags344 & 0x40u)) {
+                init392 = -init160 * brakeAmount;
+                wakeVehicleUpdateBody(collisionBody);
+            }
+        } else {
+            if (!(unknown511 & 1)) Stop();
+            flags344 |= 2;
+        }
+    } else if (flags344 & 8) {
+        init392 = -init160 * brakeAmount;
+    } else {
+        init389 = true;
+    }
+    const float magnitude = vector3d<float>(unknown116, unknown120, unknown124).getLength();
+    if (!(flags344 & 4)) {
+        vector3d<float>& direction = *reinterpret_cast<vector3d<float>*>(&unknown56);
+        direction += -basisY * (magnitude * 100.0f / 200.0f) * elapsedFloat;
+        direction.normalize();
+    }
+    speed = magnitude;
+    const float kph = magnitude / 1000.0f * 3600.0f;
+    if (PlayerTest::GetPlayer()->getVehicle() == this)
+        AchievementManager::s_achievementManager->recordVehicleSpeed(static_cast<int>(kph));
+    if (!(unknown511 & 1) && leftCollisionBody && rightCollisionBody) {
+        if (speed < 0.1f && init389) {
+            rightCollisionBody->linearVelocity.x = rightCollisionBody->linearVelocity.y = 0;
+            rightCollisionBody->angularVelocity = 0;
+            leftCollisionBody->linearVelocity.x = leftCollisionBody->linearVelocity.y = 0;
+            leftCollisionBody->angularVelocity = 0;
+            collisionBody->linearVelocity.x = collisionBody->linearVelocity.y = 0;
+            collisionBody->angularVelocity = 0;
+        }
+    }
+    if (leftCollisionBody && rightCollisionBody) {
+        unknown752 += vector3d<float>(unknown116, unknown120, unknown124).getLengthSQ();
+        unknown756 += vector3d<float>(unknown116, unknown120, unknown124).getLengthSQ() - vector3d<float>(init104, init108, init112).getLengthSQ();
+        vector3d<float> angles;
+        wheelNodes[2]->getRotation().toEulerDegree(angles);
+        angles *= 0.01745329238474369f;
+        wheelNodes[2]->setRotation(quaternion(angles + vector3d<float>(WCH_WHEEL_TURN_IPAD(__builtin_sqrtf(rightCollisionBody->linearVelocity.x * rightCollisionBody->linearVelocity.x + rightCollisionBody->linearVelocity.y * rightCollisionBody->linearVelocity.y)), 0, 0)));
+        wheelNodes[3]->getRotation().toEulerDegree(angles);
+        angles *= 0.01745329238474369f;
+        wheelNodes[3]->setRotation(quaternion(angles + vector3d<float>(WCH_WHEEL_TURN_IPAD(__builtin_sqrtf(rightCollisionBody->linearVelocity.x * rightCollisionBody->linearVelocity.x + rightCollisionBody->linearVelocity.y * rightCollisionBody->linearVelocity.y)), 0, 0)));
+        init980 += WCH_WHEEL_TURN_IPAD(__builtin_sqrtf(leftCollisionBody->linearVelocity.x * leftCollisionBody->linearVelocity.x + leftCollisionBody->linearVelocity.y * leftCollisionBody->linearVelocity.y));
+        quaternion steering;
+        quaternion wheel;
+        steering.fromAngleAxis(-reinterpret_cast<b2RevoluteJoint*>(init644)->GetJointAngle(), vector3d<float>(0, 0, 1));
+        wheel.fromAngleAxis(init980, vector3d<float>(1, 0, 0));
+        wheelNodes[0]->setRotation(steering * wheel);
+        wheelNodes[1]->setRotation(steering * wheel);
+    }
+    init136 = unknown132;
+    const unsigned int displayedSpeed = static_cast<unsigned int>(kph);
+    _shiftGears(displayedSpeed);
+    _ZN7Vehicle12playDriveSfxEj(this, displayedSpeed);
+    if (func_I_00033090(PlayerTest::GetPlayer())) {
+        if (isDoorOpened(true) && !leftDoorTransition) closeDoor(true);
+        if (isDoorOpened(false) && !rightDoorTransition) closeDoor(false);
+    }
+    if (carSoundMode)
+        UpdateCarSounds();
+}
+#else
 void Vehicle::Update(int elapsed)
 {
     using irr::core::vector3d;
@@ -5368,6 +6304,7 @@ void Vehicle::Update(int elapsed)
     if (carSoundMode)
         UpdateCarSounds();
 }
+#endif
 
 Vehicle::~Vehicle()
 {
@@ -6245,7 +7182,12 @@ void Vehicle::_processAIFlags()
     } else {
             direction = destination - GetPosition();
             const float distance = direction.getLength();
+#if defined(__APPLE__)
+            // The named flag lays the fall-through test out of line, as retail does.
+            if (({ const bool starting = unknown24->info->unknown84 && unknown240 == 0; starting; })) {
+#else
             if (unknown24->info->unknown84 && unknown240 == 0) {
+#endif
                 if (speed > 0.0f) {
                     if (distance < 500.0f) {
                         {
@@ -6372,6 +7314,44 @@ static inline bool skipBody(b2Shape* s, b2Body* body, const VehicleDoorClearView
     return false;
 }
 
+#if defined(__APPLE__)
+extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle* self, bool left, b2Body* body)
+{
+    const VehicleDoorClearView* view = reinterpret_cast<const VehicleDoorClearView*>(self);
+    b2World* world = PhysicAttributes::s_world;
+    b2Shape* shapes[20] = {0};
+    irr::core::vector3d<float> pos;
+    if (left)
+        pos = view->leftDoor->getAbsolutePosition();
+    else
+        pos = view->rightDoor->getAbsolutePosition();
+    b2AABB bounds;
+    bounds.lowerBound.x = pos.X / 100.0f - 0.5f;
+    bounds.lowerBound.y = pos.Y / 100.0f - 0.5f;
+    bounds.upperBound.x = pos.X / 100.0f + 0.5f;
+    bounds.upperBound.y = pos.Y / 100.0f + 0.5f;
+    float fraction = 1.0f;
+    b2Vec2 normal;
+    b2Segment first;
+    first.p1 = bounds.lowerBound;
+    first.p2 = bounds.upperBound;
+    b2Segment second;
+    second.p1.x = bounds.upperBound.x;
+    second.p1.y = bounds.lowerBound.y;
+    second.p2.x = bounds.lowerBound.x;
+    second.p2.y = bounds.upperBound.y;
+    world->Query(bounds, shapes, 20);
+    for (int i = 0; i < 20; ++i) {
+        if (shapes[i] == 0)
+            return true;
+        // The named flag places the body test out of line, as retail does.
+        if (({ const bool ignored = (shapes[i]->GetFilterData().categoryBits == 0 && (shapes[i]->GetFilterData().groupIndex != self->getPhysicAttributes()->getIndex() + 1 || shapes[i]->GetFilterData().maskBits == 0)) || shapes[i]->IsSensor(); ignored; })) continue;
+        if (body) { if (shapes[i]->GetBody() == body || shapes[i]->GetBody() == view->collisionBody) continue; } else if (shapes[i]->GetBody() == view->collisionBody) continue;
+        if (shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, first, 1.0f) || shapes[i]->TestSegment(shapes[i]->GetBody()->GetXForm(), &fraction, &normal, second, 1.0f)) return false;
+    }
+    return true;
+}
+#else
 extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle* self, bool left, b2Body* body)
 {
     const VehicleDoorClearView* view = reinterpret_cast<const VehicleDoorClearView*>(self);
@@ -6417,6 +7397,7 @@ extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle* self, bool le
     }
     return true;
 }
+#endif
 
 #include "../vehicles/VehicleBodyShapes.h"
 

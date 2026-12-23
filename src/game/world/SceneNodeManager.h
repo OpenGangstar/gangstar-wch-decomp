@@ -27,7 +27,11 @@
 #ifndef WCH_WORLD_SCENE_NODE_MANAGER_H
 #define WCH_WORLD_SCENE_NODE_MANAGER_H
 
+#if defined(__APPLE__) && defined(WCH_SCENE_NODE_MANAGER_UNIT)
+#include "SceneNodeManagerContainers.h" // iPad: std::vector and std::map of libstdc++
+#else
 #include "../core/PointerVector.h"
+#endif
 
 class LevelObject;
 namespace irr { namespace scene { class ISceneNode; } namespace collada { class CColladaFactory; } }
@@ -94,7 +98,12 @@ private:
         unsigned int size;
         bool compareState;
     };
+#if defined(__APPLE__) && defined(WCH_SCENE_NODE_MANAGER_UNIT)
+    typedef std::map<int, int> PoolMap;
+    PoolMap poolIndex;
+#else
     PoolIndex poolIndex;
+#endif
     std::vector<Pool*> pools;
     unsigned int crcTable[256];
     int updateTimeRemaining;

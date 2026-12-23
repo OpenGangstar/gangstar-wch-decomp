@@ -1251,3 +1251,65 @@ address	symbol	evidence
 0x004b1954	_ZTVN3irr17IReferenceCountedE	coordinator: vtable with onDelete at +0x10; stored by the irr::IReferenceCounted destructors our bodies inline
 0x004e758c	_ZTVN7gameswf21bitmap_glyph_providerE	wave 11 B: vtable stored by the inlined base constructor in RenderFX
 0x004f1de4	_ZN3irr4core14IdentityMatrixE	coordinator: 68 zero-filled bytes, the matrix ASprite::PaintModule passes as its transform
+0x0006fa9c	_ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo	PhysicAttributes.cpp builds it byte-exact apart from references; recursive scene walk called by GetHeight
+0x0007226c	_ZNK3irr4core10triangle3dIfE30getIntersectionWithLimitedLineERKNS0_6line3dIfEERNS0_8vector3dIfEE	only call of byte-identical IntersectSegmentWithHeightMap (0x6ce18 +0x214); catalogue has this name on 0x71be0, which is array<unsigned short>::push_back
+0x0009c390	_ZNKSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE4findERS1_	compiled bytes identical (92), reached by the calls of placed SceneNodeManager functions
+0x0009c3ec	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE13_Rb_tree_implIS6_Lb0EEC2ERKSaISt13_Rb_tree_nodeIS2_EERKS6_	compiled bytes identical (64), reached by the calls of placed SceneNodeManager functions
+0x0009c42c	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE11lower_boundERS1_	compiled bytes identical (52), reached by the calls of placed SceneNodeManager functions
+0x0009c4d8	_ZNSt12_Vector_baseIPN16SceneNodeManager4PoolESaIS2_EED2Ev	compiled bytes identical (28), reached by the calls of placed SceneNodeManager functions
+0x0009c4f4	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE8_M_eraseEPSt13_Rb_tree_nodeIS2_E	compiled bytes identical (60), reached by the calls of placed SceneNodeManager functions
+0x0009c530	_ZNSt12_Vector_baseIPN16SceneNodeManager4NodeESaIS2_EED2Ev	compiled bytes identical (28), reached by the calls of placed SceneNodeManager functions
+0x0009c54c	_ZNSt6__copyILb1ESt26random_access_iterator_tagE4copyIPN16SceneNodeManager4NodeEEEPT_PKS6_S9_S7_	compiled bytes identical (44), reached by the calls of placed SceneNodeManager functions
+0x0009c578	_ZSt18uninitialized_copyIN9__gnu_cxx17__normal_iteratorIPPN16SceneNodeManager4NodeESt6vectorIS4_SaIS4_EEEES5_ET0_T_SB_SA_	compiled bytes identical (16), reached by the calls of placed SceneNodeManager functions
+0x0009c588	_ZNSt6__copyILb1ESt26random_access_iterator_tagE4copyIPN16SceneNodeManager4PoolEEEPT_PKS6_S9_S7_	compiled bytes identical (44), reached by the calls of placed SceneNodeManager functions
+0x0009c5b4	_ZSt18uninitialized_copyIN9__gnu_cxx17__normal_iteratorIPPN16SceneNodeManager4PoolESt6vectorIS4_SaIS4_EEEES5_ET0_T_SB_SA_	compiled bytes identical (16), reached by the calls of placed SceneNodeManager functions
+0x0009c624	_ZN9__gnu_cxx13new_allocatorISt13_Rb_tree_nodeISt4pairIKiiEEE8allocateEmPKv	compiled bytes identical (48), reached by the calls of placed SceneNodeManager functions
+0x0009c654	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE14_M_create_nodeERKS2_	compiled bytes identical (48), reached by the calls of placed SceneNodeManager functions
+0x0009c684	_ZN9__gnu_cxx13new_allocatorIPN16SceneNodeManager4NodeEE8allocateEmPKv	compiled bytes identical (32), reached by the calls of placed SceneNodeManager functions
+0x0009c6a4	_ZNSt6vectorIPN16SceneNodeManager4NodeESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_	compiled bytes identical (256), reached by the calls of placed SceneNodeManager functions
+0x0009c7e0	_ZN9__gnu_cxx13new_allocatorIPN16SceneNodeManager4PoolEE8allocateEmPKv	compiled bytes identical (32), reached by the calls of placed SceneNodeManager functions
+0x0009c800	_ZNSt6vectorIPN16SceneNodeManager4PoolESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_	compiled bytes identical (256), reached by the calls of placed SceneNodeManager functions
+0x0009c900	_ZNSt6vectorIPN16SceneNodeManager4PoolESaIS2_EE9push_backERKS2_	compiled bytes identical (60), reached by the calls of placed SceneNodeManager functions
+0x0009c93c	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE9_M_insertEPSt18_Rb_tree_node_baseSA_RKS2_	compiled bytes identical (132), reached by the calls of placed SceneNodeManager functions
+0x0009c9c0	_ZNSt6vectorIPN16SceneNodeManager4NodeESaIS2_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS2_S4_EEmRKS2_	compiled bytes identical (448), reached by the calls of placed SceneNodeManager functions
+0x0009cbd8	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE16_M_insert_uniqueERKS2_	compiled bytes identical (192), reached by the calls of placed SceneNodeManager functions
+0x0009cc98	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE16_M_insert_uniqueESt17_Rb_tree_iteratorIS2_ERKS2_	compiled bytes identical (292), reached by the calls of placed SceneNodeManager functions
+0x0009c5c4	_ZNSt22__copy_backward_normalILb1ELb1EE10__copy_b_nIN9__gnu_cxx17__normal_iteratorIPPN16SceneNodeManager4NodeESt6vectorIS6_SaIS6_EEEESB_EET0_T_SD_SC_	compiled bytes identical (48), called by the placed _M_insert_aux
+0x0009c5f4	_ZNSt22__copy_backward_normalILb1ELb1EE10__copy_b_nIN9__gnu_cxx17__normal_iteratorIPPN16SceneNodeManager4PoolESt6vectorIS6_SaIS6_EEEESB_EET0_T_SD_SC_	compiled bytes identical (48), called by the placed _M_insert_aux
+0x00057008	_ZN5Wheel6updateEd	compiled bytes identical at this address (Wheel.cpp unit)
+0x0005706c	_ZThn8_N5Wheel19processTouchReleaseEv	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057074	_ZN5Wheel19processTouchReleaseEv	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057110	_ZL15wheelSweptAngleffff	compiled bytes identical at this address (Wheel.cpp unit); our own name for a file-local helper
+0x00057898	_ZN5WheelD2Ev	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057904	_ZN5WheelD0Ev	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057868	_ZN15EvWheelReleasedD1Ev	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057880	_ZN11EvWheelTurnD1Ev	compiled bytes identical at this address (Wheel.cpp unit)
+0x000692ec	_ZN3irr5video9S3DVertexC2EffffffNS0_6SColorEff	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit); replaces the setVertex name (0x6932c calls it as its base constructor)
+0x0006932c	_ZN3irr5video9S3DVertexC1EffffffNS0_6SColorEff	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit)
+0x00069508	_ZN3irr5video9S3DVertexaSERKS1_	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit); replaces the TrailVertex name, shared by the sky box and bullet traces
+0x000695dc	_ZN21CustomSkyBoxSceneNodeD0Ev	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit)
+0x00069684	_ZN21CustomSkyBoxSceneNodeD1Ev	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit)
+0x00069668	_ZTv0_n12_N21CustomSkyBoxSceneNodeD1Ev	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit)
+0x00093dc0	_ZN18BulletTraceManager6renderEPv	compiled bytes identical at this address (BulletTraceManager.cpp unit)
+0x0009400c	_ZN18BulletTraceManagerD0Ev	compiled bytes identical at this address (BulletTraceManager.cpp unit)
+0x000940ec	_ZN18BulletTraceManagerD1Ev	compiled bytes identical at this address (BulletTraceManager.cpp unit)
+0x00093ff0	_ZTv0_n12_N18BulletTraceManagerD0Ev	compiled bytes identical at this address (BulletTraceManager.cpp unit); virtual thunk that calls 0x9400c
+0x000940d0	_ZTv0_n12_N18BulletTraceManagerD1Ev	compiled bytes identical at this address (BulletTraceManager.cpp unit); virtual thunk that calls 0x940ec
+0x00094240	_ZL20setBulletTraceLengthRN3irr4core8vector3dIfEEf	compiled bytes identical at this address (BulletTraceManager.cpp unit); our own name, Irrlicht's vector3d::setLength
+0x00094290	_ZN3irr4core4lerpINS0_8vector3dIfEEEET_RKS4_S6_f	compiled bytes identical at this address (BulletTraceManager.cpp unit)
+0x000a6f84	_ZN3irr5video9S3DVertexC2ERKS1_	compiled bytes identical (Trail.cpp unit); called by array<S3DVertex>::reallocate 0xa70fc and by 0xa7474, replaces the BulletTraceVertex assignment name
+0x000a7308	_ZL18addTrailMeshBufferPN3irr5scene5SMeshEPNS0_11IMeshBufferE	compiled bytes identical (Trail.cpp unit); our own name, Irrlicht's SMesh::addMeshBuffer
+0x0003e950	_ZN5WorldC2Ev	compiled bytes identical (40); the row wrongly runs on into the destructor at 0x3e978
+0x0003e978	_ZN5WorldD2Ev	compiled bytes identical (24), directly after the constructor
+0x0003e990	_ZN5WorldD1Ev	World vtable slot 0 (0x4b2018), branches to the base destructor
+0x0003e994	_ZN5WorldD0Ev	World vtable slot 1 (0x4b201c), compiled bytes identical (36)
+0x00071ac4	_Z15SafeDeleteArrayIN3irr4core5arrayItNS1_12irrAllocatorItEEEEEvRPT_	called by PhysicAttributes::Clean; compiled bytes identical (96)
+0x00071be0	_ZN3irr4core5arrayItNS0_12irrAllocatorItEEE9push_backERKt	compiled bytes identical (128); replaces the getIntersectionWithLimitedLine name, called by LoadArrays
+0x0007d198	_ZN24CustomBillboardSceneNode6renderEv	vtable slot after the destructors (0x4b3c38), empty body
+0x0007e0f0	_ZN24CustomBillboardSceneNodeD0Ev	vtable slot 0x4b3c34, compiled bytes identical (148) once Collada.h drops long_call
+0x0007e1a8	_ZN24CustomBillboardSceneNodeD1Ev	vtable slot 0x4b3c30, compiled bytes identical (140) once Collada.h drops long_call
+0x000864a4	_ZN12TargetMarkerD1Ev	only caller is the static destructor of TargetMarker::getInstance at 0x65474; empty body between C1 and init
+0x000a70fc	_ZN3irr4core5arrayINS_5video9S3DVertexENS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (Trail.cpp unit) except the callee name at 0xa6f84, corrected above; CMeshBuffer vertex array of CreateMeshSceneNode
+0x0004b704	_ZL21transformVehicleWheelRKN3irr4core8CMatrix4IfEERNS0_8vector3dIfEERKS6_	compiled bytes identical (Vehicle.cpp unit); our own name, Irrlicht two-argument CMatrix4::transformVect called four times by UpdatePhysic
+0x0004b204	_ZL17applyVehicleForceP6b2BodyRK6b2Vec2S3_	compiled bytes identical (Vehicle.cpp unit); our own name, Box2D b2Body::ApplyForce called by UpdatePhysic
+0x0004b274	_ZL19applyVehicleImpulseP6b2BodyRK6b2Vec2S3_	compiled bytes identical (Vehicle.cpp unit); our own name, Box2D b2Body::ApplyImpulse called by UpdatePhysic

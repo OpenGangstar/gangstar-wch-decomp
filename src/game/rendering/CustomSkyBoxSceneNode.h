@@ -2,6 +2,7 @@
 #define WCH_RENDERING_CUSTOM_SKY_BOX_SCENE_NODE_H
 
 #include "../core/Geometry.h"
+#include "../core/IPadS3DVertex.h"
 #include "../core/Material.h"
 #include "../core/SceneNode.h"
 
@@ -22,12 +23,16 @@ public:
 
 private:
     irr::core::aabbox3d<float> boundingBox;
+#if defined(__APPLE__)
+    typedef irr::video::S3DVertex SkyVertex;
+#else
     struct SkyVertex {
         irr::core::vector3d<float> position;
         irr::core::vector3d<float> normal;
         irr::video::SColor color;
         irr::core::vector2d<float> uv;
     };
+#endif
     unsigned short indices[84];
     SkyVertex vertices[46];
     unsigned char unknown2176[16];
