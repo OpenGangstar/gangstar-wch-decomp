@@ -290,7 +290,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x00434150	0x18	__TEXT,__cstring	string	8	PlayerTest.cpp	game	ai	-	matched	linked	PlayerTest.cpp	-	-	-
 0x00434168	0x14	__TEXT,__cstring	string	8	PlayerTest.cpp	game	ai	-	matched	linked	PlayerTest.cpp	-	-	-
 0x0043417c	0xc	__TEXT,__cstring	string	4	NPC.cpp	game	ai	-	matched	linked	NPC.cpp,PlayerTest.cpp	-	-	-
-0x00434188	0x4	__TEXT,__cstring	string	8	FileStream.cpp	game	persistence	-	matched	linked	CSoundDecoderADPCM.cpp,CSoundDecoderMSWAV.cpp,FileStream.cpp,MenuManager.cpp,menufx.cpp	-	-	-
+0x00434188	0x4	__TEXT,__cstring	string	8	FileStream.cpp	game	persistence	-	matched	linked	CSoundDecoderADPCM.cpp,CSoundDecoderMSWAV.cpp,FileStream.cpp,MenuManager.cpp,PhysicAttributes.cpp,menufx.cpp	-	-	-
 0x0043418c	0x4	__TEXT,__cstring	string	4	FileStream.cpp	game	persistence	-	matched	linked	FileStream.cpp	-	-	-
 0x00434190	0x4	__TEXT,__cstring	string	8	FileStream.cpp	game	persistence	-	matched	linked	FileStream.cpp	-	-	-
 0x00434194	0x4	__TEXT,__cstring	string	4	FileStream.cpp	game	persistence	-	matched	linked	FileStream.cpp	-	-	-
@@ -25142,7 +25142,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b1f54	0x14	__DATA,__const	object	4	Character.cpp	game	characters	-	matched	linked	Character.cpp,GameObjectManager.cpp,Script.cpp	-	-	-
 0x004b1f68	0xa8	__DATA,__const	object	8	LevelObject.cpp	game	world	-	matched	linked	LevelObject.cpp	-	-	-
 0x004b2010	0x10	__DATA,__const	object	8	World.cpp	game	world	-	matched	linked	World.cpp	-	-	-
-0x004b2020	0xbc	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004b2020	0xbc	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x004b20dc	0x14	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	matched	linked	CopVehicleController.cpp,Vehicle.cpp	-	-	-
 0x004b20f0	0x14	__DATA,__const	object	8	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x004b2104	0x5c	__DATA,__const	object	4	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
@@ -25235,11 +25235,11 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b3af0	0x14	__DATA,__const	object	8	SoundManager.cpp	game	audio	-	matched	linked	SoundManager.cpp	-	-	-
 0x004b3b04	0xf0	__DATA,__const	object	4	Character.cpp	game	characters	-	matched	linked	Character.cpp	-	-	-
 0x004b3bf4	0x10	__DATA,__const	object	4	SpawnPoint.cpp	game	world	-	matched	linked	SpawnPoint.cpp	-	-	-
-0x004b3c04	0x10	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x004b3c14	0x44	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b3c58	0x11c	__DATA,__const	object	8	ISceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
-0x004b3d74	0xc	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
-0x004b3d80	0x5c	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	game	rendering	-	pending	unlinked	-	-	-	-
+0x004b3c04	0x10	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	matched	linked	CustomBillboardSceneNode.cpp	-	-	-
+0x004b3c14	0x44	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	matched	linked	CustomBillboardSceneNode.cpp	-	-	-
+0x004b3c58	0x11c	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	game	rendering	-	matched	linked	CustomBillboardSceneNode.cpp	-	-	-
+0x004b3d74	0xc	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	matched	linked	CustomBillboardSceneNode.cpp	-	-	-
+0x004b3d80	0x5c	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	game	rendering	-	matched	linked	CustomBillboardSceneNode.cpp	-	-	-
 0x004b3ddc	0x40	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	matched	linked	CustomBillboardSceneNode.cpp	-	-	-
 0x004b3e1c	0x11c	__DATA,__const	object	4	CustomBillboardSceneNode.cpp	game	rendering	-	matched	linked	CustomBillboardSceneNode.cpp	-	-	-
 0x004b3f38	0x28	__DATA,__const	object	8	CustomBillboardSceneNode.cpp	game	rendering	-	matched	linked	CustomBillboardSceneNode.cpp	-	-	-
@@ -28323,7 +28323,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004edfdc	0x8	__DATA,__data	object	4	CColladaParticleSystemSceneNode.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004edfe4	0x8	__DATA,__data	object	4	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp,GameObjectManager.cpp,Item.cpp,LevelObject.cpp,SceneCamera.cpp,Weapon.cpp	-	-	-
 0x004edfec	0x8	__DATA,__data	object	4	StateMachine.cpp	game	ai	-	matched	linked	Application.cpp,CDrivingControlHandler.cpp,COnFootControlHandler.cpp,GSBlockingTutorial.cpp,GSBustedMenu.cpp,GSCarRepairMenu.cpp,GSFade.cpp,GSFailure.cpp,GSIGControlsMenu.cpp,GSIGControlsMenuPush.cpp,GSInGameMenu.cpp,GSLoading.cpp,GSMainMenu.cpp,GSSideMissionMenu.cpp,MenuState.cpp,Revive.cpp,Script.cpp,ScriptManager.cpp,Shop.cpp,SideMission.cpp,SideMissionManager.cpp,StateMachine.cpp,WantedLevelManager.cpp	-	-	-
-0x004edff4	0x8	__DATA,__data	object	4	Vehicle.cpp	game	vehicles	-	pending	unlinked	-	-	-	-
+0x004edff4	0x8	__DATA,__data	object	4	Vehicle.cpp	game	vehicles	-	matched	linked	Vehicle.cpp	-	-	-
 0x004edffc	0x28	__DATA,__data	object	4	StateMachine.cpp	game	ai	-	matched	unlinked	Application.cpp,CDrivingControlHandler.cpp,COnFootControlHandler.cpp,GSBlockingTutorial.cpp,GSBustedMenu.cpp,GSCarRepairMenu.cpp,GSFade.cpp,GSFailure.cpp,GSSideMissionMenu.cpp,MenuState.cpp,SideMission.cpp,SideMissionManager.cpp	-	-	-
 0x004ee024	0x4	__DATA,__data	object	4	Application.cpp	game	app	-	matched	linked	Application.cpp	-	-	-
 0x004ee028	0x8	__DATA,__data	object	8	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	-	-	-
@@ -28344,7 +28344,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ee14c	0x8	__DATA,__data	object	4	WantedLevelManager.cpp	game	missions	-	matched	unlinked	CopController.cpp,CopVehicleController.cpp,GS3DStuff.cpp,MenuState.cpp,MiniMap.cpp,Mission.cpp,MissionConditionDriveWell.cpp,PlayerTest.cpp,Revive.cpp,ScriptManager.cpp,SpawnPoint.cpp,WantedMeter.cpp	-	-	-
 0x004ee154	0x8	__DATA,__data	object	4	Map.cpp	game	world	-	matched	unlinked	GS3DStuff.cpp,MenuManager.cpp,MiniMap.cpp,PlayerTest.cpp	-	-	-
 0x004ee15c	0x50	__DATA,__data	object	4	WantedLevelManager.cpp	game	missions	-	matched	unlinked	CopController.cpp,GS3DStuff.cpp,MenuState.cpp,MiniMap.cpp,Mission.cpp,MissionConditionDriveWell.cpp,PlayerTest.cpp,Revive.cpp,Script.cpp,SpawnPoint.cpp,WantedMeter.cpp	-	-	-
-0x004ee1ac	0x18	__DATA,__data	object	4	AIManager.cpp	game	ai	-	matched	unlinked	Character.cpp,GS3DStuff.cpp,NPC.cpp,SideMission.cpp,SpawnPoint.cpp,TaxiSideMission.cpp	-	-	-
+0x004ee1ac	0x18	__DATA,__data	object	4	AIManager.cpp	game	ai	-	matched	unlinked	Character.cpp,GS3DStuff.cpp,NPC.cpp,SideMission.cpp,SpawnPoint.cpp,TaxiSideMission.cpp,VehicleController.cpp	-	-	-
 0x004ee1c4	0x4	__DATA,__data	object	4	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp,GameObjectManager.cpp,Item.cpp,LevelObject.cpp,SceneCamera.cpp,Weapon.cpp	-	-	-
 0x004ee1c8	0x50	__DATA,__data	object	8	Map.cpp	game	world	-	matched	unlinked	GS3DStuff.cpp,MenuManager.cpp,MiniMap.cpp,PlayerTest.cpp	-	-	-
 0x004ee218	0x4	__DATA,__data	object	8	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
@@ -28356,7 +28356,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ee230	0x4	__DATA,__data	object	8	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x004ee234	0x4	__DATA,__data	object	4	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
 0x004ee238	0x4	__DATA,__data	object	8	GS3DStuff.cpp	game	rendering	-	matched	linked	GS3DStuff.cpp	-	-	-
-0x004ee23c	0x4	__DATA,__data	object	4	AIManager.cpp	game	ai	-	matched	unlinked	SideMission.cpp,TaxiSideMission.cpp	-	-	-
+0x004ee23c	0x4	__DATA,__data	object	4	AIManager.cpp	game	ai	-	matched	unlinked	SideMission.cpp,TaxiSideMission.cpp,VehicleController.cpp	-	-	-
 0x004ee240	0x4	__DATA,__data	object	8	Map.cpp	game	world	-	matched	unlinked	MiniMap.cpp,PlayerTest.cpp	-	-	-
 0x004ee244	0x4	__DATA,__data	object	4	WantedLevelManager.cpp	game	missions	-	matched	unlinked	MenuState.cpp,MiniMap.cpp,Mission.cpp,MissionConditionDriveWell.cpp,PlayerTest.cpp,Revive.cpp,WantedMeter.cpp	-	-	-
 0x004ee248	0xc	__DATA,__data	object	8	GS3DStuff.cpp	game	rendering	-	pending	unlinked	-	-	-	-
@@ -28412,8 +28412,8 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004ee664	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee668	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee66c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
-0x004ee670	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
-0x004ee674	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	pending	unlinked	-	-	-	-
+0x004ee670	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
+0x004ee674	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee678	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee67c	0x4	__DATA,__data	object	4	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-
 0x004ee680	0x4	__DATA,__data	object	8	PhysicAttributes.cpp	game	characters	-	matched	linked	PhysicAttributes.cpp	-	-	-

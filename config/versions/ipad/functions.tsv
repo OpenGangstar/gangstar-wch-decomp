@@ -1481,9 +1481,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00040c70	0x238	game	vehicles	Vehicle.cpp	matched	0x00309601	compile	pair	_ZN7Vehicle19UpdateCarTireTrailsEii	Vehicle::UpdateCarTireTrails(int, int)
 0x00040ea8	0x29c	game	vehicles	Vehicle.cpp	matched	0x00312d19	compile	pair	_ZN7Vehicle12playDriveSfxEj	Vehicle::playDriveSfx(unsigned int)
 0x00041144	0x88	game	vehicles	Vehicle.cpp	matched	0x00309189	compile	pair	_ZN7Vehicle11stopDrivingEv	Vehicle::stopDriving()
-0x000411cc	0x2fc	game	vehicles	Vehicle.cpp	pending	0x00311499	compile	pair	_ZN7VehicleD2Ev	Vehicle::~Vehicle()
+0x000411cc	0x2fc	game	vehicles	Vehicle.cpp	matched	0x00311499	compile	pair	_ZN7VehicleD2Ev	Vehicle::~Vehicle()
 0x000414c8	0x4	game	vehicles	Vehicle.cpp	matched	0x00311499	compile	pair	_ZN7VehicleD1Ev	Vehicle::~Vehicle()
-0x000414cc	0x3f8	game	vehicles	Vehicle.cpp	pending	0x0030a955	compile	pair	_ZN7VehicleC2Ei	Vehicle::Vehicle(int)
+0x000414cc	0x3f8	game	vehicles	Vehicle.cpp	matched	0x0030a955	compile	pair	_ZN7VehicleC2Ei	Vehicle::Vehicle(int)
 0x000418c4	0x4	game	vehicles	Vehicle.cpp	matched	0x0030a955	compile	pair	_ZN7VehicleC1Ei	Vehicle::Vehicle(int)
 0x000418c8	0x2c	game	vehicles	Vehicle.cpp	matched	0x003093c5	compile	pair	_ZN7Vehicle4fleeERKN3irr4core8vector3dIfEE	Vehicle::flee(irr::core::vector3d<float> const&)
 0x000418f4	0x30	game	vehicles	Vehicle.cpp	matched	0x003093f1	compile	pair	_ZN7Vehicle15driveToLocationERKN3irr4core8vector3dIfEEb	Vehicle::driveToLocation(irr::core::vector3d<float> const&, bool)
@@ -1502,8 +1502,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00042508	0xe0	game	vehicles	Vehicle.cpp	matched	0x00310dcd	compile	pair	_ZN7Vehicle5cleanEv	Vehicle::clean()
 0x000425e8	0x54	game	vehicles	Vehicle.cpp	matched	0x0030b649	compile	pair	_ZN7Vehicle11SetRotationERKN3irr4core10quaternionE	Vehicle::SetRotation(irr::core::quaternion const&)
 0x0004263c	0x1fc	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004263c	func_I_0004263c
-0x00042838	0x304	game	vehicles	Vehicle.cpp	pending	0x00311251	compile	pair	_ZN7VehicleD0Ev	Vehicle::~Vehicle()
-0x00042b3c	0x20	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_00042b3c	func_I_00042b3c
+0x00042838	0x304	game	vehicles	Vehicle.cpp	matched	0x00311251	compile	pair	_ZN7VehicleD0Ev	Vehicle::~Vehicle()
+0x00042b3c	0x20	game	vehicles	Vehicle.cpp	matched	-	-	compile	__tcf_0@Vehicle	__tcf_0@Vehicle
 0x00042b5c	0x90	game	vehicles	Vehicle.cpp	matched	0x0030b22d	compile	pair	_ZN7Vehicle19getNearestDoorDummyEN3irr4core8vector3dIfEE	Vehicle::getNearestDoorDummy(irr::core::vector3d<float>)
 0x00042bec	0xc8	game	vehicles	Vehicle.cpp	matched	0x00311cdd	compile	pair	_ZN7Vehicle11getVelDirecEv	Vehicle::getVelDirec()
 0x00042cb4	0xbc	game	vehicles	Vehicle.cpp	matched	0x00311da9	compile	pair	_ZN7Vehicle11_shiftGearsEj	Vehicle::_shiftGears(unsigned int)
@@ -1513,7 +1513,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00043a90	0x248	game	vehicles	Vehicle.cpp	matched	0x0030ae3d	compile	pair	_ZN7Vehicle16getCollisionRectEPN3irr4core8vector3dIfEEf	Vehicle::getCollisionRect(irr::core::vector3d<float>*, float)
 0x00043cd8	0x620	game	vehicles	Vehicle.cpp	matched	0x00310909	compile	pair	_ZN7Vehicle5shootEv	Vehicle::shoot()
 0x000442f8	0xc54	game	vehicles	Vehicle.cpp	matched	0x00312081	compile	pair	_ZN7Vehicle15_processAIFlagsEv	Vehicle::_processAIFlags()
-0x00044f4c	0xfa8	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_00044f4c	func_I_00044f4c
+0x00044f4c	0xfa8	game	vehicles	Vehicle.cpp	matched	0x00313b01	compile	pair	_ZN7Vehicle6UpdateEi	Vehicle::Update(int)
 0x00045ef4	0x1cd0	game	vehicles	Vehicle.cpp	matched	0x0030d6c9	compile	pair	_ZN7Vehicle12UpdatePhysicEf	Vehicle::UpdatePhysic(float)
 0x00047bc4	0xf14	game	vehicles	Vehicle.cpp	matched	0x0030c035	compile	pair	_ZN7Vehicle4stepEv	Vehicle::step()
 0x00048ad8	0x5c8	game	vehicles	Vehicle.cpp	matched	0x003116dd	compile	pair	_ZN7Vehicle10stepPhysicEv	Vehicle::stepPhysic()
@@ -1568,7 +1568,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004b808	0x44	game	vehicles	Vehicle.cpp	matched	0x00312021	compile	pair	_ZN7Vehicle9playSirenEv	Vehicle::playSiren()
 0x0004b84c	0x80	game	audio	SoundManager.cpp	matched	0x00352f21	compile	pair	_ZN12SoundManager9playRadioEi	SoundManager::playRadio(int)
 0x0004b8cc	0x3c	game	vehicles	Vehicle.cpp	matched	0x00308171	compile	pair	_ZN7Vehicle9stopSirenEv	Vehicle::stopSiren()
-0x0004b908	0x84	game	vehicles	Vehicle.cpp	pending	0x003081b5	order	pair	_ZN11CCarFactory11getInstanceEv	CCarFactory::getInstance()
+0x0004b908	0x84	game	vehicles	Vehicle.cpp	matched	0x003081b5	compile	pair	_ZN11CCarFactory11getInstanceEv	CCarFactory::getInstance()
 0x0004b98c	0x60	game	audio	SoundManager.cpp	matched	0x00353389	compile	pair	_ZN12SoundManager9stopRadioEv	SoundManager::stopRadio()
 0x0004b9ec	0xa4	irrlicht	-	CCameraMayaSceneNode.cpp	matched	0x00254f81	compile	pair	_ZN3irr4core8vector3dIfE10rotateXYByEdRKS2_	irr::core::vector3d<float>::rotateXYBy(double, irr::core::vector3d<float> const&)
 0x0004ba90	0xd8	game	vehicles	Vehicle.cpp	matched	0x00309231	compile	pair	_ZN26CustomSkinnedMeshSceneNodeC1EPN3irr5scene12IColladaMeshEPNS0_7collada14IRootSceneNodeEPNS4_5SNodeEiRKNS0_4core8vector3dIfEERKNS9_10quaternionESD_	CustomSkinnedMeshSceneNode::CustomSkinnedMeshSceneNode(irr::scene::IColladaMesh*, irr::collada::IRootSceneNode*, irr::collada::SNode*, int, irr::core::vector3d<float> const&, irr::core::quaternion const&, irr::core::vector3d<float> const&)
@@ -2236,8 +2236,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000692ec	0x40	irrlicht	-	BulletTraceManager.cpp	matched	-	-	compile	_ZN3irr5video9S3DVertexC2EffffffNS0_6SColorEff	_ZN3irr5video9S3DVertexC2EffffffNS0_6SColorEff
 0x0006932c	0x48	irrlicht	-	BulletTraceManager.cpp	matched	-	-	compile	_ZN3irr5video9S3DVertexC1EffffffNS0_6SColorEff	_ZN3irr5video9S3DVertexC1EffffffNS0_6SColorEff
 0x00069374	0x38	irrlicht	-	CustomSkyBoxSceneNode.cpp	matched	-	-	compile	_ZN3irr5video8ITexture12unknown69374Eh	_ZN3irr5video8ITexture12unknown69374Eh
-0x000693ac	0xb8	game	rendering	CustomSkyBoxSceneNode.cpp	pending	-	-	neighbours	func_I_000693ac	func_I_000693ac
-0x00069464	0x98	game	rendering	CustomSkyBoxSceneNode.cpp	pending	-	-	neighbours	func_I_00069464	func_I_00069464
+0x000693ac	0xb8	irrlicht	-	CGeometryCreator.cpp	matched	0x0020e7ed	compile	pair	_ZN3irr5video9SMaterialC2Ev	_ZN3irr5video9SMaterialC2Ev
+0x00069464	0x98	irrlicht	-	CGeometryCreator.cpp	matched	0x0020fb1d	compile	pair	_ZN3irr5video9SMaterial7setFlagENS0_15E_MATERIAL_FLAGEb	irr::video::SMaterial::setFlag(irr::video::E_MATERIAL_FLAG, bool)
 0x000694fc	0xc	game	rendering	CustomSkyBoxSceneNode.cpp	matched	0x002f8479	compile	pair	_ZNK21CustomSkyBoxSceneNode7getTypeEv	CustomSkyBoxSceneNode::getType() const
 0x00069508	0x4c	irrlicht	-	BulletTraceManager.cpp	matched	-	-	compile	_ZN3irr5video9S3DVertexaSERKS1_	_ZN3irr5video9S3DVertexaSERKS1_
 0x00069554	0x3c	irrlicht	-	CGeometryCreator.cpp	matched	0x0020f09d	compile	pair	_ZN3irr5video14SMaterialLayerD2Ev	_ZN3irr5video14SMaterialLayerD2Ev
@@ -2291,7 +2291,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0006a578	0xe8	game	characters	PhysicAttributes.cpp	matched	0x0031cc69	compile	pair	_ZN16PhysicAttributes18CreateNeighborTrisEPN3irr5scene10ISceneNodeEi	PhysicAttributes::CreateNeighborTris(irr::scene::ISceneNode*, int)
 0x0006a660	0x17c	game	characters	PhysicAttributes.cpp	matched	0x0031b29d	compile	pair	_ZN16PhysicAttributesC2EiP6b2Body	PhysicAttributes::PhysicAttributes(int, b2Body*)
 0x0006a7dc	0x4	game	characters	PhysicAttributes.cpp	matched	0x0031b29d	compile	pair	_ZN16PhysicAttributesC1EiP6b2Body	PhysicAttributes::PhysicAttributes(int, b2Body*)
-0x0006a7e0	0x768	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_0006a7e0	func_I_0006a7e0
+0x0006a7e0	0x768	game	characters	PhysicAttributes.cpp	matched	0x00319ed5	compile	pair	_ZN16PhysicAttributes10LoadArraysEPc	PhysicAttributes::LoadArrays(char*)
 0x0006af48	0xc8	game	characters	PhysicAttributes.cpp	matched	0x0031a5ed	compile	pair	_ZN15ContactListener6RemoveEPK14b2ContactPoint	ContactListener::Remove(b2ContactPoint const*)
 0x0006b010	0x134	game	characters	PhysicAttributes.cpp	matched	0x0031a951	compile	pair	_ZN16PhysicAttributes9InitWorldEv	PhysicAttributes::InitWorld()
 0x0006b144	0x224	game	characters	PhysicAttributes.cpp	matched	0x0031e0c9	compile	pair	_ZN16PhysicAttributes5CleanEv	PhysicAttributes::Clean()
@@ -2513,9 +2513,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0007d20c	0x104	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f7ce9	compile	pair	_ZN24CustomBillboardSceneNode8setColorEPN3irr5scene10ISceneNodeENS0_5video6SColorE	CustomBillboardSceneNode::setColor(irr::scene::ISceneNode*, irr::video::SColor)
 0x0007d310	0x6c	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f7ca9	compile	pair	_ZN24CustomBillboardSceneNode23setChildrenMaterialFlagEPN3irr5scene10ISceneNodeENS0_5video15E_MATERIAL_FLAGEb	CustomBillboardSceneNode::setChildrenMaterialFlag(irr::scene::ISceneNode*, irr::video::E_MATERIAL_FLAG, bool)
 0x0007d37c	0x60	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f7c71	compile	pair	_ZN24CustomBillboardSceneNode23setChildrenMaterialTypeEPN3irr5scene10ISceneNodeENS0_5video15E_MATERIAL_TYPEE	CustomBillboardSceneNode::setChildrenMaterialType(irr::scene::ISceneNode*, irr::video::E_MATERIAL_TYPE)
-0x0007d3dc	0xe8	game	rendering	CustomBillboardSceneNode.cpp	pending	0x002f7b3d	compile	pair	_ZN24CustomBillboardSceneNodeC1ERKN3irr7collada16CColladaDatabaseEPNS1_5SNodeE	CustomBillboardSceneNode::CustomBillboardSceneNode(irr::collada::CColladaDatabase const&, irr::collada::SNode*)
+0x0007d3dc	0xe8	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f7b3d	compile	pair	_ZN24CustomBillboardSceneNodeC1ERKN3irr7collada16CColladaDatabaseEPNS1_5SNodeE	CustomBillboardSceneNode::CustomBillboardSceneNode(irr::collada::CColladaDatabase const&, irr::collada::SNode*)
 0x0007d4c4	0x8	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f7ff8	compile	pair	_ZThn100_N24CustomBillboardSceneNode9OnAnimateEj	non-virtual thunk to CustomBillboardSceneNode::OnAnimate(unsigned int)
-0x0007d4cc	0x258	irrlicht	-	CustomBillboardSceneNode.cpp	pending	-	-	neighbours	func_I_0007d4cc	func_I_0007d4cc
+0x0007d4cc	0x258	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f800d	compile	pair	_ZN24CustomBillboardSceneNode9OnAnimateEj	CustomBillboardSceneNode::OnAnimate(unsigned int)
 0x0007d724	0x24	irrlicht	-	CustomBillboardSceneNode.cpp	pending	-	-	neighbours	func_I_0007d724	func_I_0007d724
 0x0007d748	0x98	irrlicht	-	CustomBillboardSceneNode.cpp	pending	-	-	neighbours	func_I_0007d748	func_I_0007d748
 0x0007d7e0	0xc	irrlicht	-	CustomBillboardSceneNode.cpp	pending	-	-	neighbours	func_I_0007d7e0	func_I_0007d7e0
@@ -2555,10 +2555,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0007e07c	0x50	irrlicht	-	CustomBillboardSceneNode.cpp	pending	0x002f82cd	order	pair	_ZN3irr7collada14CRootSceneNodeD2Ev	irr::collada::CRootSceneNode::~CRootSceneNode()
 0x0007e0cc	0x1c	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f8315	compile	pair	_ZTv0_n12_N24CustomBillboardSceneNodeD0Ev	virtual thunk to CustomBillboardSceneNode::~CustomBillboardSceneNode()
 0x0007e0e8	0x8	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f833c	compile	pair	_ZThn100_N24CustomBillboardSceneNodeD0Ev	non-virtual thunk to CustomBillboardSceneNode::~CustomBillboardSceneNode()
-0x0007e0f0	0x94	game	rendering	CustomBillboardSceneNode.cpp	pending	0x002f8351	compile	pair	_ZN24CustomBillboardSceneNodeD0Ev	CustomBillboardSceneNode::~CustomBillboardSceneNode()
+0x0007e0f0	0x94	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f8351	compile	pair	_ZN24CustomBillboardSceneNodeD0Ev	CustomBillboardSceneNode::~CustomBillboardSceneNode()
 0x0007e184	0x1c	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f83c9	compile	pair	_ZTv0_n12_N24CustomBillboardSceneNodeD1Ev	virtual thunk to CustomBillboardSceneNode::~CustomBillboardSceneNode()
 0x0007e1a0	0x8	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f83f0	compile	pair	_ZThn100_N24CustomBillboardSceneNodeD1Ev	non-virtual thunk to CustomBillboardSceneNode::~CustomBillboardSceneNode()
-0x0007e1a8	0x8c	game	rendering	CustomBillboardSceneNode.cpp	pending	0x002f8405	compile	pair	_ZN24CustomBillboardSceneNodeD1Ev	CustomBillboardSceneNode::~CustomBillboardSceneNode()
+0x0007e1a8	0x8c	game	rendering	CustomBillboardSceneNode.cpp	matched	0x002f8405	compile	pair	_ZN24CustomBillboardSceneNodeD1Ev	CustomBillboardSceneNode::~CustomBillboardSceneNode()
 0x0007e234	0x30	game	core	Lock.cpp	matched	0x002fd055	compile	pair	_ZN4Lock5cleanEv	Lock::clean()
 0x0007e264	0x170	game	core	Lock.cpp	matched	0x002fd079	compile	pair	_ZN4LockC2EPKcPN3irr5scene10ISceneNodeEb	Lock::Lock(char const*, irr::scene::ISceneNode*, bool)
 0x0007e3d4	0x8	game	core	Lock.cpp	matched	0x002fd079	compile	pair	_ZN4LockC1EPKcPN3irr5scene10ISceneNodeEb	Lock::Lock(char const*, irr::scene::ISceneNode*, bool)
@@ -2677,7 +2677,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0008195c	0x4	game	ai	NPCController.cpp	matched	0x00342289	compile	pair	_ZN13NPCController11switchStateEN8gameloft2ai7StateIDENS1_19TransitionConditionE	NPCController::switchState(gameloft::ai::StateID, gameloft::ai::TransitionCondition)
 0x00081960	0xc0	game	ai	VehicleController.cpp	matched	0x0034264d	compile	pair	_ZN17VehicleController12getNextPointEv	VehicleController::getNextPoint()
 0x00081a20	0x88	game	ai	VehicleController.cpp	matched	0x00342515	compile	pair	_ZN17VehicleController15getNextWaypointEv	VehicleController::getNextWaypoint()
-0x00081aa8	0x218	game	ai	VehicleController.cpp	pending	0x003426b5	compile	pair	_ZN17VehicleController11switchStateEN8gameloft2ai7StateIDE	VehicleController::switchState(gameloft::ai::StateID)
+0x00081aa8	0x218	game	ai	VehicleController.cpp	matched	0x003426b5	compile	pair	_ZN17VehicleController11switchStateEN8gameloft2ai7StateIDE	VehicleController::switchState(gameloft::ai::StateID)
 0x00081cc0	0x4c	game	ai	VehicleController.cpp	matched	0x00342a15	compile	pair	_ZN17VehicleControllerD2Ev	VehicleController::~VehicleController()
 0x00081d0c	0x4	game	ai	VehicleController.cpp	matched	0x00342a15	compile	pair	_ZN17VehicleControllerD1Ev	VehicleController::~VehicleController()
 0x00081d10	0x70	game	ai	VehicleController.cpp	matched	0x00342819	compile	pair	_ZN17VehicleControllerC2EP7VehicleRKN8gameloft2ai10TransitionENS3_7StateIDE	VehicleController::VehicleController(Vehicle*, gameloft::ai::Transition const&, gameloft::ai::StateID)
@@ -3337,7 +3337,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000946d4	0x4	game	combat	Rocket.cpp	matched	0x0032fd15	compile	pair	_ZN6RocketD1Ev	Rocket::~Rocket()
 0x000946d8	0x7c	game	combat	Rocket.cpp	matched	0x0032fd91	compile	pair	_ZN6RocketC2Ei	Rocket::Rocket(int)
 0x00094754	0x4	game	combat	Rocket.cpp	matched	0x0032fd91	compile	pair	_ZN6RocketC1Ei	Rocket::Rocket(int)
-0x00094758	0x1a0	game	combat	Rocket.cpp	pending	0x0032fde9	vtable	pair	_ZN6Rocket6UpdateEi	Rocket::Update(int)
+0x00094758	0x1a0	game	combat	Rocket.cpp	matched	0x0032fde9	compile	pair	_ZN6Rocket6UpdateEi	Rocket::Update(int)
 0x000948f8	0x150	game	combat	Rocket.cpp	matched	0x0032fb19	compile	pair	_ZN6Rocket4LoadERKN7Structs6RocketE	Rocket::Load(Structs::Rocket const&)
 0x00094a48	0xc0	game	combat	Rocket.cpp	matched	0x0032fc95	compile	pair	_ZN6RocketD0Ev	Rocket::~Rocket()
 0x00094b08	0x398	game	combat	Rocket.cpp	matched	0x00330015	compile	pair	_ZN6Rocket6launchEN3irr4core8vector3dIfEE	Rocket::launch(irr::core::vector3d<float>)

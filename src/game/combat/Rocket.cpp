@@ -233,12 +233,12 @@ void Rocket::Update(int elapsed)
         float x = body->GetXForm().position.x;
         float currentZ = GetPosition().Z;
         float z;
-        // iPad 1.0.0: a falling rocket integrates gravity instead. Still
-        // differs: retail swaps s8/s10 for currentZ and unknown144.
+        // iPad 1.0.0: a falling rocket integrates gravity instead. The old
+        // values stay on the left of both sums and the seconds are written out
+        // twice: together these give retail's registers.
         if (unknown116) {
-            float seconds = static_cast<float>(elapsed) / 1000.0f;
-            unknown144 += seconds * -980.0f;
-            z = seconds * unknown144 + currentZ;
+            unknown144 = unknown144 + static_cast<float>(elapsed) / 1000.0f * -980.0f;
+            z = currentZ + static_cast<float>(elapsed) / 1000.0f * unknown144;
         } else {
             z = (y - unknown108.Y) / unknown96.Y * unknown96.Z + unknown108.Z;
         }

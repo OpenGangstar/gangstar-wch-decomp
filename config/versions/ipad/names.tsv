@@ -1693,3 +1693,11 @@ address	symbol	evidence
 0x000266dc	_Z9swapBytesIjEvPT_	byte swap called by the ASpriteData Swap methods at every unsigned field; helper name is ours
 0x00029ad8	_ZN9GS3DStuffC2Ev	target of the C1 thunk 0x29b20; stores the GS3DStuff vtable 0x4b1bfc
 0x000267d0	_Z9swapBytesIhEvPT_	empty one-byte swap called by AFrame::Swap and FModule::Swap; helper name is ours
+0x0004b908	_ZN11CCarFactory11getInstanceEv	132 bytes, references resolved
+0x00069eac	_ZTv0_n12_N12LODSceneNodeD0Ev	virtual thunk with tail call to 0x69ec8
+0x00069ec8	_ZN12LODSceneNodeD0Ev	196 bytes, only relocations differ; catalogued as a gameswf function by mistake
+0x00094758	_ZN6Rocket6UpdateEi	byte-exact (416)
+0x00031494	_ZN9AIManager11getInstanceEv	120 bytes, references resolved
+0x00081aa8	_ZN17VehicleController11switchStateEN8gameloft2ai7StateIDE	536 bytes, references resolved
+0x00348bd4	_ZNK15b2RevoluteJoint13GetJointAngleEv	called by Vehicle::Update at +0xe44, whose other 4,004 bytes match
+0x0006a064	_Z12destroyArrayIN12LODSceneNode9SLODLevelEN3irr4core12irrAllocatorIS1_EEEvRNS3_5arrayIT_T0_EE	called by both LODSceneNode destructors; 0x1cc51c holds the same bytes

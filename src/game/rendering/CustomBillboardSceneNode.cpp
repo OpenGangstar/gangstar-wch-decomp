@@ -221,20 +221,36 @@ void CustomBillboardSceneNode::OnAnimate(unsigned int time)
     const irr::core::vector3d<float> billboardPosition = getAbsolutePosition();
     const irr::core::vector3d<float> cameraPosition =
         CameraManager::getInstance()->getCamera()->getAbsolutePosition();
+#if defined(__APPLE__)
+    // iPad: the camera target is read first (Y, then X) and up.Z is set after
+    // forward is built; the scheduler then orders the stores as in retail.
+    const irr::core::vector3d<float>& target =
+        CameraManager::getInstance()->getCamera()->getTarget();
+    const float targetY = target.Y, targetX = target.X;
+    irr::core::vector3d<float> up(0.0f, 0.0f, 0.0f);
+    irr::core::vector3d<float> forward(targetX - cameraPosition.X,
+                                      targetY - cameraPosition.Y, 0.0f);
+    up.Z = 1.0f;
+#else
     const irr::core::vector3d<float> target =
         CameraManager::getInstance()->getCamera()->getTarget();
 
     irr::core::vector3d<float> up(0.0f, 0.0f, 1.0f);
     irr::core::vector3d<float> forward(target.X - cameraPosition.X,
                                       target.Y - cameraPosition.Y, 0.0f);
+#endif
     forward.normalize();
     irr::core::vector3d<float> right = forward.crossProduct(up);
     right.normalize();
     up = right.crossProduct(forward);
     up.normalize();
 
+#if defined(__APPLE__)
+    irr::core::matrix4 rotation(irr::core::matrix4::EM4CONST_IDENTITY);
+#else
     irr::core::matrix4 rotation(irr::core::matrix4::EM4CONST_NOTHING);
     memset(&rotation.mutableElement(0), 0, sizeof(float) * 16);
+#endif
     rotation.mutableElement(0) = right.X;
     rotation.mutableElement(1) = right.Y;
     rotation.mutableElement(2) = right.Z;

@@ -28,6 +28,25 @@
 #include "../characters/PhysicAttributes.h"
 #include "../world/GameObjectManager.h"
 #include "../scripting/ScriptManager.h"
+#if defined(__APPLE__)
+#include "../core/Collada.h"
+// iPad: the singleton must be defined before the unit's first
+// function outside a class (SoundManager.h has one).
+// The compiler then loads its guard through a pointer, as retail does.
+class CCarFactory : public irr::collada::CColladaFactory {
+public:
+    virtual ~CCarFactory();
+    static CCarFactory* getInstance()
+    {
+        static CCarFactory cf;
+        return &cf;
+    }
+    virtual void* createMorph(const irr::collada::CColladaDatabase&, irr::collada::SController*);
+    virtual irr::collada::CSceneNode* createNode(const irr::collada::CColladaDatabase&, irr::collada::SNode*);
+    virtual void* createSkinNode(const irr::collada::CColladaDatabase&, irr::scene::IColladaMesh*,
+                                 irr::collada::IRootSceneNode*, void*);
+};
+#endif
 #include "../audio/SoundManager.h"
 #include "../app/Application.h"
 #include "../core/EventManager.h"
@@ -1826,6 +1845,7 @@ unsigned int CCarMorphingMesh::onPrepareBufferForRendering(
     return result;
 }
 
+#if !defined(__APPLE__)
 class CCarFactory : public irr::collada::CColladaFactory {
 public:
     virtual ~CCarFactory() __attribute__((used));
@@ -1839,6 +1859,7 @@ public:
     virtual void* createSkinNode(const irr::collada::CColladaDatabase&, irr::scene::IColladaMesh*,
                                  irr::collada::IRootSceneNode*, void*);
 };
+#endif
 
 void* CCarFactory::createMorph(const irr::collada::CColladaDatabase& database, irr::collada::SController* controller)
 {
@@ -5824,7 +5845,7 @@ struct VehicleGraphicsSettings {
     bool reflections;
     bool unknown14;
 };
-extern "C" VehicleGraphicsSettings data_I_004f1a2c;
+extern "C" VehicleGraphicsSettings unknown4f1a2c;
 // Wheel turn for one frame; the "!= 3" form selects -1 first, as the iPad does.
 #define WCH_WHEEL_TURN_IPAD(l) (unknown132 != 3 ? -1.0f : 1.0f) * (l) / 25.0f * static_cast<float>(elapsed) / 16.66666603088379f
 void Vehicle::unknown3eb9c(bool reflective)
@@ -5832,6 +5853,9 @@ void Vehicle::unknown3eb9c(bool reflective)
     if (repairMaterialNode)
         repairMaterialNode->getMaterial(0).setType(reflective ? 12 : 0);
 }
+// The achievement manager through a read-only declaration: the load no longer waits for
+// the explosion flag's store, which the scheduler then places as the iPad does.
+extern "C" AchievementManager* const _ZN18AchievementManager20s_achievementManagerE;
 // 0x33090 (PlayerTest.cpp): true unless the player drives or changes seats.
 bool unknown33090(PlayerTest&);
 void Vehicle::Update(int elapsed)
@@ -5839,7 +5863,7 @@ void Vehicle::Update(int elapsed)
     using irr::core::vector3d;
     using irr::core::quaternion;
     using irr::core::clamp;
-    unknown3eb9c(data_I_004f1a2c.reflections);
+    unknown3eb9c(unknown4f1a2c.reflections);
     if (explosionFinished && !unknown28) {
         unknown960Word += elapsed;
         int alpha = static_cast<int>(static_cast<float>(unknown960Word) / 3000.0f * -255.0f + 255.0f);
@@ -5924,7 +5948,7 @@ void Vehicle::Update(int elapsed)
             stopSiren();
             cleanupTargetDetection();
             explosionFlag = true;
-            AchievementManager::s_achievementManager->recordDestroyedVehicle(*this);
+            _ZN18AchievementManager20s_achievementManagerE->recordDestroyedVehicle(*this);
          }
 
     } else {

@@ -701,17 +701,90 @@ static const char loadArraysMode[]="rb";
 #if !defined(__APPLE__)
 static const char loadArraysError[]="ERROR-fopen=0: PhysicAttributes::LoadArrays-fullname='%s' \n";
 #endif
+#if defined(__APPLE__)
+// iPad: GCC orders the operands of an address by the numbers of its temporaries, so the spelling of
+// each element address below (byte offset or index, first or last) is what gives retail's order.
+template<class T> static inline T sameValue(const T& value) { return value; }
 void PhysicAttributes::LoadArrays(char* filename)
 {
-#if defined(__APPLE__)
     // iPad opens the name it is given.
     NativeFile* file=fopen(filename,loadArraysMode);
+    int count=0; int k; int j;
+    fread(&count,4,1,file);
+    s_neighborsCnt=new unsigned short[count];
+    s_neighbors=new unsigned short**[count];
+    s_neighborsWrongWay=new unsigned char*[count];
+    s_overlapping=new irr::core::array<unsigned short>*[count];
+    fread(s_neighborsCnt,2,count,file);
+    for(int i=0;i<count;++i) {
+        *(s_neighbors+i)=new unsigned short*[8];
+        s_neighborsWrongWay[i]=new unsigned char[static_cast<unsigned short>(s_neighborsCnt[i]/3u)];
+        *reinterpret_cast<irr::core::array<unsigned short>**>(i*4+reinterpret_cast<unsigned char*>(s_overlapping))=new irr::core::array<unsigned short>[static_cast<unsigned short>(*(s_neighborsCnt+i)/3)];
+    }
+    for(int i=0;i<count;++i) {
+        for(j=0;j<8;++j) {
+            s_neighbors[i][j]=new unsigned short[static_cast<unsigned short>(s_neighborsCnt[i]/3)];
+            fread(s_neighbors[i][j],2,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3),file);
+        }
+    }
+    // The two copies of the pointer steer the operand order of the loops around this one.
+    for(int i=0;i<count;++i)
+        fread(sameValue(sameValue(s_neighborsWrongWay[i])),1,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(i*2+reinterpret_cast<unsigned char*>(s_neighborsCnt))/3),file);
+    fread(&MATERIAL_TYPE_ROAD,4,1,file);
+    fread(&MATERIAL_TYPE_SIDEWALK,4,1,file);
+    fread(&MATERIAL_TYPE_PARK,4,1,file);
+    fread(&MATERIAL_TYPE_BUILDING_BASE,4,1,file);
+    fread(&MATERIAL_TYPE_INTERSECTION,4,1,file);
+    fread(&MATERIAL_TYPE_CLIFF,4,1,file);
+    fread(&MATERIAL_TYPE_WATER,4,1,file);
+    fread(&MATERIAL_TYPE_DEATH_WATER,4,1,file);
+    unsigned short length;
+    fread(&length,2,1,file);
+    s_cliffVertexKeyMap=new unsigned short[length];
+    fread(s_cliffVertexKeyMap,2,length,file);
+    fread(&length,2,1,file);
+    s_cliffTriMap=new unsigned short[length];
+    fread(s_cliffTriMap,2,length,file);
+    for(int i=0;i<count;++i) {
+        for(j=0;j<((int)s_neighborsCnt[i]/3);++j) {
+            unsigned short overlapLength;
+            fread(&overlapLength,1,2,file);
+            for(k=0;k<(overlapLength>>1);++k) {
+                unsigned short pair[2];
+                fread(pair,2,2,file);
+                (*(irr::core::array<unsigned short>**)((unsigned)i*4u+(unsigned)s_overlapping))[j].push_back(pair[0]);
+                (*(irr::core::array<unsigned short>**)((unsigned)i*4u+(unsigned)s_overlapping))[j].push_back(pair[1]);
+            }
+        }
+    }
+    fclose(file);
+    s_nodeCost=new float*[2];
+    s_nodeCost[0]=new float[count];
+    s_nodeCost[1]=new float[count];
+    s_nodeCost[0][MATERIAL_TYPE_SIDEWALK]=1.0f;
+    s_nodeCost[0][MATERIAL_TYPE_ROAD]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_PARK]=1.0f;
+    s_nodeCost[0][MATERIAL_TYPE_BUILDING_BASE]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_INTERSECTION]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_CLIFF]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_WATER]=999.0f;
+    s_nodeCost[0][MATERIAL_TYPE_DEATH_WATER]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_SIDEWALK]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_ROAD]=1.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_PARK]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_BUILDING_BASE]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_INTERSECTION]=1.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_CLIFF]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_WATER]=999.0f;
+    (*(s_nodeCost+1))[MATERIAL_TYPE_DEATH_WATER]=999.0f;
+}
 #else
+void PhysicAttributes::LoadArrays(char* filename)
+{
     char fullName[255];
     ekd_makestringfile255(filename,fullName);
     NativeFile* file=fopen(fullName,loadArraysMode);
     if(!file) ekd_debug_out(loadArraysError,fullName);
-#endif
     int count=0;
     fread(&count,4,1,file);
     s_neighborsCnt=new unsigned short[count];
@@ -722,22 +795,12 @@ void PhysicAttributes::LoadArrays(char* filename)
     for(int i=0;i<count;++i) {
         s_neighbors[i]=new unsigned short*[8];
         s_neighborsWrongWay[i]=new unsigned char[static_cast<unsigned short>(s_neighborsCnt[i]/3)];
-#if defined(__APPLE__)
-            // iPad: the count is reached by pointer arithmetic, which orders the load operands as in retail.
-        s_overlapping[i]=new irr::core::array<unsigned short>[static_cast<unsigned short>(*(s_neighborsCnt+i)/3)];
-#else
         s_overlapping[i]=new irr::core::array<unsigned short>[static_cast<unsigned short>(s_neighborsCnt[i]/3)];
-#endif
     }
     for(int i=0;i<count;++i) {
         for(int j=0;j<8;++j) {
             *reinterpret_cast<unsigned short**>(reinterpret_cast<unsigned char*>(s_neighbors[i])+j*4)=new unsigned short[static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3)];
-#if defined(__APPLE__)
-            // iPad: plain element address.
-            fread(*(s_neighbors[i]+j),2,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3),file);
-#else
             fread(*reinterpret_cast<unsigned short**>(reinterpret_cast<unsigned char*>(s_neighbors[i])+j*4),2,static_cast<unsigned short>(*reinterpret_cast<unsigned short*>(reinterpret_cast<unsigned char*>(s_neighborsCnt)+i*2)/3),file);
-#endif
         }
     }
     for(int i=0;i<count;++i)
@@ -764,12 +827,7 @@ void PhysicAttributes::LoadArrays(char* filename)
             for(int k=0;k<overlapLength/2;++k) {
                 unsigned short pair[2];
                 fread(pair,2,2,file);
-#if defined(__APPLE__)
-            // iPad: byte offset first.
-                ((*reinterpret_cast<irr::core::array<unsigned short>**>(i*4+reinterpret_cast<unsigned char*>(s_overlapping)))[j]).push_back(pair[0]);
-#else
                 s_overlapping[i][j].push_back(pair[0]);
-#endif
                 s_overlapping[i][j].push_back(pair[1]);
             }
         }
@@ -795,6 +853,7 @@ void PhysicAttributes::LoadArrays(char* filename)
     s_nodeCost[1][MATERIAL_TYPE_WATER]=999.0f;
     s_nodeCost[1][MATERIAL_TYPE_DEATH_WATER]=999.0f;
 }
+#endif
 
 
 namespace irr { namespace core {
