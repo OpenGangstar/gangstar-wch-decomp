@@ -618,6 +618,45 @@ class Matcher:
         piece.verified = True
 
 
+def data_pairs(matcher: Matcher, piece: Piece) -> list[tuple[int, int]]:
+    """(compiled target, retail target) of each data pointer in a placed atom.
+
+    Only an atom whose other bytes all equal retail's gives any: its
+    pointers then say where the atoms they reach are (the strings of a
+    table, for example).
+    """
+    image = piece.obj.image
+    section = image.section_for_address(piece.compiled)
+    if piece.reason or piece.section in ZEROFILL or section.name == "__cstring":
+        return []
+    ours = image.read(piece.compiled, piece.size)
+    theirs = matcher.image.read(piece.address, piece.size)
+    pointers: set[int] = set()
+    pairs = []
+    for reloc in section.relocations:
+        offset = section.addr + reloc.address - piece.compiled
+        if not 0 <= offset <= piece.size - 4:
+            continue
+        if reloc.type != ARM_RELOC_VANILLA or reloc.length != 2 or reloc.pcrel:
+            return []
+        pointers.update(range(offset, offset + 4))
+        word = struct.unpack_from("<I", ours, offset)[0]
+        held = struct.unpack_from("<I", theirs, offset)[0]
+        if reloc.extern:
+            symbol = image.symbols[reloc.symbolnum]
+            if not symbol.defined:
+                continue
+            target, addend = symbol.value, word
+        elif reloc.scattered:
+            target, addend = reloc.value, (word - reloc.value) & MASK
+        else:
+            target, addend = word, 0
+        pairs.append((target, (held - addend) & MASK))
+    if any(ours[k] != theirs[k] for k in range(piece.size) if k not in pointers):
+        return []
+    return [(target, held) for target, held in pairs if section_of(matcher.sections, held)]
+
+
 def literal_pairs(obj, index: int, where: int, image: MachOFile) -> list[tuple[int, int]]:
     """(compiled target, retail target) of each PC-relative literal of a function."""
     start, end = obj.extent(index)
@@ -759,6 +798,15 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
                     continue        # evidence comes only from sources with a verified function
                 stats["variables placed by pointer slots"] += 1
                 matcher.place(base, obj, value, held)
+    followed: set[tuple[str, int]] = set()
+    while len(followed) < len(matcher.pieces):
+        for key, piece in list(matcher.pieces.items()):
+            if key in followed:
+                continue
+            followed.add(key)
+            for compiled, held in data_pairs(matcher, piece):
+                stats["atoms reached through data"] += 1
+                matcher.place(piece.source, piece.obj, compiled, held)
     for piece in matcher.pieces.values():
         matcher.verify(piece)
         stats["pieces verified" if piece.verified else "pieces rejected"] += 1
@@ -971,8 +1019,11 @@ def collect(version: versions.Version, work: Path | None,
                                       for s in platform.values()):
             continue
         if text.contains(value):
+            # A pointer into the code holds a function's start; an integer
+            # (pixels of a bitmap, say) can equal any other code address.
             function = functions.at(value)
-            if function is not None and source is not None:
+            if function is not None and source is not None \
+                    and int(function["address"], 16) == value:
                 pointed[source].append(function)
             continue
         target = row_index(value)

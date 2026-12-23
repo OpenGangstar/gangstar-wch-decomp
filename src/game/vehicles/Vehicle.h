@@ -93,6 +93,10 @@ public:
     void notifyHitNPCofDespawn();
     void onCameraEnter();
     void UpdateCarSounds();
+#if defined(__APPLE__)
+    // iPad 0x3eb9c, retail name unknown: switches the body material to the reflective type.
+    void unknown3eb9c(bool reflective);
+#endif
     void UpdateCarTireTrails(int, int alpha);
     static void UnRegisterCarSoundsCallbacks();
     static void RegisterCarSoundsCallbacks();
@@ -294,7 +298,11 @@ private:
     irr::video::ITexture* damageTexture;
     irr::scene::ISceneNode* repairMaterialNode;
     bool repairFlag420;
+#if defined(__APPLE__)
+    bool explosionFlag; // iPad 0x1bd: the stores do not alias pointer loads, so it is a bool there
+#else
     unsigned char explosionFlag;
+#endif
     unsigned char unknown422[2];
     int vehicleIndex;
     CarSounds* carSounds;

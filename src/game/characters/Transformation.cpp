@@ -145,8 +145,10 @@ void Transformation::Load(const Structs::Marker& data, irr::collada::CColladaFac
     LevelObject::Load(data, _ZN12CGameFactory11getInstanceEv());
     materialID = data.unknown72;
     triangleID = data.unknown76;
+#if !defined(__APPLE__) // the iPad keeps out-of-range materials
     if (materialID > 59999) {
         materialID = 0;
         triangleID = 0;
     }
+#endif
 }

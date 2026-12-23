@@ -369,6 +369,16 @@ bool SaveGame::SampleAndSave(const char* name)
     BlockWeapon weaponBlock;
     weaponBlock.id = 2;
     for (int c = 0; c < 2; ++c) {
+#if defined(__APPLE__)
+        // Converting c inside the loop, before context exists, gives retail's placement of the first pass.
+        for (int type = 0; type < 7; ++type) {
+            ammo.type = type;
+            ammo.context = static_cast<PlayerTest::eContext>(c);
+            ammo.count = weapons->getAmmo(type, static_cast<PlayerTest::eContext>(c));
+            WriteBlock(ammo);
+        }
+        PlayerTest::eContext context = static_cast<PlayerTest::eContext>(c);
+#else
         PlayerTest::eContext context = static_cast<PlayerTest::eContext>(c);
         for (int type = 0; type < 7; ++type) {
             ammo.type = type;
@@ -376,6 +386,7 @@ bool SaveGame::SampleAndSave(const char* name)
             ammo.count = weapons->getAmmo(type, context);
             WriteBlock(ammo);
         }
+#endif
         for (int id = 0; id < WCH_SAVED_WEAPONS; ++id) {
             Weapon* weapon = weapons->getWeaponInList(id, context);
             weaponBlock.locked = weapon->isLocked();

@@ -149,9 +149,22 @@ static void _GLOBAL__I__ZN11CDrivingHudC2EP11CHudManager()
 #include "../input/CControlManager.h"
 #include "../input/CDrivingControlHandler.h"
 
+#if defined(__APPLE__)
+// 0x21460: switches the device's accelerometer on or off (Objective-C
+// enableAccelerometer:); its name is not known.
+extern "C" void unknown21460(bool enable);
+#define DRIVING_GAUGE_METATYPE 155 // the iPad's metatypes are two higher from 69 up
+#else
+#define DRIVING_GAUGE_METATYPE 153
+#endif
+
 // Read only observed component pointers; concrete element types remain partial.
 static inline HudElement* drivingComponent(CHudManager* manager,unsigned int offset)
 {
+#if defined(__APPLE__)
+    // The iPad HUD manager has one more word before offset 112.
+    offset += offset >= 112 ? 4 : 0;
+#endif
     return *reinterpret_cast<HudElement**>(reinterpret_cast<unsigned char*>(manager)+offset);
 }
 
@@ -186,8 +199,12 @@ void CDrivingHud::hide()
     drivingComponent(manager,152)->hide();
     drivingComponent(manager,168)->hide();
     drivingComponent(manager,128)->hide();
-    if(unknown8&(1u<<23))
+    if(unknown8&(1u<<23)) {
+#if defined(__APPLE__)
+        unknown21460(false);
+#endif
         static_cast<CDrivingControlHandler*>(Application::GetInstance()->GetControlManager()->drivingHandler)->disableAccelerometer();
+    }
 }
 
 #include "../characters/PlayerTest.h"
@@ -270,10 +287,26 @@ void CDrivingHud::show()
     if(unknown8&(1u<<4)) {
         if(PlayerTest::GetPlayer()->getVehicle()) {
             int type=PlayerTest::GetPlayer()->getVehicle()->GetMetatype();
-            if(type==39 || type==153 || type==5)
+#if defined(__APPLE__)
+            // Each test stands alone: joined, the compiler merges two compares.
+            if(type==39)
+                goto showGauge;
+            if(type==DRIVING_GAUGE_METATYPE)
+                goto showGauge;
+            if(type==5) {
+            showGauge:
                 drivingComponent(manager,128)->show();
+            }
+#else
+            if(type==39 || type==DRIVING_GAUGE_METATYPE || type==5)
+                drivingComponent(manager,128)->show();
+#endif
         }
     }
-    if(unknown8&(1u<<23))
+    if(unknown8&(1u<<23)) {
+#if defined(__APPLE__)
+        unknown21460(true);
+#endif
         static_cast<CDrivingControlHandler*>(Application::GetInstance()->GetControlManager()->drivingHandler)->unknown16=true;
+    }
 }

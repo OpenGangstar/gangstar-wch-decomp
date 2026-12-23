@@ -26,7 +26,7 @@ public:
     }
 #if defined(__APPLE__)
     // iPad keeps the packed constructor weak and out of line (0x20510): alpha first, then bytes 0-2.
-    SColor(unsigned int c) __attribute__((noinline)) { a = c >> 24; b = c >> 16; g = c >> 8; r = c; }
+    SColor(unsigned int c) { a = c >> 24; b = c >> 16; g = c >> 8; r = c; }
 #endif
     unsigned char b, g, r, a;
 };

@@ -64,7 +64,11 @@ public:
     static CCustomMaterialRenderer* GetMaterialRenderer();
     void SetDefaultLanguage(int language);
     void InitWin32(irr::IrrlichtDevice* device);
+#if defined(__APPLE__)
+    void Init(); // iPad 0x20110: the caller passes no argument
+#else
     void Init(irr::IrrlichtDevice* device);
+#endif
     void ReInitWin32(irr::IrrlichtDevice* newDevice);
     void ReInit(irr::IrrlichtDevice* newDevice);
     void InitIPhoneFileSystem();

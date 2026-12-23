@@ -266,7 +266,23 @@ private:
 
 class RenderFX {
 public:
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    // iPad menufx: a base whose body clears y first gives retail's store order.
+    struct ControllerPosition {
+        ControllerPosition()
+        {
+            unknown4 = 0.0f;
+            unknown0 = 0.0f;
+            unknown8 = 0.0f;
+        }
+        float unknown0;
+        float unknown4;
+        float unknown8;
+    };
+    class Controller : public ControllerPosition {
+#else
     class Controller {
+#endif
     public:
         Controller();
 #if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
@@ -287,9 +303,11 @@ public:
         void Reset() __attribute__((long_call));
 #endif
 
+#if !defined(__APPLE__) || !defined(WCH_MENUFX_INLINE_ARRAY)
         float unknown0;
         float unknown4;
         float unknown8;
+#endif
         int unknown12;
         gameswf::smart_ptr<gameswf::character> first;
         gameswf::smart_ptr<gameswf::character> second;
@@ -389,7 +407,11 @@ public:
     gameswf::character* Find(const char* name);
     gameswf::character* Find(const char* name, gameswf::character* parent);
     const gameswf::array<gameswf::character*>& FindCharacters(
-        gameswf::character* parent, const char* name, int flags);
+        gameswf::character* parent, const char* name, int flags)
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+        __attribute__((noinline)) // iPad menufx: Find (0x3e01c0) calls it.
+#endif
+        ;
     bool PlayAnim(gameswf::character* character, const char* label, int flags);
     bool PlayAnim(const char* characterName, const char* label, int flags);
     bool GotoFrame(gameswf::character* character, const char* label, bool play);

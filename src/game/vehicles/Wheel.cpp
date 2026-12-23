@@ -71,6 +71,49 @@ static void _GLOBAL__I__ZN5WheelC2EP7ASpritei()
 
 #include "Wheel.h"
 
+#if defined(__APPLE__)
+#define WCH_WHEEL_NO_TOUCH_IPAD (-99999) // no previous touch
+#define WCH_WHEEL_MAXIMUM_ANGLE_IPAD 1.0471976f // 60 degrees
+
+extern "C" double atan2(double, double);
+
+// 0x57110: signed angle from (firstX, firstY) to (secondX, secondY). Its retail name is not known.
+static float wheelSweptAngle(float firstX, float firstY, float secondX, float secondY) __attribute__((noinline));
+static float wheelSweptAngle(float firstX, float firstY, float secondX, float secondY)
+{
+    return atan2(firstX * secondY - secondX * firstY, firstX * secondX + firstY * secondY);
+}
+
+Wheel::Wheel(ASprite* source, int frameIndex)
+    : HudElement(source, frameIndex, true),
+      positiveDirection(false), displacement(0.0f), centerX(0.0f), centerY(0.0f)
+{
+    const SpriteFrame* spriteFrame = sprite->GetFrame(frame);
+    const SpriteFrameModule* module = sprite->GetFModule(spriteFrame->firstModule);
+    const SpriteModule* image = sprite->GetModule(module->module);
+    const float left = static_cast<float>(module->x - 30);
+    const float top = static_cast<float>(module->y - 30);
+    const float right = left + static_cast<float>(image->width + 30);
+    const float bottom = top + static_cast<float>(image->height + 30);
+    maximumDisplacement = 70;
+    angle = 0.0f;
+    unknown32 = 0.0f;
+    unknown36 = 0.0f;
+    ipadUnknown64 = static_cast<float>(module->x + (image->width >> 1));
+    ipadUnknown68 = static_cast<float>(module->y + (image->height >> 1));
+    previousTouchX = WCH_WHEEL_NO_TOUCH_IPAD;
+    previousTouchY = WCH_WHEEL_NO_TOUCH_IPAD;
+    touchRegion.coordinates[0] = left;
+    touchRegion.coordinates[1] = top;
+    touchRegion.coordinates[2] = right;
+    touchRegion.coordinates[3] = bottom;
+    ipadUnknown40 = touchRegion;
+    ipadUnknown56 = unknown32;
+    ipadUnknown60 = unknown36;
+    ipadUnknown72 = ipadUnknown64;
+    ipadUnknown76 = ipadUnknown68;
+}
+#else
 Wheel::Wheel(ASprite* source, int frameIndex)
     : HudElement(source, frameIndex, true),
       positiveDirection(false), displacement(0.0f), centerX(0.0f), centerY(0.0f),
@@ -98,6 +141,7 @@ Wheel::Wheel(ASprite* source, int frameIndex)
     centerX = x;
     centerY = y;
 }
+#endif
 
 Wheel::~Wheel()
 {
@@ -120,23 +164,48 @@ void Wheel::update(double)
 
 class EvWheelReleased : public IEvent {
 public:
+#if defined(__APPLE__)
+    EvWheelReleased(bool direction, float movement)
+        : IEvent(15), positiveDirection(direction), displacement(movement) {}
+#else
     EvWheelReleased(bool direction, float movement)
         : positiveDirection(direction), displacement(movement)
     {
         eventID = 15;
     }
+#endif
+#if defined(__APPLE__)
+    virtual ~EvWheelReleased() {}
+#else
     virtual ~EvWheelReleased() __attribute__((used));
+#endif
 private:
     bool positiveDirection;
     float displacement;
 };
 
+#if !defined(__APPLE__)
 inline EvWheelReleased::~EvWheelReleased()
 {
 }
+#endif
 
 extern "C" void _ZN15EvWheelReleasedD1Ev(void*) __attribute__((weak));
 
+#if defined(__APPLE__)
+void Wheel::processTouchRelease()
+{
+    if (flags & 1u) {
+        if (flags & 2u)
+            Application::GetInstance()->GetEventManager()->raise(EvWheelReleased(positiveDirection, displacement));
+        flags &= ~2u;
+    }
+    angle = 0.0f;
+    previousTouchX = WCH_WHEEL_NO_TOUCH_IPAD;
+    previousTouchY = WCH_WHEEL_NO_TOUCH_IPAD;
+    unknown56820();
+}
+#else
 void Wheel::processTouchRelease()
 {
     if (flags & 1u) {
@@ -150,29 +219,84 @@ void Wheel::processTouchRelease()
         flags &= ~2u;
     }
 }
+#endif
 
 class EvWheelTurn : public IEvent {
 public:
     EvWheelTurn() {}
+#if defined(__APPLE__)
+    EvWheelTurn(bool direction, float movement)
+        : IEvent(14), positiveDirection(direction), displacement(movement) {}
+#else
     EvWheelTurn(bool direction, float movement)
         : positiveDirection(direction), displacement(movement)
     {
         eventID = 14;
     }
+#endif
+#if defined(__APPLE__)
+    virtual ~EvWheelTurn() {}
+#else
     virtual ~EvWheelTurn() __attribute__((used));
+#endif
 private:
     bool positiveDirection;
     float displacement;
 };
 
+#if !defined(__APPLE__)
 inline EvWheelTurn::~EvWheelTurn()
 {
 }
+#endif
 
 #include "../core/NativeStdio.h"
 extern "C" void _ZN11EvWheelTurnD1Ev(void*) __attribute__((weak));
 static const char wheelInvalidTouchFormat[] = "Wheel::processTouch: received invalid touchID: %i\n";
 
+#if defined(__APPLE__)
+void Wheel::processTouch(long id)
+{
+    if (!(flags & 1u))
+        return;
+    Application* application = Application::GetInstance();
+    TouchScreenBase* screen = application->GetTouchScreen();
+    Point2D<short>* touch = screen->getTouchPoint(id);
+    if (!touch) {
+        printf(wheelInvalidTouchFormat, id);
+        return;
+    }
+    unknown56554(touch->x - ipadUnknown64, touch->y - ipadUnknown68);
+    // The iPad never destroys the returned point (built in plain storage).
+    unsigned int movementStorage[sizeof(Point2D<short>) / sizeof(unsigned int)];
+    const Point2D<short>& movement = *new (movementStorage) Point2D<short>(screen->getTouchDisplacement(id));
+    if (!(flags & 2u)) {
+        if (__builtin_abs(movement.x) > 1 && __builtin_abs(movement.y) > 1)
+            return;
+        if (!*reinterpret_cast<const unsigned int*>(&movement.x))
+            return;
+    }
+    if (previousTouchX == WCH_WHEEL_NO_TOUCH_IPAD || previousTouchY == WCH_WHEEL_NO_TOUCH_IPAD) {
+        previousTouchX = touch->x;
+        previousTouchY = touch->y;
+    }
+    const int pivotX = static_cast<int>(ipadUnknown64);
+    const int pivotY = static_cast<int>(ipadUnknown68);
+    const int touchX = touch->x;
+    const float swept = wheelSweptAngle(previousTouchX - pivotX, previousTouchY - pivotY, touchX - pivotX, touch->y - pivotY);
+    previousTouchX = touchX;
+    previousTouchY = touch->y;
+    angle += swept;
+    if (angle > WCH_WHEEL_MAXIMUM_ANGLE_IPAD) { angle = WCH_WHEEL_MAXIMUM_ANGLE_IPAD; positiveDirection = true; }
+    else if (angle < -WCH_WHEEL_MAXIMUM_ANGLE_IPAD) { angle = -WCH_WHEEL_MAXIMUM_ANGLE_IPAD; positiveDirection = false; }
+    else positiveDirection = angle > 0.0f;
+    displacement = positiveDirection ? angle / WCH_WHEEL_MAXIMUM_ANGLE_IPAD : angle / -WCH_WHEEL_MAXIMUM_ANGLE_IPAD;
+    if (displacement > 1.0f)
+        displacement = 1.0f;
+    application->GetEventManager()->raise(EvWheelTurn(positiveDirection, displacement));
+    flags |= 2u;
+}
+#else
 void Wheel::processTouch(long id)
 {
     if (!(flags & 1u))
@@ -215,6 +339,7 @@ void Wheel::processTouch(long id)
     _ZN11EvWheelTurnD1Ev(event);
     flags |= 2u;
 }
+#endif
 
 
 void Wheel::setHand(bool) {}

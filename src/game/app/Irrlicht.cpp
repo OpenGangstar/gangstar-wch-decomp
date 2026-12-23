@@ -38,6 +38,14 @@ extern "C" void* irr_malloc(unsigned int size) { return IrrAlloc(size, irr::Defa
 void* operator new[](__SIZE_TYPE__ size, irr::MemHint hint) { return IrrAlloc(size, hint); }
 void* operator new(__SIZE_TYPE__ size, irr::MemHint hint) { return IrrAlloc(size, hint); }
 
+#if defined(__APPLE__)
+// iPad 1.0.0: the empty string and the identity matrix are constructed at startup (0x1cd2c); retail 0x4f1de4.
+#include "../core/ObservedString.h"
+namespace irr {
+namespace scene { namespace quake3 { static core::string<char, core::irrAllocator<char> > irrEmptyStringc; } }
+namespace core { matrix4 IdentityMatrix; }
+}
+#else
 // Recovered translation-unit SDK string startup callbacks.
 #include "../core/LocalStringStartupStorage.h"
 #include "../core/LocalStartupText.h"
@@ -87,3 +95,4 @@ static void _GLOBAL__I__ZnwjN3irr7MemHintE()
     __static_initialization_and_destruction_0(1, 65535);
 }
 }
+#endif

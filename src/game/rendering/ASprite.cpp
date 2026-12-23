@@ -160,33 +160,39 @@ ASprite::ASprite(const char* name)
     }
 #endif
 
+#if defined(__APPLE__)
+#define WCH_SUFFIX_POSITION(offset) (length + 1 + (offset)) // iPad counts from the delimiter's length
+#else
+#define WCH_SUFFIX_POSITION(offset) (extension + (offset))
+#endif
     textureName[extension + 1] = 'b';
-    textureName[extension + 2] = 'm';
-    textureName[extension + 3] = 'p';
-    textureName[extension + 4] = 0;
+    textureName[WCH_SUFFIX_POSITION(2)] = 'm';
+    textureName[WCH_SUFFIX_POSITION(3)] = 'p';
+    textureName[WCH_SUFFIX_POSITION(4)] = 0;
     texture = app->GetDevice()->getVideoDriver()->getTexture(textureName);
     if (!texture) {
         textureName[extension + 1] = 'p';
-        textureName[extension + 2] = 'n';
-        textureName[extension + 3] = 'g';
-        textureName[extension + 4] = 0;
+        textureName[WCH_SUFFIX_POSITION(2)] = 'n';
+        textureName[WCH_SUFFIX_POSITION(3)] = 'g';
+        textureName[WCH_SUFFIX_POSITION(4)] = 0;
         texture = app->GetDevice()->getVideoDriver()->getTexture(textureName);
         if (!texture) {
             textureName[extension + 1] = 't';
-            textureName[extension + 2] = 'g';
-            textureName[extension + 3] = 'a';
-            textureName[extension + 4] = 0;
+            textureName[WCH_SUFFIX_POSITION(2)] = 'g';
+            textureName[WCH_SUFFIX_POSITION(3)] = 'a';
+            textureName[WCH_SUFFIX_POSITION(4)] = 0;
             texture = app->GetDevice()->getVideoDriver()->getTexture(textureName);
             if (!texture) {
                 textureName[extension + 1] = 'p';
-                textureName[extension + 2] = 's';
-                textureName[extension + 3] = 'd';
-                textureName[extension + 4] = 0;
+                textureName[WCH_SUFFIX_POSITION(2)] = 's';
+                textureName[WCH_SUFFIX_POSITION(3)] = 'd';
+                textureName[WCH_SUFFIX_POSITION(4)] = 0;
                 texture = app->GetDevice()->getVideoDriver()->getTexture(textureName);
             }
         }
     }
 }
+#undef WCH_SUFFIX_POSITION
 
 ASprite::~ASprite()
 {
@@ -493,8 +499,8 @@ float ASprite::GetAnimDuration(int animation)
         reinterpret_cast<const unsigned char*>(blob) + blob->animations);
     const ASpriteData::Anim* entry = animations + animation;
     Application::GetInstance();
-    float total = 0.0f;
     const int count = reinterpret_cast<const ASpriteUnalignedShort*>(&entry->count)->value;
+    float total = 0.0f;
     for (int i = 0; i < count; ++i) {
         const ASpriteData* frameBlob = reinterpret_cast<const ASpriteData*>(data);
         const char* frames = reinterpret_cast<const char*>(frameBlob);

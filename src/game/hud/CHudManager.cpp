@@ -1,3 +1,5 @@
+// iPad: CHudManager.h then uses the observed vector<HudElement*>.
+#define WCH_HUD_MANAGER_VECTOR 1
 
 #include "../core/Sections.h"
 #include "../core/ASprite.h"

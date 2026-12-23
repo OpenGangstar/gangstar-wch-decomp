@@ -188,9 +188,14 @@ typedef char GSFadeAllocationExtent[sizeof(GSFade) == 20 ? 1 : -1];
 typedef char GSSideMissionMenuAllocationExtent[sizeof(GSSideMissionMenu) == 24 ? 1 : -1];
 
 template GSInGameMenu* StateMachine::pushState<GSInGameMenu>();
+#if defined(__APPLE__)
+// The iPad has none of the movie, splash and main menu states.
+template Unknown4b89a4* StateMachine::pushState<Unknown4b89a4>();
+#else
 template GSMoviePlayer* StateMachine::switchState<GSMoviePlayer>();
 template GSSplash* StateMachine::switchState<GSSplash>();
 template GSMainMenu* StateMachine::switchState<GSMainMenu>();
+#endif
 template GSLoading* StateMachine::switchState<GSLoading>();
 template GSWeaponShopMenu* StateMachine::pushState<GSWeaponShopMenu>();
 template GSCarRepairMenu* StateMachine::pushState<GSCarRepairMenu>();

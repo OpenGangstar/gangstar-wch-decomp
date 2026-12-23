@@ -132,8 +132,8 @@ address	symbol	evidence
 0x00026bf0	_ZN17AccelerometerBase11_calcAnglesEv	wave 9 B: three atan2 calls; compiled bytes identical apart from references
 0x00026dd8	_ZN17AccelerometerBase5movedEfff	wave 9 B: builds the EvAcceleration event
 0x00026f04	_ZN17AccelerometerBaseD0Ev	wave 9 B: AccelerometerBase deleting destructor; compiled bytes identical apart from references
-0x00026f28	_ZN10IUpdatableD1Ev	wave 9 B: stores IUpdatable vtable 0x4b1a1c (pure slot)
-0x00026f40	_ZN10IUpdatableD0Ev	wave 9 B: IUpdatable deleting destructor; compiled bytes identical apart from references
+0x00026f28	_ZN14EvAccelerationD1Ev	slot +0x8 of vtable 0x4b1a1c, whose slot +0x10 is IEvent::getEventID, so EvAcceleration, not IUpdatable
+0x00026f40	_ZN14EvAccelerationD0Ev	slot +0xc of the EvAcceleration vtable 0x4b1a1c
 0x000285a0	_ZN15TouchScreenBase15_TouchPointInfoC2Ev	wave 9 B: stores Point2D vtable 0x4b1b64
 0x000286a8	_ZN20touch_id_list_detail8ListBase8_M_clearEv	wave 9 B: TouchIDList clear; compiled bytes identical apart from references
 0x000286d4	_ZN3RctIsED1Ev	wave 9 B: vtable 0x4b1b74 used by getDimension
@@ -235,7 +235,7 @@ address	symbol	evidence
 0x0004d948	_ZN22CDrivingControlHandlerD0Ev	wave 9 C: vtable, bl deactivate 0x4d1e0, base vtable, delete
 0x0004d98c	_ZN22CDrivingControlHandlerD2Ev	wave 9 C: vtable, bl deactivate 0x4d1e0, base vtable
 0x0004d9c8	_ZN22CDrivingControlHandlerD1Ev	wave 9 C: CDrivingControlHandler destructor thunk; compiled bytes identical
-0x0004d9cc	_ZN15IControlHandlerD2Ev	wave 9 C: stores vtable 0x4b2d50
+0x0004d9cc	_ZN15IControlHandlerD1Ev	slot +0x8 of the IControlHandler vtable 0x4b2d50 is the complete destructor
 0x0004d9e4	_ZN15IControlHandlerD0Ev	wave 9 C: vtable 0x4b2d50 and operator delete
 0x0004da08	_ZN21COnFootControlHandlerC2EP15CControlManager	wave 9 C: target of the C1 at 0x4da38 (row 0x4d9e4 held both)
 0x0004da38	_ZN21COnFootControlHandlerC1EP15CControlManager	wave 9 C: called by CControlManager C2; compiled bytes identical
@@ -577,14 +577,14 @@ address	symbol	evidence
 0x00050918	_Z10SafeDeleteI5RadioEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x174; called by _ZN11CHudManagerD2Ev at +0x174; body EXACT
 0x00050944	_Z10SafeDeleteI12Unknown87cccEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x17c; called by _ZN11CHudManagerD2Ev at +0x17c; body EXACT
 0x00050970	_Z10SafeDeleteI12ToggleButtonEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x184; called by _ZN11CHudManagerD2Ev at +0x184; body EXACT
-0x000509e4	_ZN9stlp_priv12_Vector_baseIP10HudElementSaIS2_EED2Ev	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x194; called by _ZN11CHudManagerD2Ev at +0x194; body NOBODY
+0x000509e4	_ZN18hud_element_detail10VectorBaseD2Ev	called by both CHudManager destructors on +0xc4; bytes EXACT
 0x00050a20	_Z10SafeDeleteI11CDrivingHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0xfc; called by _ZN11CHudManagerD2Ev at +0xfc; body EXACT
 0x00050a54	_Z10SafeDeleteI11CWalkingHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x104; called by _ZN11CHudManagerD2Ev at +0x104; body EXACT
 0x00050a88	_Z10SafeDeleteI10CSniperHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x10c; called by _ZN11CHudManagerD2Ev at +0x10c; body EXACT
 0x00050abc	_Z10SafeDeleteI10CCameraHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x114; called by _ZN11CHudManagerD2Ev at +0x114; body EXACT
 0x00050ccc	_ZN11CWalkingHudD1Ev	wave 11 C: called by _Z10SafeDeleteI11CWalkingHudEvRPT_ at +0x1c; body REFS
 0x00051474	_ZN9GSLoading4dtorEPK12StateMachine	slot 3 of the GSLoading vtable 0x4b2dcc (StateBase::dtor); the catalogue gives this name to 0x513e0
-0x0005150c	_ZN10GSMainMenuC1Ev	wave 11 C: called by _ZN12StateMachine11switchStateI10GSMainMenuEEPT_v at +0x18; body REFS
+0x0005150c	_ZN9GSLoadingC1Ev	stores the GSLoading vtable 0x4b2dcc; names.tsv lists it as GSMainMenu's constructor, which the iPad does not have
 0x00051a40	_ZN3NPC16triggerCombatSFXEi	wave 11 C: bytes equal; called by the NPC animation events
 0x00054104	_ZN3NPC6UpdateEi	wave 11 C: _ZTV3NPC slot +0x74; body DIFFERS
 0x00054ec4	_ZN9Character12isPlayerSlotEv	wave 11 C: _ZTV3NPC slot +0xa8; _ZTV9Character slot +0xa8; body EXACT
@@ -1135,7 +1135,7 @@ address	symbol	evidence
 0x00057350	_ZN5WheelC1EP7ASpritei	CHudManager constructor, object kept at +0x28 (Wheel)
 0x00099ec4	_ZN10CSniperHudC1EP11CHudManager	CHudManager constructor, object kept at +0x10 (CSniperHud)
 0x0004e1c0	_ZN11CDrivingHudC1EP11CHudManager	CHudManager constructor, object kept at +0xc (CDrivingHud)
-0x00050c5c	_ZNSt6vectorIP10HudElementSaIS1_EE9push_backERKS1_	CHudManager constructor, called on the element vector +0xc4 for each element
+0x00050c5c	_ZN16HudElementVector9push_backERKP10HudElement	called for every element by the CHudManager constructor on +0xc4
 0x00083654	_ZN11WantedMeterC2EP7ASpritei	target of the branch at the complete constructor 0x83824
 0x00056914	_ZN13VirtualButton6updateEd	slot 2 of the VirtualButton vtable 0x4b3130; called by AnimatedButton::update
 0x00056adc	_ZN13VirtualButton12processTouchEl	slot 10 of the VirtualButton vtable 0x4b3130; raises the pressed and held events
@@ -1251,3 +1251,350 @@ address	symbol	evidence
 0x004b1954	_ZTVN3irr17IReferenceCountedE	coordinator: vtable with onDelete at +0x10; stored by the irr::IReferenceCounted destructors our bodies inline
 0x004e758c	_ZTVN7gameswf21bitmap_glyph_providerE	wave 11 B: vtable stored by the inlined base constructor in RenderFX
 0x004f1de4	_ZN3irr4core14IdentityMatrixE	coordinator: 68 zero-filled bytes, the matrix ASprite::PaintModule passes as its transform
+0x0006fa9c	_ZN16PhysicAttributes19SetHeightAttributesEPN3irr5scene10ISceneNodeERKNS0_4core8vector3dIfEER10PhysicInfo	PhysicAttributes.cpp builds it byte-exact apart from references; recursive scene walk called by GetHeight
+0x0007226c	_ZNK3irr4core10triangle3dIfE30getIntersectionWithLimitedLineERKNS0_6line3dIfEERNS0_8vector3dIfEE	only call of byte-identical IntersectSegmentWithHeightMap (0x6ce18 +0x214); catalogue has this name on 0x71be0, which is array<unsigned short>::push_back
+0x0009c390	_ZNKSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE4findERS1_	compiled bytes identical (92), reached by the calls of placed SceneNodeManager functions
+0x0009c3ec	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE13_Rb_tree_implIS6_Lb0EEC2ERKSaISt13_Rb_tree_nodeIS2_EERKS6_	compiled bytes identical (64), reached by the calls of placed SceneNodeManager functions
+0x0009c42c	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE11lower_boundERS1_	compiled bytes identical (52), reached by the calls of placed SceneNodeManager functions
+0x0009c4d8	_ZNSt12_Vector_baseIPN16SceneNodeManager4PoolESaIS2_EED2Ev	compiled bytes identical (28), reached by the calls of placed SceneNodeManager functions
+0x0009c4f4	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE8_M_eraseEPSt13_Rb_tree_nodeIS2_E	compiled bytes identical (60), reached by the calls of placed SceneNodeManager functions
+0x0009c530	_ZNSt12_Vector_baseIPN16SceneNodeManager4NodeESaIS2_EED2Ev	compiled bytes identical (28), reached by the calls of placed SceneNodeManager functions
+0x0009c54c	_ZNSt6__copyILb1ESt26random_access_iterator_tagE4copyIPN16SceneNodeManager4NodeEEEPT_PKS6_S9_S7_	compiled bytes identical (44), reached by the calls of placed SceneNodeManager functions
+0x0009c578	_ZSt18uninitialized_copyIN9__gnu_cxx17__normal_iteratorIPPN16SceneNodeManager4NodeESt6vectorIS4_SaIS4_EEEES5_ET0_T_SB_SA_	compiled bytes identical (16), reached by the calls of placed SceneNodeManager functions
+0x0009c588	_ZNSt6__copyILb1ESt26random_access_iterator_tagE4copyIPN16SceneNodeManager4PoolEEEPT_PKS6_S9_S7_	compiled bytes identical (44), reached by the calls of placed SceneNodeManager functions
+0x0009c5b4	_ZSt18uninitialized_copyIN9__gnu_cxx17__normal_iteratorIPPN16SceneNodeManager4PoolESt6vectorIS4_SaIS4_EEEES5_ET0_T_SB_SA_	compiled bytes identical (16), reached by the calls of placed SceneNodeManager functions
+0x0009c624	_ZN9__gnu_cxx13new_allocatorISt13_Rb_tree_nodeISt4pairIKiiEEE8allocateEmPKv	compiled bytes identical (48), reached by the calls of placed SceneNodeManager functions
+0x0009c654	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE14_M_create_nodeERKS2_	compiled bytes identical (48), reached by the calls of placed SceneNodeManager functions
+0x0009c684	_ZN9__gnu_cxx13new_allocatorIPN16SceneNodeManager4NodeEE8allocateEmPKv	compiled bytes identical (32), reached by the calls of placed SceneNodeManager functions
+0x0009c6a4	_ZNSt6vectorIPN16SceneNodeManager4NodeESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_	compiled bytes identical (256), reached by the calls of placed SceneNodeManager functions
+0x0009c7e0	_ZN9__gnu_cxx13new_allocatorIPN16SceneNodeManager4PoolEE8allocateEmPKv	compiled bytes identical (32), reached by the calls of placed SceneNodeManager functions
+0x0009c800	_ZNSt6vectorIPN16SceneNodeManager4PoolESaIS2_EE13_M_insert_auxEN9__gnu_cxx17__normal_iteratorIPS2_S4_EERKS2_	compiled bytes identical (256), reached by the calls of placed SceneNodeManager functions
+0x0009c900	_ZNSt6vectorIPN16SceneNodeManager4PoolESaIS2_EE9push_backERKS2_	compiled bytes identical (60), reached by the calls of placed SceneNodeManager functions
+0x0009c93c	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE9_M_insertEPSt18_Rb_tree_node_baseSA_RKS2_	compiled bytes identical (132), reached by the calls of placed SceneNodeManager functions
+0x0009c9c0	_ZNSt6vectorIPN16SceneNodeManager4NodeESaIS2_EE14_M_fill_insertEN9__gnu_cxx17__normal_iteratorIPS2_S4_EEmRKS2_	compiled bytes identical (448), reached by the calls of placed SceneNodeManager functions
+0x0009cbd8	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE16_M_insert_uniqueERKS2_	compiled bytes identical (192), reached by the calls of placed SceneNodeManager functions
+0x0009cc98	_ZNSt8_Rb_treeIiSt4pairIKiiESt10_Select1stIS2_ESt4lessIiESaIS2_EE16_M_insert_uniqueESt17_Rb_tree_iteratorIS2_ERKS2_	compiled bytes identical (292), reached by the calls of placed SceneNodeManager functions
+0x0009c5c4	_ZNSt22__copy_backward_normalILb1ELb1EE10__copy_b_nIN9__gnu_cxx17__normal_iteratorIPPN16SceneNodeManager4NodeESt6vectorIS6_SaIS6_EEEESB_EET0_T_SD_SC_	compiled bytes identical (48), called by the placed _M_insert_aux
+0x0009c5f4	_ZNSt22__copy_backward_normalILb1ELb1EE10__copy_b_nIN9__gnu_cxx17__normal_iteratorIPPN16SceneNodeManager4PoolESt6vectorIS6_SaIS6_EEEESB_EET0_T_SD_SC_	compiled bytes identical (48), called by the placed _M_insert_aux
+0x00057008	_ZN5Wheel6updateEd	compiled bytes identical at this address (Wheel.cpp unit)
+0x0005706c	_ZThn8_N5Wheel19processTouchReleaseEv	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057074	_ZN5Wheel19processTouchReleaseEv	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057110	_ZL15wheelSweptAngleffff	compiled bytes identical at this address (Wheel.cpp unit); our own name for a file-local helper
+0x00057898	_ZN5WheelD2Ev	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057904	_ZN5WheelD0Ev	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057868	_ZN15EvWheelReleasedD1Ev	compiled bytes identical at this address (Wheel.cpp unit)
+0x00057880	_ZN11EvWheelTurnD1Ev	compiled bytes identical at this address (Wheel.cpp unit)
+0x000692ec	_ZN3irr5video9S3DVertexC2EffffffNS0_6SColorEff	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit); replaces the setVertex name (0x6932c calls it as its base constructor)
+0x0006932c	_ZN3irr5video9S3DVertexC1EffffffNS0_6SColorEff	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit)
+0x00069508	_ZN3irr5video9S3DVertexaSERKS1_	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit); replaces the TrailVertex name, shared by the sky box and bullet traces
+0x000695dc	_ZN21CustomSkyBoxSceneNodeD0Ev	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit)
+0x00069684	_ZN21CustomSkyBoxSceneNodeD1Ev	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit)
+0x00069668	_ZTv0_n12_N21CustomSkyBoxSceneNodeD1Ev	compiled bytes identical at this address (CustomSkyBoxSceneNode.cpp unit)
+0x00093dc0	_ZN18BulletTraceManager6renderEPv	compiled bytes identical at this address (BulletTraceManager.cpp unit)
+0x0009400c	_ZN18BulletTraceManagerD0Ev	compiled bytes identical at this address (BulletTraceManager.cpp unit)
+0x000940ec	_ZN18BulletTraceManagerD1Ev	compiled bytes identical at this address (BulletTraceManager.cpp unit)
+0x00093ff0	_ZTv0_n12_N18BulletTraceManagerD0Ev	compiled bytes identical at this address (BulletTraceManager.cpp unit); virtual thunk that calls 0x9400c
+0x000940d0	_ZTv0_n12_N18BulletTraceManagerD1Ev	compiled bytes identical at this address (BulletTraceManager.cpp unit); virtual thunk that calls 0x940ec
+0x00094240	_ZL20setBulletTraceLengthRN3irr4core8vector3dIfEEf	compiled bytes identical at this address (BulletTraceManager.cpp unit); our own name, Irrlicht's vector3d::setLength
+0x00094290	_ZN3irr4core4lerpINS0_8vector3dIfEEEET_RKS4_S6_f	compiled bytes identical at this address (BulletTraceManager.cpp unit)
+0x000a6f84	_ZN3irr5video9S3DVertexC2ERKS1_	compiled bytes identical (Trail.cpp unit); called by array<S3DVertex>::reallocate 0xa70fc and by 0xa7474, replaces the BulletTraceVertex assignment name
+0x000a7308	_ZL18addTrailMeshBufferPN3irr5scene5SMeshEPNS0_11IMeshBufferE	compiled bytes identical (Trail.cpp unit); our own name, Irrlicht's SMesh::addMeshBuffer
+0x0003e950	_ZN5WorldC2Ev	compiled bytes identical (40); the row wrongly runs on into the destructor at 0x3e978
+0x0003e978	_ZN5WorldD2Ev	compiled bytes identical (24), directly after the constructor
+0x0003e990	_ZN5WorldD1Ev	World vtable slot 0 (0x4b2018), branches to the base destructor
+0x0003e994	_ZN5WorldD0Ev	World vtable slot 1 (0x4b201c), compiled bytes identical (36)
+0x00071ac4	_Z15SafeDeleteArrayIN3irr4core5arrayItNS1_12irrAllocatorItEEEEEvRPT_	called by PhysicAttributes::Clean; compiled bytes identical (96)
+0x00071be0	_ZN3irr4core5arrayItNS0_12irrAllocatorItEEE9push_backERKt	compiled bytes identical (128); replaces the getIntersectionWithLimitedLine name, called by LoadArrays
+0x0007d198	_ZN24CustomBillboardSceneNode6renderEv	vtable slot after the destructors (0x4b3c38), empty body
+0x0007e0f0	_ZN24CustomBillboardSceneNodeD0Ev	vtable slot 0x4b3c34, compiled bytes identical (148) once Collada.h drops long_call
+0x0007e1a8	_ZN24CustomBillboardSceneNodeD1Ev	vtable slot 0x4b3c30, compiled bytes identical (140) once Collada.h drops long_call
+0x000864a4	_ZN12TargetMarkerD1Ev	only caller is the static destructor of TargetMarker::getInstance at 0x65474; empty body between C1 and init
+0x000a70fc	_ZN3irr4core5arrayINS_5video9S3DVertexENS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (Trail.cpp unit) except the callee name at 0xa6f84, corrected above; CMeshBuffer vertex array of CreateMeshSceneNode
+0x0004b704	_ZL21transformVehicleWheelRKN3irr4core8CMatrix4IfEERNS0_8vector3dIfEERKS6_	compiled bytes identical (Vehicle.cpp unit); our own name, Irrlicht two-argument CMatrix4::transformVect called four times by UpdatePhysic
+0x0004b204	_ZL17applyVehicleForceP6b2BodyRK6b2Vec2S3_	compiled bytes identical (Vehicle.cpp unit); our own name, Box2D b2Body::ApplyForce called by UpdatePhysic
+0x0004b274	_ZL19applyVehicleImpulseP6b2BodyRK6b2Vec2S3_	compiled bytes identical (Vehicle.cpp unit); our own name, Box2D b2Body::ApplyImpulse called by UpdatePhysic
+0x00038af0	_ZN12EvNPCVehicleD0Ev	slot +0xc of vtable 0x4b1e24, which PlayerTest::Update (0x37b48) and the Vehicle.cpp event code store for EvNPCVehicle; body identical
+0x0008dd08	_ZN26MissionConditionProtectCar8evaluateEi	body EXACT (52 bytes)
+0x0008d1b8	_ZN8SaveGame13SampleAndSaveEPKc	body identical (1784 bytes), references to the SaveGame block vtables
+0x001c0858	_ZN3irr2io11CFileSystem15createXMLReaderEPKc	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001c0754	_ZN3irr2io11CFileSystem15createXMLWriterEPKc	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bf934	_ZN3irr2io11CFileSystem15createXMLWriterEPNS0_10IWriteFileE	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001c08e8	_ZN3irr2io11CFileSystem17addPakFileArchiveEPKcbb	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001c0af4	_ZN3irr2io11CFileSystem17addZipFileArchiveEPKcbb	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bfbec	_ZN3irr2io11CFileSystem17createAndOpenFileEPKc	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bfb78	_ZN3irr2io11CFileSystem18createAndWriteFileEPKcb	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001c07dc	_ZN3irr2io11CFileSystem19createXMLReaderUTF8EPKc	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bf960	_ZN3irr2io11CFileSystem19createXMLReaderUTF8EPNS0_9IReadFileE	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bf9d0	_ZN3irr2io11CFileSystem19getWorkingDirectoryEv	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bf9f8	_ZN3irr2io11CFileSystem20addFolderFileArchiveEPKcbb	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bfb90	_ZN3irr2io11CFileSystem20createMemoryReadFileEPviPKcb	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bf908	_ZN3irr2io11CFileSystem21createEmptyAttributesEPNS_5video12IVideoDriverE	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001c0d18	_ZN3irr2io11CFileSystemD0Ev	slot of 1 engine vtable(s) (0x4b9d90) in the shared class layout
+0x001c0f60	_ZN3irr2io11CFileSystemD1Ev	slot of 1 engine vtable(s) (0x4b9d90) in the shared class layout
+0x000d6048	_ZN3irr2io11IFileSystemD0Ev	slot of 1 engine vtable(s) (0x4b9e14) in the shared class layout
+0x000d609c	_ZN3irr2io11IFileSystemD1Ev	slot of 1 engine vtable(s) (0x4b9e14) in the shared class layout
+0x002cd83c	_ZN3irr5scene10ISceneNode10setVisibleEb	slot of 15 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x002cd91c	_ZN3irr5scene10ISceneNode11addAnimatorEPNS0_18ISceneNodeAnimatorE	slot of 17 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ccf8c	_ZN3irr5scene10ISceneNode11getMaterialEj	slot of 14 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x002cf454	_ZN3irr5scene10ISceneNode11removeChildEPS1_	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd09c	_ZN3irr5scene10ISceneNode11setGameDataEPv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cda90	_ZN3irr5scene10ISceneNode12OnUpdateTimeEj	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cceec	_ZN3irr5scene10ISceneNode13getVisibilityEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ccf14	_ZN3irr5scene10ISceneNode13setIsAnimatedENS0_26ESCENE_NODE_ANIMATION_FLAGEb	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cfb90	_ZN3irr5scene10ISceneNode14removeAnimatorEPNS0_18ISceneNodeAnimatorE	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd0d0	_ZN3irr5scene10ISceneNode14resetTransformEb	slot of 15 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cfa9c	_ZN3irr5scene10ISceneNode15removeAnimatorsEv	slot of 17 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd0ac	_ZN3irr5scene10ISceneNode15setCameraOffsetEf	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ce4ac	_ZN3irr5scene10ISceneNode17addBindedAnimatorEPNS0_18ISceneNodeAnimatorE	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd0cc	_ZN3irr5scene10ISceneNode17onMaterialChangedEv	slot of 15 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x002cd0bc	_ZN3irr5scene10ISceneNode17setRenderingLayerEi	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd058	_ZN3irr5scene10ISceneNode19setDebugDataVisibleEi	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cfc94	_ZN3irr5scene10ISceneNode19setTriangleSelectorEPNS0_17ITriangleSelectorE	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x0004b1e4	_ZN3irr5scene10ISceneNode20getRenderVertexCountEPv	slot of 15 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x002cf9b8	_ZN3irr5scene10ISceneNode20removeBindedAnimatorEPNS0_18ISceneNodeAnimatorE	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x0004b1ec	_ZN3irr5scene10ISceneNode21notifyMaterialChangedEv	slot of 15 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x0004b200	_ZN3irr5scene10ISceneNode21onChangedSceneManagerEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cf8e4	_ZN3irr5scene10ISceneNode21removeBindedAnimatorsEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd2f0	_ZN3irr5scene10ISceneNode22updateAbsolutePositionEb	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd7c0	_ZN3irr5scene10ISceneNode23notifyVisibilityChangedEb	slot of 15 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x002cd604	_ZN3irr5scene10ISceneNode25setAbsoluteTransformationERNS_4core8CMatrix4IfEE	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ce6f4	_ZN3irr5scene10ISceneNode25setRelativeTransformationERKNS_4core8CMatrix4IfEE	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd094	_ZN3irr5scene10ISceneNode5cloneEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ccf40	_ZN3irr5scene10ISceneNode5setIDEi	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cdd6c	_ZN3irr5scene10ISceneNode7setNameEPKc	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cde50	_ZN3irr5scene10ISceneNode7setNameERKNS_4core6stringIcNS2_12irrAllocatorIcEEEE	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cfdfc	_ZN3irr5scene10ISceneNode8addChildEPS1_	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cce90	_ZN3irr5scene10ISceneNode8onDeleteEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd9dc	_ZN3irr5scene10ISceneNode9OnAnimateEj	slot of 11 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x002cf360	_ZN3irr5scene10ISceneNode9removeAllEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002d037c	_ZN3irr5scene10ISceneNodeD0Ev	slot of 6 engine vtable(s) (0x4b26f0, 0x4b2a1c) in the shared class layout
+0x002cf578	_ZN3irr5scene10ISceneNodeD1Ev	slot of 6 engine vtable(s) (0x4b26f0, 0x4b2a1c) in the shared class layout
+0x003374fc	_ZN3irr5scene12IColladaMesh20releaseProcessBufferEPNS_5video12IVideoDriverEj	slot of 1 engine vtable(s) (0x4b2c78) in the shared class layout
+0x003374f4	_ZN3irr5scene12IColladaMesh27onPrepareBufferForRenderingENS1_21E_PREPARE_BUFFER_STEPEPNS_5video12IVideoDriverEj	slot of 1 engine vtable(s) (0x4b2c78) in the shared class layout
+0x003374f0	_ZN3irr5scene12IColladaMesh9onAnimateEj	slot of 3 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x0004c2e4	_ZN3irr5scene12IColladaMeshD0Ev	slot of 1 engine vtable(s) (0x4b2c78) in the shared class layout
+0x0004c370	_ZN3irr5scene12IColladaMeshD1Ev	slot of 1 engine vtable(s) (0x4b2c78) in the shared class layout
+0x00196688	_ZN3irr5scene15CEmptySceneNode5cloneEPNS0_10ISceneNodeEPNS0_13ISceneManagerE	slot of 4 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x001964c4	_ZN3irr5scene15CEmptySceneNode6renderEPv	slot of 4 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007dc74	_ZN3irr5scene15CEmptySceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b4088) in the shared class layout
+0x0007dcf8	_ZN3irr5scene15CEmptySceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b4088) in the shared class layout
+0x002fa06c	_ZN3irr5scene21CColladaMeshSceneNode11getMaterialEj	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8d80	_ZN3irr5scene21CColladaMeshSceneNode13getMeshBufferEj	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f9158	_ZN3irr5scene21CColladaMeshSceneNode17onMaterialChangedEv	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002fa128	_ZN3irr5scene21CColladaMeshSceneNode19OnRegisterSceneNodeEv	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8d9c	_ZN3irr5scene21CColladaMeshSceneNode20getRenderVertexCountEPv	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8d6c	_ZN3irr5scene21CColladaMeshSceneNode20setReadOnlyMaterialsEb	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8d90	_ZN3irr5scene21CColladaMeshSceneNode21notifyMaterialChangedEv	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f9938	_ZN3irr5scene21CColladaMeshSceneNode6renderEPv	slot of 1 engine vtable(s) (0x4b244c) in the shared class layout
+0x002f8d50	_ZN3irr5scene21CColladaMeshSceneNode7getMeshEv	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8d58	_ZN3irr5scene21CColladaMeshSceneNode7setMeshEPNS0_5IMeshE	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8de4	_ZN3irr5scene21CColladaMeshSceneNode9OnAnimateEj	slot of 1 engine vtable(s) (0x4b244c) in the shared class layout
+0x002f9cb0	_ZN3irr5scene21CColladaMeshSceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b244c) in the shared class layout
+0x002f9ea0	_ZN3irr5scene21CColladaMeshSceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b244c) in the shared class layout
+0x0004c230	_ZN3irr5scene5IMeshD0Ev	slot of 1 engine vtable(s) (0x4b2cd4) in the shared class layout
+0x0004c284	_ZN3irr5scene5IMeshD1Ev	slot of 1 engine vtable(s) (0x4b2cd4) in the shared class layout
+0x00306d58	_ZN3irr7collada10CSceneNode14resetTransformEb	slot of 3 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007ddac	_ZN3irr7collada10CSceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b3f44) in the shared class layout
+0x0007de3c	_ZN3irr7collada10CSceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b3f44) in the shared class layout
+0x0007dc14	_ZN3irr7collada14CRootSceneNode14addSkinnedMeshEPNS_5scene19CColladaSkinnedMeshE	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d83c	_ZN3irr7collada14CRootSceneNode19OnRegisterSceneNodeEv	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d820	_ZN3irr7collada14CRootSceneNode21deserializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d8ec	_ZN3irr7collada14CRootSceneNode9OnAnimateEj	slot of 1 engine vtable(s) (0x4b3dcc) in the shared class layout
+0x0007df18	_ZN3irr7collada14CRootSceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b3dcc) in the shared class layout
+0x0007dfe0	_ZN3irr7collada14CRootSceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b3dcc) in the shared class layout
+0x002fa4d8	_ZN3irr7collada20CColladaMorphingMesh14setBoundingBoxERKNS_4core8aabbox3dIfEE	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x002fa4dc	_ZN3irr7collada20CColladaMorphingMesh15setMaterialFlagENS_5video15E_MATERIAL_FLAGEb	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x002fa42c	_ZN3irr7collada20CColladaMorphingMesh20releaseProcessBufferEPNS_5video12IVideoDriverEj	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x002fb4cc	_ZN3irr7collada20CColladaMorphingMeshD0Ev	slot of 1 engine vtable(s) (0x4b2c1c) in the shared class layout
+0x002fb6e0	_ZN3irr7collada20CColladaMorphingMeshD1Ev	slot of 1 engine vtable(s) (0x4b2c1c) in the shared class layout
+0x0004bb78	_ZN3irr7collada21CSkinnedMeshSceneNode21deserializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	slot of 2 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x00305048	_ZN3irr7collada21CSkinnedMeshSceneNode6renderEPv	slot of 2 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x001bfef8	_ZNK3irr2io11CFileSystem10getFileDirERKNS_4core6stringIcNS2_12irrAllocatorIcEEEE	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bfcc8	_ZNK3irr2io11CFileSystem15getAbsolutePathERKNS_4core6stringIcNS2_12irrAllocatorIcEEEE	slot of 1 engine vtable(s) (0x4b9d90) in the shared class layout
+0x001c022c	_ZNK3irr2io11CFileSystem15getFileBasenameERKNS_4core6stringIcNS2_12irrAllocatorIcEEEEb	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x001bfdf8	_ZNK3irr2io11CFileSystem9existFileEPKc	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x000d6010	_ZNK3irr2io11CFileSystem9existFileERKNS_4core6stringIcNS2_12irrAllocatorIcEEEE	slot of 2 engine vtable(s) (0x4b9cf4, 0x4b9d90) in the shared class layout
+0x002ccf58	_ZNK3irr5scene10ISceneNode10getScopeIDEv	slot of 15 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ccf04	_ZNK3irr5scene10ISceneNode10isAnimatedENS0_26ESCENE_NODE_ANIMATION_FLAGE	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd0a4	_ZNK3irr5scene10ISceneNode11getGameDataEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd040	_ZNK3irr5scene10ISceneNode11getPositionEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd008	_ZNK3irr5scene10ISceneNode11getRotationEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd0b4	_ZNK3irr5scene10ISceneNode15getCameraOffsetEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x0004b1f0	_ZNK3irr5scene10ISceneNode15getUserPropertyEv	slot of 15 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ccf94	_ZNK3irr5scene10ISceneNode16getMaterialCountEv	slot of 14 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x002cd0c4	_ZNK3irr5scene10ISceneNode17getRenderingLayerEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x0004b1f8	_ZNK3irr5scene10ISceneNode18getUserPropertyStrEv	slot of 15 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd9c0	_ZNK3irr5scene10ISceneNode19getAbsolutePositionEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd078	_ZNK3irr5scene10ISceneNode19getTriangleSelectorEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ccee4	_ZNK3irr5scene10ISceneNode25getAbsoluteTransformationEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cdef8	_ZNK3irr5scene10ISceneNode25getRelativeTransformationEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd0dc	_ZNK3irr5scene10ISceneNode25getTransformedBoundingBoxEv	slot of 15 engine vtable(s) (0x4b244c, 0x4b25a0) in the shared class layout
+0x002ccf38	_ZNK3irr5scene10ISceneNode5getIDEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ccf48	_ZNK3irr5scene10ISceneNode6getUIDEv	slot of 12 engine vtable(s) (0x4b25a0, 0x4b26f0) in the shared class layout
+0x002cd0d4	_ZNK3irr5scene10ISceneNode7getNameEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002cd000	_ZNK3irr5scene10ISceneNode8getScaleEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002ccef4	_ZNK3irr5scene10ISceneNode9isVisibleEv	slot of 18 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x001964c8	_ZNK3irr5scene15CEmptySceneNode14getBoundingBoxEv	slot of 4 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d7e0	_ZNK3irr5scene15CEmptySceneNode7getTypeEv	slot of 1 engine vtable(s) (0x4b4088) in the shared class layout
+0x002f8d5c	_ZNK3irr5scene21CColladaMeshSceneNode14getBoundingBoxEv	slot of 2 engine vtable(s) (0x4b22f8, 0x4b244c) in the shared class layout
+0x002f8f84	_ZNK3irr5scene21CColladaMeshSceneNode16getMaterialCountEv	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8d78	_ZNK3irr5scene21CColladaMeshSceneNode19isReadOnlyMaterialsEv	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8dc8	_ZNK3irr5scene21CColladaMeshSceneNode6getUIDEv	slot of 3 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x002f8d44	_ZNK3irr5scene21CColladaMeshSceneNode7getTypeEv	slot of 1 engine vtable(s) (0x4b244c) in the shared class layout
+0x00331858	_ZNK3irr5scene5IMesh15getUserPropertyEv	slot of 2 engine vtable(s) (0x4b2c78, 0x4b2cd4) in the shared class layout
+0x00306edc	_ZNK3irr7collada10CSceneNode10getScopeIDEv	slot of 3 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x00306d48	_ZNK3irr7collada10CSceneNode15getUserPropertyEv	slot of 3 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x00306ec0	_ZNK3irr7collada10CSceneNode18getUserPropertyStrEv	slot of 3 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x00306f00	_ZNK3irr7collada10CSceneNode6getUIDEv	slot of 1 engine vtable(s) (0x4b3f44) in the shared class layout
+0x00306d3c	_ZNK3irr7collada10CSceneNode7getTypeEv	slot of 1 engine vtable(s) (0x4b3f44) in the shared class layout
+0x0007dbcc	_ZNK3irr7collada14CRootSceneNode19serializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d7f4	_ZNK3irr7collada14CRootSceneNode6getUIDEv	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d80c	_ZNK3irr7collada14CRootSceneNode7getTypeEv	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x002fa4d0	_ZNK3irr7collada20CColladaMorphingMesh13getMeshBufferERKNS_5video9SMaterialE	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x002fa4e0	_ZNK3irr7collada20CColladaMorphingMesh13getMeshBufferEj	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x002fa4ec	_ZNK3irr7collada20CColladaMorphingMesh14getBoundingBoxEv	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x002fa500	_ZNK3irr7collada20CColladaMorphingMesh15getUserPropertyEv	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x002fa4bc	_ZNK3irr7collada20CColladaMorphingMesh18getMeshBufferCountEv	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x002fa424	_ZNK3irr7collada20CColladaMorphingMesh7getTypeEv	slot of 2 engine vtable(s) (0x4b2bc0, 0x4b2c1c) in the shared class layout
+0x0004bb68	_ZNK3irr7collada21CSkinnedMeshSceneNode19serializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	slot of 2 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x00304e90	_ZNK3irr7collada21CSkinnedMeshSceneNode25getTransformedBoundingBoxEv	slot of 1 engine vtable(s) (0x4b22f8) in the shared class layout
+0x00304e84	_ZNK3irr7collada21CSkinnedMeshSceneNode7getTypeEv	slot of 2 engine vtable(s) (0x4b21a4, 0x4b22f8) in the shared class layout
+0x0007d834	_ZThn100_N3irr7collada14CRootSceneNode19OnRegisterSceneNodeEv	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d818	_ZThn100_N3irr7collada14CRootSceneNode21deserializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d8e4	_ZThn100_N3irr7collada14CRootSceneNode9OnAnimateEj	slot of 1 engine vtable(s) (0x4b3dcc) in the shared class layout
+0x0007df10	_ZThn100_N3irr7collada14CRootSceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b3dcc) in the shared class layout
+0x0007dfd8	_ZThn100_N3irr7collada14CRootSceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b3dcc) in the shared class layout
+0x0007dbc4	_ZThn100_NK3irr7collada14CRootSceneNode19serializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d7ec	_ZThn100_NK3irr7collada14CRootSceneNode6getUIDEv	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x0007d804	_ZThn100_NK3irr7collada14CRootSceneNode7getTypeEv	slot of 2 engine vtable(s) (0x4b3c04, 0x4b3dcc) in the shared class layout
+0x001c0cfc	_ZTv0_n12_N3irr2io11CFileSystemD0Ev	slot of 1 engine vtable(s) (0x4b9d90) in the shared class layout
+0x001c0f44	_ZTv0_n12_N3irr2io11CFileSystemD1Ev	slot of 1 engine vtable(s) (0x4b9d90) in the shared class layout
+0x000d602c	_ZTv0_n12_N3irr2io11IFileSystemD0Ev	slot of 1 engine vtable(s) (0x4b9e14) in the shared class layout
+0x000d6080	_ZTv0_n12_N3irr2io11IFileSystemD1Ev	slot of 1 engine vtable(s) (0x4b9e14) in the shared class layout
+0x002cf55c	_ZTv0_n12_N3irr5scene10ISceneNodeD1Ev	slot of 6 engine vtable(s) (0x4b26f0, 0x4b2a1c) in the shared class layout
+0x0004c2c8	_ZTv0_n12_N3irr5scene12IColladaMeshD0Ev	slot of 1 engine vtable(s) (0x4b2c78) in the shared class layout
+0x0004c354	_ZTv0_n12_N3irr5scene12IColladaMeshD1Ev	slot of 1 engine vtable(s) (0x4b2c78) in the shared class layout
+0x0007dc58	_ZTv0_n12_N3irr5scene15CEmptySceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b4088) in the shared class layout
+0x0007dcdc	_ZTv0_n12_N3irr5scene15CEmptySceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b4088) in the shared class layout
+0x002f9c94	_ZTv0_n12_N3irr5scene21CColladaMeshSceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b244c) in the shared class layout
+0x002f9e84	_ZTv0_n12_N3irr5scene21CColladaMeshSceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b244c) in the shared class layout
+0x0004c214	_ZTv0_n12_N3irr5scene5IMeshD0Ev	slot of 1 engine vtable(s) (0x4b2cd4) in the shared class layout
+0x0004c268	_ZTv0_n12_N3irr5scene5IMeshD1Ev	slot of 1 engine vtable(s) (0x4b2cd4) in the shared class layout
+0x0007dd90	_ZTv0_n12_N3irr7collada10CSceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b3f44) in the shared class layout
+0x0007de20	_ZTv0_n12_N3irr7collada10CSceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b3f44) in the shared class layout
+0x0007def4	_ZTv0_n12_N3irr7collada14CRootSceneNodeD0Ev	slot of 1 engine vtable(s) (0x4b3dcc) in the shared class layout
+0x0007dfbc	_ZTv0_n12_N3irr7collada14CRootSceneNodeD1Ev	slot of 1 engine vtable(s) (0x4b3dcc) in the shared class layout
+0x002fb4b0	_ZTv0_n12_N3irr7collada20CColladaMorphingMeshD0Ev	slot of 1 engine vtable(s) (0x4b2c1c) in the shared class layout
+0x002fb6c4	_ZTv0_n12_N3irr7collada20CColladaMorphingMeshD1Ev	slot of 1 engine vtable(s) (0x4b2c1c) in the shared class layout
+0x002f8e1c	_ZN3irr5scene21CColladaMeshSceneNode10setVisibleEb	slot +0x6c of the CustomSkinnedMeshSceneNode vtables in the shared class layout
+0x002f8f8c	_ZN3irr5scene21CColladaMeshSceneNode23notifyVisibilityChangedEb	slot +0x11c of the CustomSkinnedMeshSceneNode vtables in the shared class layout
+0x0002681c	_ZN9StateBase6draw2dEPK12StateMachine	draw2d slot of the state vtables that inherit it (GSLoading, GSWeaponShopMenu, GSCarRentalMenu, GSBlockingTutorial)
+0x00065d6c	_ZNK7MiniMap6draw2dEv	draw2d slot of the MiniMap vtable 0x4b339c
+0x00065d64	_ZThn4_NK7MiniMap6draw2dEv	draw2d thunk slot +0x6c of the MiniMap vtable 0x4b339c
+0x002ce558	_ZN3irr5scene10ISceneNodeC2EiRKNS_4core8vector3dIfEERKNS2_10quaternionES6_	base constructor called by BulletTraceManager and CustomSkyBoxSceneNode constructors that are otherwise identical
+0x000a7858	_ZN3irr5scene5SMeshC1Ev	called at this place by Trail::CreateMeshSceneNode, otherwise identical
+0x000a775c	_ZN3irr5scene11CMeshBufferINS_5video9S3DVertexEEC1Ev	called at this place by Trail::CreateMeshSceneNode, otherwise identical
+0x001bf87c	_ZN3irr2io11CFileSystemC2Ev	base constructor called by the otherwise identical CCustomFileSystem constructor
+0x0009452c	_ZN6Rocket7explodeEb	called at this place by the otherwise identical ContactListener::Add; our body differs
+0x0009cfc8	_ZN19CCustomSceneManager5cleanEv	called at this place by the otherwise identical GS3DStuff::unload
+0x00069fa8	_ZN12LODSceneNodeD1Ev	called by the otherwise identical LODSceneNode thunk or deleting destructor
+0x0007d4cc	_ZN24CustomBillboardSceneNode9OnAnimateEj	target of the OnAnimate thunk 0x7d4c4; our body differs
+0x00092b58	_ZN5GaugeC2EP7ASpriteiii	base constructor called by ArmorBar, CarBar and HealthBar constructors that are otherwise identical
+0x00092c48	_ZNK5Gauge6draw2dEv	called by the otherwise identical bar draw2d bodies
+0x00020110	_ZN11Application4InitEv	retail's body reads no argument register and its caller 0x51294 passes none
+0x00020e00	_ZN12StateMachine11getInstanceEv	StateMachine singleton accessor; body REFS in Application.cpp and GSFailure.cpp; keeps the shape matcher off ScriptManager::getInstance
+0x00020edc	_ZN12StateMachine11switchStateI9GSLoadingEEPT_v	allocates 20 bytes and calls the constructor 0x5150c (GSLoading vtable 0x4b2dcc)
+0x00028750	_ZN11TouchIDList5mergeERS_	called by sort 0x28800 with the counter and carry lists (std::list<long>::merge)
+0x0005099c	_ZNK16HudElementVector4sizeEv	vector<HudElement*>::size on CHudManager+0xc4; bytes EXACT
+0x000509ac	_ZN20touch_id_list_detail8distanceENS_13ConstIteratorES0_	std::__distance over list nodes, called by size 0x509cc; bytes EXACT
+0x00050a00	_ZN18hud_element_detail9Allocator8allocateEmPKv	called by _M_insert_aux 0x50b5c; new_allocator<HudElement*>::allocate
+0x00050af0	_ZN18hud_element_detail4copyEPP10HudElementS2_S2_	called by 0x50b1c; bytes EXACT
+0x00050b1c	_ZN18hud_element_detail18uninitialized_copyEPP10HudElementS2_S2_	called twice by _M_insert_aux 0x50b5c
+0x00050b2c	_ZN18hud_element_detail13copy_backwardEPP10HudElementS2_S2_	called by _M_insert_aux 0x50b5c; bytes EXACT
+0x00050b5c	_ZN16HudElementVector13_M_insert_auxEPP10HudElementRKS1_	called by push_back 0x50c5c, string vector::_M_insert_aux
+0x00064ba0	_ZN7MiniMap12unknown64ba0Ev	clamps the size and writes the touch region; EXACT
+0x00064c9c	_ZNK7MiniMap12unknown64c9cEv	returns the resize handle position; EXACT
+0x00064d38	_ZNK7MiniMap12unknown64d38Ev	returns the visible map rect; EXACT
+0x00064e00	_ZNK7MiniMap12unknown64e00ERKN3irr4core8vector3dIfEE	map-relative position from Map bounds; EXACT
+0x00064e54	_ZNK7MiniMap12unknown64e54Ev	normalised camera direction; EXACT
+0x00064ec0	_ZNK7MiniMap12unknown64ec0Ev	map rotation, called by MiniMap::update; body equal
+0x00064ef4	_ZNK7MiniMap12unknown64ef4Ev	draws the resizable border, called by MiniMap::draw2d; EXACT
+0x000651b0	_ZN7MiniMap12unknown651b0Ev	size limits from the screen, called by the constructor; EXACT
+0x00065268	_ZN7MiniMap12unknown65268Ev	reads module sizes, called by the constructor; EXACT
+0x0006595c	_ZNK7MiniMap12unknown6595cERKN3irr4core8vector3dIfEEb	world position to screen position; body equal
+0x00065bb8	_ZNK7MiniMap12unknown65bb8Ev	map centre through 0x6595c; body equal
+0x00065c30	_ZNK7MiniMap12unknown65c30ERKNS_15TrackableObjectE	draws one tracked marker; body equal
+0x00065d30	_ZNK7MiniMap12unknown65d30Ev	draws every tracked marker; body equal
+0x00065e7c	_ZN7MiniMap12unknown65e7cEv	drags the resize handle, called by MiniMap::update; body equal
+0x00065fec	_ZN7MiniMap6updateEd	vtable 0x4b339c update slot; body equal
+0x00066278	_ZL12unknown66278RK14MiniMapVector2f	irr::core::vector2d<float>::operator/(float); EXACT
+0x000662c4	_ZL12unknown662c4R14MiniMapVector2dRKS_	irr::core::vector2d<float>::rotateBy(double, centre); EXACT
+0x000822f0	_ZN9HealthBarD2Ev	stores the HealthBar vtable, tail of the D1/D0 pair; body REFS (vtable only)
+0x00086784	_ZN12SlideControl12unknown56820Ev	SlideControl vtable slot overriding HudElement 0x56820; bytes EXACT
+0x00087314	_ZN12SlideControlD2Ev	stores the SlideControl vtable, called by D1; body REFS
+0x000950d4	_ZN6CarBar6updateEd	CarBar vtable slot; bytes EXACT
+0x00095204	_ZN6CarBarD2Ev	stores the CarBar vtable; body REFS (vtable only)
+0x000965b0	_ZN8ArmorBar6updateEd	ArmorBar vtable slot; bytes EXACT
+0x000966b0	_ZN8ArmorBarD2Ev	stores the ArmorBar vtable; body REFS (vtable only)
+0x000a8f00	_ZN13Unknown4b89a44drawEPK12StateMachine	vtable 0x4b89a4 slot, empty
+0x000a8f04	_ZN13Unknown4b89a4D2Ev	stores vtable 0x4b89a4; body REFS
+0x000a8f1c	_ZN13Unknown4b89a4D1Ev	vtable 0x4b89a4 D1 slot, branches to 0xa8f04
+0x000a8f20	_ZN13Unknown4b89a46updateEP12StateMachine	vtable 0x4b89a4 slot; bytes identical apart from callee names
+0x000a8fdc	_ZN13Unknown4b89a44ctorEPK12StateMachine	vtable 0x4b89a4 slot; bytes identical apart from callee names
+0x000a9058	_ZN13Unknown4b89a44dtorEPK12StateMachine	vtable 0x4b89a4 slot; bytes identical apart from callee names
+0x000a9078	_ZN13Unknown4b89a4D0Ev	vtable 0x4b89a4 D0 slot; body REFS
+0x000a909c	_ZN13Unknown4b89a4C1Ev	called by 0xcd188 after new(8), stores vtable 0x4b89a4
+0x000a90b4	_ZN13Unknown4b89a48isKindOfEi	vtable 0x4b89a4 slot, returns true; EXACT
+0x000c7814	_ZN6Reward6updateEd	Reward vtable slot; bytes EXACT
+0x000c78f8	_ZThn4_N6RewardD0Ev	thunk in Reward's second vtable, branches to 0xc7900
+0x000c7900	_ZN6RewardD0Ev	Reward vtable D0 slot; body REFS
+0x000c796c	_ZN6RewardD2Ev	called by D1; body REFS
+0x000c79d0	_ZThn4_N6RewardD1Ev	thunk in Reward's second vtable, branches to 0xc79d8
+0x000c79d8	_ZN6RewardD1Ev	Reward vtable D1 slot, branches to D2 0xc796c
+0x000cd188	_ZN12StateMachine9pushStateI13Unknown4b89a4EEPT_v	allocates 8 bytes, constructs 0xa909c, calls _pushState; body REFS
+0x000db548	unknowndb548	signed angle between two vectors; called by MiniMap::update and 0x64ec0
+0x000289c0	_ZNK17TouchScreenIPhone18getTouchIDInRegionERKN3irr4core4rectIfEE	slot +0x44 of the TouchScreenIPhone vtable 0x4b1b84; compiled bytes identical (TouchScreenIPhone.cpp); the catalogue names it after TouchScreenWin32
+0x000289d0	_ZNK17TouchScreenIPhone15isRegionPressedERKN3irr4core4rectIfEE	slot +0x3c of the TouchScreenIPhone vtable 0x4b1b84; compiled bytes identical (TouchScreenIPhone.cpp); the catalogue names it after TouchScreenWin32
+0x000289e0	_ZN17TouchScreenIPhoneD0Ev	deleting destructor slot of the TouchScreenIPhone vtable 0x4b1b84; compiled bytes identical
+0x00028a10	_ZN17TouchScreenIPhoneD2Ev	called by D1 0x28a34; compiled bytes identical
+0x00028a34	_ZN17TouchScreenIPhoneD1Ev	destructor slot of the TouchScreenIPhone vtable 0x4b1b84; compiled bytes identical
+0x00028a38	_ZN17TouchScreenIPhoneC2Effff	called by C1 0x28ac0; compiled bytes identical
+0x00028ac4	_ZN17TouchScreenIPhone12unknown28ac4Effdiffl	iPad-only, called by the view for cancelled touches (0x22ff0), calls TouchScreenBase::touchCancelled; compiled bytes identical; retail name unknown
+0x00028b74	_ZN17TouchScreenIPhone12unknown28b74Effdiffl	iPad-only, calls TouchScreenBase::touchBegan; compiled bytes identical; retail name unknown
+0x00028c24	_ZN17TouchScreenIPhone12unknown28c24Effdiffl	iPad-only, calls TouchScreenBase::touchMoved; compiled bytes identical; retail name unknown
+0x00028cd4	_ZN17TouchScreenIPhone12unknown28cd4Effdiffl	iPad-only, calls TouchScreenBase::touchEnded; compiled bytes identical; retail name unknown
+0x00028d84	_ZNK17TouchScreenIPhone12getLeftBoundEv	first bound slot (+0x14) of the vtable 0x4b1b84, reads left (+436); compiled bytes identical
+0x00028d90	_ZNK17TouchScreenIPhone13getRightBoundEv	slot +0x18 of the vtable 0x4b1b84, reads right (+438); compiled bytes identical
+0x00028d9c	_ZNK17TouchScreenIPhone11getTopBoundEv	slot +0x1c of the vtable 0x4b1b84, reads top (+440); the catalogue pairs it with getLeftBound
+0x00028da8	_ZNK17TouchScreenIPhone14getBottomBoundEv	slot +0x20 of the vtable 0x4b1b84, reads bottom (+442); the catalogue pairs it with getRightBound
+0x00025004	_ZNK7ASprite11PaintModuleEiiii	compiled bytes identical apart from references (ASprite.cpp)
+0x000213a8	unknown213a8	Objective-C function outside the shared source, called by the four TouchScreenIPhone touch handlers at +0x30; placeholder named by its own address
+0x0009ce28	unknown9ce28	called only by GS3DStuff::load at +0x528, whose bytes are identical; placeholder named by its own address
+0x0009cf18	_ZN19CCustomSceneManager12CleanParentsEPN3irr5scene10ISceneNodeE	called by GS3DStuff::CreateStaticBodies, whose bytes are identical
+0x000242cc	_ZN12StateMachineC1Ev	called by StateMachine::getInstance at +0x34; branches to the C2 at 0x24260
+0x00024260	_ZN12StateMachineC2Ev	target of the C1 at 0x242cc; compiled bytes identical apart from references (StateMachine.cpp)
+0x000b8470	_ZN12Unknownb846812unknownb8470EjPKc	called by Application::Init at +0x128, whose bytes are identical; placeholder named by its own address
+0x00021460	unknown21460	called at this place by the CDrivingHud show/hide bodies, otherwise identical; iPad-only unit without source
+0x0002230c	unknown2230c	called at this place by the otherwise identical state 0x4b89a4 body; iPad-only unit without source
+0x000221f0	unknown221f0	called at this place by the otherwise identical state 0x4b89a4 body; iPad-only unit without source
+0x00021bdc	unknown21bdc	called at this place by the otherwise identical state 0x4b89a4 body; iPad-only unit without source
+0x00028de0	unknown28de0	called at this place by the otherwise identical state 0x4b89a4 body
+0x000721ac	_ZNK3irr4core10triangle3dIfE23getIntersectionWithLineERKNS0_8vector3dIfEES6_RS4_	called at this place by the otherwise identical MeshCollision body
+0x000941a8	_ZN17BulletTraceRecordC2Ev	base constructor called by the otherwise identical BulletTraceManager constructor
+0x00029b20	_ZN9GS3DStuffC1Ev	constructor called by the otherwise identical switchState<GS3DStuff>
+0x00024730	_ZN12StateMachineD0Ev	deleting destructor called by the otherwise identical callers
+0x0002717c	_ZN16FileSystemIPhoneC2Ev	target of the otherwise identical C1 thunk
+0x004f1e3c	_ZN3irr7collada16CColladaDatabase14DefaultFactoryE	default argument loaded by the otherwise identical BulletTraceManager constructor
+0x000c626c	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD0Ev	slot of vtable 0x4b8a34
+0x000c62f0	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD1Ev	slot of vtable 0x4b8a34
+0x000c6250	_ZTv0_n12_N42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD0Ev	virtual thunk slot of vtable 0x4b8a34
+0x000c62d4	_ZTv0_n12_N42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAD1Ev	virtual thunk slot of vtable 0x4b8a34
+0x0031ba50	_ZN3irr5video17IMaterialRenderer13onSetMaterialERKNS0_9SMaterialES4_bPNS0_25IMaterialRendererServicesE	slot of 2 engine vtable(s) (0x4b8a94, 0x4b8adc) in the shared class layout
+0x0031ba5c	_ZN3irr5video17IMaterialRenderer15onUnsetMaterialEv	slot of 2 engine vtable(s) (0x4b8a94, 0x4b8adc) in the shared class layout
+0x0031ba54	_ZN3irr5video17IMaterialRenderer8onRenderEPNS0_25IMaterialRendererServicesENS0_13E_VERTEX_TYPEE	slot of 3 engine vtable(s) (0x4b8a34, 0x4b8a94) in the shared class layout
+0x000c6144	_ZN3irr5video25CCommonGLMaterialRendererD0Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
+0x000c61c8	_ZN3irr5video25CCommonGLMaterialRendererD1Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
+0x0031ba60	_ZNK3irr5video17IMaterialRenderer13isTransparentEv	slot of 2 engine vtable(s) (0x4b8a94, 0x4b8adc) in the shared class layout
+0x0031ba68	_ZNK3irr5video17IMaterialRenderer19getRenderCapabilityEv	slot of 3 engine vtable(s) (0x4b8a34, 0x4b8a94) in the shared class layout
+0x000c6128	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD0Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout
+0x000c61ac	_ZTv0_n12_N3irr5video25CCommonGLMaterialRendererD1Ev	slot of 1 engine vtable(s) (0x4b8a94) in the shared class layout

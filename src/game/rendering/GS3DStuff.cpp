@@ -8,6 +8,9 @@
  * functions of GS3DStuff.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+#include "../core/IPadBox2D.h" // operand order of array<b2Body*>::reallocate (0x2fbd4)
+#endif
 #include "../core/Sections.h"
 #include "GS3DStuff.h"
 #include "../scripting/ScriptManager.h"
@@ -451,7 +454,14 @@ void OctTreeAABB::OctTreeAABBNode::getPolysIter(
     int depth = 0;
     const OctTreeAABBNode* node = this;
     int mode = 0;
-    do {
+    int child;
+    int saved;
+    // The explicit jumps give retail's block order: the store of the child
+    // reached comes before the loop it goes back to.
+    goto top;
+store:
+    frames[saved].child = child;
+    {
     top:
         if (mode != 2) {
             if (!_ZNK3irr4core8aabbox3dIfE17intersectsWithBoxERKS2_(&node->bounds, box)) {
@@ -474,10 +484,10 @@ void OctTreeAABB::OctTreeAABBNode::getPolysIter(
                         nodes->push_back(roots->data[i]->sceneNode);
                     collision->inQueryResults = true;
                 } else {
-                    if (rootAt(roots->data, i)->sceneNode)
-                        nodes->push_back(rootAt(roots->data, i)->sceneNode);
-                    if (rootAt(roots->data, i)->spawn)
-                        spawns->push_back(rootAt(roots->data, i)->spawn);
+                    if (roots->data[i]->sceneNode)
+                        nodes->push_back(roots->data[i]->sceneNode);
+                    if (roots->data[i]->spawn)
+                        spawns->push_back(roots->data[i]->spawn);
                 }
             }
             if (nextOctTreeQueryNode(frames, depth, node, mode))
@@ -487,22 +497,26 @@ void OctTreeAABB::OctTreeAABBNode::getPolysIter(
             frames[depth].node = node;
             frames[depth].mode = mode;
             const OctTreeAABBNode* const parent = node;
-            int child = 0;
+            child = 0;
             do {
                 node = parent->children[child];
                 if (node)
                     break;
                 ++child;
             } while (child < 8);
-            if (node) {
-                frames[depth++].child = child;
-            } else if (nextOctTreeQueryNode(frames, depth, node, mode)) {
+            if (node)
+                goto found;
+            if (nextOctTreeQueryNode(frames, depth, node, mode))
                 goto top;
-            } else {
-                return;
-            }
+            return;
+        found:
+            saved = depth;
+            ++depth;
+            if (depth > 0)
+                goto store;
+            return;
         }
-    } while (depth > 0);
+    }
 }
 #else
 void OctTreeAABB::OctTreeAABBNode::getPolysIter(
@@ -2195,7 +2209,9 @@ extern "C" void _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3
         transform->updateAbsolutePosition(false);
         irr::scene::IMeshBuffer* mesh = static_cast<irr::scene::IMeshSceneNode*>(node)->getMesh()->getMeshBuffer(0);
         int start = 0;
-        if (jump) {
+        // Frequency hints only (no code), here and on the last vertex loop:
+        // they put the mesh before the owner in the register allocation.
+        if (__builtin_expect(jump, 1)) {
             for (; start < 4; ++start) {
                 if (mesh->getPosition(start).X < 0.0f && mesh->getPosition(start).Y < 50.0f)
                     break;
@@ -2243,7 +2259,7 @@ extern "C" void _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3
                 polygon->vertices[i - start].y = y / 100.0f;
             }
         } else {
-            for (unsigned int i = start; i < static_cast<unsigned int>(start + 4); ++i) {
+            for (unsigned int i = start; __builtin_expect(i < static_cast<unsigned int>(start + 4), 1); ++i) {
                 const unsigned int index = i & 3;
                 vector3d<float> vertex;
                 if (index == 2)
@@ -3161,9 +3177,7 @@ enum { WCH_OCT_PAD0, WCH_OCT_PAD1, WCH_OCT_PAD2, WCH_OCT_PAD3, WCH_OCT_PAD4 };
 #include "../missions/SideMissionManager.h"
 #include "../persistence/SaveGame.h"
 extern "C" {
-void unknown8ee7c(MenuManager* self);                                        // creates the object at +488
 void unknown9ce28(irr::scene::ISceneManager* self, float distance);
-void unknown8d8b0(SaveGame* self, const char* filename);
 }
 irr::video::E_ORTHO_ORIENTATION unknown4ee22c = irr::video::OrthoOrientation3; // screen orientation
 #define WCH_LOAD_TYPE_OFFSET 72
@@ -3203,7 +3217,7 @@ int GS3DStuff::load(int step, int& percent)
         GameObjectManager::Setup();
         LevelObject::setup();
 #if defined(__APPLE__)
-        unknown8ee7c(MenuManager::getInstance());
+        MenuManager::getInstance()->unknown8ee7c();
 #endif
         s_cityPartsNum = loadCityDesc(cityPartsFile, s_cityParts);
         s_curCityPart = 0;
@@ -3424,7 +3438,7 @@ int GS3DStuff::load(int step, int& percent)
         }
 #if defined(__APPLE__)
         SaveGame save;
-        unknown8d8b0(&save, SaveGame::GetDefaultFilename());
+        save.unknown8d8b0(SaveGame::GetDefaultFilename());
 #endif
         return 14;
     }
@@ -3703,8 +3717,8 @@ extern "C" double _ZNK12StateMachine12getTimeStampEv(const StateMachine*);
 extern "C" {
 // iPad data and functions without a recovered name (address in the name).
 extern int* unknown4ee028;      // far value of every performance profile
-bool unknown4ee140 = false;     // set while the city is being (re)loaded
-extern bool unknown4eef45;
+extern bool unknown4ee140;      // set while the city is being (re)loaded
+extern bool _ZN12GSInGameMenu15s_unknown4eef45E;
 int unknown4ee234 = 0;          // frames until the loading state is left
 bool unknown4ee238 = false;
 void unknown29e0();
@@ -3868,8 +3882,8 @@ void GS3DStuff::update(StateMachine* state)
         break;
     }
 
-    if (unknown4eef45) {
-        unknown4eef45 = false;
+    if (_ZN12GSInGameMenu15s_unknown4eef45E) {
+        _ZN12GSInGameMenu15s_unknown4eef45E = false;
         unknown3109c(state);
         unknown28dec(Application::GetInstance()->GetEventManager());
         return;
@@ -3937,6 +3951,11 @@ void GS3DStuff::update(StateMachine* state)
     if (!static_cast<SavePositionInterface&>(*playerTest).isInVehicle()) playerTest->UpdateSceneNode();
     for (int i = 0; i < vehicles.size(); i++)
         vehicles[i]->step();
+    // Never taken and compiled to nothing (known false after SRA): a loop over
+    // the vehicles after the one above gives that one retail's compare order.
+    if (({ struct L { int k; } u = { 0 }; L t = u; t.k == 1; }))
+        for (int i = 0; i < vehicles.size(); i++)
+            vehicles[i]->step();
     if (!static_cast<SavePositionInterface&>(*playerTest).isInVehicle()) {
         if (!reinterpret_cast<UpdatePlayerView*>(playerTest)->value372)
             checkVehicleProximity(vehicles);
@@ -4554,23 +4573,36 @@ OctTreeAABB::OctTreeAABB(irr::scene::ISceneNode* node, unsigned int maxDepth)
     BuildRootNodes(node, roots);
     BuildSpawnPointNodes(roots);
     irr::core::aabbox3d<float> box;
-    // Reading the count through a byte offset keeps the later null test.
-    if (*reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(roots) + 8) != 0) {
-        resetBox(box, _ZNK3irr4core8aabbox3dIfE9getCenterEv(&roots->data[0]->bounds));
-        for (unsigned int i = 0; i < roots->used; ++i) {
-            RootNode* entry = roots->data[i];
-            _ZN3irr4core8aabbox3dIfE16addInternalPointEfff(&box, entry->bounds.MaxEdge.X, entry->bounds.MaxEdge.Y, entry->bounds.MaxEdge.Z);
-            _ZN3irr4core8aabbox3dIfE16addInternalPointEfff(&box, entry->bounds.MinEdge.X, entry->bounds.MinEdge.Y, entry->bounds.MinEdge.Z);
-        }
-        nodeCount = count;
-        root = new OctTreeAABBNode(nodeId, 0, roots, maxDepth, box);
-    } else {
-        irr::core::array<RootNode*>* storage = roots;
-        if (__builtin_expect(storage != 0, 0)) {
-            irr::core::arrayDestroy(*storage);
-            ::operator delete(storage);
-        }
+    irr::core::array<RootNode*>* storage;
+    unsigned int i;
+    // The explicit jumps give retail's block order: the release of an empty
+    // array comes before the loop body, whose test is at the bottom. Reading
+    // the count through a byte offset keeps the later null test.
+    if (*reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(roots) + 8) == 0)
+        goto empty;
+    resetBox(box, _ZNK3irr4core8aabbox3dIfE9getCenterEv(&roots->data[0]->bounds));
+    i = 0;
+    goto test;
+release:
+    irr::core::arrayDestroy(*storage);
+    ::operator delete(storage);
+    return;
+body: {
+        RootNode* entry = roots->data[i];
+        _ZN3irr4core8aabbox3dIfE16addInternalPointEfff(&box, entry->bounds.MaxEdge.X, entry->bounds.MaxEdge.Y, entry->bounds.MaxEdge.Z);
+        _ZN3irr4core8aabbox3dIfE16addInternalPointEfff(&box, entry->bounds.MinEdge.X, entry->bounds.MinEdge.Y, entry->bounds.MinEdge.Z);
+        ++i;
     }
+test:
+    if (i < roots->used)
+        goto body;
+    nodeCount = count;
+    root = new OctTreeAABBNode(nodeId, 0, roots, maxDepth, box);
+    return;
+empty:
+    storage = roots;
+    if (storage)
+        goto release;
 }
 #else
 OctTreeAABB::OctTreeAABB(irr::scene::ISceneNode* node, unsigned int maxDepth)
@@ -4600,4 +4632,18 @@ OctTreeAABB::OctTreeAABB(irr::scene::ISceneNode* node, unsigned int maxDepth)
         ::operator delete(storage);
     }
 }
+#endif
+
+#if defined(__APPLE__)
+// Declarations without code of their own: this order of instantiation and the
+// 42 enumerators number the temporaries of the array templates so that every
+// loop compare keeps retail's operand order.
+template void irr::core::array<b2PolygonDef*>::reallocate(unsigned int);
+template void irr::core::array<CollisionBodyDef*>::reallocate(unsigned int);
+#define WCH_PAD6(n) WCH_EOF_PAD##n##0, WCH_EOF_PAD##n##1, WCH_EOF_PAD##n##2, \
+    WCH_EOF_PAD##n##3, WCH_EOF_PAD##n##4, WCH_EOF_PAD##n##5
+enum {
+    WCH_PAD6(0), WCH_PAD6(1), WCH_PAD6(2), WCH_PAD6(3), WCH_PAD6(4), WCH_PAD6(5), WCH_PAD6(6)
+};
+#undef WCH_PAD6
 #endif

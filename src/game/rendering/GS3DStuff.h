@@ -72,10 +72,20 @@ public:
 #endif
     virtual void wakeup(const StateMachine*);
     virtual bool isDrawable() { return drawable; }
+#if defined(__APPLE__)
+    // The iPad's vtable keeps StateBase::isKindOf. This unused overload stands
+    // in for the override: string::subString in Weapon.cpp (0x80860) compares
+    // in retail's order only with as many declarations before it.
+    bool isKindOf(unsigned char kind) {
+        if (kind == 1) return true;
+        return StateBase::isKindOf(kind);
+    }
+#else
     virtual bool isKindOf(int kind) {
         if (kind == 1) return true;
         return StateBase::isKindOf(kind);
     }
+#endif
     virtual void onEvent(const IEvent*, const EventManager*);
 
     static LODSceneNode* parseSceneNodeForLOD(irr::scene::ISceneNode* node, LODSceneNode* lod);

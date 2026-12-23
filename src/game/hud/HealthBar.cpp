@@ -25,6 +25,20 @@ void HealthBar::update(double elapsed)
     PlayerTest* player = PlayerTest::GetPlayer();
     if (player) {
         SavePositionInterface* position = player;
+#if defined(__APPLE__)
+        // The healthy arm comes last: its block order is retail's.
+        if (position->getHealth() < 150) {
+            blinkElapsed += elapsed;
+            if (blinkElapsed >= 1000.0) {
+                hideFill = false;
+                blinkElapsed = 0.0;
+            } else if (blinkElapsed >= 500.0) {
+                hideFill = true;
+            }
+        } else {
+            hideFill = false;
+        }
+#else
         if (position->getHealth() >= 150) {
             hideFill = false;
         } else {
@@ -36,6 +50,7 @@ void HealthBar::update(double elapsed)
                 hideFill = true;
             }
         }
+#endif
         const int width = fillWidth;
         const int health = position->getHealth();
         const int maximum = position->getMaxHealth();

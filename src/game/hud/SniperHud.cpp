@@ -95,6 +95,10 @@ CSniperHud::CSniperHud(CHudManager* hudManager) : IHud(hudManager)
 // Read only observed component pointers; their concrete element types remain partial.
 static inline HudElement* sniperComponent(CHudManager* manager,unsigned int offset)
 {
+#if defined(__APPLE__)
+    // The iPad HUD manager has one more word before offset 112.
+    offset += offset >= 112 ? 4 : 0;
+#endif
     return *reinterpret_cast<HudElement**>(reinterpret_cast<unsigned char*>(manager)+offset);
 }
 

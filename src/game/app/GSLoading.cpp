@@ -183,12 +183,13 @@ template<> GS3DStuff* StateMachine::switchState<GS3DStuff>() __attribute__((weak
 static const char loadingPercentFormat[] = "%i%%";
 
 #if defined(__APPLE__)
+extern "C" void _ZN11Application4InitEv(Application* application);
+
 void GSLoading::unknown51294()
 {
     // Retail passes no argument: the iPad's Application::Init takes the device
     // from the application itself.
-    Application* application = Application::GetInstance();
-    application->Init(application->GetDevice());
+    _ZN11Application4InitEv(Application::GetInstance());
     MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(7), 0x5000, 0);
 }
 

@@ -65,9 +65,11 @@ template<class T> inline void arrayConstruct(T* p, const T& value)
 template<class T, class Alloc>
 void array<T, Alloc>::reallocate(unsigned int new_size)
 {
+    // The local keeps the declaration count that GS3DStuff.cpp's binary search
+    // (0x2f95c) needs for retail's compare order.
     int granularity = (int)unknown16;
-    if (granularity > 1 && (int)new_size % granularity != 0)
-        new_size = ((int)new_size / granularity) * granularity + granularity;
+    if (granularity > 1 && new_size % granularity != 0)
+        new_size = (new_size / granularity + 1) * granularity;
     if (allocated == new_size)
         return;
     T* old_data = data;

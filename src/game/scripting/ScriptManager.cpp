@@ -3665,7 +3665,11 @@ extern "C" void _ZN13ScriptManager8setStateENS_5StateE(ScriptManager* self, int 
 
 // Static members, in retail address order. The fade state starts at -999
 // ("no fade"); debugOn is spelled as the other units declare it.
+#if defined(__APPLE__)
+extern "C" { bool _ZN13ScriptManager7debugOnE = false; }
+#else
 extern "C" { bool _ZN13ScriptManager7debugOnE = true; }
+#endif
 int ScriptManager::s_fadeIntensity = -999;
 int ScriptManager::s_fadeTime = -999;
 #if defined(__APPLE__)

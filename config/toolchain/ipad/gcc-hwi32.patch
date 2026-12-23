@@ -1,0 +1,1075 @@
+--- a/gcc/hwint.h
++++ b/gcc/hwint.h
+@@ -27,6 +27,7 @@
+    required by C99; we do have some ports that violate that assumption
+    but they're all cross-compile-only.)  Just in case, force a
+    constraint violation if that assumption is incorrect.  */
++#define WCH_HOST_WIDE_INT_32 1
+ #if !defined HAVE_LONG_LONG
+ # if GCC_VERSION >= 3000
+ #  define HAVE_LONG_LONG 1
+@@ -50,7 +51,11 @@
+    Thus, we use that unless we have to use 'long long' or '__int64'
+    because we're targeting a 64-bit machine from a 32-bit host.  */
+ 
+-#if HOST_BITS_PER_LONG >= 64 || !defined NEED_64BIT_HOST_WIDE_INT
++#if defined WCH_HOST_WIDE_INT_32
++/* Apple hosted this compiler on i386, where HOST_WIDE_INT was a 32-bit long. */
++#   define HOST_BITS_PER_WIDE_INT 32
++#   define HOST_WIDE_INT int
++#elif HOST_BITS_PER_LONG >= 64 || !defined NEED_64BIT_HOST_WIDE_INT
+ #   define HOST_BITS_PER_WIDE_INT HOST_BITS_PER_LONG
+ #   define HOST_WIDE_INT long
+ #else
+@@ -69,7 +74,11 @@
+ 
+ /* Various printf format strings for HOST_WIDE_INT.  */
+ 
+-#if HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_LONG
++#if defined WCH_HOST_WIDE_INT_32
++# define HOST_WIDE_INT_PRINT ""
++# define HOST_WIDE_INT_PRINT_C ""
++# define HOST_WIDE_INT_PRINT_DOUBLE_HEX "0x%x%08x"
++#elif HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_LONG
+ # define HOST_WIDE_INT_PRINT "l"
+ # define HOST_WIDE_INT_PRINT_C "L"
+   /* 'long' might be 32 or 64 bits, and the number of leading zeroes
+--- a/gcc/real.c
++++ b/gcc/real.c
+@@ -76,7 +76,7 @@
+ /* Used to classify two numbers simultaneously.  */
+ #define CLASS2(A, B)  ((A) << 2 | (B))
+ 
+-#if HOST_BITS_PER_LONG != 64 && HOST_BITS_PER_LONG != 32
++#if HOST_BITS_PER_WIDE_INT != 64 && HOST_BITS_PER_WIDE_INT != 32
+  #error "Some constant folding done by hand to avoid shift count warnings"
+ #endif
+ 
+@@ -115,7 +115,7 @@
+ static int do_compare (const REAL_VALUE_TYPE *, const REAL_VALUE_TYPE *, int);
+ static void do_fix_trunc (REAL_VALUE_TYPE *, const REAL_VALUE_TYPE *);
+ 
+-static unsigned long rtd_divmod (REAL_VALUE_TYPE *, REAL_VALUE_TYPE *);
++static unsigned HOST_WIDE_INT rtd_divmod (REAL_VALUE_TYPE *, REAL_VALUE_TYPE *);
+ 
+ static const REAL_VALUE_TYPE * ten_to_ptwo (int);
+ static const REAL_VALUE_TYPE * ten_to_mptwo (int);
+@@ -170,25 +170,25 @@
+ sticky_rshift_significand (REAL_VALUE_TYPE *r, const REAL_VALUE_TYPE *a,
+ 			   unsigned int n)
+ {
+-  unsigned long sticky = 0;
++  unsigned HOST_WIDE_INT sticky = 0;
+   unsigned int i, ofs = 0;
+ 
+-  if (n >= HOST_BITS_PER_LONG)
++  if (n >= HOST_BITS_PER_WIDE_INT)
+     {
+-      for (i = 0, ofs = n / HOST_BITS_PER_LONG; i < ofs; ++i)
++      for (i = 0, ofs = n / HOST_BITS_PER_WIDE_INT; i < ofs; ++i)
+ 	sticky |= a->sig[i];
+-      n &= HOST_BITS_PER_LONG - 1;
++      n &= HOST_BITS_PER_WIDE_INT - 1;
+     }
+ 
+   if (n != 0)
+     {
+-      sticky |= a->sig[ofs] & (((unsigned long)1 << n) - 1);
++      sticky |= a->sig[ofs] & (((unsigned HOST_WIDE_INT)1 << n) - 1);
+       for (i = 0; i < SIGSZ; ++i)
+ 	{
+ 	  r->sig[i]
+ 	    = (((ofs + i >= SIGSZ ? 0 : a->sig[ofs + i]) >> n)
+ 	       | ((ofs + i + 1 >= SIGSZ ? 0 : a->sig[ofs + i + 1])
+-		  << (HOST_BITS_PER_LONG - n)));
++		  << (HOST_BITS_PER_WIDE_INT - n)));
+ 	}
+     }
+   else
+@@ -209,9 +209,9 @@
+ rshift_significand (REAL_VALUE_TYPE *r, const REAL_VALUE_TYPE *a,
+ 		    unsigned int n)
+ {
+-  unsigned int i, ofs = n / HOST_BITS_PER_LONG;
++  unsigned int i, ofs = n / HOST_BITS_PER_WIDE_INT;
+ 
+-  n &= HOST_BITS_PER_LONG - 1;
++  n &= HOST_BITS_PER_WIDE_INT - 1;
+   if (n != 0)
+     {
+       for (i = 0; i < SIGSZ; ++i)
+@@ -219,7 +219,7 @@
+ 	  r->sig[i]
+ 	    = (((ofs + i >= SIGSZ ? 0 : a->sig[ofs + i]) >> n)
+ 	       | ((ofs + i + 1 >= SIGSZ ? 0 : a->sig[ofs + i + 1])
+-		  << (HOST_BITS_PER_LONG - n)));
++		  << (HOST_BITS_PER_WIDE_INT - n)));
+ 	}
+     }
+   else
+@@ -238,9 +238,9 @@
+ lshift_significand (REAL_VALUE_TYPE *r, const REAL_VALUE_TYPE *a,
+ 		    unsigned int n)
+ {
+-  unsigned int i, ofs = n / HOST_BITS_PER_LONG;
++  unsigned int i, ofs = n / HOST_BITS_PER_WIDE_INT;
+ 
+-  n &= HOST_BITS_PER_LONG - 1;
++  n &= HOST_BITS_PER_WIDE_INT - 1;
+   if (n == 0)
+     {
+       for (i = 0; ofs + i < SIGSZ; ++i)
+@@ -254,7 +254,7 @@
+ 	r->sig[SIGSZ-1-i]
+ 	  = (((ofs + i >= SIGSZ ? 0 : a->sig[SIGSZ-1-i-ofs]) << n)
+ 	     | ((ofs + i + 1 >= SIGSZ ? 0 : a->sig[SIGSZ-1-i-ofs-1])
+-		>> (HOST_BITS_PER_LONG - n)));
++		>> (HOST_BITS_PER_WIDE_INT - n)));
+       }
+ }
+ 
+@@ -266,7 +266,7 @@
+   unsigned int i;
+ 
+   for (i = SIGSZ - 1; i > 0; --i)
+-    r->sig[i] = (a->sig[i] << 1) | (a->sig[i-1] >> (HOST_BITS_PER_LONG - 1));
++    r->sig[i] = (a->sig[i] << 1) | (a->sig[i-1] >> (HOST_BITS_PER_WIDE_INT - 1));
+   r->sig[0] = a->sig[0] << 1;
+ }
+ 
+@@ -282,8 +282,8 @@
+ 
+   for (i = 0; i < SIGSZ; ++i)
+     {
+-      unsigned long ai = a->sig[i];
+-      unsigned long ri = ai + b->sig[i];
++      unsigned HOST_WIDE_INT ai = a->sig[i];
++      unsigned HOST_WIDE_INT ri = ai + b->sig[i];
+ 
+       if (carry)
+ 	{
+@@ -311,8 +311,8 @@
+ 
+   for (i = 0; i < SIGSZ; ++i)
+     {
+-      unsigned long ai = a->sig[i];
+-      unsigned long ri = ai - b->sig[i];
++      unsigned HOST_WIDE_INT ai = a->sig[i];
++      unsigned HOST_WIDE_INT ri = ai - b->sig[i];
+ 
+       if (carry)
+ 	{
+@@ -338,7 +338,7 @@
+ 
+   for (i = 0; i < SIGSZ; ++i)
+     {
+-      unsigned long ri, ai = a->sig[i];
++      unsigned HOST_WIDE_INT ri, ai = a->sig[i];
+ 
+       if (carry)
+ 	{
+@@ -366,8 +366,8 @@
+ 
+   for (i = SIGSZ - 1; i >= 0; --i)
+     {
+-      unsigned long ai = a->sig[i];
+-      unsigned long bi = b->sig[i];
++      unsigned HOST_WIDE_INT ai = a->sig[i];
++      unsigned HOST_WIDE_INT bi = b->sig[i];
+ 
+       if (ai > bi)
+ 	return 1;
+@@ -397,8 +397,8 @@
+ static inline void
+ set_significand_bit (REAL_VALUE_TYPE *r, unsigned int n)
+ {
+-  r->sig[n / HOST_BITS_PER_LONG]
+-    |= (unsigned long)1 << (n % HOST_BITS_PER_LONG);
++  r->sig[n / HOST_BITS_PER_WIDE_INT]
++    |= (unsigned HOST_WIDE_INT)1 << (n % HOST_BITS_PER_WIDE_INT);
+ }
+ 
+ /* Clear bit N of the significand of R.  */
+@@ -406,8 +406,8 @@
+ static inline void
+ clear_significand_bit (REAL_VALUE_TYPE *r, unsigned int n)
+ {
+-  r->sig[n / HOST_BITS_PER_LONG]
+-    &= ~((unsigned long)1 << (n % HOST_BITS_PER_LONG));
++  r->sig[n / HOST_BITS_PER_WIDE_INT]
++    &= ~((unsigned HOST_WIDE_INT)1 << (n % HOST_BITS_PER_WIDE_INT));
+ }
+ 
+ /* Test bit N of the significand of R.  */
+@@ -418,7 +418,7 @@
+   /* ??? Compiler bug here if we return this expression directly.
+      The conversion to bool strips the "&1" and we wind up testing
+      e.g. 2 != 0 -> true.  Seen in gcc version 3.2 20020520.  */
+-  int t = (r->sig[n / HOST_BITS_PER_LONG] >> (n % HOST_BITS_PER_LONG)) & 1;
++  int t = (r->sig[n / HOST_BITS_PER_WIDE_INT] >> (n % HOST_BITS_PER_WIDE_INT)) & 1;
+   return t;
+ }
+ 
+@@ -427,12 +427,12 @@
+ static void
+ clear_significand_below (REAL_VALUE_TYPE *r, unsigned int n)
+ {
+-  int i, w = n / HOST_BITS_PER_LONG;
++  int i, w = n / HOST_BITS_PER_WIDE_INT;
+ 
+   for (i = 0; i < w; ++i)
+     r->sig[i] = 0;
+ 
+-  r->sig[w] &= ~(((unsigned long)1 << (n % HOST_BITS_PER_LONG)) - 1);
++  r->sig[w] &= ~(((unsigned HOST_WIDE_INT)1 << (n % HOST_BITS_PER_WIDE_INT)) - 1);
+ }
+ 
+ /* Divide the significands of A and B, placing the result in R.  Return
+@@ -444,7 +444,7 @@
+ {
+   REAL_VALUE_TYPE u;
+   int i, bit = SIGNIFICAND_BITS - 1;
+-  unsigned long msb, inexact;
++  unsigned HOST_WIDE_INT msb, inexact;
+ 
+   u = *a;
+   memset (r->sig, 0, sizeof (r->sig));
+@@ -487,7 +487,7 @@
+   /* Find the first word that is nonzero.  */
+   for (i = SIGSZ - 1; i >= 0; i--)
+     if (r->sig[i] == 0)
+-      shift += HOST_BITS_PER_LONG;
++      shift += HOST_BITS_PER_WIDE_INT;
+     else
+       break;
+ 
+@@ -501,7 +501,7 @@
+ 
+   /* Find the first bit that is nonzero.  */
+   for (j = 0; ; j++)
+-    if (r->sig[i] & ((unsigned long)1 << (HOST_BITS_PER_LONG - 1 - j)))
++    if (r->sig[i] & ((unsigned HOST_WIDE_INT)1 << (HOST_BITS_PER_WIDE_INT - 1 - j)))
+       break;
+   shift += j;
+ 
+@@ -745,19 +745,19 @@
+ 
+   for (i = 0; i < SIGSZ * 2; ++i)
+     {
+-      unsigned long ai = a->sig[i / 2];
++      unsigned HOST_WIDE_INT ai = a->sig[i / 2];
+       if (i & 1)
+-	ai >>= HOST_BITS_PER_LONG / 2;
++	ai >>= HOST_BITS_PER_WIDE_INT / 2;
+       else
+-	ai &= ((unsigned long)1 << (HOST_BITS_PER_LONG / 2)) - 1;
++	ai &= ((unsigned HOST_WIDE_INT)1 << (HOST_BITS_PER_WIDE_INT / 2)) - 1;
+ 
+       if (ai == 0)
+ 	continue;
+ 
+       for (j = 0; j < 2; ++j)
+ 	{
+-	  int exp = (REAL_EXP (a) - (2*SIGSZ-1-i)*(HOST_BITS_PER_LONG/2)
+-		     + (REAL_EXP (b) - (1-j)*(HOST_BITS_PER_LONG/2)));
++	  int exp = (REAL_EXP (a) - (2*SIGSZ-1-i)*(HOST_BITS_PER_WIDE_INT/2)
++		     + (REAL_EXP (b) - (1-j)*(HOST_BITS_PER_WIDE_INT/2)));
+ 
+ 	  if (exp > MAX_EXP)
+ 	    {
+@@ -777,11 +777,11 @@
+ 
+ 	  for (k = j; k < SIGSZ * 2; k += 2)
+ 	    {
+-	      unsigned long bi = b->sig[k / 2];
++	      unsigned HOST_WIDE_INT bi = b->sig[k / 2];
+ 	      if (k & 1)
+-		bi >>= HOST_BITS_PER_LONG / 2;
++		bi >>= HOST_BITS_PER_WIDE_INT / 2;
+ 	      else
+-		bi &= ((unsigned long)1 << (HOST_BITS_PER_LONG / 2)) - 1;
++		bi &= ((unsigned HOST_WIDE_INT)1 << (HOST_BITS_PER_WIDE_INT / 2)) - 1;
+ 
+ 	      u.sig[k / 2] = ai * bi;
+ 	    }
+@@ -1299,13 +1299,13 @@
+       if (REAL_EXP (r) > HOST_BITS_PER_WIDE_INT)
+ 	goto overflow;
+ 
+-      if (HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_LONG)
++      if (HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_WIDE_INT)
+ 	i = r->sig[SIGSZ-1];
+       else 
+ 	{
+-	  gcc_assert (HOST_BITS_PER_WIDE_INT == 2 * HOST_BITS_PER_LONG);
++	  gcc_assert (HOST_BITS_PER_WIDE_INT == 2 * HOST_BITS_PER_WIDE_INT);
+ 	  i = r->sig[SIGSZ-1];
+-	  i = i << (HOST_BITS_PER_LONG - 1) << 1;
++	  i = i << (HOST_BITS_PER_WIDE_INT - 1) << 1;
+ 	  i |= r->sig[SIGSZ-2];
+ 	}
+ 
+@@ -1368,20 +1368,20 @@
+ 	goto overflow;
+ 
+       rshift_significand (&t, r, 2*HOST_BITS_PER_WIDE_INT - exp);
+-      if (HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_LONG)
++      if (HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_WIDE_INT)
+ 	{
+ 	  high = t.sig[SIGSZ-1];
+ 	  low = t.sig[SIGSZ-2];
+ 	}
+       else 
+ 	{
+-	  gcc_assert (HOST_BITS_PER_WIDE_INT == 2*HOST_BITS_PER_LONG);
++	  gcc_assert (HOST_BITS_PER_WIDE_INT == 2*HOST_BITS_PER_WIDE_INT);
+ 	  high = t.sig[SIGSZ-1];
+-	  high = high << (HOST_BITS_PER_LONG - 1) << 1;
++	  high = high << (HOST_BITS_PER_WIDE_INT - 1) << 1;
+ 	  high |= t.sig[SIGSZ-2];
+ 
+ 	  low = t.sig[SIGSZ-3];
+-	  low = low << (HOST_BITS_PER_LONG - 1) << 1;
++	  low = low << (HOST_BITS_PER_WIDE_INT - 1) << 1;
+ 	  low |= t.sig[SIGSZ-4];
+ 	}
+ 
+@@ -1407,10 +1407,10 @@
+    It is expected that NUM / DEN are close enough that the quotient is
+    small.  */
+ 
+-static unsigned long
++static unsigned HOST_WIDE_INT
+ rtd_divmod (REAL_VALUE_TYPE *num, REAL_VALUE_TYPE *den)
+ {
+-  unsigned long q, msb;
++  unsigned HOST_WIDE_INT q, msb;
+   int expn = REAL_EXP (num), expd = REAL_EXP (den);
+ 
+   if (expn < expd)
+@@ -1775,7 +1775,7 @@
+   first = p;
+ 
+   for (i = SIGSZ - 1; i >= 0; --i)
+-    for (j = HOST_BITS_PER_LONG - 4; j >= 0; j -= 4)
++    for (j = HOST_BITS_PER_WIDE_INT - 4; j >= 0; j -= 4)
+       {
+ 	*p++ = "0123456789abcdef"[(r->sig[i] >> j) & 15];
+ 	if (--digits == 0)
+@@ -1825,8 +1825,8 @@
+ 	    break;
+ 	  if (pos >= 0)
+ 	    {
+-	      r->sig[pos / HOST_BITS_PER_LONG]
+-		|= (unsigned long) d << (pos % HOST_BITS_PER_LONG);
++	      r->sig[pos / HOST_BITS_PER_WIDE_INT]
++		|= (unsigned HOST_WIDE_INT) d << (pos % HOST_BITS_PER_WIDE_INT);
+ 	      pos -= 4;
+ 	    }
+ 	  else if (d)
+@@ -1851,8 +1851,8 @@
+ 		break;
+ 	      if (pos >= 0)
+ 		{
+-		  r->sig[pos / HOST_BITS_PER_LONG]
+-		    |= (unsigned long) d << (pos % HOST_BITS_PER_LONG);
++		  r->sig[pos / HOST_BITS_PER_WIDE_INT]
++		    |= (unsigned HOST_WIDE_INT) d << (pos % HOST_BITS_PER_WIDE_INT);
+ 		  pos -= 4;
+ 		}
+ 	      else if (d)
+@@ -2045,17 +2045,17 @@
+ 	    low = -low;
+ 	}
+ 
+-      if (HOST_BITS_PER_LONG == HOST_BITS_PER_WIDE_INT)
++      if (HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_WIDE_INT)
+ 	{
+ 	  r->sig[SIGSZ-1] = high;
+ 	  r->sig[SIGSZ-2] = low;
+ 	}
+       else
+ 	{
+-	  gcc_assert (HOST_BITS_PER_LONG*2 == HOST_BITS_PER_WIDE_INT);
+-	  r->sig[SIGSZ-1] = high >> (HOST_BITS_PER_LONG - 1) >> 1;
++	  gcc_assert (HOST_BITS_PER_WIDE_INT*2 == HOST_BITS_PER_WIDE_INT);
++	  r->sig[SIGSZ-1] = high >> (HOST_BITS_PER_WIDE_INT - 1) >> 1;
+ 	  r->sig[SIGSZ-2] = high;
+-	  r->sig[SIGSZ-3] = low >> (HOST_BITS_PER_LONG - 1) >> 1;
++	  r->sig[SIGSZ-3] = low >> (HOST_BITS_PER_WIDE_INT - 1) >> 1;
+ 	  r->sig[SIGSZ-4] = low;
+ 	}
+ 
+@@ -2280,7 +2280,7 @@
+       SET_REAL_EXP (r, fmt->emax * fmt->log2_b);
+ 
+       np2 = SIGNIFICAND_BITS - fmt->p * fmt->log2_b;
+-      memset (r->sig, -1, SIGSZ * sizeof (unsigned long));
++      memset (r->sig, -1, SIGSZ * sizeof (unsigned HOST_WIDE_INT));
+       clear_significand_below (r, np2);
+ 
+       if (fmt->pnan < fmt->p)
+@@ -2319,7 +2319,7 @@
+ round_for_format (const struct real_format *fmt, REAL_VALUE_TYPE *r)
+ {
+   int p2, np2, i, w;
+-  unsigned long sticky;
++  unsigned HOST_WIDE_INT sticky;
+   bool guard, lsb;
+   int emin2m1, emax2;
+ 
+@@ -2414,10 +2414,10 @@
+      stuff into the sticky bit.  */
+ 
+   sticky = 0;
+-  for (i = 0, w = (np2 - 1) / HOST_BITS_PER_LONG; i < w; ++i)
++  for (i = 0, w = (np2 - 1) / HOST_BITS_PER_WIDE_INT; i < w; ++i)
+     sticky |= r->sig[i];
+   sticky |=
+-    r->sig[w] & (((unsigned long)1 << ((np2 - 1) % HOST_BITS_PER_LONG)) - 1);
++    r->sig[w] & (((unsigned HOST_WIDE_INT)1 << ((np2 - 1) % HOST_BITS_PER_WIDE_INT)) - 1);
+ 
+   guard = test_significand_bit (r, np2 - 1);
+   lsb = test_significand_bit (r, np2);
+@@ -2634,11 +2634,11 @@
+       gcc_unreachable ();
+     }
+ 
+-  if (sizeof(unsigned long) > sizeof(unsigned int))
++  if (sizeof(unsigned HOST_WIDE_INT) > sizeof(unsigned int))
+     for (i = 0; i < SIGSZ; ++i)
+       {
+-	unsigned long s = r->sig[i];
+-	h ^= s ^ (s >> (HOST_BITS_PER_LONG / 2));
++	unsigned HOST_WIDE_INT s = r->sig[i];
++	h ^= s ^ (s >> (HOST_BITS_PER_WIDE_INT / 2));
+       }
+   else
+     for (i = 0; i < SIGSZ; ++i)
+@@ -2658,12 +2658,12 @@
+ encode_ieee_single (const struct real_format *fmt, long *buf,
+ 		    const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long image, sig, exp;
+-  unsigned long sign = r->sign;
++  unsigned HOST_WIDE_INT image, sig, exp;
++  unsigned HOST_WIDE_INT sign = r->sign;
+   bool denormal = (r->sig[SIGSZ-1] & SIG_MSB) == 0;
+ 
+   image = sign << 31;
+-  sig = (r->sig[SIGSZ-1] >> (HOST_BITS_PER_LONG - 24)) & 0x7fffff;
++  sig = (r->sig[SIGSZ-1] >> (HOST_BITS_PER_WIDE_INT - 24)) & 0x7fffff;
+ 
+   switch (r->cl)
+     {
+@@ -2725,12 +2725,12 @@
+ decode_ieee_single (const struct real_format *fmt, REAL_VALUE_TYPE *r,
+ 		    const long *buf)
+ {
+-  unsigned long image = buf[0] & 0xffffffff;
++  unsigned HOST_WIDE_INT image = buf[0] & 0xffffffff;
+   bool sign = (image >> 31) & 1;
+   int exp = (image >> 23) & 0xff;
+ 
+   memset (r, 0, sizeof (*r));
+-  image <<= HOST_BITS_PER_LONG - 24;
++  image <<= HOST_BITS_PER_WIDE_INT - 24;
+   image &= ~SIG_MSB;
+ 
+   if (exp == 0)
+@@ -2752,7 +2752,7 @@
+ 	{
+ 	  r->cl = rvc_nan;
+ 	  r->sign = sign;
+-	  r->signalling = (((image >> (HOST_BITS_PER_LONG - 2)) & 1)
++	  r->signalling = (((image >> (HOST_BITS_PER_WIDE_INT - 2)) & 1)
+ 			   ^ fmt->qnan_msb_set);
+ 	  r->sig[SIGSZ-1] = image;
+ 	}
+@@ -2821,13 +2821,13 @@
+ encode_ieee_double (const struct real_format *fmt, long *buf,
+ 		    const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long image_lo, image_hi, sig_lo, sig_hi, exp;
++  unsigned HOST_WIDE_INT image_lo, image_hi, sig_lo, sig_hi, exp;
+   bool denormal = (r->sig[SIGSZ-1] & SIG_MSB) == 0;
+ 
+   image_hi = r->sign << 31;
+   image_lo = 0;
+ 
+-  if (HOST_BITS_PER_LONG == 64)
++  if (HOST_BITS_PER_WIDE_INT == 64)
+     {
+       sig_hi = r->sig[SIGSZ-1];
+       sig_lo = (sig_hi >> (64 - 53)) & 0xffffffff;
+@@ -2915,7 +2915,7 @@
+ decode_ieee_double (const struct real_format *fmt, REAL_VALUE_TYPE *r,
+ 		    const long *buf)
+ {
+-  unsigned long image_hi, image_lo;
++  unsigned HOST_WIDE_INT image_hi, image_lo;
+   bool sign;
+   int exp;
+ 
+@@ -2943,7 +2943,7 @@
+ 	  r->cl = rvc_normal;
+ 	  r->sign = sign;
+ 	  SET_REAL_EXP (r, -1022);
+-	  if (HOST_BITS_PER_LONG == 32)
++	  if (HOST_BITS_PER_WIDE_INT == 32)
+ 	    {
+ 	      image_hi = (image_hi << 1) | (image_lo >> 31);
+ 	      image_lo <<= 1;
+@@ -2967,7 +2967,7 @@
+ 	  r->cl = rvc_nan;
+ 	  r->sign = sign;
+ 	  r->signalling = ((image_hi >> 30) & 1) ^ fmt->qnan_msb_set;
+-	  if (HOST_BITS_PER_LONG == 32)
++	  if (HOST_BITS_PER_WIDE_INT == 32)
+ 	    {
+ 	      r->sig[SIGSZ-1] = image_hi;
+ 	      r->sig[SIGSZ-2] = image_lo;
+@@ -2986,7 +2986,7 @@
+       r->cl = rvc_normal;
+       r->sign = sign;
+       SET_REAL_EXP (r, exp - 1023 + 1);
+-      if (HOST_BITS_PER_LONG == 32)
++      if (HOST_BITS_PER_WIDE_INT == 32)
+ 	{
+ 	  r->sig[SIGSZ-1] = image_hi | SIG_MSB;
+ 	  r->sig[SIGSZ-2] = image_lo;
+@@ -3047,7 +3047,7 @@
+ encode_ieee_extended (const struct real_format *fmt, long *buf,
+ 		      const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long image_hi, sig_hi, sig_lo;
++  unsigned HOST_WIDE_INT image_hi, sig_hi, sig_lo;
+   bool denormal = (r->sig[SIGSZ-1] & SIG_MSB) == 0;
+ 
+   image_hi = r->sign << 15;
+@@ -3079,7 +3079,7 @@
+       if (fmt->has_nans)
+ 	{
+ 	  image_hi |= 32767;
+-	  if (HOST_BITS_PER_LONG == 32)
++	  if (HOST_BITS_PER_WIDE_INT == 32)
+ 	    {
+ 	      sig_hi = r->sig[SIGSZ-1];
+ 	      sig_lo = r->sig[SIGSZ-2];
+@@ -3131,7 +3131,7 @@
+ 	  }
+ 	image_hi |= exp;
+ 
+-	if (HOST_BITS_PER_LONG == 32)
++	if (HOST_BITS_PER_WIDE_INT == 32)
+ 	  {
+ 	    sig_hi = r->sig[SIGSZ-1];
+ 	    sig_lo = r->sig[SIGSZ-2];
+@@ -3185,8 +3185,8 @@
+ 	 Therefore we must shift everything down 16 bits.  */
+       long intermed[3];
+       encode_ieee_extended (fmt, intermed, r);
+-      buf[0] = ((intermed[2] << 16) | ((unsigned long)(intermed[1] & 0xFFFF0000) >> 16));
+-      buf[1] = ((intermed[1] << 16) | ((unsigned long)(intermed[0] & 0xFFFF0000) >> 16));
++      buf[0] = ((intermed[2] << 16) | ((unsigned HOST_WIDE_INT)(intermed[1] & 0xFFFF0000) >> 16));
++      buf[1] = ((intermed[1] << 16) | ((unsigned HOST_WIDE_INT)(intermed[0] & 0xFFFF0000) >> 16));
+       buf[2] =  (intermed[0] << 16);
+     }
+   else
+@@ -3212,7 +3212,7 @@
+ decode_ieee_extended (const struct real_format *fmt, REAL_VALUE_TYPE *r,
+ 		      const long *buf)
+ {
+-  unsigned long image_hi, sig_hi, sig_lo;
++  unsigned HOST_WIDE_INT image_hi, sig_hi, sig_lo;
+   bool sign;
+   int exp;
+ 
+@@ -3239,7 +3239,7 @@
+ 	     defines the explicit integer bit to be valid, so we don't
+ 	     know whether the msb is set or not.  */
+ 	  SET_REAL_EXP (r, fmt->emin);
+-	  if (HOST_BITS_PER_LONG == 32)
++	  if (HOST_BITS_PER_WIDE_INT == 32)
+ 	    {
+ 	      r->sig[SIGSZ-1] = sig_hi;
+ 	      r->sig[SIGSZ-2] = sig_lo;
+@@ -3264,7 +3264,7 @@
+ 	  r->cl = rvc_nan;
+ 	  r->sign = sign;
+ 	  r->signalling = ((sig_hi >> 30) & 1) ^ fmt->qnan_msb_set;
+-	  if (HOST_BITS_PER_LONG == 32)
++	  if (HOST_BITS_PER_WIDE_INT == 32)
+ 	    {
+ 	      r->sig[SIGSZ-1] = sig_hi;
+ 	      r->sig[SIGSZ-2] = sig_lo;
+@@ -3283,7 +3283,7 @@
+       r->cl = rvc_normal;
+       r->sign = sign;
+       SET_REAL_EXP (r, exp - 16383 + 1);
+-      if (HOST_BITS_PER_LONG == 32)
++      if (HOST_BITS_PER_WIDE_INT == 32)
+ 	{
+ 	  r->sig[SIGSZ-1] = sig_hi;
+ 	  r->sig[SIGSZ-2] = sig_lo;
+@@ -3306,7 +3306,7 @@
+      the mantissa; remove it.  */
+   intermed[0] = buf[2];
+   intermed[1] = buf[1];
+-  intermed[2] = (unsigned long)buf[0] >> 16;
++  intermed[2] = (unsigned HOST_WIDE_INT)buf[0] >> 16;
+ 
+   decode_ieee_extended (fmt, r, intermed);
+ }
+@@ -3324,9 +3324,9 @@
+ 	 Therefore we must shift everything up 16 bits.  */
+       long intermed[3];
+ 
+-      intermed[0] = (((unsigned long)buf[2] >> 16) | (buf[1] << 16));
+-      intermed[1] = (((unsigned long)buf[1] >> 16) | (buf[0] << 16));
+-      intermed[2] =  ((unsigned long)buf[0] >> 16);
++      intermed[0] = (((unsigned HOST_WIDE_INT)buf[2] >> 16) | (buf[1] << 16));
++      intermed[1] = (((unsigned HOST_WIDE_INT)buf[1] >> 16) | (buf[0] << 16));
++      intermed[2] =  ((unsigned HOST_WIDE_INT)buf[0] >> 16);
+ 
+       decode_ieee_extended (fmt, r, intermed);
+     }
+@@ -3540,7 +3540,7 @@
+ encode_ieee_quad (const struct real_format *fmt, long *buf,
+ 		  const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long image3, image2, image1, image0, exp;
++  unsigned HOST_WIDE_INT image3, image2, image1, image0, exp;
+   bool denormal = (r->sig[SIGSZ-1] & SIG_MSB) == 0;
+   REAL_VALUE_TYPE u;
+ 
+@@ -3578,7 +3578,7 @@
+ 	      /* Don't use bits from the significand.  The
+ 		 initialization above is right.  */
+ 	    }
+-	  else if (HOST_BITS_PER_LONG == 32)
++	  else if (HOST_BITS_PER_WIDE_INT == 32)
+ 	    {
+ 	      image0 = u.sig[0];
+ 	      image1 = u.sig[1];
+@@ -3629,7 +3629,7 @@
+ 	exp = REAL_EXP (r) + 16383 - 1;
+       image3 |= exp << 16;
+ 
+-      if (HOST_BITS_PER_LONG == 32)
++      if (HOST_BITS_PER_WIDE_INT == 32)
+ 	{
+ 	  image0 = u.sig[0];
+ 	  image1 = u.sig[1];
+@@ -3671,7 +3671,7 @@
+ decode_ieee_quad (const struct real_format *fmt, REAL_VALUE_TYPE *r,
+ 		  const long *buf)
+ {
+-  unsigned long image3, image2, image1, image0;
++  unsigned HOST_WIDE_INT image3, image2, image1, image0;
+   bool sign;
+   int exp;
+ 
+@@ -3707,7 +3707,7 @@
+ 	  r->sign = sign;
+ 
+ 	  SET_REAL_EXP (r, -16382 + (SIGNIFICAND_BITS - 112));
+-	  if (HOST_BITS_PER_LONG == 32)
++	  if (HOST_BITS_PER_WIDE_INT == 32)
+ 	    {
+ 	      r->sig[0] = image0;
+ 	      r->sig[1] = image1;
+@@ -3733,7 +3733,7 @@
+ 	  r->sign = sign;
+ 	  r->signalling = ((image3 >> 15) & 1) ^ fmt->qnan_msb_set;
+ 
+-	  if (HOST_BITS_PER_LONG == 32)
++	  if (HOST_BITS_PER_WIDE_INT == 32)
+ 	    {
+ 	      r->sig[0] = image0;
+ 	      r->sig[1] = image1;
+@@ -3759,7 +3759,7 @@
+       r->sign = sign;
+       SET_REAL_EXP (r, exp - 16383 + 1);
+ 
+-      if (HOST_BITS_PER_LONG == 32)
++      if (HOST_BITS_PER_WIDE_INT == 32)
+ 	{
+ 	  r->sig[0] = image0;
+ 	  r->sig[1] = image1;
+@@ -3841,7 +3841,7 @@
+ encode_vax_f (const struct real_format *fmt ATTRIBUTE_UNUSED, long *buf,
+ 	      const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long sign, exp, sig, image;
++  unsigned HOST_WIDE_INT sign, exp, sig, image;
+ 
+   sign = r->sign << 15;
+ 
+@@ -3857,7 +3857,7 @@
+       break;
+ 
+     case rvc_normal:
+-      sig = (r->sig[SIGSZ-1] >> (HOST_BITS_PER_LONG - 24)) & 0x7fffff;
++      sig = (r->sig[SIGSZ-1] >> (HOST_BITS_PER_WIDE_INT - 24)) & 0x7fffff;
+       exp = REAL_EXP (r) + 128;
+ 
+       image = (sig << 16) & 0xffff0000;
+@@ -3877,7 +3877,7 @@
+ decode_vax_f (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 	      REAL_VALUE_TYPE *r, const long *buf)
+ {
+-  unsigned long image = buf[0] & 0xffffffff;
++  unsigned HOST_WIDE_INT image = buf[0] & 0xffffffff;
+   int exp = (image >> 7) & 0xff;
+ 
+   memset (r, 0, sizeof (*r));
+@@ -3889,7 +3889,7 @@
+       SET_REAL_EXP (r, exp - 128);
+ 
+       image = ((image & 0x7f) << 16) | ((image >> 16) & 0xffff);
+-      r->sig[SIGSZ-1] = (image << (HOST_BITS_PER_LONG - 24)) | SIG_MSB;
++      r->sig[SIGSZ-1] = (image << (HOST_BITS_PER_WIDE_INT - 24)) | SIG_MSB;
+     }
+ }
+ 
+@@ -3897,7 +3897,7 @@
+ encode_vax_d (const struct real_format *fmt ATTRIBUTE_UNUSED, long *buf,
+ 	      const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long image0, image1, sign = r->sign << 15;
++  unsigned HOST_WIDE_INT image0, image1, sign = r->sign << 15;
+ 
+   switch (r->cl)
+     {
+@@ -3913,7 +3913,7 @@
+ 
+     case rvc_normal:
+       /* Extract the significand into straight hi:lo.  */
+-      if (HOST_BITS_PER_LONG == 64)
++      if (HOST_BITS_PER_WIDE_INT == 64)
+ 	{
+ 	  image0 = r->sig[SIGSZ-1];
+ 	  image1 = (image0 >> (64 - 56)) & 0xffffffff;
+@@ -3951,7 +3951,7 @@
+ decode_vax_d (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 	      REAL_VALUE_TYPE *r, const long *buf)
+ {
+-  unsigned long image0, image1;
++  unsigned HOST_WIDE_INT image0, image1;
+   int exp;
+ 
+   if (FLOAT_WORDS_BIG_ENDIAN)
+@@ -3976,7 +3976,7 @@
+       image0 = ((image0 & 0x7f) << 16) | ((image0 >> 16) & 0xffff);
+       image1 = ((image1 & 0xffff) << 16) | ((image1 >> 16) & 0xffff);
+ 
+-      if (HOST_BITS_PER_LONG == 64)
++      if (HOST_BITS_PER_WIDE_INT == 64)
+ 	{
+ 	  image0 = (image0 << 31 << 1) | image1;
+ 	  image0 <<= 64 - 56;
+@@ -3987,7 +3987,7 @@
+ 	{
+ 	  r->sig[SIGSZ-1] = image0;
+ 	  r->sig[SIGSZ-2] = image1;
+-	  lshift_significand (r, r, 2*HOST_BITS_PER_LONG - 56);
++	  lshift_significand (r, r, 2*HOST_BITS_PER_WIDE_INT - 56);
+ 	  r->sig[SIGSZ-1] |= SIG_MSB;
+ 	}
+     }
+@@ -3997,7 +3997,7 @@
+ encode_vax_g (const struct real_format *fmt ATTRIBUTE_UNUSED, long *buf,
+ 	      const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long image0, image1, sign = r->sign << 15;
++  unsigned HOST_WIDE_INT image0, image1, sign = r->sign << 15;
+ 
+   switch (r->cl)
+     {
+@@ -4013,7 +4013,7 @@
+ 
+     case rvc_normal:
+       /* Extract the significand into straight hi:lo.  */
+-      if (HOST_BITS_PER_LONG == 64)
++      if (HOST_BITS_PER_WIDE_INT == 64)
+ 	{
+ 	  image0 = r->sig[SIGSZ-1];
+ 	  image1 = (image0 >> (64 - 53)) & 0xffffffff;
+@@ -4051,7 +4051,7 @@
+ decode_vax_g (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 	      REAL_VALUE_TYPE *r, const long *buf)
+ {
+-  unsigned long image0, image1;
++  unsigned HOST_WIDE_INT image0, image1;
+   int exp;
+ 
+   if (FLOAT_WORDS_BIG_ENDIAN)
+@@ -4076,7 +4076,7 @@
+       image0 = ((image0 & 0xf) << 16) | ((image0 >> 16) & 0xffff);
+       image1 = ((image1 & 0xffff) << 16) | ((image1 >> 16) & 0xffff);
+ 
+-      if (HOST_BITS_PER_LONG == 64)
++      if (HOST_BITS_PER_WIDE_INT == 64)
+ 	{
+ 	  image0 = (image0 << 31 << 1) | image1;
+ 	  image0 <<= 64 - 53;
+@@ -4170,7 +4170,7 @@
+ encode_i370_single (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 		    long *buf, const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long sign, exp, sig, image;
++  unsigned HOST_WIDE_INT sign, exp, sig, image;
+ 
+   sign = r->sign << 31;
+ 
+@@ -4186,7 +4186,7 @@
+       break;
+ 
+     case rvc_normal:
+-      sig = (r->sig[SIGSZ-1] >> (HOST_BITS_PER_LONG - 24)) & 0xffffff;
++      sig = (r->sig[SIGSZ-1] >> (HOST_BITS_PER_WIDE_INT - 24)) & 0xffffff;
+       exp = ((REAL_EXP (r) / 4) + 64) << 24;
+       image = sign | exp | sig;
+       break;
+@@ -4202,7 +4202,7 @@
+ decode_i370_single (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 		    REAL_VALUE_TYPE *r, const long *buf)
+ {
+-  unsigned long sign, sig, image = buf[0];
++  unsigned HOST_WIDE_INT sign, sig, image = buf[0];
+   int exp;
+ 
+   sign = (image >> 31) & 1;
+@@ -4216,7 +4216,7 @@
+       r->cl = rvc_normal;
+       r->sign = sign;
+       SET_REAL_EXP (r, (exp - 64) * 4);
+-      r->sig[SIGSZ-1] = sig << (HOST_BITS_PER_LONG - 24);
++      r->sig[SIGSZ-1] = sig << (HOST_BITS_PER_WIDE_INT - 24);
+       normalize (r);
+     }
+ }
+@@ -4225,7 +4225,7 @@
+ encode_i370_double (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 		    long *buf, const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long sign, exp, image_hi, image_lo;
++  unsigned HOST_WIDE_INT sign, exp, image_hi, image_lo;
+ 
+   sign = r->sign << 31;
+ 
+@@ -4242,7 +4242,7 @@
+       break;
+ 
+     case rvc_normal:
+-      if (HOST_BITS_PER_LONG == 64)
++      if (HOST_BITS_PER_WIDE_INT == 64)
+ 	{
+ 	  image_hi = r->sig[SIGSZ-1];
+ 	  image_lo = (image_hi >> (64 - 56)) & 0xffffffff;
+@@ -4274,7 +4274,7 @@
+ decode_i370_double (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 		    REAL_VALUE_TYPE *r, const long *buf)
+ {
+-  unsigned long sign, image_hi, image_lo;
++  unsigned HOST_WIDE_INT sign, image_hi, image_lo;
+   int exp;
+ 
+   if (FLOAT_WORDS_BIG_ENDIAN)
+@@ -4295,7 +4295,7 @@
+       r->sign = sign;
+       SET_REAL_EXP (r, (exp - 64) * 4 + (SIGNIFICAND_BITS - 56));
+ 
+-      if (HOST_BITS_PER_LONG == 32)
++      if (HOST_BITS_PER_WIDE_INT == 32)
+ 	{
+ 	  r->sig[0] = image_lo;
+ 	  r->sig[1] = image_hi;
+@@ -4491,7 +4491,7 @@
+ encode_c4x_single (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 		   long *buf, const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long image, exp, sig;
++  unsigned HOST_WIDE_INT image, exp, sig;
+ 
+   switch (r->cl)
+     {
+@@ -4508,7 +4508,7 @@
+ 
+     case rvc_normal:
+       exp = REAL_EXP (r) - 1;
+-      sig = (r->sig[SIGSZ-1] >> (HOST_BITS_PER_LONG - 24)) & 0x7fffff;
++      sig = (r->sig[SIGSZ-1] >> (HOST_BITS_PER_WIDE_INT - 24)) & 0x7fffff;
+       if (r->sign)
+ 	{
+ 	  if (sig)
+@@ -4531,8 +4531,8 @@
+ decode_c4x_single (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 		   REAL_VALUE_TYPE *r, const long *buf)
+ {
+-  unsigned long image = buf[0];
+-  unsigned long sig;
++  unsigned HOST_WIDE_INT image = buf[0];
++  unsigned HOST_WIDE_INT sig;
+   int exp, sf;
+ 
+   exp = (((image >> 24) & 0xff) ^ 0x80) - 0x80;
+@@ -4553,7 +4553,7 @@
+ 	  else
+ 	    exp++;
+ 	}
+-      sig = (sig << (HOST_BITS_PER_LONG - 24)) | SIG_MSB;
++      sig = (sig << (HOST_BITS_PER_WIDE_INT - 24)) | SIG_MSB;
+ 
+       SET_REAL_EXP (r, exp + 1);
+       r->sig[SIGSZ-1] = sig;
+@@ -4564,7 +4564,7 @@
+ encode_c4x_extended (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 		     long *buf, const REAL_VALUE_TYPE *r)
+ {
+-  unsigned long exp, sig;
++  unsigned HOST_WIDE_INT exp, sig;
+ 
+   switch (r->cl)
+     {
+@@ -4583,7 +4583,7 @@
+       exp = REAL_EXP (r) - 1;
+ 
+       sig = r->sig[SIGSZ-1];
+-      if (HOST_BITS_PER_LONG == 64)
++      if (HOST_BITS_PER_WIDE_INT == 64)
+ 	sig = sig >> 1 >> 31;
+       sig &= 0x7fffffff;
+ 
+@@ -4614,7 +4614,7 @@
+ decode_c4x_extended (const struct real_format *fmt ATTRIBUTE_UNUSED,
+ 		     REAL_VALUE_TYPE *r, const long *buf)
+ {
+-  unsigned long sig;
++  unsigned HOST_WIDE_INT sig;
+   int exp, sf;
+ 
+   if (FLOAT_WORDS_BIG_ENDIAN)
+@@ -4640,7 +4640,7 @@
+ 	  else
+ 	    exp++;
+ 	}
+-      if (HOST_BITS_PER_LONG == 64)
++      if (HOST_BITS_PER_WIDE_INT == 64)
+ 	sig = sig << 1 << 31;
+       sig |= SIG_MSB;
+ 
+--- a/gcc/real.h
++++ b/gcc/real.h
+@@ -34,11 +34,11 @@
+   rvc_nan
+ };
+ 
+-#define SIGNIFICAND_BITS	(128 + HOST_BITS_PER_LONG)
++#define SIGNIFICAND_BITS	(128 + HOST_BITS_PER_WIDE_INT)
+ #define EXP_BITS		(32 - 6)
+ #define MAX_EXP			((1 << (EXP_BITS - 1)) - 1)
+-#define SIGSZ			(SIGNIFICAND_BITS / HOST_BITS_PER_LONG)
+-#define SIG_MSB			((unsigned long)1 << (HOST_BITS_PER_LONG - 1))
++#define SIGSZ			(SIGNIFICAND_BITS / HOST_BITS_PER_WIDE_INT)
++#define SIG_MSB			((unsigned HOST_WIDE_INT)1 << (HOST_BITS_PER_WIDE_INT - 1))
+ 
+ struct real_value GTY(())
+ {
+@@ -51,7 +51,7 @@
+   unsigned int signalling : 1;
+   unsigned int canonical : 1;
+   unsigned int uexp : EXP_BITS;
+-  unsigned long sig[SIGSZ];
++  unsigned HOST_WIDE_INT sig[SIGSZ];
+ };
+ 
+ #define REAL_EXP(REAL) \
+--- a/gcc/read-rtl.c
++++ b/gcc/read-rtl.c
+@@ -1668,7 +1668,7 @@
+ #if HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_INT
+ 	tmp_wide = atoi (tmp_char);
+ #else
+-#if HOST_BITS_PER_WIDE_INT == HOST_BITS_PER_LONG
++#if 0
+ 	tmp_wide = atol (tmp_char);
+ #else
+ 	/* Prefer atoll over atoq, since the former is in the ISO C99 standard.
+--- a/gcc/c-tree.h
++++ b/gcc/c-tree.h
+@@ -654,7 +654,7 @@
+    diagnostic framework extensions, you must include this file before
+    toplev.h, not after.  */
+ #if GCC_VERSION >= 4001
+-#define ATTRIBUTE_GCC_CDIAG(m, n) __attribute__ ((__format__ (GCC_DIAG_STYLE, m ,n))) ATTRIBUTE_NONNULL(m)
++#define ATTRIBUTE_GCC_CDIAG(m, n) ATTRIBUTE_NONNULL(m)
+ #else
+ #define ATTRIBUTE_GCC_CDIAG(m, n) ATTRIBUTE_NONNULL(m)
+ #endif
+--- a/gcc/pretty-print.h
++++ b/gcc/pretty-print.h
+@@ -302,7 +302,7 @@
+ /* This header may be included before toplev.h, hence the duplicate
+    definitions to allow for GCC-specific formats.  */
+ #if GCC_VERSION >= 3005
+-#define ATTRIBUTE_GCC_PPDIAG(m, n) __attribute__ ((__format__ (__gcc_diag__, m ,n))) ATTRIBUTE_NONNULL(m)
++#define ATTRIBUTE_GCC_PPDIAG(m, n) ATTRIBUTE_NONNULL(m)
+ #else
+ #define ATTRIBUTE_GCC_PPDIAG(m, n) ATTRIBUTE_NONNULL(m)
+ #endif
+--- a/gcc/output.h
++++ b/gcc/output.h
+@@ -110,17 +110,15 @@
+ /* Output a string of assembler code, substituting numbers, strings
+    and fixed syntactic prefixes.  */
+ #if GCC_VERSION >= 3004
+-#define ATTRIBUTE_ASM_FPRINTF(m, n) __attribute__ ((__format__ (__asm_fprintf__, m, n))) ATTRIBUTE_NONNULL(m)
+ /* This is a magic identifier which allows GCC to figure out the type
+    of HOST_WIDE_INT for %wd specifier checks.  You must issue this
+    typedef before using the __asm_fprintf__ format attribute.  */
+ typedef HOST_WIDE_INT __gcc_host_wide_int__;
+ #else
+-#define ATTRIBUTE_ASM_FPRINTF(m, n) ATTRIBUTE_NONNULL(m)
+ #endif
+ 
+ extern void asm_fprintf (FILE *file, const char *p, ...)
+-     ATTRIBUTE_ASM_FPRINTF(2, 3);
++     ;
+ 
+ /* Split up a CONST_DOUBLE or integer constant rtx into two rtx's for single
+    words.  */
+--- a/gcc/cp/cp-tree.h
++++ b/gcc/cp/cp-tree.h
+@@ -4679,7 +4679,7 @@
+ #undef GCC_DIAG_STYLE
+ #define GCC_DIAG_STYLE __gcc_cxxdiag__
+ #if GCC_VERSION >= 4001
+-#define ATTRIBUTE_GCC_CXXDIAG(m, n) __attribute__ ((__format__ (GCC_DIAG_STYLE, m, n))) ATTRIBUTE_NONNULL(m)
++#define ATTRIBUTE_GCC_CXXDIAG(m, n) ATTRIBUTE_NONNULL(m)
+ #else
+ #define ATTRIBUTE_GCC_CXXDIAG(m, n) ATTRIBUTE_NONNULL(m)
+ #endif
+--- a/gcc/fold-const.c
++++ b/gcc/fold-const.c
+@@ -7210,7 +7210,7 @@
+   int total_bytes = GET_MODE_SIZE (TYPE_MODE (type));
+   int byte, offset, word, words;
+   unsigned char value;
+-  unsigned int HOST_WIDE_INT lo = 0;
++  unsigned HOST_WIDE_INT lo = 0;
+   HOST_WIDE_INT hi = 0;
+ 
+   if (total_bytes > len)
+--- a/gcc/toplev.h
++++ b/gcc/toplev.h
+@@ -50,7 +50,7 @@
+    each language front end can extend them with its own set of format
+    specifiers.  We must use custom format checks.  */
+ #if GCC_VERSION >= 4001
+-#define ATTRIBUTE_GCC_DIAG(m, n) __attribute__ ((__format__ (GCC_DIAG_STYLE, m, n))) ATTRIBUTE_NONNULL(m)
++#define ATTRIBUTE_GCC_DIAG(m, n) ATTRIBUTE_NONNULL(m)
+ #else
+ #define ATTRIBUTE_GCC_DIAG(m, n) ATTRIBUTE_NONNULL(m)
+ #endif

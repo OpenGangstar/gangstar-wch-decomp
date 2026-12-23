@@ -11,6 +11,9 @@
 #include "../core/Sections.h"
 #include "Gauge.h"
 #include "../core/ASprite.h"
+#if defined(__APPLE__)
+#include "../ui/VirtualButton.h" // the packed sprite records
+#endif
 
 void Gauge::update(double) {}
 
@@ -20,6 +23,21 @@ void Gauge::setPercentage(float percentage)
     fillRight = static_cast<int>(width - width * percentage);
 }
 
+#if defined(__APPLE__)
+void Gauge::draw2d() const
+{
+    HudElement::draw2d();
+    // The iPad draws both frames at the element's position.
+    const int x = static_cast<int>(unknown32);
+    const int y = static_cast<int>(unknown36);
+    if (!hideFill) {
+        sprite->setClip(fillLeft, 0, fillRight, -1);
+        sprite->PaintFrame(fillFrame, x, y, 0);
+        sprite->setClip(0, 0, -1, -1);
+    }
+    sprite->PaintFrame(overlayFrame, x, y, 0);
+}
+#else
 void Gauge::draw2d() const
 {
     HudElement::draw2d();
@@ -30,9 +48,29 @@ void Gauge::draw2d() const
     }
     sprite->PaintFrame(overlayFrame, 0, 0, 0);
 }
+#endif
 
 Gauge::~Gauge() {}
 
+#if defined(__APPLE__)
+Gauge::Gauge(ASprite* image, int firstFrame, int fill, int overlay)
+    : HudElement(image, firstFrame, false)
+{
+    fillLeft = 0;
+    fillRight = -1;
+    blinkElapsed = 0.0;
+    hideFill = false;
+    fillFrame = fill;
+    overlayFrame = overlay;
+    const PackedSpriteFrame* entry = reinterpret_cast<const PackedSpriteFrame*>(sprite->GetFrame(frame));
+    const PackedSpriteFrameModule* part =
+        reinterpret_cast<const PackedSpriteFrameModule*>(sprite->GetFModule(entry->firstModule));
+    const PackedSpriteModule* module = reinterpret_cast<const PackedSpriteModule*>(sprite->GetModule(part->module));
+    fillWidth = module->width;
+    unknown32 = 0.0f;
+    unknown36 = 0.0f;
+}
+#else
 Gauge::Gauge(ASprite* image, int firstFrame, int fill, int overlay)
     : HudElement(image, firstFrame, false)
 {
@@ -47,6 +85,7 @@ Gauge::Gauge(ASprite* image, int firstFrame, int fill, int overlay)
     const SpriteModule* module = sprite->GetModule(part->module);
     fillWidth = module->width;
 }
+#endif
 
 // Recovered translation-unit SDK startup callbacks.
 #include "../core/LocalSdkStartupStorage.h"

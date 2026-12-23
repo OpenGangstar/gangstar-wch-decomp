@@ -3,6 +3,11 @@
 
 #include "../core/FrameInterfaces.h"
 #include "../core/PointerVector.h"
+#if defined(__APPLE__) && defined(WCH_HUD_MANAGER_VECTOR)
+// Only CHudManager.cpp emits the vector's functions; the extra declarations
+// would change register colouring in other iPad units (CameraManager::update).
+#include "HudElementVector.h"
+#endif
 
 class AnalogStick;
 class Wheel;
@@ -132,7 +137,11 @@ public:
     Reward* reward;
     AnimatedButton* weaponSelector;
     AnimatedButton* weaponSelectorExtra;
+#if defined(__APPLE__) && defined(WCH_HUD_MANAGER_VECTOR)
+    HudElementVector resetElements;
+#else
     std::vector<HudElement*> resetElements;
+#endif
     ITouchable* defaultReceiver;
     bool locked;
 #if defined(__APPLE__)

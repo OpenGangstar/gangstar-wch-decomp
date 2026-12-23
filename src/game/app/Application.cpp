@@ -10,6 +10,7 @@
 
 #if defined(__APPLE__)
 #define WCH_APPLICATION_UNIT // selects the libstdc++ members in Application.h
+#include "GSLoading.h" // the real class, before SaveGameInterfaces.h's partial one
 #include "../core/IPadList.h"
 #endif
 #include "../core/Sections.h"
@@ -1027,7 +1028,11 @@ void Application::unknown1f890()
     lastUpdateTime = device->getTimer()->getRealTime();
     srand(lastUpdateTime);
     targetFrameRate = 60;
+#if defined(__APPLE__)
+    stateMachine->switchState<GSLoading>(); // 0x20edc
+#else
     stateMachine->switchState<GSMainMenu>();
+#endif
 }
 
 void Application::unknown1f910(irr::IrrlichtDevice* newDevice)
@@ -1184,7 +1189,7 @@ void Application::unknown200ac()
     FileManager::Destroy();
 }
 
-void Application::Init(irr::IrrlichtDevice*)
+void Application::Init()
 {
     if (!s_materialRenderer)
         s_materialRenderer = new (irr::DefaultMemHint) CCustomMaterialRenderer_VERTEX_COLOR_ALPHA(
@@ -1199,7 +1204,9 @@ void Application::Init(irr::IrrlichtDevice*)
     hudManager = new CHudManager;
     ScriptManager::getInstance()->setup();
     char version[16];
-    sprintf(version, "%i.%i.%i", 1, 0, 0);
+    // The second terminator is retail's: it keeps the format out of the
+    // string-literal section (0x44ac3c is in __const).
+    sprintf(version, "%i.%i.%ij\0", 1, 0, 0);
     promotion = new Unknownb8468;
     promotion->unknownb8470(GetInstance()->stringManager->currentPack, version);
     RegisterForUpdate(hudManager);

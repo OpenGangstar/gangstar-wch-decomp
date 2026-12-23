@@ -918,6 +918,11 @@ void RenderFX::SetEventListener(EventListener* listener)
 }
 
 inline RenderFX::Controller::Controller()
+#if defined(__APPLE__)
+    : unknown12(0), enabled(true)
+{
+}
+#else
     : unknown12(0)
 {
     unknown4 = 0.0f;
@@ -926,6 +931,7 @@ inline RenderFX::Controller::Controller()
     enabled = true;
     Reset();
 }
+#endif
 
 RenderFX::RenderFX()
     : unknown16(false), context(0),
@@ -2390,6 +2396,33 @@ gameswf::character* RenderFX::Find(const char* name, gameswf::character* parent)
                 continue;
             if (length != strlen(candidateName))
                 continue;
+#if defined(__APPLE__)
+            int depth = 0;
+            if (parent != reinterpret_cast<gameswf::character*>(character)) {
+                for (;;) {
+                    ++depth;
+                    if (!character->parent)
+                        break;
+                    MovieWeakReference* proxy = character->parentReference.value;
+                    const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
+                        + __builtin_offsetof(MovieWeakReference, alive);
+                    if (!*reinterpret_cast<const bool*>(aliveAddress)) {
+                        if (proxy) {
+                            if (--proxy->references == 0)
+                                delete proxy;
+                            character->parentReference.value = 0;
+                        }
+                        // Stored as an integer: the compiler then reloads it and the
+                        // dead parent leaves through the common loop test.
+                        *reinterpret_cast<unsigned int*>(&character->parent) = 0;
+                    }
+                    gameswf::character* next = character->parent;
+                    if (parent == next || !next)
+                        break;
+                    character = reinterpret_cast<CharacterFindFields*>(next);
+                }
+            }
+#else
             int depth = 0;
             if (parent != reinterpret_cast<gameswf::character*>(character)) {
                 for (;;) {
@@ -2401,6 +2434,7 @@ gameswf::character* RenderFX::Find(const char* name, gameswf::character* parent)
                     character = reinterpret_cast<CharacterFindFields*>(next);
                 }
             }
+#endif
             if (depth < bestDepth) {
                 bestDepth = depth;
                 result = candidates.elements[i];
@@ -2604,6 +2638,9 @@ extern "C" {
 // gameswf::ref_counted constructor, gameswf::glyph vtable and destructor.
 void _ZN7gameswf11ref_countedC1Ev(void* object);
 extern void* _ZTVN7gameswf5glyphE[];
+#if defined(__APPLE__)
+void _ZN7gameswf11ref_countedD1Ev(void* object); // 0x389690
+#endif
 void _ZN7gameswf5glyphD1Ev(gameswf::glyph* object) __attribute__((long_call));
 void _ZN7gameswf9tu_stringaSERKS0_(gameswf::tu_string* target, const gameswf::tu_string* source)
     __attribute__((weak, long_call));
@@ -2645,6 +2682,9 @@ struct GlyphRefCounted {
         _ZN7gameswf11ref_countedC1Ev(this);
         vtable = &_ZTVN7gameswf5glyphE[2];
     }
+#if defined(__APPLE__)
+    ~GlyphRefCounted() { _ZN7gameswf11ref_countedD1Ev(this); }
+#endif
     void** vtable;
     int referenceCount;
     void* weakProxy;
@@ -2657,6 +2697,17 @@ namespace gameswf {
 class glyph : public GlyphRefCounted {
 public:
     glyph() : index(-1), scale(512.0f), shape(0), resource(0), data(0), unknown56(0) {}
+#if defined(__APPLE__)
+    // iPad: the destructor is inline and drops the two references.
+    ~glyph()
+    {
+        vtable = &_ZTVN7gameswf5glyphE[2];
+        if (resource)
+            _ZN7gameswf11ref_counted8drop_refEv(reinterpret_cast<root*>(resource));
+        if (shape)
+            _ZN7gameswf11ref_counted8drop_refEv(reinterpret_cast<root*>(shape));
+    }
+#endif
 
     int index;
     float scale;
@@ -2674,7 +2725,11 @@ class font : public character_def {
 public:
     explicit font(player* owner);
     bool get_glyph(glyph* result, unsigned short code, int size) const;
+#if defined(__APPLE__)
+    void set_name(const tu_string& value) { name = value; }
+#else
     void set_name(const tu_string& value) { _ZN7gameswf9tu_stringaSERKS0_(&name, &value); }
+#endif
     void set_bold(bool value) { bold = value; }
     void set_italic(bool value) { italic = value; }
 
@@ -2712,11 +2767,58 @@ public:
 
 namespace {
 struct GlyphPlayerContextFields {
+#if defined(__APPLE__)
+    unsigned char unknown0[92];
+#else
     unsigned char unknown0[96];
+#endif
     gameswf::player_context* context;
 };
 }
 
+#if defined(__APPLE__)
+int RenderFX::PreloadGlyphs(unsigned short* glyphs, int count, const char* fontName, int size,
+                            bool bold, bool italic, gameswf::filter* filter)
+{
+    RetailRef<gameswf::font> font(new (swf::DefaultMemHint) gameswf::font(player.get()));
+    font->set_bold(bold);
+    font->set_italic(italic);
+    font->set_name(gameswf::tu_string(fontName));
+    gameswf::player_context* context = reinterpret_cast<GlyphPlayerContextFields*>(player.get())->context;
+    int index = 0;
+    while (index < count) {
+        // Stepping first gives retail's separate byte offset for the code.
+        const int current = index++;
+        gameswf::glyph glyph;
+        glyph.size = size;
+        glyph.code = glyphs[current];
+        if (!font->get_glyph(&glyph, glyph.code, size)
+            || (!context->outlineGlyphs->cache && !context->bitmapGlyphs->cache))
+            continue;
+        gameswf::rect bounds;
+        if (glyph.resource == reinterpret_cast<gameswf::glyph_texture_cache*>(context->outlineGlyphs->cache)->entity) {
+            gameswf::glyph_texture_cache::filter_info info;
+            info.blur = 0;
+            info.blurX = 0;
+            info.blurY = 0;
+            if (filter) {
+                if (filter->type == 2) {
+                    info.blur = filter->blurX > filter->blurY
+                        ? static_cast<unsigned char>(static_cast<unsigned int>(filter->blurX))
+                        : static_cast<unsigned char>(static_cast<unsigned int>(filter->blurY));
+                } else if (filter->type <= 1) {
+                    info.blurX = static_cast<unsigned int>(filter->blurX);
+                    info.blurY = static_cast<unsigned int>(filter->blurY);
+                }
+            }
+            reinterpret_cast<gameswf::glyph_texture_cache*>(context->outlineGlyphs->cache)->get_glyph_region(glyph.code, glyph.data, glyph.size, info, bounds);
+        } else {
+            reinterpret_cast<gameswf::bitmap_glyph_texture_cache*>(context->bitmapGlyphs->cache)->get_glyph_region(glyph.code, glyph.data, glyph.size, bounds);
+        }
+    }
+    return index;
+}
+#else
 int RenderFX::PreloadGlyphs(unsigned short* glyphs, int count, const char* fontName, int size,
                             bool bold, bool italic, gameswf::filter* filter)
 {
@@ -2762,6 +2864,7 @@ int RenderFX::PreloadGlyphs(unsigned short* glyphs, int count, const char* fontN
     }
     return index;
 }
+#endif
 
 namespace gameswf {
 class as_environment;

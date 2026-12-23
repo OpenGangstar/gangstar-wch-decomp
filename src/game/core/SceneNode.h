@@ -38,8 +38,25 @@ class IReferenceCounted {
 public:
     IReferenceCounted() : references(1), debugName(0) {}
     virtual ~IReferenceCounted() {}
+#if defined(__APPLE__)
+    __attribute__((noinline)) bool drop() const // 0x20530
+    {
+        IReferenceCounted* self = const_cast<IReferenceCounted*>(this);
+        --self->references;
+        if (self->references != 0)
+            return false;
+        self->onDelete();
+        delete self;
+        return true;
+    }
+#else
     bool drop() const __attribute__((weak));
+#endif
+#if defined(__APPLE__)
+    virtual void onDelete() {} // iPad 0x20578: inline, so every unit emits the class vtable
+#else
     virtual void onDelete();
+#endif
     int references;
     const char* debugName;
 };
@@ -47,8 +64,13 @@ namespace io {
 class IAttributes; struct SAttributeReadWriteOptions;
 class IAttributeExchangingObject : public virtual IReferenceCounted {
 public:
+#if defined(__APPLE__)
+    virtual void serializeAttributes(IAttributes*, SAttributeReadWriteOptions*) const {}
+    virtual void deserializeAttributes(IAttributes*, SAttributeReadWriteOptions*) {}
+#else
     virtual void serializeAttributes(IAttributes*, SAttributeReadWriteOptions*) const;
     virtual void deserializeAttributes(IAttributes*, SAttributeReadWriteOptions*);
+#endif
     virtual ~IAttributeExchangingObject() {}
 };
 }

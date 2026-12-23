@@ -177,11 +177,19 @@ void VehicleCamera::update(float elapsed)
     const float speed = vehicle->GetSpeed();
     const float accel = speed - previousSpeed;
     const irr::core::vector3d<float> facing = getFacing();
+#if defined(__APPLE__) // the iPad reads both axes in place
+    const float frontDot = vehicle->basisX.dotProduct(facing);
+#else
     const irr::core::vector3d<float> axisX = vehicle->basisX;
     const float frontDot = axisX.dotProduct(facing);
+#endif
     const irr::core::vector3d<float> facing2 = getFacing();
+#if defined(__APPLE__)
+    const float sideDot = vehicle->basisY.dotProduct(facing2);
+#else
     const irr::core::vector3d<float> axisY = vehicle->basisY;
     const float sideDot = axisY.dotProduct(facing2);
+#endif
     irr::core::vector3d<float> dir = (position - vehicle->GetPosition()).normalize();
 
     if (frontDot < -0.9 && frontDot > -1.0f)
@@ -192,7 +200,11 @@ void VehicleCamera::update(float elapsed)
 
     if (distance < (float)vehicle->cameraMinDistance)
         distance = (float)vehicle->cameraMinDistance;
+#if defined(__APPLE__)
+    if (distance > (float)vehicle->cameraSideDistance)
+#else
     if ((float)vehicle->cameraSideDistance < distance)
+#endif
         distance = (float)vehicle->cameraSideDistance;
 
     if (frontDot < -0.5f && velDir == 3) {

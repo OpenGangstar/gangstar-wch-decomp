@@ -12,7 +12,8 @@ struct EvVButton {
 #if defined(__APPLE__)
 // The iPad reads sprite records unaligned: its ASprite structures are packed.
 struct __attribute__((packed)) PackedSpriteFrame {
-    unsigned char unknown0[20];
+    short moduleCount;
+    unsigned char unknown2[18];
     short firstModule;
 };
 struct __attribute__((packed)) PackedSpriteFrameModule {

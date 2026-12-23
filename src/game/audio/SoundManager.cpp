@@ -859,8 +859,12 @@ void SoundManager::setMusicVolume(float volume)
     }
     if (volume < 0.0f)
         playbackVolume = 0.0f;
-    else
-        playbackVolume = !(volume > 1.0f) ? volume : 1.0f;
+    else {
+        float limited = volume;
+        if (volume > 1.0f)
+            limited = 1.0f;
+        playbackVolume = limited;
+    }
     ipadUnknown160 = playbackVolume;
     if (flags & 2) {
         unknownd4968(ipadUnknown72, playbackVolume);

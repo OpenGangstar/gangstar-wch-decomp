@@ -7,7 +7,12 @@ class SlideControl : public HudElement {
 public:
     enum SlideControlMode { Horizontal, Vertical };
     SlideControl(ASprite*, int, int, SlideControlMode);
+#if defined(__APPLE__)
+    // iPad: weak inline; its base variant (0x87314) is called, never inlined.
+    __attribute__((noinline)) virtual ~SlideControl() {}
+#else
     virtual ~SlideControl();
+#endif
     virtual void update(double elapsed);
     virtual void reset();
     virtual void processTouch(long touch);
@@ -16,6 +21,8 @@ public:
 #if defined(__APPLE__)
     // 0x8693c: also moves the knob's centre, then stores unknown32/36's copies.
     virtual void unknown56554(float dx, float dy);
+    // 0x86784: applies the pending offset to touchRegion.
+    virtual void unknown56820();
 #endif
 
 private:

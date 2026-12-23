@@ -34,7 +34,16 @@ public:
     unsigned int unknown16;
 #if defined(__APPLE__)
     // The iPad keeps a weak out-of-line copy (0x71aa4) that SafeDeleteArray calls.
-    ~array() __attribute__((noinline)) { if (free_when_destroyed) ::operator delete(data); }
+    // Irrlicht's element loop, empty here, keeps it from being inlined.
+    template<class E> static void destruct(E* element) { element->~E(); }
+    ~array()
+    {
+        if (free_when_destroyed) {
+            for (unsigned int i = 0; i < used; ++i)
+                destruct(&data[i]);
+            ::operator delete(data);
+        }
+    }
 #else
     ~array() { if (free_when_destroyed) ::operator delete(data); }
 #endif

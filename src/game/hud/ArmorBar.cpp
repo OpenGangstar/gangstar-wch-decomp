@@ -16,7 +16,9 @@
 
 #include "ArmorBar.h"
 
+#if !defined(__APPLE__)
 inline void ArmorBar::show() {}
+#endif
 
 void ArmorBar::draw2d() const
 {
@@ -24,6 +26,31 @@ void ArmorBar::draw2d() const
         Gauge::draw2d();
 }
 
+#if defined(__APPLE__)
+void ArmorBar::update(double)
+{
+    PlayerTest* player = PlayerTest::GetPlayer();
+    if (!player) {
+        flags &= ~1u;
+        return;
+    }
+    // The iPad leaves a hidden bar alone.
+    if (!(flags & 1))
+        return;
+    const int armor = player->getContextArmor();
+    fillLeft = fillWidth - fillWidth * armor / 200;
+    if (armor > 0) {
+        const CHudManager* hud = Application::GetInstance()->GetHudManager();
+        // Predicted equal: the compiler then folds the clear's load into the
+        // test, as retail does.
+        if (!__builtin_expect(hud->activeHud == hud->drivingHud, 1)) {
+            flags |= 1;
+            return;
+        }
+    }
+    flags &= ~1u;
+}
+#else
 void ArmorBar::update(double)
 {
     PlayerTest* player = PlayerTest::GetPlayer();
@@ -40,6 +67,7 @@ void ArmorBar::update(double)
     }
     flags &= ~1u;
 }
+#endif
 
 ArmorBar::~ArmorBar() {}
 

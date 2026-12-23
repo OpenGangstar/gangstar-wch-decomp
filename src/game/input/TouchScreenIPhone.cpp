@@ -65,6 +65,7 @@ TouchScreenIPhone::~TouchScreenIPhone()
 {
 }
 
+#if !defined(__APPLE__)
 bool TouchScreenIPhone::OnEvent(const irr::SEvent& event)
 {
     static bool isDown = false;
@@ -93,6 +94,7 @@ bool TouchScreenIPhone::OnEvent(const irr::SEvent& event)
     }
     return false;
 }
+#endif
 
 short TouchScreenIPhone::getLeftBound() const
 {
@@ -131,3 +133,43 @@ TouchScreenIPhone::TouchScreenIPhone(float left, float top, float right, float b
     this->top = static_cast<short>(top);
     this->bottom = static_cast<short>(bottom);
 }
+
+#if defined(__APPLE__)
+// Set while the city is being (re)loaded (GS3DStuff.cpp). Retail reaches it
+// through a pointer from every known user, so another unit defines it: one
+// linked between the Objective-C views and GS3DStuff.cpp, not known which.
+extern "C" {
+extern bool unknown4ee140;
+bool unknown4ee140 = false;
+}
+
+// 0x213a8 (Objective-C): whether the application takes input.
+extern "C" bool unknown213a8();
+
+namespace {
+// TouchScreenBase::enabled is private: an explicit instantiation may name it.
+bool isTouchEnabled(const TouchScreenBase& screen);
+template<bool TouchScreenBase::*Member>
+struct TouchEnabledAccess {
+    friend inline bool isTouchEnabled(const TouchScreenBase& screen) { return screen.*Member; }
+};
+template struct TouchEnabledAccess<&TouchScreenBase::enabled>;
+}
+
+#define WCH_TOUCH_HANDLER(name, handler) \
+void TouchScreenIPhone::name(float x, float y, double, int, float, float, long touch) \
+{ \
+    if (isTouchEnabled(*this) && unknown213a8()) { \
+        const long id = getID(touch); \
+        if (id >= 0) { \
+            Point2D<short> point(static_cast<short>(x), static_cast<short>(y)); \
+            ConvertCoord(point); \
+            TouchScreenBase::handler(point, id); \
+        } \
+    } \
+}
+WCH_TOUCH_HANDLER(unknown28ac4, touchCancelled)
+WCH_TOUCH_HANDLER(unknown28b74, touchBegan)
+WCH_TOUCH_HANDLER(unknown28c24, touchMoved)
+WCH_TOUCH_HANDLER(unknown28cd4, touchEnded)
+#endif

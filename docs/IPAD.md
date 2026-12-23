@@ -39,6 +39,15 @@ host fixes in `config/arm/arm.c`: it removes a `<ctype.h>` include that
 clashes with GCC's `safe-ctype.h` on newlib, and uses `TOLOWER`/`ISDIGIT`
 instead of `tolower`/`isdigit`. Neither changes code generation.
 
+**32-bit `HOST_WIDE_INT`.** Apple's compiler ran on i386. `config.gcc` sets
+no `need_64bit_hwint` for `arm*-*-darwin*`, so its `HOST_WIDE_INT` was a
+32-bit `long`. An LP64 build of the same source has 64 bits, and orders some
+operands and instructions differently. `config/toolchain/ipad/gcc-hwi32.patch`
+restores the 32-bit type. It changes host integer widths and host-side
+format checks only, not the compiler's logic. On the same source it matches
+7,680 more bytes net (`PhysicAttributes::IntersectSegmentWithHeightMap` and
+`Vehicle::setSpeed`, for example).
+
 **Assembler adapter.** GCC 4.2 prints conditional block transfers in the
 pre-UAL order (`ldmgtfd`). `tools/ipad_asm.py` respells only those, in UAL
 order (`ldmfdgt`): the same instruction with the same encoding. Nothing else
@@ -1116,6 +1125,58 @@ pointer there, and the project does not use undefined behaviour to match.
 | Game functions matched | 2,546 of 3,171 (251,636 bytes, 49.25%) | 3,163 of 3,428 (392,232 bytes, 73.54%) |
 | Game data matched | 16,544 of 39,500 bytes (41.88%) | 23,912 of 39,995 bytes (59.79%) |
 
+## Twelfth matching wave (2026-12-23)
+
+**Data owners.** A data word counts as a pointer to a function only when it
+holds that function's start. Integers that fell inside a function had given
+21 library rows to the game: Irrlicht's built-in GUI font (8,268 bytes at
+0x4ef3e4, a bitmap only engine code reads) to `CHudManager.cpp`, and
+FreeType's module records, whose version numbers are 0x10000 and 0x20000, to
+`Application.cpp`. They are excluded as library data now, as on Android. The
+game's data is 31,146 bytes instead of 39,995; the 23,912 matched bytes are
+the same, now 76.77%.
+
+**Atoms reached through data.** A placed atom whose bytes all equal retail's,
+pointers aside, now says where the atoms it points to are: the strings of a
+table, for example. Each of them is still compared byte for byte.
+
+**Earlier declarations.** Some template bodies change operand order with the
+number of declarations ahead of them in the unit. `PlayerTest.cpp` and
+`Achievements.cpp` declare six Box2D classes first on Apple; they emit
+nothing, and `array<LevelObject*>::reallocate` (0x38590) and
+`array<int>::reallocate` (0xa3ea4) are exact with them. `Script.cpp`,
+`Character.cpp`, `Trail.cpp` and `GS3DStuff.cpp` include all 26 names from
+`core/IPadBox2D.h`: `_Rb_tree<LevelObject*>::find` (0x5c590) is exact with
+any count from 18 to 40, so retail's unit saw more headers than ours.
+`GS3DStuff.cpp` has unused enumerators for the same reason.
+
+**Prefix header.** `core/IPadPrefix.h` drops `long_call` and
+`__builtin_prefetch` for the iPad: both exist for Android's Thumb code, and on
+ARMv7 the hint would be a real `pld`.
+
+**Engine virtuals.** 170 Irrlicht functions are named from the slots of the
+vtables that hold them: each name has one address and each address one name
+over every table. `0x2f8e1c` is `CColladaMeshSceneNode::setVisible`, not
+`notifyVisibilityChanged` (0x2f8f8c), and `0x26f28`/`0x26f40` are
+`EvAcceleration`'s destructors, not `IUpdatable`'s.
+
+**Result.**
+
+| | After the eleventh wave | After the twelfth |
+| --- | ---: | ---: |
+| Game functions matched | 3,163 of 3,428 (392,232 bytes, 73.54%) | 3,421 of 3,537 (492,600 bytes, 89.36%) |
+| Game data matched | 23,912 of 39,995 bytes (59.79%) | 34,024 of 37,154 bytes (91.58%) |
+| Fully linked units | 77 | 106 of 163 |
+
+**Code without an owner.** 1,330 functions (303,384 bytes) below 0xd7000 have
+no owner yet, so the totals above leave them out. By their strings and
+selectors, the two largest runs are Gameloft's IGP advertising SDK in
+Objective-C (0xa8f20 to 0xc6250, about 119 KB, with some game functions
+between) and gameswf's players (0x29e0 to 0x1f0c4, about 115 KB). A smaller
+part is iPad-only game code without an Android body: the in-game controls
+menu (0xd5efc to 0xd7150) and the application shell (0x20bf4 to 0x24260). It
+joins the game's total when its unit gets a source.
+
 ## Phase 5: source layout (done)
 
 The iPad builds from the shared source, following rac1-decomp's rule for
@@ -1137,9 +1198,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (3,163 of 3,428
-   after the eleventh wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (3,421 of 3,537
+   after the twelfth wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (23,912 of
-   39,995 stored bytes matched after the eleventh wave). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (34,024 of
+   37,154 stored bytes matched). The tooling is done;
    rows match as the functions that reference them verify.

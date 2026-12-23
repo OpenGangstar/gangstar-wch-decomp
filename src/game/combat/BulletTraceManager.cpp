@@ -29,6 +29,48 @@ struct BulletTraceObservedLayout {
 };
 typedef char BulletTracePrefixExtent[sizeof(BulletTraceObservedLayout) == 1756 ? 1 : -1];
 
+#if defined(__APPLE__)
+namespace irr {
+namespace core {
+// 0x38bdc: Irrlicht's rotationFromTo, weak on the iPad; OnAnimate below calls it.
+inline quaternion& quaternion::rotationFromTo(const vector3d<float>& from, const vector3d<float>& to)
+{
+    vector3d<float> v0 = from;
+    vector3d<float> v1 = to;
+    v0.normalize();
+    v1.normalize();
+    const float d = v0.dotProduct(v1);
+    if (d >= 1.0f) {
+        W = 1.0f;
+        X = 0.0f;
+        Y = 0.0f;
+        Z = 0.0f;
+        return *this;
+    } else if (d <= -1.0f) {
+        vector3d<float> axis(1.0f, 0.0f, 0.0f);
+        axis = crossProductOf(axis, from);
+        if (axis.getLengthSQ() == 0) {
+            axis = vector3d<float>(0.0f, 1.0f, 0.0f);
+            axis = crossProductOf(axis, from);
+        }
+        axis.normalize();
+        return fromAngleAxis(3.14159265359f, axis);
+    }
+    const float s = __builtin_sqrtf((1 + d) * 2);
+    const float invs = 1.0f / s;
+    // This cross product is inlined, unlike the two crossProductOf calls above.
+    const vector3d<float> c = vector3d<float>(v0.Y * v1.Z - v0.Z * v1.Y, v0.Z * v1.X - v0.X * v1.Z,
+                                              v0.X * v1.Y - v0.Y * v1.X) * invs;
+    X = c.X;
+    Y = c.Y;
+    Z = c.Z;
+    W = s * 0.5f;
+    return *this;
+}
+}
+}
+#endif
+
 irr::scene::ISceneNode** BulletTraceManager::getImpacts()
 {
     return reinterpret_cast<BulletTraceObservedLayout*>(this)->impacts;
@@ -86,7 +128,14 @@ void BulletTraceManager::OnAnimate(unsigned int)
     }
 }
 
+#if defined(__APPLE__)
+// The iPad calls the C library's rand(); Android's rand() is lrand48().
+extern "C" int rand();
+#define WCH_BULLET_RANDOM() rand()
+#else
 extern "C" long lrand48();
+#define WCH_BULLET_RANDOM() lrand48()
+#endif
 void BulletTraceManager::PlayBulletTrace(const irr::core::vector3d<float>& start,
     const irr::core::vector3d<float>& target, bool flag,
     const irr::core::vector3d<float>& impact)
@@ -97,15 +146,30 @@ void BulletTraceManager::PlayBulletTrace(const irr::core::vector3d<float>& start
         trace.direction = target;
         trace.end = impact;
         trace.showImpact = !flag;
+#if defined(__APPLE__)
+        const irr::core::vector3d<float> path = trace.direction - trace.start;
+        float length = path.getLength();
+#else
         float length = (trace.direction-trace.start).getLength();
+#endif
         trace.progress = 250.0f / length;
         trace.rate = 400.0f / length;
-        trace.current = trace.rate + (-0.01f * trace.progress) * (lrand48() % 100);
+        trace.current = trace.rate + (-0.01f * trace.progress) * (WCH_BULLET_RANDOM() % 100);
         if (trace.current + trace.progress > 1.0f)
             trace.current = trace.rate - trace.progress;
         ++activeTraces;
     }
 }
+
+#if defined(__APPLE__)
+// 0x94240: Irrlicht's vector3d::setLength, out of line on the iPad.
+static irr::core::vector3d<float>& setBulletTraceLength(irr::core::vector3d<float>& vector, float length) __attribute__((noinline));
+static irr::core::vector3d<float>& setBulletTraceLength(irr::core::vector3d<float>& vector, float length)
+{
+    vector.normalize();
+    return (vector *= length);
+}
+#endif
 
 void BulletTraceManager::render(void*)
 {
@@ -118,6 +182,10 @@ void BulletTraceManager::render(void*)
         irr::core::vector3d<float> tail = irr::core::lerp(traces[i].start, traces[i].direction, traces[i].current - traces[i].rate);
         irr::core::vector3d<float> view = camera - head;
         irr::core::vector3d<float> along = tail - head;
+#if defined(__APPLE__)
+        irr::core::vector3d<float> side = irr::core::crossProductOf(view, along);
+        setBulletTraceLength(side, 3.0f);
+#else
         // along x view: preserve the native multiply/add order for floating point.
         irr::core::vector3d<float> side(
             -view.Y * along.Z + view.Z * along.Y,
@@ -125,6 +193,7 @@ void BulletTraceManager::render(void*)
             -view.X * along.Y + view.Y * along.X);
         side.normalize();
         side *= 3.0f;
+#endif
         vertices[i * 3].position = head;
         vertices[i * 3 + 1].position = head + side;
         vertices[i * 3 + 2].position = tail;
@@ -187,6 +256,14 @@ BulletTraceManager::BulletTraceManager()
     material.setType(13);
     material.setFlag(irr::video::MaterialFlag512,false);
     material.setFlag(irr::video::MaterialFlag1024,false);
+#if defined(__APPLE__)
+    irr::video::SColor gray(0xffaaaaaa);
+    irr::video::SColor green(0xff777700);
+    for (int i = 0; i < 24; ++i) {
+        indices[i] = i;
+        vertices[i] = BulletTraceVertex(0, 0, 0, 0, 0, 0, i % 3 == 2 ? green : gray, 0, 0);
+    }
+#else
     irr::video::SColor gray;
     gray.a = 255; gray.b = 170; gray.g = 170; gray.r = 170;
     irr::video::SColor green;
@@ -195,6 +272,7 @@ BulletTraceManager::BulletTraceManager()
         indices[i]=i;
         vertices[i]=BulletTraceVertex(irr::core::vector3d<float>(0,0,0),irr::core::vector3d<float>(0,0,0),i%3==2?green:gray,0,0);
     }
+#endif
     impacts=new irr::scene::ISceneNode*[8];
     for(int i=0;i<8;++i) {
         impacts[i]=irr::collada::CColladaDatabase::constructScene(impactAsset,true,&irr::collada::CColladaDatabase::DefaultFactory);

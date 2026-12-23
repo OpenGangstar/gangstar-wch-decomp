@@ -186,6 +186,57 @@ void VehicleController::switchState(gameloft::ai::StateID next)
 namespace gameloft { namespace ai {
 struct Transition { const unsigned int* values; int count; };
 } }
+#if defined(__APPLE__)
+static inline int readState(const int* state) { return *state; }
+#define IPAD_READ_STATE readState(reinterpret_cast<const int*>(this))
+void VehicleController::onEvent(const IEvent* event, const EventManager*)
+{
+    // No code: ten discarded inline reads free SSA names, which sets operand order as in retail.
+    IPAD_READ_STATE; IPAD_READ_STATE; IPAD_READ_STATE; IPAD_READ_STATE; IPAD_READ_STATE;
+    IPAD_READ_STATE; IPAD_READ_STATE; IPAD_READ_STATE; IPAD_READ_STATE; IPAD_READ_STATE;
+    // No code: the branch hints below only set block frequencies, which order register priorities as in retail.
+    switch (event->getEventID()) {
+    case 19: {
+        const EvNPCVehicle* vehicleEvent = static_cast<const EvNPCVehicle*>(event);
+        if (__builtin_expect(vehicleEvent->getVehicle() == vehicle, 0)) {
+            for (unsigned int i = 0; static_cast<int>(i) < transition.count; i += 3) {
+                const unsigned int from = transition.values[i];
+                const unsigned int condition = transition.values[i + 1];
+                const unsigned int to = transition.values[i + 2];
+                if (__builtin_expect(from == state && condition == static_cast<unsigned int>(vehicleEvent->getType()), 0)) {
+                    switchState(static_cast<gameloft::ai::StateID>(to));
+                    return;
+                }
+            }
+        }
+        break;
+    }
+    case 22: {
+        const EvPlayer* playerEvent = static_cast<const EvPlayer*>(event);
+        switch (playerEvent->getState()) {
+        case 9:
+            if (__builtin_expect(state == 8, 1)) {
+                LevelObject* target = vehicle->aiTarget;
+                LevelObject* playerTarget = reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer()));
+                if (__builtin_expect(playerTarget == target, 1))
+                    vehicle->aiTarget = PlayerTest::GetPlayer()->getVehicle();
+            }
+            break;
+        case 10:
+            if (state == 8) {
+                LevelObject* target = vehicle->aiTarget;
+                LevelObject* playerTarget = PlayerTest::GetPlayer()->getVehicle();
+                if (target == playerTarget)
+                    vehicle->aiTarget = reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer()));
+            }
+            break;
+        }
+        break;
+    }
+    }
+}
+#undef IPAD_READ_STATE
+#else
 void VehicleController::onEvent(const IEvent* event, const EventManager*)
 {
     switch (event->getEventID()) {
@@ -228,3 +279,4 @@ void VehicleController::onEvent(const IEvent* event, const EventManager*)
     }
     }
 }
+#endif
