@@ -1144,7 +1144,11 @@ table, for example. Each of them is still compared byte for byte.
 number of declarations ahead of them in the unit. `PlayerTest.cpp` and
 `Achievements.cpp` declare six Box2D classes first on Apple; they emit
 nothing, and `array<LevelObject*>::reallocate` (0x38590) and
-`array<int>::reallocate` (0xa3ea4) are exact with them.
+`array<int>::reallocate` (0xa3ea4) are exact with them. `Script.cpp`,
+`Character.cpp`, `Trail.cpp` and `GS3DStuff.cpp` include all 26 names from
+`core/IPadBox2D.h`: `_Rb_tree<LevelObject*>::find` (0x5c590) is exact with
+any count from 18 to 40, so retail's unit saw more headers than ours.
+`GS3DStuff.cpp` has unused enumerators for the same reason.
 
 **Prefix header.** `core/IPadPrefix.h` drops `long_call` and
 `__builtin_prefetch` for the iPad: both exist for Android's Thumb code, and on
@@ -1155,6 +1159,23 @@ vtables that hold them: each name has one address and each address one name
 over every table. `0x2f8e1c` is `CColladaMeshSceneNode::setVisible`, not
 `notifyVisibilityChanged` (0x2f8f8c), and `0x26f28`/`0x26f40` are
 `EvAcceleration`'s destructors, not `IUpdatable`'s.
+
+**Result.**
+
+| | After the eleventh wave | After the twelfth |
+| --- | ---: | ---: |
+| Game functions matched | 3,163 of 3,428 (392,232 bytes, 73.54%) | 3,421 of 3,537 (492,600 bytes, 89.36%) |
+| Game data matched | 23,912 of 39,995 bytes (59.79%) | 34,024 of 37,154 bytes (91.58%) |
+| Fully linked units | 77 | 106 of 163 |
+
+**Code without an owner.** 1,330 functions (303,384 bytes) below 0xd7000 have
+no owner yet, so the totals above leave them out. By their strings and
+selectors, the two largest runs are Gameloft's IGP advertising SDK in
+Objective-C (0xa8f20 to 0xc6250, about 119 KB, with some game functions
+between) and gameswf's players (0x29e0 to 0x1f0c4, about 115 KB). A smaller
+part is iPad-only game code without an Android body: the in-game controls
+menu (0xd5efc to 0xd7150) and the application shell (0x20bf4 to 0x24260). It
+joins the game's total when its unit gets a source.
 
 ## Phase 5: source layout (done)
 
@@ -1177,9 +1198,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (3,163 of 3,428
-   after the eleventh wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (3,421 of 3,537
+   after the twelfth wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (24,776 of
-   31,146 stored bytes matched). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (34,024 of
+   37,154 stored bytes matched). The tooling is done;
    rows match as the functions that reference them verify.
