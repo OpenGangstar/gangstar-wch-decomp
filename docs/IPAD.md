@@ -1208,6 +1208,11 @@ Android does not have: the radio's volume slider, the sound thread and its
 thread wrapper, the in-game controls state, `DestTargetMarker`. Names of the
 form `Unknown<address>` are placeholders: the class is proven, its name is not.
 
+**Result so far.** 3,857 of 3,936 game functions (588,644 of 623,120 bytes,
+94.47%) and 173,108 of 176,212 data bytes (98.24%). Both totals grew: about
+70,000 bytes of code have an owner now, most of them initialisers, and so do
+138,000 bytes of data, most of them the AI transition tables these refer to.
+
 **Corrected pairings.** 0x388ae8 is gameswf's `ref_counted` constructor, not
 `GameObjectList`'s. 0x332d38 to 0x332e28 is a library class, not
 `GSGameloftLogo`. 0x395060 is a library allocation callback, not `irr_free`.
@@ -1233,9 +1238,9 @@ Android match.
 
 ## Phases still to do
 
-6. **Code matching** to 100% of the iPad's game functions (3,421 of 3,537
-   after the twelfth wave). Unattributed functions are attributed as matching
+6. **Code matching** to 100% of the iPad's game functions (3,857 of 3,936
+   so far in the thirteenth wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (34,024 of
-   37,154 stored bytes matched). The tooling is done;
+7. **Data matching and linking** to 100% of the iPad's game data (173,108 of
+   176,212 stored bytes matched). The tooling is done;
    rows match as the functions that reference them verify.
