@@ -1127,6 +1127,10 @@ FreeType's module records, whose version numbers are 0x10000 and 0x20000, to
 game's data is 31,146 bytes instead of 39,995; the 23,912 matched bytes are
 the same, now 76.77%.
 
+**Atoms reached through data.** A placed atom whose bytes all equal retail's,
+pointers aside, now says where the atoms it points to are: the strings of a
+table, for example. Each of them is still compared byte for byte.
+
 ## Phase 5: source layout (done)
 
 The iPad builds from the shared source, following rac1-decomp's rule for
@@ -1151,6 +1155,6 @@ Android match.
 6. **Code matching** to 100% of the iPad's game functions (3,163 of 3,428
    after the eleventh wave). Unattributed functions are attributed as matching
    proves which file they belong to.
-7. **Data matching and linking** to 100% of the iPad's game data (23,912 of
+7. **Data matching and linking** to 100% of the iPad's game data (24,776 of
    31,146 stored bytes matched). The tooling is done;
    rows match as the functions that reference them verify.
