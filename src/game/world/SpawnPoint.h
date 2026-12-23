@@ -106,5 +106,8 @@ private:
     short spawnTime;
     unsigned char spawnGroup;
     unsigned char unknown39;
+#if defined(__APPLE__)
+    irr::core::vector3d<float> unknown7d120() const __attribute__((weak, noinline));
+#endif
 };
 #endif

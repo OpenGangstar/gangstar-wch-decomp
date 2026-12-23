@@ -85,11 +85,19 @@ void Message::setTimer(int duration)
     }
 }
 
+#if defined(__APPLE__)
+void Message::setAnim(int animation)
+{
+    animationId = animation;
+    animationObject->SetAnim(animation, 0);
+}
+#else
 void Message::setAnim(int animation)
 {
     animationId = animation;
     animationObject->SetAnim(animation);
 }
+#endif
 
 void Message::clearMessage(bool clearAnimation)
 {
@@ -136,6 +144,52 @@ Message::Message(ASprite* sprite, MenuManager::eText text, int message, int fall
     animationObject->SetAnim(animationId);
 }
 
+#if defined(__APPLE__)
+void Message::update(double elapsed)
+{
+    if (ScriptManager::getInstance()->isInCinematic())
+        clearMessage(true);
+
+    if (timedDisplay) {
+        if (!untimed) {
+            timer = static_cast<int>(timer - elapsed);
+            if (timer <= 0) {
+                setAnim(defaultAnimation);
+                timedDisplay = false;
+            }
+        }
+    } else if (animationId != -1) {
+        animationObject->Update(static_cast<int>(elapsed));
+        if (animationId == messageAnimation) {
+            if (animationObject->IsAnimOver(elapsed) || animationId == -2) {
+                if (unknown80 == -2)
+                    MenuManager::getInstance()->setText(textSlot, messageText, 0);
+                else if (unknown80 != -1)
+                    MenuManager::getInstance()->setText(textSlot, unknown80, 0);
+                timedDisplay = true;
+            }
+        } else if (defaultAnimation != 0) {
+            if (unknown80 == -2) {
+                MenuManager::getInstance()->setText(textSlot, static_cast<const char*>(0), 0);
+                unknown80 = -1;
+            } else if (unknown80 != -1) {
+                MenuManager::getInstance()->setText(textSlot, -1, 0);
+            }
+            if (animationObject->IsAnimOver(elapsed) || animationId == -3)
+                setAnim(-1);
+            if (pendingMessage) {
+                pendingMessage = false;
+                if (unknown80 != -1)
+                    setAnim(messageAnimation);
+                else
+                    setAnim(-1);
+            }
+        }
+    } else {
+        MenuManager::getInstance()->setText(textSlot, -1, 0);
+    }
+}
+#else
 void Message::update(double elapsed)
 {
     if (ScriptManager::getInstance()->isInCinematic())
@@ -180,6 +234,7 @@ void Message::update(double elapsed)
         }
     }
 }
+#endif
 
 void Message::setMessage(int textId, int duration, MenuManager::eText slot)
 {

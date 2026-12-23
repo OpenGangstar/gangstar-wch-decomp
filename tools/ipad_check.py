@@ -193,27 +193,34 @@ def hidden_slots(assembly: Path, image: MachOFile) -> dict[int, str]:
     """Pointer slots the compiler keeps in ``__data``: address -> name.
 
     A hidden weak symbol (a guard, an inline static) is reached through an
-    ordinary ``.long`` in ``.data`` labelled ``L<name>$non_lazy_ptr``. The
-    label is local, so the object keeps only the words: the last ones of
-    ``__data``, in the order of the labels, each relocated against its name.
+    ordinary ``.long`` in ``.data`` labelled ``L<name>$non_lazy_ptr``, after
+    whatever variable came before it. The label is local, so the object keeps
+    only the words: the pointer words of the assembly's ``.data``, in order,
+    are paired with the relocated words of the section.
     """
-    names, inside = [], False
+    words: list[str | None] = []
+    label, inside = "", False
     for line in assembly.read_text(encoding="utf-8", errors="replace").splitlines():
         text = line.strip()
-        if text == ".data":
+        if text.endswith(":"):
+            label = text[:-1]
+        elif text == ".data":
             inside = True
-        elif text.startswith((".section", ".text", ".const", ".cstring", ".non_lazy", ".lazy")):
+        elif text.startswith((".section", ".text", ".const", ".cstring", ".literal", ".non_lazy",
+                              ".lazy", ".mod_init", ".constructor", ".destructor")):
             inside = False
-        elif inside and text.startswith("L") and text.endswith("$non_lazy_ptr:"):
-            names.append(plain(text[1:-len("$non_lazy_ptr:")]))
+        elif inside and text.startswith(".long"):
+            if not text[5:].strip().lstrip("-").isdigit():
+                hidden = label.startswith("L") and label.endswith("$non_lazy_ptr")
+                words.append(plain(label[1:-len("$non_lazy_ptr")]) if hidden else None)
+            label = ""
     section = image.section("__DATA", "__data")
-    if not names or section is None:
+    if section is None or not any(words):
         return {}
-    first = section.end - 4 * len(names)
-    relocated = {section.addr + r.address: plain(image.symbols[r.symbolnum].name)
-                 for r in section.relocations if r.extern and not r.scattered}
-    slots = {first + 4 * k: name for k, name in enumerate(names)}
-    return slots if all(relocated.get(a) == n for a, n in slots.items()) else {}
+    places = sorted(section.addr + r.address for r in section.relocations)
+    if len(places) != len(words):
+        return {}
+    return {a: name for a, name in zip(places, words) if name}
 
 
 class ObjectFile:

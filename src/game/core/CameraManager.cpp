@@ -322,7 +322,14 @@ void CameraManager::processTouch(long id)
         touch = now;
 
     if (id != -1) {
+#if defined(__APPLE__)
+        // Built in raw storage: retail does not run the (empty) destructor here.
+        union { long long align; char bytes[sizeof(Point2D<short>)]; } storage;
+        const Point2D<short>& displacement =
+            *new (static_cast<void*>(storage.bytes)) Point2D<short>(screen->getTouchDisplacement(id));
+#else
         const Point2D<short> displacement = screen->getTouchDisplacement(id);
+#endif
 #if defined(__APPLE__)
         // iPad 1.0.0 scales the horizontal drag by 2 * 5/6 before use.
         short horizontal = displacement.x * 2;
@@ -367,6 +374,7 @@ inline ClickObjectFields& clickFields(LevelObject* object)
 {
     return *reinterpret_cast<ClickObjectFields*>(object);
 }
+#if !defined(__APPLE__)
 // Irrlicht 1.4.2 vector3d scalar division.
 inline irr::core::vector3d<float> divideVector(const irr::core::vector3d<float>& value, const float v)
 {
@@ -381,7 +389,9 @@ struct ClickBox {
     irr::core::vector3d<float> getCenter() const { return divideVector(MinEdge + MaxEdge, 2); }
     irr::core::vector3d<float> MinEdge, MaxEdge;
 };
+#endif
 }
+#if !defined(__APPLE__)
 extern "C" bool _ZNK3irr4core8aabbox3dIfE18intersectsWithLineERKNS0_6line3dIfEE(
     const ClickBox* box, const irr::core::line3d<float>& ray) __attribute__((weak));
 
@@ -427,7 +437,97 @@ inline bool clickTest(irr::scene::ISceneNode* mesh, bool transformed, float padd
     return intersectsWithLine(ClickBox(minimum, maximum), ray);
 }
 }
+#endif
 
+#if defined(__APPLE__)
+// Irrlicht 1.4.2 aabbox3d and line3d members, which the iPad keeps out of line.
+extern "C" double fabs(double);
+typedef irr::core::vector3d<float> IrrVector;
+typedef irr::core::aabbox3d<float> IrrBox;
+typedef irr::core::line3d<float> IrrLine;
+extern "C" IrrVector __attribute__((noinline)) _ZNK3irr4core8aabbox3dIfE9getCenterEv(const IrrBox* box)
+{
+    return (box->MinEdge + box->MaxEdge) / 2;
+}
+extern "C" IrrVector __attribute__((noinline)) _ZNK3irr4core6line3dIfE9getMiddleEv(const IrrLine* line)
+{
+    return (line->start + line->end) * 0.5f;
+}
+extern "C" bool __attribute__((noinline)) _ZNK3irr4core8aabbox3dIfE18intersectsWithLineERKNS0_8vector3dIfEES6_f(
+    const IrrBox* box, const IrrVector& middle, const IrrVector& direction, float halfLength)
+{
+    const IrrVector e = (box->MaxEdge - box->MinEdge) * 0.5f;
+    const IrrVector t = _ZNK3irr4core8aabbox3dIfE9getCenterEv(box) - middle;
+    if ((fabs(t.X) > e.X + halfLength * fabs(direction.X)) ||
+        (fabs(t.Y) > e.Y + halfLength * fabs(direction.Y)) ||
+        (fabs(t.Z) > e.Z + halfLength * fabs(direction.Z)))
+        return false;
+    float r = e.Y * (float)fabs(direction.Z) + e.Z * (float)fabs(direction.Y);
+    if (fabs(t.Y * direction.Z - t.Z * direction.Y) > r)
+        return false;
+    r = e.X * (float)fabs(direction.Z) + e.Z * (float)fabs(direction.X);
+    if (fabs(t.Z * direction.X - t.X * direction.Z) > r)
+        return false;
+    r = e.X * (float)fabs(direction.Y) + e.Y * (float)fabs(direction.X);
+    if (fabs(t.X * direction.Y - t.Y * direction.X) > r)
+        return false;
+    return true;
+}
+extern "C" bool __attribute__((noinline)) _ZNK3irr4core8aabbox3dIfE18intersectsWithLineERKNS0_6line3dIfEE(
+    const IrrBox* box, const IrrLine& line)
+{
+    return _ZNK3irr4core8aabbox3dIfE18intersectsWithLineERKNS0_8vector3dIfEES6_f(box,
+        _ZNK3irr4core6line3dIfE9getMiddleEv(&line), (line.end - line.start).normalize(),
+        line.start.getDistanceFrom(line.end) * 0.5f);
+}
+
+extern "C" bool _ZN9GS3DStuff15isObjectVisibleEPK11LevelObject(const LevelObject* object);
+struct PaddedBox {
+    PaddedBox() {}
+    PaddedBox(const IrrVector& lower, const IrrVector& upper) : lower(lower), upper(upper) {}
+    IrrVector lower, upper;
+};
+LevelObject* CameraManager::getClickedTarget(irr::core::line3d<float> ray, bool primary) const
+{
+    using irr::core::aabbox3d;
+    using irr::core::vector3d;
+    LevelObject* object = GameObjectManager::s_gom->GetFirst(0);
+    while (object) {
+        if (primary && LevelObject::s_type[object->getObjectType()] != 5) {
+            object = clickFields(object).next;
+            continue;
+        }
+        if (!object->isEnabled() || !_ZN9GS3DStuff15isObjectVisibleEPK11LevelObject(object) ||
+            !object->isVisibleOnScreen() || !(clickFields(object).flags & 4) || object->isDead()) {
+            object = clickFields(object).next;
+            continue;
+        }
+
+        irr::scene::ISceneNode* mesh = static_cast<irr::scene::ISceneNode*>(object->getSkinMesh());
+        if (!mesh) {
+            object = clickFields(object).next;
+            continue;
+        }
+        float padding = object->GetPosition().getDistanceFromSQ(ray.start) / 40000.0f;
+        if (LevelObject::s_type[object->getObjectType()] == 5 &&
+            (PlayerTest::GetPlayer()->flags240 & 0xfe))
+            padding += padding;
+
+        IrrBox box;
+        if (LevelObject::s_type[object->getObjectType()] == 3)
+            box = mesh->getTransformedBoundingBox();
+        else
+            box = mesh->getBoundingBox();
+        const IrrVector lower = (box.MinEdge - _ZNK3irr4core8aabbox3dIfE9getCenterEv(&box)).normalize() * padding + box.MinEdge;
+        const IrrVector upper = (box.MaxEdge - _ZNK3irr4core8aabbox3dIfE9getCenterEv(&box)).normalize() * padding + box.MaxEdge;
+        const PaddedBox padded(lower, upper);
+        if (_ZNK3irr4core8aabbox3dIfE18intersectsWithLineERKNS0_6line3dIfEE(reinterpret_cast<const IrrBox*>(&padded), ray))
+            break;
+        object = clickFields(object).next;
+    }
+    return object;
+}
+#else
 LevelObject* CameraManager::getClickedTarget(irr::core::line3d<float> ray, bool primary) const
 {
     using irr::core::aabbox3d;
@@ -460,6 +560,7 @@ LevelObject* CameraManager::getClickedTarget(irr::core::line3d<float> ray, bool 
     }
     return object;
 }
+#endif
 
 LevelObject* CameraManager::tappedTarget(const irr::core::position2d<int>& point,
                                         const irr::core::vector3d<float>&) const
@@ -480,6 +581,71 @@ LevelObject* CameraManager::tappedTarget(const irr::core::position2d<int>& point
     return result;
 }
 
+#if defined(__APPLE__)
+// iPad 0x644b0: no log call, a 0.6f mode time and the branches the other way
+// round.
+void CameraManager::processTouchRelease()
+{
+    if (!touchScreenInputs || MenuManager::getInstance()->consumedCursors() ||
+        ScriptManager::getInstance()->isInCinematic())
+        return;
+
+    if (touch) {
+        // Set first and cleared by the test: keeps the retail block order.
+        bool dragged = true;
+        if (Application::GetInstance()->GetDevice()->getTimer()->getRealTime() - touch <= 499 &&
+            value164 <= 9 && value168 <= 9) dragged = false;
+        if (!dragged) {
+            flag154 = false;
+            const unsigned int now = Application::GetInstance()->GetDevice()->getTimer()->getRealTime();
+            if (now - lastTapTime <= 499) {
+                if (mode != 2) {
+                    PlayerTest::GetPlayer()->_SetTarget(0, true);
+                } else {
+                    Lock::getInstance()->setTarget(0);
+                    if (static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle()) {
+                        if (!static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle()->getVelDirec())
+                            CameraManager::getInstance()->enterMode(
+                                2, static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle(),
+                                0.6f, 0);
+                    }
+                }
+            } else {
+                LevelObject* hit = tappedTarget(touchPoint, currentCamera->getPosition());
+                if (mode != 2) {
+                    if (target == reinterpret_cast<LevelObject*>(
+                               static_cast<SavePositionInterface*>(PlayerTest::GetPlayer()))) {
+                        PlayerTest* player;
+                        LevelObject* next;
+                        // Both retargets share the second half of one call, as in retail.
+                        if (hit) {
+                            if (hit != PlayerTest::GetPlayer()->_GetTarget())
+                                goto retarget;
+                            player = PlayerTest::GetPlayer();
+                            next = 0;
+                        set:
+                            player->_SetTarget(next, true);
+                        } else if (PlayerTest::GetPlayer()->_GetTarget()) {
+                        retarget:
+                            player = PlayerTest::GetPlayer();
+                            next = hit;
+                            goto set;
+                        }
+                    }
+                } else {
+                    Lock::getInstance()->setTarget(hit);
+                }
+            }
+            lastTapTime = now;
+        } else {
+            flag155 = true;
+            flag154 = false;
+        }
+        touch = 0;
+    }
+    used = false;
+}
+#else
 void CameraManager::processTouchRelease()
 {
     __android_log_print(4, touchReleaseLogText, touchReleaseLogText);
@@ -532,6 +698,7 @@ void CameraManager::processTouchRelease()
     }
     used = false;
 }
+#endif
 
 #if defined(__APPLE__)
 template<>
@@ -630,8 +797,7 @@ void CameraManager::update(float dt)
             fy = (rand() % 100) / 100.0f;
             fz = (rand() % 100) / 100.0f;
         }
-        const irr::core::vector3d<float> shake(amount * fx, amount * fy, amount * fz);
-        cameraNode->setPosition(currentCamera->getPosition() + shake);
+        cameraNode->setPosition(currentCamera->getPosition() + irr::core::vector3d<float>(fx, fy, fz) * amount);
         if (flag154 || flag155) {
             // iPad: the up vector is built after getFacing (the out-of-line
             // cross product, up x facing).
@@ -641,7 +807,7 @@ void CameraManager::update(float dt)
                     irr::core::vector3d<float>(0.0f, 0.0f, 1.0f)));
             flag155 = false;
         }
-        cameraNode->setTarget(currentCamera->getLookAt() + shake);
+        cameraNode->setTarget(currentCamera->getLookAt() + irr::core::vector3d<float>(fx, fy, fz) * amount);
         }
 #else
         {

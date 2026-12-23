@@ -3,6 +3,9 @@
 
 #include "GameEvents.h"
 #include "FrameInterfaces.h"
+#if defined(__APPLE__) && defined(WCH_EVENT_MANAGER_CONTAINERS)
+#include "LibstdcxxContainers.h"
+#endif
 
 class EventManager : public IUpdatable {
 public:
@@ -29,12 +32,29 @@ private:
     struct Registration {
         int eventID;
         IEventReceiver* receiver;
+#if defined(__APPLE__)
+        Registration() : eventID(0), receiver(0) {}
+#endif
     };
 
     void _trace(const char*) const;
     bool _attach(int eventID, IEventReceiver* receiver);
     bool _detach(int eventID, IEventReceiver* receiver);
+#if defined(__APPLE__)
+    void clearListeners(); // iPad 0x28fd4; retail name unknown
+#endif
 
+#if defined(__APPLE__) && defined(WCH_EVENT_MANAGER_CONTAINERS)
+    // iPad 1.0.0: libstdc++ containers instead of the fixed arrays (60 bytes).
+    // Only EventManager.cpp sees them: Application.cpp has its own copies of
+    // the list templates and still initialises the Android arrays.
+    std::map<int, std::list<IEventReceiver*> > listeners;
+    std::list<const IEvent*> queuedEvents;
+    std::list<Registration> pendingAttaches;
+    std::list<Registration> pendingDetaches;
+    int dispatchDepth;
+    bool enabled;
+#else
     int dispatchDepth;
     ListenerGroup groups[Capacity];
     int groupCount;
@@ -44,6 +64,7 @@ private:
     int pendingAttachCount;
     Registration pendingDetaches[Capacity];
     int pendingDetachCount;
+#endif
 };
 
 #endif

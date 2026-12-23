@@ -122,7 +122,13 @@ void CopController::switchState(gameloft::ai::StateID next,gameloft::ai::Transit
         npc->runToLocation(PlayerTest::GetPlayer()->GetPosition());
         break;
     case static_cast<gameloft::ai::StateID>(8): {
+#if defined(__APPLE__)
+        // reinterpret_cast (not a derived-to-base conversion) gives the retail
+        // register choice.
+        LevelObject* target=reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer()));
+#else
         LevelObject* target=static_cast<SavePositionInterface*>(PlayerTest::GetPlayer());
+#endif
         // Reference cast: the player is never null here (no null check in retail).
         if (static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).isInVehicle())
             target=static_cast<SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle();

@@ -8,7 +8,124 @@
  * functions of EventManager.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+#define WCH_EVENT_MANAGER_CONTAINERS 1
+#endif
 #include "../core/EventManager.h"
+
+#if defined(__APPLE__)
+// iPad 1.0.0 keeps the listeners in a std::map of std::lists.
+// Retail clears the eight bytes with one doubleword store before filling them.
+union RegistrationWords {
+    long long zero;
+    struct {
+        int eventID;
+        IEventReceiver* receiver;
+    } value;
+};
+
+bool EventManager::detach(int eventID, IEventReceiver* receiver)
+{
+    RegistrationWords entry;
+    entry.zero = 0;
+    entry.value.eventID = eventID;
+    entry.value.receiver = receiver;
+    pendingDetaches.push_back(reinterpret_cast<Registration&>(entry));
+    return true;
+}
+
+bool EventManager::attach(int eventID, IEventReceiver* receiver)
+{
+    RegistrationWords entry;
+    entry.zero = 0;
+    entry.value.eventID = eventID;
+    entry.value.receiver = receiver;
+    pendingAttaches.push_back(reinterpret_cast<Registration&>(entry));
+    return true;
+}
+
+EventManager::~EventManager()
+{
+    queuedEvents.clear();
+}
+
+void EventManager::clearListeners()
+{
+    listeners.clear();
+}
+
+bool EventManager::_detach(int eventID, IEventReceiver* receiver)
+{
+    std::map<int, std::list<IEventReceiver*> >::iterator group = listeners.find(eventID);
+    if (group != listeners.end()) {
+        for (std::list<IEventReceiver*>::iterator i = group->second.begin(); i != group->second.end(); ++i) {
+            if (*i == receiver) {
+                group->second.erase(i);
+                if (group->second.empty())
+                    listeners.erase(eventID);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool EventManager::_attach(int eventID, IEventReceiver* receiver)
+{
+    std::map<int, std::list<IEventReceiver*> >::iterator group = listeners.find(eventID);
+    if (group == listeners.end()) {
+        listeners[eventID].push_back(receiver);
+    } else {
+        for (std::list<IEventReceiver*>::iterator i = group->second.begin(); i != group->second.end(); ++i)
+            if (*i == receiver)
+                return false;
+        group->second.push_back(receiver);
+    }
+    return true;
+}
+
+void EventManager::refresh()
+{
+    if (dispatchDepth > 0)
+        return;
+    for (std::list<Registration>::iterator i = pendingDetaches.begin(); i != pendingDetaches.end(); ++i)
+        _detach(i->eventID, i->receiver);
+    pendingDetaches.clear();
+    for (std::list<Registration>::iterator i = pendingAttaches.begin(); i != pendingAttaches.end(); ++i)
+        _attach(i->eventID, i->receiver);
+    pendingAttaches.clear();
+}
+
+void EventManager::raise(const IEvent& event)
+{
+    if (!enabled)
+        return;
+    refresh();
+    ++dispatchDepth;
+    std::map<int, std::list<IEventReceiver*> >::const_iterator group = listeners.find(event.getEventID());
+    if (group != listeners.end()) {
+        for (std::list<IEventReceiver*>::const_iterator i = group->second.begin(); i != group->second.end(); ++i)
+            if (*i)
+                (*i)->onEvent(&event, this);
+    }
+    --dispatchDepth;
+}
+
+void EventManager::raise(const IEvent* event)
+{
+    raise(*event);
+}
+
+void EventManager::update(double)
+{
+    while (queuedEvents.size() > 0) {
+        const IEvent* event = queuedEvents.front();
+        raise(event);
+        delete event;
+        queuedEvents.pop_front();
+    }
+}
+#else
 
 EventManager::EventManager() : dispatchDepth(0) {}
 
@@ -139,3 +256,4 @@ bool EventManager::_detach(int eventID, IEventReceiver* receiver)
     }
     return false;
 }
+#endif

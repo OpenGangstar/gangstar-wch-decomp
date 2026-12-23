@@ -296,6 +296,12 @@ void SideMission::update(int elapsed)
         return;
 
     const irr::core::vector3d<float> position = vehicle->GetPosition();
+#if defined(__APPLE__)
+    if (activeState == 2 && !checkPassenger()) { // iPad: the passenger died or left
+        stop(true);
+        return;
+    }
+#endif
     switch (activeState) {
     case 1: {
         char label[32];
@@ -338,8 +344,10 @@ void SideMission::update(int elapsed)
     case 6:
         if (++difficulty > 10) {
             reward += getMoneyReward();
+#if !defined(__APPLE__)
             static_cast<Message*>(Application::GetInstance()->GetHudManager()->message176)
                 ->setMessage(0x3049, 3000, static_cast<MenuManager::eText>(9));
+#endif
             {
                 CHudManager* hud = Application::GetInstance()->GetHudManager();
                 const int message = getEndMessage();
@@ -352,6 +360,9 @@ void SideMission::update(int elapsed)
                 AchievementManager::s_achievementManager->recordDeliverySideMission();
             else if (this == SideMissionManager::s_ambulanceSideMission)
                 AchievementManager::s_achievementManager->recordAmbulanceSideMission();
+#if defined(__APPLE__)
+            stop(false);
+#endif
         }
         activeState = 0;
         break;

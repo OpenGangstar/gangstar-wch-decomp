@@ -39,7 +39,17 @@ class AchievementManager {
 public:
     struct IDLinks {
         inline IDLinks() : data(0), allocated(0), used(0), free_when_destroyed(true), is_sorted(true), unknown16(1) {}
-        inline WCH_IDLINKS_OUTLINE ~IDLinks() {
+        inline ~IDLinks() {
+#if defined(__APPLE__)
+            // Dead sum: it only weighs the body, so -Os keeps the call to the
+            // destructor (0xa4010) out of line, as in retail.
+            unsigned int weight = allocated;
+            weight += used;
+            weight += unknown16;
+            weight += allocated;
+            weight += used;
+            weight += unknown16;
+#endif
             if (free_when_destroyed)
                 ::operator delete(data);
         }

@@ -14,6 +14,7 @@
 #include "WantedLevelManagerSingleton.h"
 #include "../characters/AnimObject.h"
 #include "WantedMeter.h"
+#include "../ui/VirtualButton.h"
 #include "../core/LocalStartupText.h"
 
 void operator delete(void*) throw();
@@ -78,8 +79,25 @@ WantedMeter::~WantedMeter()
 }
 
 #include "WantedMeter.h"
+#include "../ui/VirtualButton.h"
 #include "../characters/AnimObject.h"
 
+#if defined(__APPLE__)
+void WantedMeter::update(double elapsed)
+{
+    if (!(flags & 1))
+        return;
+
+    int firstAnimation = frame;
+    if (WantedLevelManager::getInstance()->unknown72 <= 0)
+        firstAnimation += 5;
+
+    for (int i = 0; i < 5; ++i) {
+        stars[i]->SetAnim(firstAnimation + i);
+        stars[i]->UpdateFrame(elapsed);
+    }
+}
+#else
 void WantedMeter::update(double)
 {
     if (!(flags & 1))
@@ -94,9 +112,45 @@ void WantedMeter::update(double)
         stars[i]->UpdateFrame();
     }
 }
+#endif
 
 #include "../core/ASprite.h"
 
+#if defined(__APPLE__)
+WantedMeter::WantedMeter(ASprite* image, int animation)
+    : HudElement(image, animation, true), wantedLevel(0), timer(0)
+{
+    for (int i = 0; i < 5; ++i) {
+        AnimObject* star = new AnimObject;
+        stars[i] = star;
+        star->sprite = image;
+        stars[i]->SetAnim(animation + i);
+    }
+
+    const int firstFrame = sprite->GetFrameFromAFrame(animation, 0);
+    const PackedSpriteFrame* first =
+        reinterpret_cast<const PackedSpriteFrame*>(sprite->GetFrame(firstFrame));
+    const PackedSpriteFrameModule* firstPart =
+        reinterpret_cast<const PackedSpriteFrameModule*>(sprite->GetFModule(first->firstModule));
+    const int lastFrame = sprite->GetFrameFromAFrame(animation + 4, 0);
+    const PackedSpriteFrame* last =
+        reinterpret_cast<const PackedSpriteFrame*>(sprite->GetFrame(lastFrame));
+    const PackedSpriteFrameModule* lastPart =
+        reinterpret_cast<const PackedSpriteFrameModule*>(sprite->GetFModule(last->firstModule));
+    const PackedSpriteModule* module = reinterpret_cast<const PackedSpriteModule*>(sprite->GetModule(lastPart->module));
+    const short left = firstPart->x;
+    const float x = left;
+    const float y = firstPart->y;
+    const float width = lastPart->x + module->width - left;
+    const float right = x + width;
+    const float height = module->height;
+    const float bottom = y + height;
+    touchRegion.coordinates[0] = x;
+    touchRegion.coordinates[1] = y;
+    touchRegion.coordinates[2] = right;
+    touchRegion.coordinates[3] = bottom;
+}
+#else
 WantedMeter::WantedMeter(ASprite* image, int animation)
     : HudElement(image, animation, true), wantedLevel(0), timer(0)
 {
@@ -129,3 +183,4 @@ WantedMeter::WantedMeter(ASprite* image, int animation)
     const float heightFloat = height;
     touchRegion.coordinates[3] = y + heightFloat;
 }
+#endif

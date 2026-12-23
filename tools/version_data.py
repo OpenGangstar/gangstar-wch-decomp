@@ -140,6 +140,8 @@ POINTER_ROWS = ("__DATA,__mod_init_func", "__DATA,__const", "__DATA,__data")
 COMPILED_SECTIONS = {
     "__TEXT,__cstring": "__TEXT,__cstring",
     "__TEXT,__const": "__TEXT,__const",
+    "__TEXT,__literal4": "__TEXT,__const",
+    "__TEXT,__literal8": "__TEXT,__const",
     "__TEXT,__const_coal": "__TEXT,__const",
     "__DATA,__const": "__DATA,__const",
     "__DATA,__const_coal": "__DATA,__const",
@@ -381,7 +383,7 @@ def parent_order(parent) -> tuple[int, int]:
 
 def assign_owners(rows: list[Row], functions: Functions, direct: dict[int, list[dict]],
                   indirect: dict[int, list[dict]], pointed: dict[int, list[dict]],
-                  parents: dict[int, set]) -> None:
+                  parents: dict[int, set], foreign: frozenset[str] | set[str] = frozenset()) -> None:
     def own(row: Row, result: tuple[str, str] | None, how: str) -> bool:
         if result is None:
             return False
@@ -393,6 +395,9 @@ def assign_owners(rows: list[Row], functions: Functions, direct: dict[int, list[
         return True
 
     for index, row in enumerate(rows):
+        if row.symbol in foreign and classify(row.symbol).origin == "game":
+            row.how = "name"
+            continue
         if row.symbol != "-":
             library = classify(row.symbol).origin
             if library != "game":
@@ -471,6 +476,7 @@ class Matcher:
         self.pieces: dict[tuple[str, int], Piece] = {}
         self.conflicts: list[str] = []
         self.unverified: list[str] = []
+        self.followers: set[tuple[str, int]] = set()        # slots placed by the variable before
         self.library: dict[str, int] = {}       # variables of libraries, located by their users
 
     # placement
@@ -478,19 +484,29 @@ class Matcher:
     def place(self, source: str, obj, compiled_target: int, retail_target: int) -> None:
         image = obj.image
         section = image.section_for_address(compiled_target)
-        if section is None or compiled_target in obj.hidden_slots:
-            return          # a merged function may use another unit's slot
+        if section is None:
+            return
         compiled_name = full_name(section)
         if compiled_name in CODE_SECTIONS or section.name in ("__nl_symbol_ptr", "__la_symbol_ptr",
                                                               "__picsymbolstub4", "__symbol_stub4",
                                                               "__pointers"):
             return
         start, end = atom_bounds(image, section, compiled_target)
+        slots: list[int] = []
+        if section.name == "__data":
+            # A hidden symbol's pointer slot is a word of its own, not part of
+            # the variable before it.
+            if compiled_target in obj.hidden_slots:
+                start, end = compiled_target, compiled_target + 4
+            else:
+                slots = [a for a in obj.hidden_slots if compiled_target < a < end]
+                end = min(slots + [end])
+                start = max([a + 4 for a in obj.hidden_slots if start <= a < compiled_target] + [start])
         address = retail_target - (compiled_target - start)
         key = (source, start)
         piece = self.pieces.get(key)
         if piece is not None:
-            if piece.address != address:
+            if piece.address != address and key not in self.followers:
                 self.conflicts.append(f"{source} {compiled_name}+{start - section.addr:#x}: "
                                       f"{piece.address:#x} and {address:#x}")
                 piece.reason = "conflicting placements"
@@ -503,6 +519,12 @@ class Matcher:
         elif actual != retail_section or section_of(self.sections, piece.end - 1) != retail_section:
             piece.reason = f"compiled {compiled_name} placed in retail {actual}"
         self.pieces[key] = piece
+        # The slots after a variable follow it in retail too. That decides
+        # their place: a function another unit supplied uses that unit's slot.
+        for slot in slots:
+            self.followers.add((source, slot))
+            self.pieces[(source, slot)] = Piece(source, piece.section, slot, 4,
+                                                address + slot - start, obj, reason=piece.reason)
 
     def placed(self, source: str, compiled: int) -> int | None:
         for (owner, start), piece in self.pieces.items():
@@ -717,6 +739,9 @@ def match(matcher: Matcher, version: versions.Version, work: Path,
     for held_name, held in held_by_slots:
         places[held_name].add(held)
     addresses = Counter(next(iter(p)) for p in places.values() if len(p) == 1)
+    for address, name in versions.names(version).items():
+        if name not in definitions and section_of(matcher.sections, address):
+            matcher.library[name] = address
     for held_name, where in places.items():
         # A library variable no object of ours defines: like a callee without
         # a compiled body, it counts as located when two or more verified
@@ -868,11 +893,33 @@ def finish(rows: list[Row]) -> None:
     for row in rows:
         if row.origin != "game" or row.kind == "padding":
             row.status = row.link = "excluded"
+            row.evidence = []       # library data a game object also emits
         else:
             row.link = "linked" if is_linked(row) else "unlinked"
 
 
 # -- the catalogue -----------------------------------------------------------
+
+def located_names(version: versions.Version) -> dict[str, int]:
+    """Functions a pointer may name although their own row is still pending.
+
+    A destructor whose only open reference is its vtable, and that vtable,
+    settle each other: a body that equals retail apart from references is
+    where its vtable must point. So is a library function that names.tsv
+    identifies and that no source of ours compiles.
+    """
+    reuse = read_tsv(version.config / "reuse.tsv")
+    places: dict[str, set[int]] = defaultdict(set)
+    for row in reuse:
+        if row["reuse"] in ("shared", "refs") and row["address"] != "-" \
+                and not row["symbol"].startswith("__tcf_"):
+            places[row["symbol"]].add(int(row["address"], 16))
+    compiled = {row["symbol"] for row in reuse}
+    for address, name in versions.names(version).items():
+        if name not in compiled:
+            places[name].add(address)
+    return {name: next(iter(where)) for name, where in places.items() if len(where) == 1}
+
 
 def collect(version: versions.Version, work: Path | None,
             experiment: bool = False) -> tuple[list[Row], Counter, Matcher | None]:
@@ -885,6 +932,11 @@ def collect(version: versions.Version, work: Path | None,
     for symbol in image.defined_symbols():
         if section_of(sections, symbol.value):
             names[symbol.value].append(plain(symbol.name))
+    # Library variables identified by analysis (names.tsv, outside the code).
+    listed = {name: address for address, name in versions.names(version).items()
+              if section_of(sections, address)}
+    for name, address in listed.items():
+        names[address].append(name)
     for value in names:
         names[value].sort(key=lambda n: (len(n), n))
 
@@ -933,13 +985,17 @@ def collect(version: versions.Version, work: Path | None,
             function = functions.at(image.word(row.address))
             if function is not None and int(function["address"], 16) == image.word(row.address):
                 row.symbol = function["symbol"]
-    assign_owners(rows, functions, direct, indirect, pointed, parents)
+    # What Android leaves out as library data is left out here too.
+    foreign = {row["symbol"] for row in read_tsv(ROOT / "config" / "data.tsv")
+               if row["status"] == "excluded" and row["symbol"] in listed} if listed else set()
+    assign_owners(rows, functions, direct, indirect, pointed, parents, foreign)
 
     matcher = None
     if work is not None:
         retail_names = {plain(s.name): s.value & ~1 for s in image.defined_symbols()}
         for row in functions.rows:
             retail_names.setdefault(row["symbol"], int(row["address"], 16))
+        retail_names.update(located_names(version))
         matcher = Matcher(image, sections, retail_names, functions)
         stats.update(match(matcher, version, work, experiment))
         apply_matches(rows, list(matcher.pieces.values()), image, functions)

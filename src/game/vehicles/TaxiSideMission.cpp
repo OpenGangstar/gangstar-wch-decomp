@@ -90,27 +90,27 @@ int TaxiSideMission::getMoneyReward()
 
 int TaxiSideMission::getGoalMessage()
 {
-    return 0x30e9;
+    return SIDE_MISSION_TEXT(0x30e9);
 }
 
 int TaxiSideMission::getStartMessage()
 {
-    return 0x30e8;
+    return SIDE_MISSION_TEXT(0x30e8);
 }
 
 int TaxiSideMission::getEndMessage()
 {
-    return 0x30f5;
+    return SIDE_MISSION_TEXT(0x30f5);
 }
 
 int TaxiSideMission::getObj1Message()
 {
-    return 0x30ea;
+    return SIDE_MISSION_TEXT(0x30ea);
 }
 
 int TaxiSideMission::getObj2Message()
 {
-    return 0x30eb;
+    return SIDE_MISSION_TEXT(0x30eb);
 }
 
 TaxiSideMission::TaxiSideMission()
@@ -165,6 +165,7 @@ void TaxiSideMission::begin(irr::core::vector3d<float> position, int level,
     const float pickupMoney = calculateMoney(position, checkpoint->GetPosition(), 100, difficulty);
     time += pickupTime;
     money = pickupMoney;
+#if !defined(__APPLE__) // the iPad build has no timer texts here
     position.getDistanceFrom(checkpoint->GetPosition());
 
     char totalText[8];
@@ -172,13 +173,18 @@ void TaxiSideMission::begin(irr::core::vector3d<float> position, int level,
     const int totalTime = time;
     formatSideMissionTime(totalText, taxiMissionTimerFormat, totalTime);
     formatSideMissionTime(pickupText, taxiMissionTimerFormat, pickupTime);
+#endif
 }
 
 bool TaxiSideMission::pickUp(irr::core::vector3d<float> position, int& time, float& money, int elapsed)
 {
+#if defined(__APPLE__)
+    if (isInCheckpointRange(position, checkpoint) || pickupDelay > 0) { // iPad: the body is nested
+#else
     if (!isInCheckpointRange(position, checkpoint) && pickupDelay <= 0)
         return false;
 
+#endif
     const bool immobilized = PlayerTest::GetPlayer()->getVehicle()->immobilized;
     if (!immobilized) {
         PlayerTest::GetPlayer()->getVehicle()->immobilize();
@@ -205,6 +211,9 @@ bool TaxiSideMission::pickUp(irr::core::vector3d<float> position, int& time, flo
             return true;
         }
     }
+#if defined(__APPLE__)
+    }
+#endif
 
     return false;
 }

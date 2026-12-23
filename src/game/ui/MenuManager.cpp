@@ -30,7 +30,12 @@
 
 class MyMenuFX : public MenuFX {
 public:
+#if defined(__APPLE__)
+    // iPad: weak inline, and its complete variant calls the base one.
+    virtual inline ~MyMenuFX() __attribute__((noinline));
+#else
     virtual ~MyMenuFX();
+#endif
     int stackDepth() const { return stateStack.size; }
     void ClearStates();
     void ClearFocus();
@@ -129,6 +134,12 @@ int fs_read_func(void* destination, int length, void* file)
 
 static const char menuFileOpenError[] = "ERROR-fopen=0: fs_open_func-fullname='%s' \n";
 
+#if defined(__APPLE__)
+void* fs_open_func(const char* name, const char* mode)
+{
+    return fopen(name, mode);
+}
+#else
 void* fs_open_func(const char* name, const char* mode)
 {
     char fullName[255];
@@ -138,6 +149,7 @@ void* fs_open_func(const char* name, const char* mode)
         ekd_debug_out(menuFileOpenError, fullName);
     return file;
 }
+#endif
 
 static const char menuTexts[] = "Texts";
 static const char dialogArrow[] = "dialogArrow";
@@ -183,6 +195,9 @@ void CarRental::Read(DataStream& stream)
 }
 }
 
+#if defined(__APPLE__)
+inline
+#endif
 MyMenuFX::~MyMenuFX()
 {
 }
@@ -426,7 +441,11 @@ struct FontPlayerContext {
 };
 
 struct FontPlayer {
+#if defined(__APPLE__)
+    unsigned char beforeContext[92];
+#else
     unsigned char beforeContext[96];
+#endif
     FontPlayerContext* context;
 };
 
@@ -437,8 +456,12 @@ struct FontRoot {
 };
 }
 
+#if defined(__APPLE__)
+extern "C" void _ZNK7gameswf8weak_ptrINS_6playerEE11check_proxyEv(const void*);
+#else
 extern "C" void _ZNK7gameswf8weak_ptrINS_6playerEE11check_proxyEv(const void*)
     __attribute__((long_call));
+#endif
 
 static const char requestedFontFormat[] = "%s%s.ttf";
 static const char asianFontFileFormat[] = "%sfont02.ttf";
@@ -450,6 +473,71 @@ MenuManager* MenuManager::getInstance()
     return &mgr;
 }
 
+#if defined(__APPLE__)
+// iPad (0x8f438): the "fontall" face loads its own file.
+#if defined(__APPLE__)
+// iPad (0x8f438): the "fontall" face loads its own file.
+bool get_fontfile(const char* name, bool, bool, char* destination, int)
+{
+    char lowerName[256];
+    strcpy(lowerName, name);
+    const char* resourcesPath = Application::GetInstance()->GetFileSystem()->getResourcesPath();
+    sprintf(destination, requestedFontFormat, resourcesPath, StrToLower(lowerName));
+
+    MyMenuFX* menu = reinterpret_cast<MyMenuFX*>(MenuManager::getInstance()->getMenuFX());
+    FontRoot* root = reinterpret_cast<FontRoot*>(menu->GetRoot());
+    if (__builtin_strcmp(name, "fontall") == 0) {
+        if (root) {
+            _ZNK7gameswf8weak_ptrINS_6playerEE11check_proxyEv(&root->playerProxy);
+            root->player->context->settings->enabled = false;
+        }
+        sprintf(destination, "%sfontall.ttf", resourcesPath);
+        return true;
+    }
+    if (root) {
+        _ZNK7gameswf8weak_ptrINS_6playerEE11check_proxyEv(&root->playerProxy);
+        root->player->context->settings->enabled = true;
+    }
+    const MenuManagerFocusFields& fields =
+        *reinterpret_cast<const MenuManagerFocusFields*>(MenuManager::getInstance());
+    if (fields.asianFont)
+        sprintf(destination, asianFontFileFormat, resourcesPath);
+    else
+        sprintf(destination, standardFontFileFormat, resourcesPath);
+    return true;
+}
+#else
+bool get_fontfile(const char* name, bool, bool, char* destination, int)
+{
+    char lowerName[256];
+    strcpy(lowerName, name);
+    const char* resourcesPath = Application::GetInstance()->GetFileSystem()->getResourcesPath();
+    sprintf(destination, requestedFontFormat, resourcesPath, StrToLower(lowerName));
+
+    MyMenuFX* menu = reinterpret_cast<MyMenuFX*>(MenuManager::getInstance()->getMenuFX());
+    FontRoot* root = reinterpret_cast<FontRoot*>(menu->GetRoot());
+    if (__builtin_strcmp(name, "fontall") == 0) {
+        if (root) {
+            _ZNK7gameswf8weak_ptrINS_6playerEE11check_proxyEv(&root->playerProxy);
+            root->player->context->settings->enabled = false;
+        }
+        sprintf(destination, "%sfontall.ttf", resourcesPath);
+        return true;
+    }
+    if (root) {
+        _ZNK7gameswf8weak_ptrINS_6playerEE11check_proxyEv(&root->playerProxy);
+        root->player->context->settings->enabled = true;
+    }
+    const MenuManagerFocusFields& fields =
+        *reinterpret_cast<const MenuManagerFocusFields*>(MenuManager::getInstance());
+    if (fields.asianFont)
+        sprintf(destination, asianFontFileFormat, resourcesPath);
+    else
+        sprintf(destination, standardFontFileFormat, resourcesPath);
+    return true;
+}
+#endif
+#else
 bool get_fontfile(const char* name, bool, bool, char* destination, int)
 {
     char lowerName[256];
@@ -471,7 +559,28 @@ bool get_fontfile(const char* name, bool, bool, char* destination, int)
         sprintf(destination, standardFontFileFormat, resourcesPath);
     return true;
 }
+#endif
 
+#if defined(__APPLE__)
+// iPad: tests the character before asking it.
+extern "C" bool _ZN11MenuManager22updateWidgetVisibilityEv(MenuManager* manager)
+{
+    MenuManagerFocusFields& fields = *reinterpret_cast<MenuManagerFocusFields*>(manager);
+    bool allHidden = true;
+    for (int index = 0; index < MENU_WIDGET_SLOTS; ++index) {
+        MenuWidget* widget = index < fields.widgetCount ? fields.widgets[index] : 0;
+        if (widget->IsVisible()) {
+            allHidden = false;
+        } else if (widget->getCharacter() && isCharacterVisible(widget->getCharacter())) {
+            if (getCharacterPlayState(widget->getCharacter()) == 1)
+                setCharacterVisible(widget->getCharacter(), false);
+            else
+                allHidden = false;
+        }
+    }
+    return allHidden;
+}
+#else
 extern "C" bool _ZN11MenuManager22updateWidgetVisibilityEv(MenuManager* manager)
 {
     MenuManagerFocusFields& fields = *reinterpret_cast<MenuManagerFocusFields*>(manager);
@@ -489,6 +598,7 @@ extern "C" bool _ZN11MenuManager22updateWidgetVisibilityEv(MenuManager* manager)
     }
     return allHidden;
 }
+#endif
 
 extern "C" void _ZN11MenuManager13topSetVisibleEb(MenuManager* manager, bool visible)
 {
@@ -641,17 +751,32 @@ void MenuManager::push(const char* name, bool silent)
 
 extern "C" void _ZN7gameswf5arrayIP10MenuWidgetE14release_bufferEv(void*) __attribute__((weak));
 
+#if defined(__APPLE__)
+// iPad: container.h's array destructor is inline, resize(0) then reserve(0).
+extern "C" {
+void _ZN7gameswf5arrayIP10MenuWidgetE6resizeEi(void*, int);
+void _ZN7gameswf5arrayIP10MenuWidgetE7reserveEi(void*, int);
+}
+inline MenuManager::WidgetStorage::~WidgetStorage()
+{
+    _ZN7gameswf5arrayIP10MenuWidgetE6resizeEi(this, 0);
+    _ZN7gameswf5arrayIP10MenuWidgetE7reserveEi(this, 0);
+}
+#else
 inline MenuManager::WidgetStorage::~WidgetStorage()
 {
     _ZN7gameswf5arrayIP10MenuWidgetE14release_bufferEv(this);
 }
+#endif
 
+#if !defined(__APPLE__)
 inline MenuManager::OwnedBuffer::~OwnedBuffer()
 {
     // Keep the owned-buffer cleanup on the retail fall-through path.
     if (__builtin_expect(ownsData, true))
         ::operator delete(data);
 }
+#endif
 
 inline MenuManager::OwnedBuffer::OwnedBuffer()
     : data(0), unknown4(0), unknown8(0), ownsData(true), unknown13(true)
@@ -704,10 +829,42 @@ MenuManager::MenuManager()
 }
 #endif
 
+#if defined(__APPLE__)
+namespace {
+struct MenuManagerIPadObject {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void release();
+};
+}
+// iPad-only level object marking the tapped map destination; its constructor
+// (0xd6260) names it "DestTargetMarker". Only its size and constructor are known.
+class DestTargetMarker {
+public:
+    DestTargetMarker();
+    unsigned char storage[84];
+};
+void MenuManager::unknown8ee7c()
+{
+    ipadUnknown1e8 = reinterpret_cast<int>(new DestTargetMarker);
+}
+// iPad (0x8ec48): the object at +0x1e8 is released through slot +0x10.
+MenuManager::~MenuManager()
+{
+    if (ipadUnknown1e8)
+        reinterpret_cast<MenuManagerIPadObject*>(ipadUnknown1e8)->release();
+}
+#else
 MenuManager::~MenuManager()
 {
 }
+#endif
 
+#if defined(__APPLE__)
+__attribute__((noinline, weak)) // iPad: weak, so its callers neither inline nor tail-call it
+#endif
 void MenuManager::cleanupMap()
 {
     TargetMarker::getInstance()->setEnabled(true);
@@ -1000,6 +1157,23 @@ static void _GLOBAL__I__Z16SwfTextureLoaderPKcii()
 }
 }
 
+#if defined(__APPLE__)
+// iPad (0x90198): the text ids are walked with a pointer.
+void MenuManager::updateLocalization()
+{
+    Application::GetInstance();
+    for (int index = 0; index < MENU_WIDGET_SLOTS; ++index) {
+        MenuWidget* widget = getWidgetByIndex(index);
+        if (widget->IsVisible())
+            widget->UpdateLocalization();
+    }
+    for (int index = 0; index < 17; ++index) {
+        const int previousId = textIds[index];
+        _ZN11MenuManager7setTextENS_5eTextEiPi(this, static_cast<eText>(index), -1, 0);
+        _ZN11MenuManager7setTextENS_5eTextEiPi(this, static_cast<eText>(index), previousId, 0);
+    }
+}
+#else
 void MenuManager::updateLocalization()
 {
     Application::GetInstance();
@@ -1015,6 +1189,7 @@ void MenuManager::updateLocalization()
         _ZN11MenuManager7setTextENS_5eTextEiPi(this, slot, previousId, 0);
     }
 }
+#endif
 
 #include "../hud/CHudManager.h"
 #include "../world/ResStream.h"
@@ -1386,6 +1561,32 @@ void _ZNK3Map4drawEv(const Map*);
 void _ZNK11MenuManager8_drawMapEv(const MenuManager*);
 void glFlush();
 }
+#if defined(__APPLE__)
+// iPad (0x8f148): draws whenever the menu movie exists, in orientation 1.
+void MenuManager::draw(const StateMachine*)
+{
+    if (!menuFX)
+        return;
+    Application* application = Application::GetInstance();
+    if (inGameMenu != 0) {
+        application->GetDevice()->getVideoDriver()->beginScene2D();
+        _ZNK3Map4drawEv(Map::getInstance());
+        MenuState* state = static_cast<MenuState*>(reinterpret_cast<MyMenuFX*>(menuFX)->GetState(MENU_MAP_STATE_NAME));
+        if (getDepth() == state->GetDepth())
+            _ZNK11MenuManager8_drawMapEv(this);
+        application->GetDevice()->getVideoDriver()->endScene2D();
+        glFlush();
+    }
+    reinterpret_cast<MyMenuFX*>(menuFX)->SetOrientation(static_cast<gameswf::orientation_mode>(1));
+    RenderFX* render = reinterpret_cast<MyMenuFX*>(menuFX);
+    const irr::core::rect<int>& widthViewport = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort();
+    const int width = widthViewport.LowerRightCorner.X - widthViewport.UpperLeftCorner.X;
+    const irr::core::rect<int>& heightViewport = Application::GetInstance()->GetDevice()->getVideoDriver()->getViewPort();
+    const int height = heightViewport.LowerRightCorner.Y - heightViewport.UpperLeftCorner.Y;
+    render->SetViewport(0, 0, width, height);
+    reinterpret_cast<MyMenuFX*>(menuFX)->Render();
+}
+#else
 void MenuManager::draw(const StateMachine*)
 {
     if (widgetVisibility && charAutoLineFeed == 0)
@@ -1409,6 +1610,7 @@ void MenuManager::draw(const StateMachine*)
     render->SetViewport(0, 0, width, height);
     reinterpret_cast<MyMenuFX*>(menuFX)->Render();
 }
+#endif
 
 #include "../missions/WantedLevelManager.h"
 #include "../hud/CHudManager.h"
@@ -1432,15 +1634,27 @@ struct DrawMapTrackingNode : DrawMapTrackingLink {
     AnimObject* marker;
 };
 struct DrawMapMiniMapView {
+#if defined(__APPLE__)
+    unsigned char unknown0[140];
+#else
     unsigned char unknown0[60];
+#endif
     DrawMapTrackingLink trackedObjects;
 };
 struct DrawMapItemView {
+#if defined(__APPLE__)
+    unsigned char unknown0[108];
+#else
     unsigned char unknown0[88];
+#endif
     int itemType;
 };
 struct MenuManagerViewportFields {
+#if defined(__APPLE__)
+    unsigned char unknown0[16];
+#else
     unsigned char unknown0[12];
+#endif
     int left;
     int top;
     int right;
@@ -1448,6 +1662,52 @@ struct MenuManagerViewportFields {
     int offsetX;
 };
 
+#if defined(__APPLE__)
+extern "C" {
+irr::core::position2d<int> unknowndb4e0(const irr::core::vector3d<float>&, const irr::core::rect<float>&, const irr::core::dimension2d<int>&);
+bool _ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE(const irr::core::rect<int>*, const irr::core::position2d<int>&);
+}
+struct DrawMapBounds {
+    unsigned char unknown0[44];
+    irr::core::rect<float> bounds;
+};
+struct DrawMapIterator {
+    DrawMapTrackingLink* node;
+    explicit DrawMapIterator(DrawMapTrackingLink* x) : node(x) {}
+    DrawMapTrackingNode& operator*() const { return *static_cast<DrawMapTrackingNode*>(node); }
+    DrawMapIterator& operator++() { node = node->next; return *this; }
+    bool operator!=(const DrawMapIterator& y) const { return node != y.node; }
+};
+// iPad (0x919d8).
+extern "C" void _ZNK11MenuManager8_drawMapEv(const MenuManager* self)
+{
+    const MenuManagerViewportFields& view = *reinterpret_cast<const MenuManagerViewportFields*>(self);
+    const irr::core::rect<float> bounds = reinterpret_cast<const DrawMapBounds*>(Map::getInstance())->bounds;
+    irr::core::dimension2d<int> size;
+    Map::getInstance()->getScaledSize(size);
+    DrawMapMiniMapView* minimap = reinterpret_cast<DrawMapMiniMapView*>(Application::GetInstance()->GetHudManager()->minimap);
+    for (DrawMapIterator it(minimap->trackedObjects.next); static_cast<void*>(it.node) != &minimap->trackedObjects; ++it) {
+        LevelObject* object = (*it).object;
+        const int type = LevelObject::s_type[object->getObjectType()];
+        if (type == 13) {
+            if (!static_cast<Shop*>(object)->unlocked())
+                continue;
+        } else if (type == 15 && reinterpret_cast<const DrawMapItemView*>(object)->itemType == 3) {
+            if (WantedLevelManager::getInstance()->unknown8 <= 0 || !static_cast<Item*>(object)->unlocked())
+                continue;
+        }
+        const irr::core::position2d<int> point = unknowndb4e0(object->GetPosition(), bounds, size);
+        if (_ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE(reinterpret_cast<const irr::core::rect<int>*>(&view.left), point)) {
+            AnimObject* marker = (*it).marker;
+            int x = view.offsetX;
+            x += point.X;
+            marker->SetPosition(x - view.left, point.Y - view.top, 0);
+            marker->Draw();
+        }
+    }
+    TargetMarker::getInstance()->draw();
+}
+#else
 extern "C" void _ZNK11MenuManager8_drawMapEv(const MenuManager* self)
 {
     const MenuManagerViewportFields& view = *reinterpret_cast<const MenuManagerViewportFields*>(self);
@@ -1478,11 +1738,22 @@ extern "C" void _ZNK11MenuManager8_drawMapEv(const MenuManager* self)
     }
     TargetMarker::getInstance()->draw();
 }
+#endif
 
 struct GlyphOptimizerEntry { const char* font; const char* size; const char* name; };
 extern "C" const GlyphOptimizerEntry _ZN11MenuManager19s_GlypOptimizerDataE[14];
+// The iPad passes the pooled empty string, Android the shared startup text.
+#if defined(__APPLE__)
+#define MENU_EMPTY_TEXT ""
+#else
+#define MENU_EMPTY_TEXT localStartupEmptyText
+#endif
 extern "C" const char* _ZN13StringManager9LANGUAGESE[7];
+#if defined(__APPLE__)
+static const char preloadFormat[]="./%s.%s.%s.glyph";
+#else
 static const char preloadFormat[]="%s.%s.%s.glyph";
+#endif
 static const char preloadBinaryMode[]="rb";
 static const char preloadError[]="ERROR-fopen=0: MenuManager::preloadGlyphs-name='%s' \n";
 extern "C" void _ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE(gameswf::player_context*);
@@ -1510,14 +1781,16 @@ void MenuManager::preloadGlyphs(bool clearFonts)
         gameswf::character* character = characters.elements[index];
         const PreloadCharacterMethods& methods = **reinterpret_cast<const PreloadCharacterMethods* const*>(character);
         if (methods.is(character,30))
-            _ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb(manager,characters.elements[index],localStartupEmptyText,false,false);
+            _ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb(manager,characters.elements[index],MENU_EMPTY_TEXT,false,false);
     }
     for (int index=0; index<14; ++index) {
         const GlyphOptimizerEntry& entry = _ZN11MenuManager19s_GlypOptimizerDataE[index];
         sprintf(name,preloadFormat,entry.font,language,entry.size);
         NativeFile* file=fopen(name,preloadBinaryMode);
+#if !defined(__APPLE__)
         if (!file)
             ekd_debug_out(preloadError,name);
+#endif
         fseek(file,0,2);
         int size=ftell(file);
         fseek(file,0,0);
@@ -1653,6 +1926,7 @@ struct MenuManagerMapFields {
     int previousDistance;
     int mapMode;
 };
+#if !defined(__APPLE__)
 void MenuManager::updateMap()
 {
     MenuManagerMapFields& fields = *reinterpret_cast<MenuManagerMapFields*>(this);
@@ -1687,6 +1961,7 @@ void MenuManager::updateMap()
             _ZN11MenuManager8_zoomMapERKSt4listIP7Point2DIsESaIS3_EE(this, points);
     }
 }
+#endif
 
 #include "../characters/PlayerTest.h"
 #include "../vehicles/Vehicle.h"
@@ -1727,6 +2002,44 @@ struct MarkerList {
 };
 struct MarkerMiniMapFields { unsigned char unknown0[60]; MarkerList trackedObjects; };
 
+#if defined(__APPLE__)
+extern "C" {
+// Placeholders: 0xdb4e0 turns a world position into a point on the scaled map,
+// 0x65420 advances the map markers, 0x4ee034 is the elapsed time they take.
+irr::core::position2d<int> unknowndb4e0(const irr::core::vector3d<float>&, const irr::core::rect<float>&, const irr::core::dimension2d<int>&);
+bool _ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE(const irr::core::rect<int>*, const irr::core::position2d<int>&);
+void _ZN7MiniMap12unknown65420Ed(MiniMap*, double);
+extern int unknown4ee034;
+}
+// iPad (0x91888).
+void MenuManager::updateMarkers()
+{
+    PlayerTest* player = PlayerTest::GetPlayer();
+    irr::core::vector3d<float> position = player->GetPosition();
+    Vehicle* vehicle = player->getVehicle();
+    if (vehicle)
+        position = vehicle->GetPosition();
+    const irr::core::rect<float> bounds = reinterpret_cast<MarkerMapFields*>(Map::getInstance())->bounds;
+    irr::core::dimension2d<int> size;
+    Map::getInstance()->getScaledSize(size);
+    const irr::core::position2d<int> pos = unknowndb4e0(position, bounds, size);
+    if (_ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE(reinterpret_cast<const irr::core::rect<int>*>(&unknown12), pos)) {
+        const int y = pos.Y - unknown16;
+        // The unsigned operand keeps the sum ahead of the difference.
+        const int x = static_cast<int>(static_cast<unsigned>(*reinterpret_cast<const int*>(unknown28)) + pos.X) - unknown12;
+        MarkerTargetFields* marker = reinterpret_cast<MarkerTargetFields*>(TargetMarker::getInstance());
+        marker->offsetX = x;
+        marker->offsetY = y;
+        TargetMarker::getInstance()->setEnabled(true);
+    } else {
+        TargetMarker::getInstance()->setEnabled(false);
+    }
+    CHudManager* hud = Application::GetInstance()->GetHudManager();
+    const int elapsed = unknown4ee034;
+    if (hud->minimap)
+        _ZN7MiniMap12unknown65420Ed(hud->minimap, elapsed);
+}
+#else
 void MenuManager::updateMarkers()
 {
     MarkerManagerFields& fields = *reinterpret_cast<MarkerManagerFields*>(this);
@@ -1765,7 +2078,23 @@ void MenuManager::updateMarkers()
             (*it).marker->UpdateFrame();
     }
 }
+#endif
 
+struct ZoomFields {
+    void* vtable;
+#if defined(__APPLE__)
+    void* menuFX;
+#endif
+    int width, height, left, top, right, bottom, panel;
+    float zoom, maximum, minimum;
+#if defined(__APPLE__)
+    // The iPad also keeps where a touch started and how far it moved (squared).
+    int unknown30, startX, startY, previousX, previousY, movedSquared, previousDistance, mode;
+#else
+    int unknown44, previousX, previousY, previousDistance, mode;
+#endif
+    float step;
+};
 struct ScrollMapFields {
     void* vtable;
     int width;
@@ -1782,6 +2111,104 @@ struct ScrollMapClip {
     unsigned char unknown0[28];
     irr::core::rect<int> clip;
 };
+#if defined(__APPLE__)
+// The iPad's std::list<Point2D<short> > (libstdc++), which keeps the points by
+// value. The members retail has out of line are noinline (0x9256c-0x92668).
+struct MapPointNode : std::_List_node_base {
+    Point2D<short> value;
+};
+struct MapPointAllocator {
+    __attribute__((noinline)) MapPointNode* allocate(unsigned long count, const void* = 0)
+    {
+        if (count > static_cast<unsigned long>(-1) / sizeof(MapPointNode))
+            std::__throw_bad_alloc();
+        return static_cast<MapPointNode*>(::operator new(count * sizeof(MapPointNode)));
+    }
+    void destroy(Point2D<short>* value) { value->~Point2D(); }
+};
+struct MapPointImpl : MapPointAllocator {
+    std::_List_node_base node;
+    MapPointImpl() : MapPointAllocator(), node() {}
+};
+__attribute__((noinline)) inline unsigned int mapPointDistance(const std::_List_node_base* first, const std::_List_node_base* last)
+{
+    unsigned int count = 0;
+    for (; last != first; first = first->_M_next)
+        ++count;
+    return count;
+}
+struct MapPoints {
+    MapPointImpl impl;
+
+    MapPoints() : impl()
+    {
+        impl.node._M_next = &impl.node;
+        impl.node._M_prev = &impl.node;
+    }
+    ~MapPoints() { clear(); }
+    __attribute__((noinline)) void clear()
+    {
+        MapPointNode* current = static_cast<MapPointNode*>(impl.node._M_next);
+        while (current != &impl.node) {
+            MapPointNode* node = current;
+            current = static_cast<MapPointNode*>(current->_M_next);
+            impl.destroy(&node->value);
+            ::operator delete(node);
+        }
+    }
+    __attribute__((noinline)) unsigned int size() const { return mapPointDistance(impl.node._M_next, &impl.node); }
+    __attribute__((noinline)) MapPointNode* createNode(const Point2D<short>& value)
+    {
+        MapPointNode* node = impl.allocate(1);
+        // The library's placement new is throw(): it tests the address.
+        Point2D<short>* data = &node->value;
+        if (data != 0)
+            new (data) Point2D<short>(value);
+        return node;
+    }
+    __attribute__((noinline)) void push_back(const Point2D<short>& value) { createNode(value)->hook(&impl.node); }
+    const Point2D<short>& front() const { return static_cast<const MapPointNode*>(impl.node._M_next)->value; }
+    const Point2D<short>& back() const { return static_cast<const MapPointNode*>(impl.node._M_prev)->value; }
+};
+// iPad (0x91b48).
+extern "C" void _ZN11MenuManager10_scrollMapERKSt4listI7Point2DIsESaIS2_EE(MenuManager* self, const MapPoints& points)
+{
+    ZoomFields& f = *reinterpret_cast<ZoomFields*>(self);
+    const Point2D<short>& point = points.front();
+    int y, x;
+    x = point.x;
+    y = point.y;
+    int dx = f.previousX - x;
+    int dy = f.previousY - y;
+    irr::core::dimension2d<int> size;
+    Map::getInstance()->getScaledSize(size);
+    f.left += dx;
+    f.right += dx;
+    f.top += dy;
+    f.bottom += dy;
+    if (f.left + dx <= 0) {
+        f.left = 0;
+        f.right = f.width;
+    } else if (f.right + dx >= size.Width) {
+        f.left = size.Width - f.width;
+        f.right = size.Width;
+    }
+    if (f.top + dy <= 0) {
+        f.top = 0;
+        f.bottom = f.height;
+    } else if (f.bottom + dy >= size.Height) {
+        f.bottom = size.Height;
+        f.top = size.Height - f.height;
+    }
+    ScrollMapClip* map = reinterpret_cast<ScrollMapClip*>(Map::getInstance());
+    map->clip.UpperLeftCorner.X = f.left;
+    map->clip.UpperLeftCorner.Y = f.top;
+    map->clip.LowerRightCorner.X = f.right;
+    map->clip.LowerRightCorner.Y = f.bottom;
+    f.previousX = x;
+    f.previousY = y;
+}
+#else
 extern "C" void _ZN11MenuManager10_scrollMapERKSt4listIP7Point2DIsESaIS3_EE(MenuManager* self, const MapPointList& points)
 {
     ScrollMapFields& f = *reinterpret_cast<ScrollMapFields*>(self);
@@ -1819,20 +2246,60 @@ extern "C" void _ZN11MenuManager10_scrollMapERKSt4listIP7Point2DIsESaIS3_EE(Menu
     f.previousX = x;
     f.previousY = y;
 }
+#endif
 
 #include "../core/Material.h"
-struct ZoomFields {
-    void* vtable;
-    int width, height, left, top, right, bottom, panel;
-    float zoom, maximum, minimum;
-    int unknown44, previousX, previousY, previousDistance, mode;
-    float step;
-};
 struct ZoomMapFields {
     irr::video::ITexture* texture;
     float rotation, scale, offsetX, offsetY;
     int screenX, screenY, left, top, right, bottom;
 };
+#if defined(__APPLE__)
+// iPad (0x91c68).
+extern "C" void _ZN11MenuManager8_zoomMapERKSt4listI7Point2DIsESaIS2_EE(MenuManager* manager, const MapPoints& points)
+{
+    ZoomFields& m = *reinterpret_cast<ZoomFields*>(manager);
+    const Point2D<short>& first = points.front();
+    const Point2D<short>& last = points.back();
+    const double x = first.x - last.x;
+    const double y = first.y - last.y;
+    int distance = static_cast<int>(__builtin_sqrt(x * x + y * y));
+    int delta = distance - m.previousDistance;
+    if (delta < 0) delta = -delta;
+    float old = m.zoom;
+    if (distance < m.previousDistance) {
+        m.zoom += delta * m.step;
+        if (m.zoom >= m.maximum) m.zoom = m.maximum;
+    } else if (distance > m.previousDistance) {
+        m.zoom -= delta * m.step;
+        if (m.zoom <= m.minimum) m.zoom = m.minimum;
+    }
+    m.previousDistance = distance;
+    if (m.zoom != old) {
+        const irr::core::dimension2d<int>& size = reinterpret_cast<ZoomMapFields*>(Map::getInstance())->texture->getSize();
+        int halfWidth = m.width / 2;
+        float textureWidth = size.Width;
+        float oldInverse = 1.0f / old;
+        float textureHeight = size.Height;
+        float inverse = 1.0f / m.zoom;
+        int scaledWidth = textureWidth * inverse;
+        int scaledHeight = textureHeight * inverse;
+        int centerY = static_cast<int>(static_cast<float>(scaledHeight) * (static_cast<float>(m.height / 2 + m.top) / (oldInverse * textureHeight)));
+        int centerX = static_cast<int>(static_cast<float>(scaledWidth) * (static_cast<float>(halfWidth + m.left) / (textureWidth * oldInverse)));
+        m.left = centerX - halfWidth;
+        m.top = centerY - m.height / 2;
+        m.right = m.left + m.width;
+        m.bottom = m.top + m.height;
+        if (m.left <= 0) { m.left = 0; m.right = m.width; }
+        else if (static_cast<int>(textureWidth * (1.0f / m.zoom)) <= m.right) { m.left = scaledWidth - m.width; m.right = scaledWidth; }
+        if (m.top <= 0) { m.top = 0; m.bottom = m.height; }
+        else if (m.bottom >= scaledHeight) { m.top = scaledHeight - m.height; m.bottom = scaledHeight; }
+        ZoomMapFields* map = reinterpret_cast<ZoomMapFields*>(Map::getInstance());
+        map->left = m.left; map->top = m.top; map->right = m.right; map->bottom = m.bottom;
+    }
+    reinterpret_cast<ZoomMapFields*>(Map::getInstance())->scale = m.zoom;
+}
+#else
 extern "C" void _ZN11MenuManager8_zoomMapERKSt4listIP7Point2DIsESaIS3_EE(MenuManager* manager, const MapPointList& points)
 {
     ZoomFields& m = *reinterpret_cast<ZoomFields*>(manager);
@@ -1878,6 +2345,142 @@ extern "C" void _ZN11MenuManager8_zoomMapERKSt4listIP7Point2DIsESaIS3_EE(MenuMan
     }
     reinterpret_cast<ZoomMapFields*>(Map::getInstance())->scale = m.zoom;
 }
+#endif
+
+#if defined(__APPLE__)
+#include "../core/Geometry.h"
+#include "../core/Vector3.h"
+extern "C" {
+// Placeholders: the screen size over 1024x768 (0x1f11c), and whether an object
+// is on the map's tracking list (0x64d08).
+void _ZNK11Application12unknown1f11cERfS0_(const Application*, float&, float&);
+bool _ZNK7MiniMap12unknown64d08EPK11LevelObject(const MiniMap*, const LevelObject*);
+bool _ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE(const irr::core::rect<int>*, const irr::core::position2d<int>&);
+}
+
+namespace {
+// Fields of the two on-screen widgets the tap areas follow.
+struct MapButtonWidget {
+    unsigned char unknown0[18];
+    bool unknown12;
+    int unknown14;
+};
+// The object the map marks where it was tapped (+0x1e8): its position.
+struct MapTapTarget {
+    unsigned char unknown0[72];
+    irr::core::vector3d<float> position;
+};
+}
+
+irr::core::rect<int> MenuManager::unknown8f27c() const
+{
+    const MapButtonWidget* widget = reinterpret_cast<const MapButtonWidget*>(widgets.elements[2]);
+    if (widget->unknown12 || reinterpret_cast<const int*>(Application::GetInstance())[28] - 10 < reinterpret_cast<const MapButtonWidget*>(widgets.elements[2])->unknown14)
+        return irr::core::rect<int>(567, 17, 1004, 153);
+    return irr::core::rect<int>(777, 23, 996, 76);
+}
+
+irr::core::rect<int> MenuManager::unknown8f308() const
+{
+    const MapButtonWidget* widget = reinterpret_cast<const MapButtonWidget*>(widgets.elements[4]);
+    if (widget->unknown12 || reinterpret_cast<const int*>(Application::GetInstance())[28] - 10 < reinterpret_cast<const MapButtonWidget*>(widgets.elements[4])->unknown14)
+        return irr::core::rect<int>(769, 240, 1007, 617);
+    return irr::core::rect<int>(780, 567, 999, 620);
+}
+
+irr::core::vector3d<float> MenuManager::unknown91630(int x, int y) const
+{
+    irr::core::dimension2d<int> size;
+    Map::getInstance()->getScaledSize(size);
+    const irr::core::rect<float>& bounds = reinterpret_cast<const MarkerMapFields*>(Map::getInstance())->bounds;
+    const float centerY = (bounds.UpperLeftCorner.Y + bounds.LowerRightCorner.Y) * 0.5f;
+    const float worldX = bounds.UpperLeftCorner.X + (bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X) * (static_cast<float>(x + unknown12) / size.Width);
+    const float worldY = bounds.UpperLeftCorner.Y + (bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y) * (static_cast<float>(y + unknown16) / size.Height);
+    return irr::core::vector3d<float>(worldX, 2.0f * centerY - worldY, 0.0f);
+}
+
+// iPad (0x920c8): a short tap marks a place on the map, one finger scrolls and
+// two fingers zoom.
+namespace {
+inline bool mapAreaContains(const irr::core::rect<int>& area, const irr::core::position2d<int>& point)
+{
+    return _ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE(&area, point);
+}
+
+inline float mapTapDistance(const irr::core::vector3d<float>& a, const irr::core::vector3d<float>& b)
+{
+    return (a - b).getLength();
+}
+}
+
+void MenuManager::updateMap(int elapsed)
+{
+    ZoomFields& m = *reinterpret_cast<ZoomFields*>(this);
+    TouchScreenBase* touch = Application::GetInstance()->GetTouchScreen();
+    const TouchIDList ids = touch->getTouchIDList();
+    MapPoints points;
+    for (TouchIDList::const_iterator i = ids.begin(); i != ids.end(); ++i) {
+        float scaleX, scaleY;
+        _ZNK11Application12unknown1f11cERfS0_(Application::GetInstance(), scaleX, scaleY);
+        const Point2D<short>* first = touch->getFirstTouchPoint(*i);
+        if (first->x > m.panel && first->x < m.width * scaleX + m.panel
+            && first->y > 0 && first->y < m.height * scaleY)
+        {
+            const Point2D<short> point(static_cast<short>(touch->getTouchPoint(*i)->x / scaleX),
+                                       static_cast<short>(touch->getTouchPoint(*i)->y / scaleY));
+            points.push_back(point);
+        }
+    }
+    const int count = points.size();
+    const int previousMode = m.mode;
+    if (count != previousMode) {
+        m.mode = points.size();
+        if (m.mode == 1 && previousMode == 0) {
+            const int x = points.front().x;
+            const int y = points.front().y;
+            m.startX = x;
+            m.startY = y;
+            m.movedSquared = 0;
+        }
+        if (m.mode == 0 && previousMode == 1 && m.movedSquared <= 255 && elapsed < -500) {
+            const irr::core::vector3d<float> world = unknown91630(m.startX, m.startY);
+            if (!mapAreaContains(MenuManager::getInstance()->unknown8f308(), irr::core::position2d<int>(m.startX, m.startY))) {
+                if (!mapAreaContains(MenuManager::getInstance()->unknown8f27c(), irr::core::position2d<int>(m.startX, m.startY))) {
+                    if (!(!_ZNK7MiniMap12unknown64d08EPK11LevelObject(Application::GetInstance()->GetHudManager()->minimap, reinterpret_cast<LevelObject*>(ipadUnknown1e8)) || !(mapTapDistance(world, reinterpret_cast<MapTapTarget*>(ipadUnknown1e8)->position) < 2000.0f))) {
+                        CHudManager* hud = Application::GetInstance()->GetHudManager();
+                        LevelObject* target = reinterpret_cast<LevelObject*>(ipadUnknown1e8);
+                        if (hud->minimap)
+                            hud->minimap->deregisterForMapTracking(target);
+                    } else {
+                        CHudManager* hud = Application::GetInstance()->GetHudManager();
+                        LevelObject* target = reinterpret_cast<LevelObject*>(ipadUnknown1e8);
+                        if (hud->minimap)
+                            hud->minimap->registerForMapTracking(target, true);
+                        reinterpret_cast<MapTapTarget*>(ipadUnknown1e8)->position = world;
+                    }
+                }
+            }
+        }
+        if (m.mode == 1) {
+            const int x = points.front().x;
+            const int y = points.front().y;
+            m.previousX = x;
+            m.previousY = y;
+        } else if (m.mode == 2) {
+            const double x = points.front().x - points.back().x;
+            const double y = points.front().y - points.back().y;
+            m.previousDistance = static_cast<int>(__builtin_sqrt(x * x + y * y));
+        }
+    } else if (previousMode == 1) {
+        _ZN11MenuManager10_scrollMapERKSt4listI7Point2DIsESaIS2_EE(this, points);
+        const int x = m.previousX - m.startX;
+        const int y = m.previousY - m.startY;
+        m.movedSquared = x * x + y * y;
+    } else if (previousMode == 2) {
+        _ZN11MenuManager8_zoomMapERKSt4listI7Point2DIsESaIS2_EE(this, points);
+    }
+}
+#endif
 
 #include "../core/Geometry.h"
 extern "C" float acosf(float);
@@ -1885,6 +2488,40 @@ extern "C" double sqrt(double) __attribute__((const));
 struct InitMapPoint { float X, Y; };
 extern "C" void _ZN11MenuManager19_positionMapOnPointERN3irr4core8vector2dIfEE(MenuManager*, InitMapPoint&);
 struct InitMapMarker { unsigned char unknown0[12]; float angle; };
+#if defined(__APPLE__)
+// iPad (0x91eb4): the map fills the 1024x768 screen.
+void MenuManager::initMap()
+{
+    ZoomFields& m = *reinterpret_cast<ZoomFields*>(this);
+    int height, width;
+    Application::GetInstance()->GetScreenDimensions(width, height);
+    m.width = 1024;
+    m.height = 768;
+    m.panel = 0;
+    m.maximum = static_cast<float>(reinterpret_cast<ZoomMapFields*>(Map::getInstance())->texture->getSize().Width) / m.width;
+    reinterpret_cast<ZoomMapFields*>(Map::getInstance())->rotation = 0.0f;
+    int panel = m.panel;
+    ZoomMapFields* map = reinterpret_cast<ZoomMapFields*>(Map::getInstance());
+    map->screenX = panel;
+    map->screenY = 0;
+    PlayerTest* player = PlayerTest::GetPlayer();
+    irr::core::vector3d<float> position = player->GetPosition();
+    Vehicle* vehicle = player->getVehicle();
+    if (vehicle)
+        position = vehicle->GetPosition();
+    InitMapPoint point;
+    point.X = position.X;
+    point.Y = position.Y;
+    _ZN11MenuManager19_positionMapOnPointERN3irr4core8vector2dIfEE(this, point);
+    irr::core::vector3d<float> front = player->GetFront();
+    if (vehicle)
+        front = vehicle->GetFront();
+    float angle = acosf(irr::core::clamp(front.dotProduct(irr::core::vector3d<float>(0.0f, 1.0f, 0.0f)) / front.getLength(), -1.0f, 1.0f));
+    if (!(front.X > 0.0f))
+        angle = -angle;
+    reinterpret_cast<InitMapMarker*>(TargetMarker::getInstance())->angle = angle;
+}
+#else
 void MenuManager::initMap()
 {
     ZoomFields& m = *reinterpret_cast<ZoomFields*>(this);
@@ -1921,6 +2558,7 @@ void MenuManager::initMap()
         angle = -angle;
     reinterpret_cast<InitMapMarker*>(TargetMarker::getInstance())->angle = angle;
 }
+#endif
 
 namespace {
 struct PositionMapFields {
@@ -1932,6 +2570,38 @@ struct PositionMapFields {
 struct PositionMapSize { int width, height; };
 }
 
+#if defined(__APPLE__)
+// iPad (0x91708).
+extern "C" void _ZN11MenuManager19_positionMapOnPointERN3irr4core8vector2dIfEE(MenuManager* manager, InitMapPoint& point)
+{
+    ZoomFields& m = *reinterpret_cast<ZoomFields*>(manager);
+    const irr::core::rect<float> bounds = *reinterpret_cast<const irr::core::rect<float>*>(&reinterpret_cast<PositionMapFields*>(Map::getInstance())->minX);
+    const irr::core::position2d<float> n((point.X - bounds.UpperLeftCorner.X) / (bounds.LowerRightCorner.X - bounds.UpperLeftCorner.X), (-point.Y - bounds.UpperLeftCorner.Y) / (bounds.LowerRightCorner.Y - bounds.UpperLeftCorner.Y));
+    const irr::core::dimension2d<int> size = reinterpret_cast<PositionMapFields*>(Map::getInstance())->texture->getSize();
+    int left = static_cast<int>(n.X * size.Width) - m.width / 2;
+    int top = static_cast<int>(n.Y * size.Height) - m.height / 2;
+    if (left < 0) left = 0;
+    else if (left + m.width > size.Width) left = size.Width - m.width;
+    if (top < 0) top = 0;
+    else if (top + m.height > size.Height) top = size.Height - m.height;
+    m.left = left;
+    m.top = top;
+    m.right = left + m.width;
+    m.bottom = top + m.height;
+    m.zoom = 1.0f;
+    if (reinterpret_cast<const int*>(Map::getInstance())[19] == 1)
+        m.zoom = 0.5f; // the double-size map
+    reinterpret_cast<PositionMapFields*>(Map::getInstance())->scale = m.zoom;
+    PositionMapFields* offsets = reinterpret_cast<PositionMapFields*>(Map::getInstance());
+    offsets->offsetX = 0.0f;
+    offsets->offsetY = 0.0f;
+    PositionMapFields* viewport = reinterpret_cast<PositionMapFields*>(Map::getInstance());
+    viewport->left = m.left;
+    viewport->top = m.top;
+    viewport->right = m.right;
+    viewport->bottom = m.bottom;
+}
+#else
 extern "C" void _ZN11MenuManager19_positionMapOnPointERN3irr4core8vector2dIfEE(MenuManager* manager, InitMapPoint& point)
 {
     ZoomFields& m = *reinterpret_cast<ZoomFields*>(manager);
@@ -1973,6 +2643,7 @@ extern "C" void _ZN11MenuManager19_positionMapOnPointERN3irr4core8vector2dIfEE(M
     viewport->right = m.right;
     viewport->bottom = m.bottom;
 }
+#endif
 
 
 namespace {
@@ -1991,6 +2662,10 @@ TouchIDList& _ZNSt4listIlSaIlEEaSERKS1_(TouchIDList* list, const TouchIDList& ot
 
 void MenuManager::update(StateMachine* machine)
 {
+#if defined(__APPLE__)
+    if (menuFX == 0)
+        return;
+#endif
     consumedCursorCount = 0;
     if (getDepth() > 0) {
         unknown192 += _ZNK12StateMachine12getTimeStampEv(machine);
@@ -2023,7 +2698,8 @@ void MenuManager::update(StateMachine* machine)
                 _ZN11MenuManager19s_currentSequenceIdE = 0;
             }
         }
-        for (TouchIDList::const_iterator it = ids.begin(); it != ids.end(); ++it) {
+        const TouchIDList& idList = ids;
+        for (TouchIDList::const_iterator it = idList.begin(); it != idList.end(); ++it) {
             int index;
             for (index = 0; index < unknown184; ++index) {
                 if (unknown168[index] == -1 || unknown168[index] == *it)
@@ -2089,9 +2765,15 @@ const char textHeightProperty[] = "textHeight";
 
 // Partial field view of the text slots; never constructed or copied.
 struct MenuManagerTextFields {
+#if defined(__APPLE__)
+    unsigned char beforeMenuFX[4];
+    MyMenuFX* menuFX;
+    unsigned char beforeTexts[272];
+#else
     unsigned char beforeMenuFX[188];
     MyMenuFX* menuFX;
     unsigned char beforeTexts[76];
+#endif
     const char* texts[17];
     gameswf::character* characters[17];
     int visibleTexts;
@@ -2105,6 +2787,15 @@ struct TextMemberMethods {
     bool (*setMember)(gameswf::character*, const gameswf::tu_stringi&, const gameswf::as_value&);
     bool (*getMember)(gameswf::character*, const gameswf::tu_stringi&, gameswf::as_value*);
 };
+
+#if defined(__APPLE__)
+typedef gameswf::IPadValue TextValue;
+#else
+typedef gameswf::as_value TextValue;
+#endif
+
+// A macro: an inline helper would keep the address in a variable.
+#define AS_VALUE(value) reinterpret_cast<gameswf::as_value&>(value)
 
 inline const TextMemberMethods& textMemberMethods(const gameswf::character* character)
 {
@@ -2127,9 +2818,9 @@ extern "C" bool _ZN11MenuManager7setTextENS_5eTextEPKcPi(
         case 2:
             fields.characters[2] = fields.menuFX->Find(textCutsceneDialog);
             if (fields.dialogY == -1) {
-                gameswf::as_value y;
+                TextValue y;
                 textMemberMethods(fields.characters[2]).getMember(
-                    fields.characters[2], gameswf::tu_stringi(textYName), &y);
+                    fields.characters[2], gameswf::tu_stringi(textYName), &AS_VALUE(y));
                 fields.dialogY = static_cast<int>(y.to_number());
             }
             break;
@@ -2157,17 +2848,24 @@ extern "C" bool _ZN11MenuManager7setTextENS_5eTextEPKcPi(
     else if (isCharacterVisible(fields.characters[slot]) && !text)
         --fields.visibleTexts;
     gameswf::character* shown = fields.characters[slot];
+#if defined(__APPLE__)
+    setCharacterVisible(shown, text != 0);
+    fields.texts[slot] = text;
+    if (!text)
+        return true;
+#else
     const bool visible = text != 0;
     setCharacterVisible(shown, visible);
     fields.texts[slot] = text;
     if (!visible)
         return true;
+#endif
     _ZN11MenuManager13setMenuFXTextEPN7gameswf9characterEPKcbb(
         manager, fields.characters[slot], text, true, false);
-    gameswf::as_value value;
+    TextValue value;
     if (arguments || slot == 2) {
         textMemberMethods(fields.characters[slot]).getMember(
-            fields.characters[slot], gameswf::tu_stringi(textHeightProperty), &value);
+            fields.characters[slot], gameswf::tu_stringi(textHeightProperty), &AS_VALUE(value));
         int height = static_cast<int>(value.to_number());
         if (arguments)
             *arguments = height;
@@ -2184,9 +2882,9 @@ extern "C" bool _ZN11MenuManager7setTextENS_5eTextEPKcPi(
                 y = bottom - height;
             else
                 y = dialogY;
-            _ZN7gameswf8as_value10set_doubleEd(&value, y);
+            _ZN7gameswf8as_value10set_doubleEd(&AS_VALUE(value), y);
             textMemberMethods(fields.characters[slot]).setMember(
-                fields.characters[slot], gameswf::tu_stringi(textYName), value);
+                fields.characters[slot], gameswf::tu_stringi(textYName), AS_VALUE(value));
         }
     }
     return true;
@@ -2195,15 +2893,57 @@ extern "C" bool _ZN11MenuManager7setTextENS_5eTextEPKcPi(
 struct MenuCarRentalEntry {
     char* name;
 };
+#if !defined(__APPLE__)
 namespace retail_menu_cleanup {
 extern MenuCarRentalEntry** rentalEntries __asm__("_ZN11MenuManager15s_CarRentalDataE");
 }
 extern "C" void _ZN7gameswf5arrayIP10MenuWidgetE6resizeEi(void*, int) __attribute__((long_call));
+#endif
 struct TearDownWidgets {
     MenuWidget** elements;
     int size;
     int capacity;
 };
+#if defined(__APPLE__)
+extern "C" Structs::CarRental** _ZN11MenuManager15s_CarRentalDataE;
+struct TearDownFields {
+    unsigned char unknown0[4];
+    MyMenuFX* menuFX;
+    unsigned char unknown8[464];
+    TearDownWidgets widgets;
+};
+template<class T> void SafeDelete(T*& object) __attribute__((weak));
+template<class T>
+void SafeDelete(T*& object)
+{
+    delete object;
+    object = 0;
+}
+extern "C" void ipadResizeWidgets(void*, int) __asm__("__ZN7gameswf5arrayIP10MenuWidgetE6resizeEi");
+inline irr::video::ITexture* textureAt(const MenuTextureVector& textures, unsigned int index) { return *(textures.first + index); }
+extern "C" void _ZN11MenuManager8tearDownEv(MenuManager* manager)
+{
+    TearDownFields& f = *reinterpret_cast<TearDownFields*>(manager);
+    if (_ZN11MenuManager15s_CarRentalDataE) {
+        for (int index = 0; _ZN11MenuManager15s_CarRentalDataE[index]; ++index) {
+            delete[] reinterpret_cast<MenuCarRentalEntry*>(_ZN11MenuManager15s_CarRentalDataE[index])->name;
+            ::operator delete(_ZN11MenuManager15s_CarRentalDataE[index]);
+        }
+        delete[] _ZN11MenuManager15s_CarRentalDataE;
+    }
+    f.menuFX->ClearStates();
+    for (int index = 0; index < f.widgets.size; ++index)
+        delete f.widgets.elements[index];
+    ipadResizeWidgets(&f.widgets, 0);
+    SafeDelete(f.menuFX);
+    RenderFX::Finalize();
+
+    for (int index = 0; static_cast<unsigned int>(index) < reinterpret_cast<MenuTextureVector&>(s_textures).size(); ++index)
+        Application::GetInstance()->GetDevice()->getVideoDriver()->removeTexture(textureAt(reinterpret_cast<MenuTextureVector&>(s_textures), index));
+    reinterpret_cast<MenuTextureVector&>(s_textures).last = reinterpret_cast<MenuTextureVector&>(s_textures).first;
+    manager->cleanupMap();
+}
+#else
 struct TearDownFields {
     unsigned char unknown0[188];
     MyMenuFX* menuFX;
@@ -2236,6 +2976,7 @@ extern "C" void _ZN11MenuManager8tearDownEv(MenuManager* manager)
         s_textures.end = s_textures.begin;
     manager->cleanupMap();
 }
+#endif
 
 // Uncached rental table filled by setup() from CarRentals.gmap.
 extern "C" {
@@ -2245,10 +2986,33 @@ int _ZN11MenuManager20s_CarRentalDataCountE = 0;
 #else
 int _ZN11MenuManager20s_CarRentalDataCountE;
 #endif
+#if defined(__APPLE__)
+Structs::CarRental** _ZN11MenuManager15s_CarRentalDataE = 0;
+#else
 Structs::CarRental** _ZN11MenuManager15s_CarRentalDataE;
+#endif
 }
 
 // Glyph preload table: font, glyph size and the text slot whose glyphs are cached.
+#if defined(__APPLE__)
+// The iPad linker pools the literals.
+extern "C" const GlyphOptimizerEntry _ZN11MenuManager19s_GlypOptimizerDataE[14] = {
+    { "init", "default", "Texts.txtLoadingPerc" },
+    { "menu", "button", "widgetMainMenu.btnMain0.text" },
+    { "menu", "labelmedium", "widgetMission.txtMessage" },
+    { "menu", "labelsmall", "widgetMission.txtLocationTitle" },
+    { "menu", "labeltiny", "widgetMapLegend.group.txt0" },
+    { "menu", "title", "widgetIGMenu.txtTitle.text" },
+    { "global", "carname", "Texts.txtCarName" },
+    { "global", "dialog", "Texts.txtCutsceneDialog" },
+    { "global", "labelbig", "Texts.txtMissionCompleted" },
+    { "global", "labelmedium", "Texts.txtFailureCause" },
+    { "global", "labelsmall", "Texts.txtTimer" },
+    { "global", "labeltiny", "Texts.txtCopyright" },
+    { "global", "tutorialcontent", "widgetTutorial.group.btnScroll.txtContent" },
+    { "global", "tutorialtitle", "widgetTutorial.group.txtTitle" },
+};
+#else
 static const char glyphFontInit[] = "init";
 static const char glyphFontMenu[] = "menu";
 static const char glyphSizeButton[] = "button";
@@ -2289,6 +3053,7 @@ extern "C" const GlyphOptimizerEntry _ZN11MenuManager19s_GlypOptimizerDataE[14] 
     { glyphFontGlobal, glyphSizeTutorialContent, glyphTutorialContent },
     { glyphFontGlobal, glyphSizeTutorialTitle, glyphTutorialTitle },
 };
+#endif
 extern "C" const int _ZN11MenuManager24s_GlypOptimizerDataCountE = 14;
 
 // Weapon shop offers: price, item code (index << 16 | category), text, frame
@@ -2298,6 +3063,9 @@ struct WeaponShopOffer {
     int code;
     int textId;
     const char* frame;
+#if defined(__APPLE__)
+    const char* selectedFrame;
+#endif
     bool contextRestricted;
 };
 static const char weaponFrameHealth[] = "health";
@@ -2308,6 +3076,28 @@ static const char weaponFrameShotgun[] = "shotgun";
 static const char weaponFrameAk47[] = "ak47";
 static const char weaponFrameSniper[] = "sniper";
 static const char weaponFrameRpg[] = "rpg";
+#if defined(__APPLE__)
+// The iPad sells fifteen items (silver and gold weapon variants) and names a
+// second frame for the selected entry; retail keeps the table writable.
+extern "C" WeaponShopOffer _ZN11MenuManager16s_WeaponShopDataE[15] = {
+    { 100, 2 << 16 | 75, 0x304c, weaponFrameHealth, "health_sel", false },
+    { 200, 1 << 16 | 75, 0x304d, weaponFrameVest, "vest_sel", true },
+    { 250, 1 << 16 | 165, 0x303f, weaponFrameBeretta, "beretta_sel", false },
+    { 750, 5 << 16 | 165, 0x3042, weaponFrameUzi, "uzi_sel", false },
+    { 1000, 4 << 16 | 165, 0x3045, weaponFrameShotgun, "shotgun_sel", false },
+    { 1500, 3 << 16 | 165, 0x3046, weaponFrameAk47, "ak47_sel", true },
+    { 2500, 8 << 16 | 165, 0x3049, weaponFrameSniper, "sniper_sel", true },
+    { 5000, 7 << 16 | 165, 0x304b, weaponFrameRpg, "rpg_sel", true },
+    { 6000, 9 << 16 | 165, 0x304a, "gl", "gl_sel", true },
+    { 500, 1 << 16 | 199, 0x3040, weaponFrameBeretta, "beretta_silver_sel", true },
+    { 1500, 5 << 16 | 199, 0x3043, weaponFrameUzi, "uzi_silver_sel", true },
+    { 3000, 3 << 16 | 199, 0x3047, weaponFrameAk47, "ak47_silver_sel", true },
+    { 1000, 1 << 16 | 198, 0x3041, weaponFrameBeretta, "beretta_gold_sel", true },
+    { 3000, 5 << 16 | 198, 0x3044, weaponFrameUzi, "uzi_gold_sel", true },
+    { 6000, 3 << 16 | 198, 0x3048, weaponFrameAk47, "ak47_gold_sel", true },
+};
+extern "C" const int _ZN11MenuManager21s_WeaponShopDataCountE = 15;
+#else
 extern "C" const WeaponShopOffer _ZN11MenuManager16s_WeaponShopDataE[8] = {
     { 100, 2 << 16 | 73, 0x3045, weaponFrameHealth, false },
     { 200, 1 << 16 | 73, 0x3046, weaponFrameVest, true },
@@ -2319,6 +3109,7 @@ extern "C" const WeaponShopOffer _ZN11MenuManager16s_WeaponShopDataE[8] = {
     { 5000, 7 << 16 | 163, 0x3044, weaponFrameRpg, true },
 };
 extern "C" const int _ZN11MenuManager21s_WeaponShopDataCountE = 8;
+#endif
 
 // Touch zones (0 = top left, 1 = top right) of the cheat unlock sequence.
 extern "C" const int _ZN11MenuManager25s_cheatActivationSequenceE[8] = { 0, 0, 1, 1, 0, 1, 1, 0 };

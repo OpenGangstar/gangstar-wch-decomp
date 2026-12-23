@@ -6,6 +6,11 @@
 // The accessors below now follow the documented SDK helper chain; storage,
 // constructor declarations and destructor behavior remain unchanged.
 void SwfFree(void* buffer);
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+// iPad menufx calls strcpy even for "" (0x3e1120); under the other name GCC
+// does not expand it.
+extern "C" char* copyTuText(char* destination, const char* source) __asm__("_strcpy");
+#endif
 
 namespace gameswf {
 class tu_string {
@@ -17,15 +22,38 @@ public:
         m_local.m_size = 1;
         m_local.m_buffer[0] = 0;
         resize(static_cast<int>(__builtin_strlen(text)));
-        __builtin_strcpy(get_buffer(), text);
+        copyTuText(get_buffer(), text);
+    }
+    tu_string(const char* text, int length)
+    {
+        m_local.m_size = 1;
+        m_local.m_buffer[0] = 0;
+        resize(length);
+        __builtin_memcpy(get_buffer(), text, length);
+        get_buffer()[length] = 0;
     }
     void resize(int newSize);
+#elif defined(__APPLE__)
+    // iPad callers branch directly to the out-of-line copy (0x91004).
+    explicit tu_string(const char* text);
 #else
     // The retail call resolves the constructor through the GOT.
     explicit tu_string(const char* text) __attribute__((long_call));
 #endif
+#if defined(__APPLE__)
+    // Storage that an enclosing out-of-line constructor fills in.
+    enum Unconstructed { unconstructed };
+    explicit tu_string(Unconstructed) {}
+#endif
+#if defined(__APPLE__) && defined(WCH_MENUFX_INLINE_ARRAY)
+    tu_string(const tu_string& other) __attribute__((long_call));
+#elif defined(__APPLE__)
+    tu_string(const tu_string& other);
+    tu_string(const char* text, int length);
+#else
     tu_string(const tu_string& other) __attribute__((long_call));
     tu_string(const char* text, int length) __attribute__((long_call));
+#endif
     ~tu_string()
     {
         if (using_heap())
@@ -105,6 +133,39 @@ public:
 private:
     tu_string m_string;
 };
+#if defined(__APPLE__)
+class as_object;
+extern "C" {
+void _ZN7gameswf8as_valueC1Ev(void* value);
+void _ZN7gameswf8as_valueC1EPKc(void* value, const char* text);
+void _ZN7gameswf8as_valueC1EPNS_9as_objectE(void* value, as_object* object);
+void _ZN7gameswf8as_value9drop_refsEv(void* value);
+double _ZNK7gameswf8as_value9to_numberEv(const void* value);
+}
+// iPad gameswf::as_value (32 bytes): the string follows the type and the
+// destructor (0x36d294) is inline, so callers see drop_refs and SwfFree.
+class IPadValue {
+public:
+    IPadValue() : m_string(tu_string::unconstructed) { _ZN7gameswf8as_valueC1Ev(this); }
+    explicit IPadValue(const char* text) : m_string(tu_string::unconstructed)
+    {
+        _ZN7gameswf8as_valueC1EPKc(this, text);
+    }
+    explicit IPadValue(as_object* object) : m_string(tu_string::unconstructed)
+    {
+        _ZN7gameswf8as_valueC1EPNS_9as_objectE(this, object);
+    }
+    ~IPadValue() { _ZN7gameswf8as_value9drop_refsEv(this); }
+    double to_number() const { return _ZNK7gameswf8as_value9to_numberEv(this); }
+
+private:
+    int m_type;
+    tu_string m_string;
+    void* m_object;
+    void* m_property;
+    int m_flags;
+};
+#endif
 } // namespace gameswf
 
 #endif

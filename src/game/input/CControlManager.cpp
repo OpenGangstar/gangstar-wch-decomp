@@ -396,5 +396,11 @@ void CControlManager::enterSniping(bool changeCamera)
     }
 }
 
+#if defined(__APPLE__)
+// iPad: both in __data, 0x4ee578 and 0x4ee579
+bool CControlManager::s_sniperTutorial = false;
+bool CControlManager::s_cameraTutorial = false;
+#else
 bool CControlManager::s_sniperTutorial;
 bool CControlManager::s_cameraTutorial;
+#endif

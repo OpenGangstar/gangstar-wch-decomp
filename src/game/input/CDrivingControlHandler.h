@@ -17,13 +17,19 @@ public:
     virtual void onEvent(const IEvent*, const EventManager*);
     virtual void activate();
     virtual void deactivate() __attribute__((noinline));
+#if !defined(__APPLE__)
     virtual void releaseKeyboardKeys();
+#endif
 
 private:
     void handleAttackReleased();
     void handleAttackHeld();
     void handleAttackPressed();
+#if defined(__APPLE__)
+    void handleWeaponSwitched() __attribute__((noinline)); // iPad 0x4d198
+#else
     void handleWeaponSwitched();
+#endif
     void disableAccelerometer();
     template<bool (EventManager::*operation)(int, IEventReceiver*)>
     inline __attribute__((always_inline)) void updateDrivingEvents();

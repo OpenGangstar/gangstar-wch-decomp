@@ -36,7 +36,11 @@ class WantedMeter;
 // destructor uses its own SafeDelete instance, 0x50944). Name unknown.
 class Unknown87ccc : public HudElement {
 public:
+    Unknown87ccc(ASprite* sprite, int x, int y, int width, int height);
     virtual ~Unknown87ccc();
+    // Separate words on purpose: the declaration count keeps Weapon.cpp's subString (0x80860) exact.
+    unsigned int unknown78, unknown7c, unknown80, unknown84, unknown88, unknown8c;
+    unsigned int unknown90; // bit 0 follows the radio toggle and the sound flags
 };
 #endif
 
@@ -131,6 +135,9 @@ public:
     std::vector<HudElement*> resetElements;
     ITouchable* defaultReceiver;
     bool locked;
+#if defined(__APPLE__)
+    bool unknownd5; // iPad only (+0xd5): the minimap's flag +0xb8, copied by update()
+#endif
 
     void nearCar();
     void notNearCar();

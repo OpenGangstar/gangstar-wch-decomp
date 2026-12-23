@@ -96,6 +96,43 @@ static void _GLOBAL__I__ZN3MapC2Ev()
 static const char mapPath0[] = "./minimap_map.bmp";
 static const char mapPath1[] = "./prison_map.bmp";
 
+#if defined(__APPLE__)
+// Placeholder: sets both of the texture's wrap modes (0x69374); real name unknown.
+extern "C" void _ZN3irr5video8ITexture12unknown69374Eh(irr::video::ITexture*, unsigned char);
+void Map::setMap(eMapType type)
+{
+    mapType = type;
+    irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+    switch (type) {
+    case 0:
+        if (texture) driver->removeTexture(texture);
+        texture = driver->getTexture(mapPath0);
+        unknown60 = -80000.0f;
+        unknown64 = -80000.0f;
+        minX = -80000.0f;
+        minY = -80000.0f;
+        maxX = 80000.0f;
+        maxY = 80000.0f;
+        break;
+    case 1:
+        if (texture) driver->removeTexture(texture);
+        texture = driver->getTexture(mapPath1);
+        unknown60 = 184700.0f;
+        unknown64 = 6000.0f;
+        minY = unknown64;
+        minX = unknown60;
+        maxX = 190700.0f;
+        maxY = 12000.0f;
+        break;
+    }
+    const int pixels = texture->getSize().Width;
+    _ZN3irr5video8ITexture12unknown69374Eh(texture, 2);
+    float width = static_cast<float>(pixels);
+    float extent = maxX - minX;
+    pixelsPerUnit = width / extent;
+    unitsPerPixel = extent / width;
+}
+#else
 void Map::setMap(eMapType type)
 {
     irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
@@ -126,11 +163,39 @@ void Map::setMap(eMapType type)
     pixelsPerUnit = width / extent;
     unitsPerPixel = extent / width;
 }
+#endif
 
 extern "C" void* _ZN3irr4core8CMatrix4IfE21buildTextureTransformEfRKNS0_8vector2dIfEES6_S6_(
     irr::core::matrix4*, float, const irr::core::vector2d<float>&, const irr::core::vector2d<float>&,
-    const irr::core::vector2d<float>&) __attribute__((long_call));
+    const irr::core::vector2d<float>&)
+#if !defined(__APPLE__)
+    __attribute__((long_call))
+#endif
+    ;
 
+#if defined(__APPLE__)
+// Placeholder: the screen size over 1024x768 (Application 0x1f11c).
+extern "C" void _ZNK11Application12unknown1f11cERfS0_(const Application*, float&, float&);
+void Map::draw() const
+{
+    irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+    float scaleX, scaleY;
+    _ZNK11Application12unknown1f11cERfS0_(Application::GetInstance(), scaleX, scaleY);
+    irr::core::matrix4 world;
+    world.mutableElement(0) = scaleX;
+    world.mutableElement(5) = scaleY;
+    world.mutableElement(10) = 1.0f;
+    driver->setTransform(irr::video::ETS_WORLD, world);
+    irr::core::matrix4 textureMatrix;
+    _ZN3irr4core8CMatrix4IfE21buildTextureTransformEfRKNS0_8vector2dIfEES6_S6_(&textureMatrix, rotation,
+        irr::core::vector2d<float>(-offset.X, -offset.Y), irr::core::vector2d<float>(offset.X, offset.Y),
+        irr::core::vector2d<float>(scale, scale));
+    driver->setTransform(static_cast<irr::video::E_TRANSFORMATION_STATE>(3), textureMatrix);
+    driver->draw2DImage(texture, *reinterpret_cast<const irr::core::position2d<int>*>(&offsetPixelX), clip, 0,
+        irr::video::SColor(255, 255, 255, 255), true);
+    driver->setTransform(static_cast<irr::video::E_TRANSFORMATION_STATE>(3), irr::core::matrix4());
+}
+#else
 void Map::draw() const
 {
     irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
@@ -144,4 +209,5 @@ void Map::draw() const
         irr::video::SColor(255, 255, 255, 255), true);
     driver->setTransform(static_cast<irr::video::E_TRANSFORMATION_STATE>(3), irr::core::matrix4());
 }
+#endif
 

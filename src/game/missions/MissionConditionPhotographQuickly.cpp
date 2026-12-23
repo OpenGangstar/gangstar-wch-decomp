@@ -51,10 +51,15 @@ bool MissionConditionPhotographQuickly::evaluate(int elapsed)
 }
 
 MissionConditionPhotographQuickly::MissionConditionPhotographQuickly(LevelObject* target, int duration)
+#if defined(__APPLE__)
+    : duration(duration), photographed(false), target(target) // iPad: all three initialised
+{
+#else
     : target(target)
 {
     this->duration = duration;
     photographed = false;
+#endif
     PlayerTest::GetPlayer()->addPhotoTarget(target);
 }
 

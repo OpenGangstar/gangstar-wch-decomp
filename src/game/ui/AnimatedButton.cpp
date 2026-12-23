@@ -8,6 +8,12 @@
  * functions of AnimatedButton.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+// The build gives this unit default visibility; retail's is hidden. The
+// sprite class keeps its default so its statics stay ordinary imports.
+#include "../core/ASprite.h"
+#pragma GCC visibility push(hidden)
+#endif
 #include "../core/Sections.h"
 #include "AnimatedButton.h"
 #include "../characters/AnimObject.h"
@@ -135,11 +141,20 @@ void AnimatedButton::setAnim(int animation)
     animationObject->SetAnim(animation);
 }
 
+#if defined(__APPLE__)
+void AnimatedButton::update(double elapsed)
+{
+    const float step = elapsed; // converted before the base update, as in retail
+    VirtualButton::update(elapsed);
+    animationObject->UpdateFrame(step);
+}
+#else
 void AnimatedButton::update(double elapsed)
 {
     VirtualButton::update(elapsed);
     animationObject->UpdateFrame();
 }
+#endif
 
 static inline void setGrayColor(irr::video::SColor& color)
 {
@@ -180,6 +195,36 @@ void AnimatedButton::draw2d() const
     ASprite::s_global_color = 0;
 }
 
+#if defined(__APPLE__)
+AnimatedButton::AnimatedButton(ASprite* image, int animation, EvVButton::ButtonType::Type type)
+    : VirtualButton(image, animation, type, true)
+{
+    animationObject = new AnimObject;
+    animationObject->sprite = image;
+    animationObject->SetAnim(animation);
+    const int spriteFrame = sprite->GetFrameFromAFrame(animation, 0);
+    const PackedSpriteFrame* entry = reinterpret_cast<const PackedSpriteFrame*>(sprite->GetFrame(spriteFrame));
+    const PackedSpriteFrameModule* part =
+        reinterpret_cast<const PackedSpriteFrameModule*>(sprite->GetFModule(entry->firstModule));
+    const PackedSpriteModule* module = reinterpret_cast<const PackedSpriteModule*>(sprite->GetModule(part->module));
+    const float x = part->x;
+    const float y = part->y;
+    const float width = module->width;
+    const float right = x + width;
+    const float height = module->height;
+    const float bottom = y + height;
+    touchRegion.coordinates[0] = x;
+    touchRegion.coordinates[1] = y;
+    touchRegion.coordinates[2] = right;
+    touchRegion.coordinates[3] = bottom;
+    ipadUnknown40.coordinates[0] = touchRegion.coordinates[0];
+    ipadUnknown40.coordinates[1] = touchRegion.coordinates[1];
+    ipadUnknown40.coordinates[2] = touchRegion.coordinates[2];
+    ipadUnknown40.coordinates[3] = touchRegion.coordinates[3];
+    ipadUnknown56 = unknown32;
+    ipadUnknown60 = unknown36;
+}
+#else
 AnimatedButton::AnimatedButton(ASprite* image, int animation, EvVButton::ButtonType::Type type)
     : VirtualButton(image, animation, type, true)
 {
@@ -201,6 +246,7 @@ AnimatedButton::AnimatedButton(ASprite* image, int animation, EvVButton::ButtonT
     const float heightFloat = height;
     touchRegion.coordinates[3] = y + heightFloat;
 }
+#endif
 
 // Recovered translation-unit SDK string startup callbacks.
 #include "../core/LocalStringStartupStorage.h"

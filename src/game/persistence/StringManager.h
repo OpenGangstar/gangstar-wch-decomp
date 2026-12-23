@@ -145,7 +145,13 @@ public:
     const char* getString(int id) const;
     const char* formatAmount(int value, bool option1, bool option2) const;
 private:
+#if defined(__APPLE__)
+public: // the iPad's Application::Init reads it
+#endif
     unsigned int currentPack;
+#if defined(__APPLE__)
+private:
+#endif
     void* packSheets[6][12];
     int unknown296;
 #if defined(__APPLE__)

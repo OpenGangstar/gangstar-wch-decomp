@@ -19,6 +19,12 @@ struct MenuCheatZone {
 class MenuWidget;
 class StateMachine;
 namespace gameswf { class character; }
+#if defined(__APPLE__)
+namespace irr { namespace core {
+template<class T> class rect;
+template<class T> class vector3d;
+} }
+#endif
 
 // The menus walk every widget slot; the iPad has one more widget.
 #if defined(__APPLE__)
@@ -54,6 +60,9 @@ public:
     int getDepth() const;
     bool isCurrentState(const char*) const;
     void showTexts();
+#if defined(__APPLE__)
+    static void freeTexture(const char* name);
+#endif
     void hideTexts();
     void popAll(bool);
     void* getState(const char*) const;
@@ -76,6 +85,15 @@ public:
     unsigned int consumedCursors() const;
     void draw(const class StateMachine*);
     void initMap();
+#if defined(__APPLE__)
+    void updateMap(int elapsed); // iPad: 0x920c8, takes the map's input delay
+    // Unnamed iPad map helpers: the world position under a map view point and
+    // the two button areas a tap on the map must avoid.
+    irr::core::vector3d<float> unknown91630(int x, int y) const; // 0x91630
+    irr::core::rect<int> unknown8f27c() const; // 0x8f27c
+    irr::core::rect<int> unknown8f308() const; // 0x8f308
+    void unknown8ee7c(); // 0x8ee7c: creates the destination marker (+0x1e8)
+#endif
     void updateMap();
     void updateMarkers();
     void consumeCursor();
@@ -94,7 +112,11 @@ public:
         unsigned char unknown8[12];
 #endif
     };
+#if defined(__APPLE__)
+    static const int s_WeaponShopDataCount; // const: retail hoists the load out of loops with calls
+#else
     static int s_WeaponShopDataCount;
+#endif
     static WeaponShopData s_WeaponShopData[];
 private:
 #if defined(__APPLE__)
@@ -132,7 +154,23 @@ private:
         bool ownsData;
         bool unknown13;
         OwnedBuffer();
+#if defined(__APPLE__)
+        // irr::core::array's destructor, called out of line (0x90f58). The
+        // dead sum only weighs the body, so -Os keeps the call as retail did.
+        ~OwnedBuffer()
+        {
+            int weight = unknown4;
+            weight += unknown8;
+            weight += unknown4;
+            weight += unknown8;
+            weight += unknown4;
+            weight += unknown8;
+            if (ownsData)
+                ::operator delete(data);
+        }
+#else
         ~OwnedBuffer();
+#endif
     };
     OwnedBuffer buffer;
     int unknown100;

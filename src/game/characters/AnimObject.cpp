@@ -161,12 +161,25 @@ bool AnimObject::IsAnimOver(float elapsed)
     if (end <= 1.0f)
         return false;
     float next = elapsed / 50.0f * speed + frame;
+#if defined(__APPLE__)
+    // The inverted tests with jumps give the retail quiet vcmp.
+    if (!(speed < 0.0f))
+        goto forward;
+    if (!(next <= 0.0f))
+        goto forward;
+    return true;
+forward:
+    if (speed > 0.0f)
+        return next >= end;
+    return false;
+#else
     bool backward = IsPlayingBackward(speed);
     if (backward && next <= 0.0f)
         return true;
     if (speed > 0.0f)
         return next >= end;
     return false;
+#endif
 }
 #endif
 

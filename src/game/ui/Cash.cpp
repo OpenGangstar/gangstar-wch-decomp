@@ -184,33 +184,43 @@ Cash::Cash(ASprite* image, int baseFrame, int frame104, int frame108, int frame1
 
 void Cash::draw2d() const
 {
-    if (PlayerTest::GetPlayer() && (flags & 1)) {
-        Application::GetInstance()->GetDevice()->getVideoDriver()->setTransform(
-            irr::video::ETS_WORLD, irr::core::matrix4());
-        int x = unknown32;
-        int y = unknown36;
-        const bool left = alignedLeft;
-        if (left) {
-            if (unknown116 != -1) {
-                sprite->PaintFrame(unknown116, x, y, 0);
-                x = sprite->GetFrameWidth(unknown116) + (x + 1);
-                sprite->PaintFrame(unknown116, x, y, 0);
-                x = sprite->GetFrameWidth(unknown116) + (x + 1);
-            }
-        } else {
-            drawCash(cash, digitFrames, x, y);
-        }
-        if (left)
-            drawCash(cash, digitFrames, x, y);
-        if (!left && unknown116 != -1) {
-            int frameWidth = sprite->GetFrameWidth(unknown116);
-            x = x + 1 - frameWidth;
+    // The gotos keep the retail block order: both alignment branches come
+    // before the transform setup.
+    int x, y;
+    if (!PlayerTest::GetPlayer() || !(flags & 1))
+        return;
+    goto draw;
+left:
+    {
+        if (unknown116 != -1) {
             sprite->PaintFrame(unknown116, x, y, 0);
-            frameWidth = sprite->GetFrameWidth(unknown116);
-            x = x + 1 - frameWidth;
+            x = sprite->GetFrameWidth(unknown116) + (x + 1);
             sprite->PaintFrame(unknown116, x, y, 0);
+            x = sprite->GetFrameWidth(unknown116) + (x + 1);
         }
+        drawCash(cash, digitFrames, x, y);
+        return;
     }
+right:
+    {
+        int width = sprite->GetFrameWidth(unknown116);
+        x = x + 1 - width;
+        sprite->PaintFrame(unknown116, x, y, 0);
+        width = sprite->GetFrameWidth(unknown116);
+        x = x + 1 - width;
+        sprite->PaintFrame(unknown116, x, y, 0);
+    }
+    return;
+draw:
+    Application::GetInstance()->GetDevice()->getVideoDriver()->setTransform(
+        irr::video::ETS_WORLD, irr::core::matrix4());
+    x = unknown32;
+    y = unknown36;
+    if (alignedLeft)
+        goto left;
+    drawCash(cash, digitFrames, x, y);
+    if (unknown116 != -1)
+        goto right;
 }
 
 void Cash::AlignLeft()

@@ -557,7 +557,27 @@ struct PaintSpriteView {
     int unknown40;
     int unknown44;
     int unknown48;
+#if defined(__APPLE__)
+    float horizontalScale;
+    float verticalScale;
+#endif
 };
+#if defined(__APPLE__)
+struct __attribute__((packed)) PackedModule {
+    unsigned char kind, unknown1;
+    short unknown2, unknown4, width, height;
+};
+struct __attribute__((packed)) PackedFrame {
+    unsigned char unknown0[20];
+    short firstModule;
+    unsigned char unknown22[6];
+};
+struct __attribute__((packed)) PackedFModule {
+    unsigned short module;
+    short x, y;
+    unsigned char unknown6, flags;
+};
+#endif
 struct PaintBlobView {
     int counts[7];
     unsigned int images;
@@ -582,12 +602,176 @@ public:
 };
 inline bool spriteHasTexture(const irr::video::ITexture* t) { return t != 0; }
 inline int spriteAbsolute(const int& value) { return value < 0 ? -value : value; }
+#if defined(__APPLE__)
+// iPad: both far corners are summed before either is stored, as in retail.
+inline irr::core::rect<int> spriteScaledDestRect(const irr::core::position2d<int>& pos, const irr::core::dimension2d<int>& size)
+{
+    irr::core::rect<int> result(pos.X, pos.Y, 0, 0);
+    const int right = size.Width + pos.X;
+    const int bottom = size.Height + pos.Y;
+    result.LowerRightCorner.X = right;
+    result.LowerRightCorner.Y = bottom;
+    return result;
+}
+#endif
 // Irrlicht 1.4.2 rect(position, dimension) constructor body.
 inline irr::core::rect<int> spriteDestRect(const irr::core::position2d<int>& pos, const irr::core::dimension2d<int>& size)
 {
     return irr::core::rect<int>(pos.X, pos.Y, pos.X + size.Width, pos.Y + size.Height);
 }
 }
+
+#if defined(__APPLE__)
+// Irrlicht 1.4 matrix members that the iPad keeps out of line in this unit
+// (0x255e4 to 0x25f38).
+// Copyright (C) 2002-2008 Nikolaus Gebhardt, altered; see core/Matrix4.h for
+// the notice.
+extern "C" {
+void _ZNK3irr4core8CMatrix4IfE13getTransposedERS2_(const float* m, float* o) __attribute__((weak, noinline));
+void _ZN3irr4core8CMatrix4IfE20setbyproduct_nocheckERKS2_S4_(float* m, const float* a, const float* b) __attribute__((weak, noinline));
+irr::core::CMatrix4<float>& _ZN3irr4core8CMatrix4IfEmLERKS2_(irr::core::CMatrix4<float>* self, const irr::core::CMatrix4<float>& other) __attribute__((weak, noinline));
+
+// The identity flag follows the sixteen elements.
+static inline bool& matrixIdentityFlag(const void* matrix) { return *reinterpret_cast<bool*>(static_cast<char*>(const_cast<void*>(matrix)) + 64); }
+
+void _ZNK3irr4core8CMatrix4IfE13getTransposedERS2_(const float* m, float* o)
+{
+    o[0] = m[0];
+    o[1] = m[4];
+    o[2] = m[8];
+    o[3] = m[12];
+    o[4] = m[1];
+    o[5] = m[5];
+    o[6] = m[9];
+    o[7] = m[13];
+    o[8] = m[2];
+    o[9] = m[6];
+    o[10] = m[10];
+    o[11] = m[14];
+    o[12] = m[3];
+    o[13] = m[7];
+    o[14] = m[11];
+    o[15] = m[15];
+    matrixIdentityFlag(o) = matrixIdentityFlag(m);
+}
+
+void _ZN3irr4core8CMatrix4IfE20setbyproduct_nocheckERKS2_S4_(float* m, const float* a, const float* b)
+{
+#define WCH_PRODUCT_ELEMENT(row, column) \
+    m[(row) * 4 + (column)] = a[(column)] * b[(row) * 4] + a[4 + (column)] * b[(row) * 4 + 1] \
+        + a[8 + (column)] * b[(row) * 4 + 2] + a[12 + (column)] * b[(row) * 4 + 3]
+#define WCH_PRODUCT_ROW(row) \
+    WCH_PRODUCT_ELEMENT(row, 0); WCH_PRODUCT_ELEMENT(row, 1); WCH_PRODUCT_ELEMENT(row, 2); WCH_PRODUCT_ELEMENT(row, 3)
+    WCH_PRODUCT_ROW(0);
+    WCH_PRODUCT_ROW(1);
+    WCH_PRODUCT_ROW(2);
+    WCH_PRODUCT_ROW(3);
+#undef WCH_PRODUCT_ROW
+#undef WCH_PRODUCT_ELEMENT
+}
+}
+namespace irr { namespace core {
+float reciprocal(float value) __attribute__((weak));
+
+template<class T> bool CMatrix4<T>::getInverse(CMatrix4<T>& out) const
+{
+    if (definitelyIdentityMatrix) {
+        out = *this;
+        return true;
+    }
+    // Two-row minors, shared by the determinant and the adjugate.
+    const T a = M[10] * M[15] - M[11] * M[14];
+    const T b = M[15] * M[6] - M[14] * M[7];
+    const T c = M[11] * M[6] - M[10] * M[7];
+    const T d = M[15] * M[2] - M[14] * M[3];
+    const T e = M[11] * M[2] - M[10] * M[3];
+    const T f = M[7] * M[2] - M[6] * M[3];
+    const T i = M[8] * M[13] - M[9] * M[12];
+    const T g = M[13] * M[4] - M[12] * M[5];
+    const T h = M[9] * M[4] - M[8] * M[5];
+    const T j = M[13] * M[0] - M[12] * M[1];
+    const T k = M[9] * M[0] - M[8] * M[1];
+    const T l = M[5] * M[0] - M[4] * M[1];
+    T determinant = a * l - b * k + c * j + d * h - e * g + f * i;
+    if (__builtin_fabsf(determinant) <= 0.000001f)
+        return false;
+    out.M[0] = a * M[5] - b * M[9] + c * M[13];
+    out.M[1] = d * M[9] - a * M[1] - e * M[13];
+    out.M[2] = b * M[1] - d * M[5] + f * M[13];
+    out.M[3] = e * M[5] - c * M[1] - f * M[9];
+    out.M[4] = b * M[8] - a * M[4] - c * M[12];
+    out.M[5] = a * M[0] - d * M[8] + e * M[12];
+    out.M[6] = d * M[4] - b * M[0] - f * M[12];
+    out.M[7] = c * M[0] - e * M[4] + f * M[8];
+    out.M[8] = i * M[7] - g * M[11] + h * M[15];
+    out.M[9] = j * M[11] - i * M[3] - k * M[15];
+    out.M[10] = g * M[3] - j * M[7] + l * M[15];
+    out.M[11] = k * M[7] - h * M[3] - l * M[11];
+    out.M[12] = g * M[10] - i * M[6] - h * M[14];
+    out.M[13] = i * M[2] - j * M[10] + k * M[14];
+    out.M[14] = j * M[6] - g * M[2] - l * M[14];
+    out.M[15] = h * M[2] - k * M[6] + l * M[10];
+    determinant = reciprocal(determinant);
+    for (int index = 0; index < 16; ++index)
+        out.M[index] *= determinant;
+    out.definitelyIdentityMatrix = definitelyIdentityMatrix;
+    return true;
+}
+
+} }
+// ASprite::s_global_transform's storage, defined ahead of its use so that
+// PaintModule addresses it directly.
+struct LocalMatrix4Storage { float elements[16]; bool identity; };
+extern "C" { LocalMatrix4Storage _ZN7ASprite18s_global_transformE; }
+// CMatrix4(const CMatrix4&, eConstructor), under its complete-object name: a
+// constructor declared weak would only forward to its base-object copy.
+extern "C" void _ZN3irr4core8CMatrix4IfEC1ERKS2_NS2_12eConstructorE(irr::core::CMatrix4<float>* self, const irr::core::CMatrix4<float>& other, int constructor) __attribute__((weak, noinline));
+void _ZN3irr4core8CMatrix4IfEC1ERKS2_NS2_12eConstructorE(irr::core::CMatrix4<float>* self, const irr::core::CMatrix4<float>& other, int constructor)
+{
+    typedef irr::core::CMatrix4<float> Matrix;
+    matrixIdentityFlag(self) = false;
+    switch (constructor) {
+    case Matrix::EM4CONST_IDENTITY:
+        self->makeIdentity();
+        break;
+    case Matrix::EM4CONST_NOTHING:
+        break;
+    case Matrix::EM4CONST_COPY:
+        *self = other;
+        break;
+    case Matrix::EM4CONST_TRANSPOSED:
+        _ZNK3irr4core8CMatrix4IfE13getTransposedERS2_(reinterpret_cast<const float*>(&other), reinterpret_cast<float*>(self));
+        break;
+    case Matrix::EM4CONST_INVERSE:
+        if (!other.getInverse(*self))
+            memset(self, 0, 16 * sizeof(float));
+        break;
+    case Matrix::EM4CONST_INVERSE_TRANSPOSED:
+        if (!other.getInverse(*self))
+            memset(self, 0, 16 * sizeof(float));
+        else {
+            Matrix transposed(Matrix::EM4CONST_NOTHING);
+            _ZNK3irr4core8CMatrix4IfE13getTransposedERS2_(reinterpret_cast<const float*>(self), reinterpret_cast<float*>(&transposed));
+            *self = transposed;
+        }
+        break;
+    }
+}
+
+extern "C" irr::core::CMatrix4<float>& _ZN3irr4core8CMatrix4IfEmLERKS2_(irr::core::CMatrix4<float>* self, const irr::core::CMatrix4<float>& other)
+{
+    typedef irr::core::CMatrix4<float> Matrix;
+    if (!matrixIdentityFlag(&other)) {
+        if (matrixIdentityFlag(self))
+            return *self = other;
+        const Matrix copy(*self, Matrix::EM4CONST_COPY);
+        _ZN3irr4core8CMatrix4IfE20setbyproduct_nocheckERKS2_S4_(reinterpret_cast<float*>(self),
+            reinterpret_cast<const float*>(&copy), reinterpret_cast<const float*>(&other));
+        matrixIdentityFlag(self) = false;
+    }
+    return *self;
+}
+#endif
 
 extern "C" void _ZNK7ASprite11PaintModuleEiiii(const ASprite* sprite, int module, int x, int y, int flags)
 {
@@ -598,9 +782,16 @@ extern "C" void _ZNK7ASprite11PaintModuleEiiii(const ASprite* sprite, int module
     const PaintBlobView* blob = reinterpret_cast<const PaintBlobView*>(bytes);
     const ASpriteData::Module* modules = reinterpret_cast<const ASpriteData::Module*>(bytes + blob->modules);
     const ASpriteData::Module* record = modules + module;
+#if defined(__APPLE__)
+    // iPad: packed module records (byte loads).
+    const PackedModule* entry = reinterpret_cast<const PackedModule*>(record);
+    int sourceX = entry->unknown2;
+    int sourceY = entry->unknown4;
+#else
     const SpriteModule* entry = reinterpret_cast<const SpriteModule*>(record);
     int sourceX = record->unknown2;
     int sourceY = record->unknown4;
+#endif
     int width = entry->width;
     int height = entry->height;
     if (self->unknown32) {
@@ -609,11 +800,18 @@ extern "C" void _ZNK7ASprite11PaintModuleEiiii(const ASprite* sprite, int module
         self->bounds.right = irr::core::max_(self->bounds.right, x + width);
         self->bounds.bottom = irr::core::max_(self->bounds.bottom, y + height);
     } else if (entry->kind != 5) {
+#if !defined(__APPLE__)
     if (self->unknown33) { x += 165; y -= 80; }
+#endif
     int clipWidth = self->unknown44;
     if (clipWidth < 0) clipWidth = width;
     int clipHeight = self->unknown48;
     if (clipHeight < 0) clipHeight = height;
+#if defined(__APPLE__)
+    float horizontal;
+    float vertical;
+    Application::GetInstance()->unknown1f11c(horizontal, vertical);
+#endif
     irr::core::rect<int> clip(x + self->unknown36, y + self->unknown40, x + clipWidth, y + clipHeight);
     irr::core::rect<int> source(sourceX, sourceY, sourceX + width, sourceY + height);
     if (flags & 16) {
@@ -626,17 +824,68 @@ extern "C" void _ZNK7ASprite11PaintModuleEiiii(const ASprite* sprite, int module
         source.LowerRightCorner.Y = source.UpperLeftCorner.Y;
         source.UpperLeftCorner.Y = value;
     }
+#if defined(__APPLE__)
+    // iPad: sprites are scaled to the screen, then moved by the global transform.
+    irr::core::matrix4 transform;
+    const float tall = vertical * self->verticalScale;
+    transform.mutableElement(0) = horizontal * self->horizontalScale;
+    transform.mutableElement(5) = tall;
+    transform.mutableElement(10) = 1.0f;
+    _ZN3irr4core8CMatrix4IfEmLERKS2_(&transform, reinterpret_cast<const irr::core::matrix4&>(_ZN7ASprite18s_global_transformE));
+    app->GetDevice()->getVideoDriver()->setTransform(irr::video::ETS_WORLD, transform);
+#else
     app->GetDevice()->getVideoDriver()->setTransform(irr::video::ETS_WORLD, ASprite::s_global_transform);
+#endif
+#if defined(__APPLE__)
+    reinterpret_cast<PaintDriverView*>(app->GetDevice()->getVideoDriver())->draw2DImage(self->texture,
+        spriteScaledDestRect(irr::core::position2d<int>(x, y), irr::core::dimension2d<int>(spriteAbsolute(source.LowerRightCorner.X - source.UpperLeftCorner.X), spriteAbsolute(source.LowerRightCorner.Y - source.UpperLeftCorner.Y))),
+        source, &clip, ASprite::s_global_color, true);
+#else
     reinterpret_cast<PaintDriverView*>(app->GetDevice()->getVideoDriver())->draw2DImage(self->texture,
         spriteDestRect(irr::core::position2d<int>(x, y),
             irr::core::dimension2d<int>(spriteAbsolute(source.LowerRightCorner.X - source.UpperLeftCorner.X),
                                         spriteAbsolute(source.LowerRightCorner.Y - source.UpperLeftCorner.Y))),
         source, &clip, ASprite::s_global_color, true);
+#endif
     app->GetDevice()->getVideoDriver()->setTransform(irr::video::ETS_VIEW, irr::core::IdentityMatrix);
     }
     }
 }
 
+#if defined(__APPLE__)
+// iPad: packed records (byte loads).
+void ASprite::PaintFModule(int frame, int module, int x, int y, int flags) const
+{
+    const ASpriteData* blob = reinterpret_cast<const ASpriteData*>(data);
+    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(blob);
+    const PackedFrame* entry = reinterpret_cast<const PackedFrame*>(
+        bytes + (blob->frames + static_cast<unsigned int>(frame) * sizeof(PackedFrame)));
+    int index = entry->firstModule + module;
+    const PackedFModule* frameModules = reinterpret_cast<const PackedFModule*>(bytes + blob->frameModules);
+    const PackedFModule* record = frameModules + index;
+    unsigned int moduleFlags = record->flags;
+    unsigned int moduleIndex = record->module;
+    if (moduleFlags & 8) {
+        PaintFrame(moduleIndex, x + record->x, y + record->y, flags ^ ((moduleFlags & 15) << 4));
+    } else {
+        int flipX = flags & 16;
+        int px = flipX ? x - record->x : x + record->x;
+        int flipY = flags & 32;
+        int py = flipY ? y - record->y : y + record->y;
+        if (flipX) {
+            const PackedModule* shape = reinterpret_cast<const PackedModule*>(
+                bytes + (blob->modules + moduleIndex * sizeof(PackedModule)));
+            px -= shape->width;
+        }
+        if (flipY) {
+            const PackedModule* shape = reinterpret_cast<const PackedModule*>(
+                bytes + (blob->modules + moduleIndex * sizeof(PackedModule)));
+            py -= shape->height;
+        }
+        _ZNK7ASprite11PaintModuleEiiii(this, moduleIndex, px, py, flags ^ ((moduleFlags & 15) << 4));
+    }
+}
+#else
 void ASprite::PaintFModule(int frame, int module, int x, int y, int flags) const
 {
     const ASpriteData* blob = reinterpret_cast<const ASpriteData*>(data);
@@ -668,6 +917,7 @@ void ASprite::PaintFModule(int frame, int module, int x, int y, int flags) const
         _ZNK7ASprite11PaintModuleEiiii(this, moduleIndex, px, py, flags ^ ((moduleFlags & 15) << 4));
     }
 }
+#endif
 
 namespace {
 // File-local view of the private ASpriteData section offsets read by GetPixelInfoInFrame.
@@ -726,5 +976,7 @@ extern "C" bool _ZN7ASprite19GetPixelInfoInFrameEiiiRiS0_(ASprite* sprite, int f
 // ASprite::s_global_transform's storage: the startup callback above
 // constructs the matrix in place (16 elements and its identity flag), as for
 // the other startup-constructed objects in LocalStartupStorage.h.
+#if !defined(__APPLE__) // iPad: defined before PaintModule
 struct LocalMatrix4Storage { float elements[16]; bool identity; };
 extern "C" { LocalMatrix4Storage _ZN7ASprite18s_global_transformE; }
+#endif

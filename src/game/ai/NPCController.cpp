@@ -29,6 +29,38 @@ void NPCController::switchState(gameloft::ai::StateID, gameloft::ai::TransitionC
 namespace gameloft { namespace ai {
 struct Transition { const unsigned int* transitions; int count; };
 } }
+#if defined(__APPLE__)
+void NPCController::onEvent(const IEvent* event, const EventManager*)
+{
+    if (event->getEventID() != 16)
+        return;
+    const EvNPC* request = static_cast<const EvNPC*>(event);
+    if (request->getNPC() != npc)
+        return;
+    int index = 0;
+    const int count = transition.count;
+    goto test;
+next:
+    {
+        const unsigned int from = transition.transitions[index];
+        const unsigned int condition = transition.transitions[index + 1];
+        const unsigned int to = transition.transitions[index + 2];
+        if (from != state)
+            goto step;
+        if (condition != static_cast<unsigned int>(request->getState()))
+            goto step;
+        switchState(static_cast<gameloft::ai::StateID>(to),
+            static_cast<gameloft::ai::TransitionCondition>(request->getState()));
+        return;
+    }
+step:
+    index += 3;
+test:
+    if (index < count)
+        goto next;
+}
+
+#else
 void NPCController::onEvent(const IEvent* event, const EventManager*)
 {
     if (event->getEventID() == 16) {
@@ -48,6 +80,7 @@ void NPCController::onEvent(const IEvent* event, const EventManager*)
     }
 }
 
+#endif
 // Recovered translation-unit SDK and AI startup callbacks.
 #include "../core/LocalStartupStorage.h"
 #include "../core/LocalStartupText.h"

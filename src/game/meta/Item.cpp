@@ -360,12 +360,24 @@ void Item::Update(int elapsed)
         }
         float distanceSquared = GetPosition().getDistanceFromSQ(
             CameraManager::getInstance()->getCamera()->getPosition());
+#if defined(__APPLE__)
+        // Early returns: retail's quiet vcmp and block order.
+        switch (unknown4 & 2) {
+        default:
+            if (!(distanceSquared > 25000000.0f)) return;
+            hide(); break;
+        case 0:
+            if (!(distanceSquared <= 25000000.0f)) return;
+            show();
+        }
+#else
         if (unknown4 & 2) {
             if (distanceSquared > 25000000.0f)
                 hide();
         } else if (distanceSquared <= 25000000.0f) {
             show();
         }
+#endif
     } else if (itemType != 3 || WantedLevelManager::getInstance()->unknown8 != 0) {
         unknown96 += elapsed;
         if (unknown96 >= unknown92)
@@ -375,6 +387,18 @@ void Item::Update(int elapsed)
 
 void Item::drop(int type, irr::core::vector3d<float> position, int amount)
 {
+#if defined(__APPLE__)
+    // Retail also stores 0 through a null pointer for type 70 (0x97104), a
+    // deliberate crash that is not reproduced here.
+    switch (type) {
+    case 125: type = 126; break;
+    case 8: case 42: type = 9; break;
+    case 43: case 157: type = 158; break;
+    case 0: type = 1; break;
+    case 130: type = 131; break;
+    case 132: type = 133; break;
+    }
+#else
     switch (type) {
     case 42: type = 156; break;
     case 155: type = 156; break;
@@ -385,6 +409,7 @@ void Item::drop(int type, irr::core::vector3d<float> position, int amount)
     case 128: type = 129; break;
     case 130: type = 131; break;
     }
+#endif
     Item* item = static_cast<Item*>(GameObjectManager::s_gom->CreateGameObjectFromMetatype(type));
     GameObjectManager::s_gom->AddGameObjectOfType(s_type[item->getObjectType()]);
     item->SetPosition(position);
@@ -472,17 +497,25 @@ void Item::animate(bool start, bool loop, bool)
     }
 }
 
+#if defined(__APPLE__)
+// The iPad code loads this pointer as a constant (ahead of the stores before it).
+extern "C" AchievementManager* const _ZN18AchievementManager20s_achievementManagerE;
+#define WCH_ACHIEVEMENTS _ZN18AchievementManager20s_achievementManagerE
+#else
+#define WCH_ACHIEVEMENTS AchievementManager::s_achievementManager
+#endif
+
 void Item::add()
 {
     switch (itemType) {
     case 0:
         PlayerTest::GetPlayer()->addCash(unknown104, 3000);
-        AchievementManager::s_achievementManager->recordDroppedCash(unknown104);
+        WCH_ACHIEVEMENTS->recordDroppedCash(unknown104);
         break;
     case 1: {
         PlayerTest* player = PlayerTest::GetPlayer();
         player->addContextArmor(unknown104);
-        AchievementManager::s_achievementManager->recordArmor(*this);
+        WCH_ACHIEVEMENTS->recordArmor(*this);
 #if defined(__APPLE__)
         // CHudManager iPad helper 0x4ea0c: shows the armor gauge
         Application::GetInstance()->GetHudManager()->unknown4ea0c(true);
@@ -494,7 +527,7 @@ void Item::add()
         player->health += unknown104;
         if (player->health > player->maximumHealth)
             player->health = player->maximumHealth;
-        AchievementManager::s_achievementManager->recordHealthPack(*this);
+        WCH_ACHIEVEMENTS->recordHealthPack(*this);
         break;
     }
     case 3: {
@@ -503,7 +536,7 @@ void Item::add()
         wanted = ItemScalarMath::clamp(wanted, 0, 5);
         manager->unknown8 = wanted;
         manager->_processWantedLevel();
-        AchievementManager::s_achievementManager->recordBadgesEscaped(unknown104);
+        WCH_ACHIEVEMENTS->recordBadgesEscaped(unknown104);
         break;
     }
     case 4: addWeapon(1); addAmmo(0, unknown104); break;

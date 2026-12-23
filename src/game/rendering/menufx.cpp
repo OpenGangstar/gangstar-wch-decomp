@@ -109,18 +109,65 @@ class tu_string;
 class font_entity;
 
 struct glyph_provider {
+#if defined(__APPLE__)
+    // iPad: clear() is inline; the glyph hash comes before the cache.
+    void clear()
+    {
+        glyphs.clear();
+        if (cache)
+            cache->reset();
+    }
+    glyph_provider(int width, int height, bool option);
+    unsigned char prefix[16];
+    hash<tu_string, smart_ptr<font_entity>, string_hash_functor<tu_string> > glyphs;
+    texture_cache* cache;
+#else
     void clear() __attribute__((weak, long_call));
     glyph_provider(int width, int height, bool option);
     unsigned char prefix[20];
     texture_cache* cache;
+#endif
 };
 
+#if defined(__APPLE__)
+class rect;
+class bitmap_glyph_texture_cache : public texture_cache {
+public:
+    bitmap_glyph_texture_cache(int width, int height);
+    void get_glyph_region(unsigned short code, void* textureData, int size, rect& bounds);
+    unsigned char unknown0[56];
+};
+#endif
+
 struct bitmap_glyph_provider {
+#if defined(__APPLE__)
+    void clear()
+    {
+        glyphs.clear();
+        if (cache)
+            cache->reset();
+    }
+#else
     void clear() __attribute__((weak, long_call));
+#endif
+#if defined(__APPLE__)
+    // iPad: the constructor is inline (0x3df6a8); the cache is the last field.
+    bitmap_glyph_provider(int width, int height, bool option) : option(option), cache(0)
+    {
+        if (width > 0 && height > 0)
+            cache = new (swf::DefaultMemHint) bitmap_glyph_texture_cache(width, height);
+    }
+#else
     bitmap_glyph_provider(int width, int height, bool option) __attribute__((long_call));
+#endif
     virtual ~bitmap_glyph_provider();
     virtual font_entity* get_font_entity_impl(const tu_string& name);
+#if defined(__APPLE__)
+    hash<tu_string, smart_ptr<font_entity>, string_hash_functor<tu_string> > glyphs;
+    bool option;
+#else
     unsigned char prefix[8];
+#endif
     texture_cache* cache;
 };
 
@@ -188,6 +235,24 @@ public:
     void set_text_value(const tu_string& value, bool option);
 };
 }
+
+#if defined(__APPLE__)
+namespace {
+// container.h array::operator[] and push_back, inline on the iPad.
+template <typename T>
+inline T& menufxElement(gameswf::array<T>& values, int index)
+{
+    return values.elements[index];
+}
+template <typename T>
+inline void menufxPushBack(gameswf::array<T>& values, const T& value)
+{
+    const int size = values.size + 1;
+    values.resize(size);
+    menufxElement(values, size - 1) = value;
+}
+}
+#endif
 
 gameswf::tu_file* file_opener(const char*) __attribute__((visibility("hidden")));
 void fs_callback(gameswf::character*, const char*, const char*) __attribute__((visibility("hidden")));
@@ -601,6 +666,28 @@ MenuFX::State* MenuFX::GetState(const char* name)
     return 0;
 }
 
+#if defined(__APPLE__)
+extern "C" gameswf::as_object* _ZN7gameswf9as_object11find_targetERKNS_8as_valueE(void* object, const gameswf::IPadValue& path);
+gameswf::character* RenderFX::Find(const char* name)
+{
+    gameswf::character* result = Find(name, context);
+    if (result)
+        return result;
+
+    result = Find(name, reinterpret_cast<gameswf::character*>(
+        reinterpret_cast<FlashCharacterRoot*>(root.get())->flashRoot));
+    if (result)
+        return result;
+
+    gameswf::as_object* movie = root.get()->get_root_movie();
+    gameswf::as_object* target = _ZN7gameswf9as_object11find_targetERKNS_8as_valueE(
+        movie, gameswf::IPadValue(name));
+    gameswf::character* character = reinterpret_cast<gameswf::character*>(target);
+    if (character && animationMethods(character).is(character, 1))
+        result = character;
+    return result;
+}
+#else
 gameswf::character* RenderFX::Find(const char* name)
 {
     gameswf::character* result = Find(name, context);
@@ -619,6 +706,7 @@ gameswf::character* RenderFX::Find(const char* name)
         result = character;
     return result;
 }
+#endif
 
 void MenuFX::RegisterState(State* state, const char* characterName)
 {
@@ -859,6 +947,7 @@ RenderFX::~RenderFX()
     Unload();
 }
 
+#if !defined(__APPLE__)
 void RenderFX::Controller::Reset()
 {
     first.set_ref(0);
@@ -871,6 +960,7 @@ void RenderFX::Controller::Reset()
 RenderFX::Controller::~Controller()
 {
 }
+#endif
 
 void RenderFX::SetControllerEnabled(int index, bool enabled)
 {
@@ -902,6 +992,16 @@ void RenderFX::SetTextBufferingEnabled(bool enabled)
     reinterpret_cast<FlashCharacterRoot*>(root.get())->textBufferingEnabled = enabled;
 }
 
+#if defined(__APPLE__)
+bool RenderFX::GotoFrame(gameswf::character* character, const char* label, bool play)
+{
+    if (character && animationMethods(character).is(character, 2) && animationMethods(character).gotoLabeledFrame(character, label)) {
+        animationMethods(character).setPlayState(character, !play);
+        return true;
+    }
+    return false;
+}
+#else
 bool RenderFX::GotoFrame(gameswf::character* character, const char* label, bool play)
 {
     if (!character || !animationMethods(character).is(character, 2))
@@ -911,6 +1011,7 @@ bool RenderFX::GotoFrame(gameswf::character* character, const char* label, bool 
     animationMethods(character).setPlayState(character, !play);
     return true;
 }
+#endif
 
 bool RenderFX::PlayAnim(gameswf::character* character, const char* label, int)
 {
@@ -1253,8 +1354,43 @@ template <>
 class array<unsigned short> {
 public:
     array() : elements(0), size(0), capacity(0), unknown12(false) {}
+#if defined(__APPLE__)
+    // iPad: the same inline container.h members as the general template.
+    ~array()
+    {
+        resize(0);
+        reserve(0);
+    }
+    void resize(int newSize)
+    {
+        const int oldSize = size;
+        if (newSize != 0 && newSize > capacity)
+            reserve(newSize + (newSize >> 1));
+        for (int index = oldSize; index < newSize; ++index)
+            new (elements + index) unsigned short();
+        size = newSize;
+    }
+    void reserve(int newCapacity)
+    {
+        if (unknown12)
+            return;
+        const int oldCapacity = capacity;
+        capacity = newCapacity;
+        if (newCapacity == 0) {
+            if (elements)
+                SwfFree(elements);
+            elements = 0;
+        } else if (elements == 0) {
+            elements = static_cast<unsigned short*>(SwfAlloc(newCapacity * sizeof(unsigned short), swf::DefaultMemHint));
+        } else {
+            elements = static_cast<unsigned short*>(SwfRealloc(
+                elements, newCapacity * sizeof(unsigned short), oldCapacity * sizeof(unsigned short), swf::DefaultMemHint));
+        }
+    }
+#else
     ~array() { release_buffer(); }
     void resize(int size) __attribute__((weak));
+#endif
     void release_buffer() __attribute__((weak));
 
     unsigned short* elements;
@@ -1297,13 +1433,14 @@ struct PreloadFilterRecord {
 struct PreloadFontFields {
     unsigned char prefix[48];
     gameswf::tu_string name;
+    const gameswf::tu_string& get_name() const { return name; }
     unsigned char unknown64[8];
     bool italic;
     bool bold;
 };
 // Observed retail edit-text fields read when preloading text glyphs.
 struct PreloadTextFields {
-    unsigned char prefix[284];
+    unsigned char prefix[MENUFX_CHARACTER_OFFSET(284)];
     gameswf::array<PreloadFilterRecord> filters;
     unsigned char unknown296[88];
     gameswf::tu_string text;
@@ -1325,6 +1462,27 @@ inline gameswf::character* preloadCharacter(const gameswf::array<gameswf::charac
 }
 }
 
+#if defined(__APPLE__)
+extern "C" int _ZN8RenderFX13PreloadGlyphsEv(RenderFX* movie)
+{
+    const gameswf::array<gameswf::character*>& characters = movie->FindCharacters(
+        preloadRootCharacter(movie), 0, 0);
+    for (int i = 0; i < characters.size; ++i) {
+        if (animationMethods(characters.elements[i]).is(characters.elements[i], 30)) {
+            PreloadTextFields* text = reinterpret_cast<PreloadTextFields*>(preloadCharacter(characters, i));
+            for (int j = 0; j < text->filters.size; ++j) {
+                const int offset = j * sizeof(PreloadFilterRecord);
+                gameswf::filter* filter = reinterpret_cast<gameswf::filter*>(offset + reinterpret_cast<unsigned int>(text->filters.elements));
+                movie->PreloadGlyphs(text->text.c_str(), text->font->get_name().c_str(), (int)(text->textHeight / 20.0f),
+                                     text->font->bold, text->font->italic, filter);
+            }
+            movie->PreloadGlyphs(text->text.c_str(), text->font->get_name().c_str(), (int)(text->textHeight / 20.0f),
+                                 text->font->bold, text->font->italic, 0);
+        }
+    }
+    return 1;
+}
+#else
 extern "C" int _ZN8RenderFX13PreloadGlyphsEv(RenderFX* movie)
 {
     const gameswf::array<gameswf::character*>& characters = movie->FindCharacters(
@@ -1343,6 +1501,7 @@ extern "C" int _ZN8RenderFX13PreloadGlyphsEv(RenderFX* movie)
     }
     return 1;
 }
+#endif
 
 namespace gameswf {
 
@@ -1521,9 +1680,46 @@ template <>
 class array<RenderFX::SearchIndex::Entry> {
 public:
     array() : elements(0), size(0), capacity(0), unknown12(false) {}
+#if defined(__APPLE__)
+    // iPad: the same inline container.h members as the general template.
+    ~array()
+    {
+        resize(0);
+        reserve(0);
+    }
+    void resize(int newSize)
+    {
+        const int oldSize = size;
+        if (newSize != 0 && newSize > capacity)
+            reserve(newSize + (newSize >> 1));
+        for (int index = oldSize; index < newSize; ++index)
+            new (elements + index) RenderFX::SearchIndex::Entry();
+        size = newSize;
+    }
+    void reserve(int newCapacity)
+    {
+        if (unknown12)
+            return;
+        const int oldCapacity = capacity;
+        capacity = newCapacity;
+        if (newCapacity == 0) {
+            if (elements)
+                SwfFree(elements);
+            elements = 0;
+        } else if (elements == 0) {
+            elements = static_cast<RenderFX::SearchIndex::Entry*>(
+                SwfAlloc(newCapacity * sizeof(RenderFX::SearchIndex::Entry), swf::DefaultMemHint));
+        } else {
+            elements = static_cast<RenderFX::SearchIndex::Entry*>(
+                SwfRealloc(elements, newCapacity * sizeof(RenderFX::SearchIndex::Entry),
+                           oldCapacity * sizeof(RenderFX::SearchIndex::Entry), swf::DefaultMemHint));
+        }
+    }
+#else
     ~array() { release_buffer(); }
     void release_buffer() __attribute__((long_call));
     void resize(int size) __attribute__((weak, long_call));
+#endif
     void push_back(const RenderFX::SearchIndex::Entry& value)
     {
         const int index = size;
@@ -1688,6 +1884,16 @@ void RenderFX::SearchIndex::Init(RenderFX& owner)
     }
 }
 
+#if defined(__APPLE__)
+void RenderFX::SearchIndex::Clear()
+{
+    typedef gameswf::hash<gameswf::tu_string, gameswf::array<Entry>*,
+        gameswf::string_hash_functor<gameswf::tu_string> > Entries;
+    for (Entries::iterator it = entries.begin(); it != entries.end(); ++it)
+        delete it->second;
+    entries.clear();
+}
+#else
 void RenderFX::SearchIndex::Clear()
 {
     SearchHash* hash = reinterpret_cast<SearchHash*>(&entries);
@@ -1695,6 +1901,7 @@ void RenderFX::SearchIndex::Clear()
         delete it->second;
     _ZN7gameswf4hashINS_9tu_stringEPNS_5arrayIN8RenderFX11SearchIndex5EntryEEENS_19string_hash_functorIS1_EEE5clearEv(&entries);
 }
+#endif
 extern "C" char* strrchr(const char*, int);
 
 gameswf::character* RenderFX::SearchIndex::Find(const char* name)
@@ -1786,6 +1993,33 @@ struct ClearFontsRootFields {
 };
 }
 
+#if defined(__APPLE__)
+void RenderFX::ClearFonts(gameswf::player_context* context)
+{
+    if (!context)
+        context = s_default_context;
+    if (context->outlineGlyphs)
+        context->outlineGlyphs->clear();
+    if (context->bitmapGlyphs)
+        context->bitmapGlyphs->clear();
+    for (int i = 0; i < context->movies.size; ++i) {
+        RenderFX* movie = context->movies.elements[i]->renderFX;
+        const gameswf::array<gameswf::character*>& characters = movie->FindCharacters(
+            reinterpret_cast<ClearFontsRootFields*>(movie->root.get())->rootCharacter, 0, 0);
+        for (int j = 0; j < characters.size; ++j) {
+            if (animationMethods(characters.elements[j]).is(characters.elements[j], 30)) {
+                gameswf::character* character = characters.elements[j];
+                // Raw storage: the iPad destroys the string through its pointer.
+                gameswf::tu_string* empty;
+                unsigned int storage[4];
+                empty = new (storage) gameswf::tu_string("");
+                reinterpret_cast<gameswf::edit_text_character*>(character)->set_text_value(*reinterpret_cast<gameswf::tu_string*>(storage), false);
+                empty->~tu_string();
+            }
+        }
+    }
+}
+#else
 void RenderFX::ClearFonts(gameswf::player_context* context)
 {
     if (!context)
@@ -1807,24 +2041,10 @@ void RenderFX::ClearFonts(gameswf::player_context* context)
         }
     }
 }
+#endif
 
 namespace {
 
-#if defined(__APPLE__)
-// container.h array::operator[] and push_back, inline on the iPad.
-template <typename T>
-inline T& menufxElement(gameswf::array<T>& values, int index)
-{
-    return values.elements[index];
-}
-template <typename T>
-inline void menufxPushBack(gameswf::array<T>& values, const T& value)
-{
-    const int size = values.size + 1;
-    values.resize(size);
-    menufxElement(values, size - 1) = value;
-}
-#endif
 
 struct CharacterCollectionFields {
     unsigned char unknown0[MENUFX_CHARACTER_OFFSET(136)];
@@ -1852,7 +2072,7 @@ void RenderFX::CollectCharacters(gameswf::character* character, const char* name
     if (!visible)
         return;
 
-    if ((!name || strstr(fields.get_name().c_str(), name)) &&
+    if ((!name || strstr(const_cast<CharacterCollectionFields&>(fields).name.c_str(), name)) &&
         (!(flags & 4) || fields.get_name().size() != 0)) {
 #if defined(__APPLE__)
         // iPad: container.h push_back, indexed from the new size.
@@ -1907,6 +2127,10 @@ static const char hierarchyCharacter[] WCH_SECTION(".rodata.renderfx_hierarchy_c
 
 } // namespace
 
+#if defined(__APPLE__)
+// The iPad calls strcat itself; the other name keeps GCC from expanding it.
+extern "C" char* appendText(char* destination, const char* source) __asm__("_strcat");
+#endif
 void RenderFX::TraceHierarchy(gameswf::character* character, int flags, int depth)
 {
     if (!character)
@@ -1920,11 +2144,15 @@ void RenderFX::TraceHierarchy(gameswf::character* character, int flags, int dept
 
     char indent[256] = {};
     for (int i = 0; i < depth; ++i)
+#if defined(__APPLE__)
+        appendText(indent, hierarchyIndent);
+#else
         memcpy(indent + strlen(indent), hierarchyIndent, sizeof(hierarchyIndent));
+#endif
 
     if (animationMethods(character).is(character, 30)) {
         const char* name = fields.get_name().c_str();
-        const char* text = reinterpret_cast<const EditTextStorage*>(character)->text.c_str();
+        const char* text = reinterpret_cast<EditTextStorage*>(character)->text.c_str();
         gameswf::log_msg(hierarchyEdit, indent, name, text, character);
     } else if (animationMethods(character).is(character, 2)) {
         const char* name = fields.get_name().c_str();
@@ -1954,14 +2182,18 @@ void RenderFX::Update(int elapsed, bool render)
     for (int index = 0; index < 4; ++index) {
         if (hasCharacter(controllers[index].fourth) && getCharacterPlayState(controllers[index].fourth.get()) == 1) {
             Event event;
-            event.character = controllers[index].fourth.get();
+            gameswf::character* character = controllers[index].fourth.get();
             event.payload.y = 0.0f;
             event.payload.x = 0.0f;
             event.payload.z = 0.0f;
             event.payload.unknown24 = 0;
             event.type = 2;
-            event.characterName = reinterpret_cast<const CharacterCollectionFields*>(event.character)->get_name().c_str();
+            event.character = character;
+            event.characterName = reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str();
             event.characterPath[0] = 0;
+#if defined(__APPLE__)
+            event.payload.unknown28 = 0;
+#endif
             event.consumed = false;
             event.payload.controller = index;
             SendEvent(event);
@@ -1970,6 +2202,51 @@ void RenderFX::Update(int elapsed, bool render)
     }
 }
 
+#if defined(__APPLE__)
+void RenderFX::SetFocus(gameswf::character* character, int index)
+{
+    Event event;
+    gameswf::character* previous = controllers[index].first.get();
+    if (previous == character)
+        return;
+    if (previous && animationMethods(previous).is(previous, 2) &&
+        reinterpret_cast<SpriteEnabledState*>(previous)->enabled) {
+        PlayAnim(previous, focusOutAnimation, 0);
+        event.payload.y = 0.0f;
+        event.payload.x = 0.0f;
+        event.payload.z = 0.0f;
+        event.payload.unknown24 = 0;
+        event.type = 1;
+        event.character = previous;
+        event.characterName = reinterpret_cast<CharacterCollectionFields*>(previous)->name.c_str();
+        event.characterPath[0] = 0;
+        event.payload.unknown28 = 0;
+        event.consumed = false;
+        event.payload.controller = index;
+        SendEvent(event);
+    }
+    controllers[index].first.set_ref(character);
+    if (character) {
+        event.payload.y = 0.0f;
+        event.payload.x = 0.0f;
+        event.payload.z = 0.0f;
+        event.payload.unknown24 = 0;
+        event.type = 0;
+        event.character = character;
+        event.characterName = reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str();
+        event.characterPath[0] = 0;
+        event.payload.unknown28 = 0;
+        event.consumed = false;
+        event.payload.controller = index;
+        if (listener->CanHandleEvent(event)) {
+            PlayAnim(character, focusInAnimation, 0);
+            SendEvent(event);
+        } else {
+            controllers[index].first.set_ref(0);
+        }
+    }
+}
+#else
 void RenderFX::SetFocus(gameswf::character* character, int index)
 {
     Event event;
@@ -2011,6 +2288,7 @@ void RenderFX::SetFocus(gameswf::character* character, int index)
         }
     }
 }
+#endif
 
 void RenderFX::SetMember(const char* characterName, const char* member, gameswf::as_value& value)
 {
@@ -2035,6 +2313,19 @@ struct CharacterMouseState {
 };
 }
 
+#if defined(__APPLE__)
+bool CanHandleMouseEvent(gameswf::character* character)
+{
+    CharacterMouseState* fields = reinterpret_cast<CharacterMouseState*>(character);
+    // iPad reads the name through the non-const character (0x3e05b4).
+    if (strstr(reinterpret_cast<CharacterCollectionFields*>(character)->name.c_str(), widgetButtonPrefix)) {
+        if (!animationMethods(character).is(character, 2))
+            return true;
+        return reinterpret_cast<SpriteEnabledState*>(character)->enabled;
+    }
+    return fields->unknown133;
+}
+#else
 bool CanHandleMouseEvent(gameswf::character* character)
 {
     CharacterMouseState* fields = reinterpret_cast<CharacterMouseState*>(character);
@@ -2044,6 +2335,7 @@ bool CanHandleMouseEvent(gameswf::character* character)
         return true;
     return reinterpret_cast<SpriteEnabledState*>(character)->enabled;
 }
+#endif
 namespace {
 struct CharacterFindFields {
     unsigned char prefix[MENUFX_CHARACTER_OFFSET(128)];
@@ -2161,12 +2453,18 @@ struct LoadWorkString {
 };
 }
 
+#if defined(__APPLE__)
+#define PLAYER_SIZE 96
+#else
+#define PLAYER_SIZE 104
+#endif
+
 void RenderFX::Load(const char* name, gameswf::player_context* context)
 {
     if (!context)
         context = s_default_context;
 
-    gameswf::player* created = static_cast<gameswf::player*>(operator new(104, swf::DefaultMemHint));
+    gameswf::player* created = static_cast<gameswf::player*>(operator new(PLAYER_SIZE, swf::DefaultMemHint));
     _ZN7gameswf6playerC1EPNS_14player_contextE(created, context);
     player.set_ref(created);
     reinterpret_cast<MovieRenderFX*>(player.get())->renderFX = this;
@@ -2397,10 +2695,12 @@ public:
     unsigned char unknown0[44];
     void* entity;
 };
+#if !defined(__APPLE__)
 class bitmap_glyph_texture_cache {
 public:
     void get_glyph_region(unsigned short code, void* textureData, int size, rect& bounds);
 };
+#endif
 class filter {
 public:
     unsigned int type;
@@ -2532,6 +2832,91 @@ inline const CharacterCallbackMethods& callbackMethods(const gameswf::character*
 }
 }
 
+#if defined(__APPLE__)
+struct CallbackSpriteFields {
+    unsigned char prefix[0x1b0];
+    gameswf::as_value* stack;
+    int stackSize;
+};
+// The iPad's as_value is 32 bytes with an inline destructor (RetailSwfString.h),
+// so call_method and the member getter are named with that local view.
+gameswf::IPadValue callMethod(const gameswf::IPadValue& method, void* environment, const gameswf::IPadValue& thisValue,
+                              int argumentCount, int firstArgumentBottomIndex)
+    __asm__("__ZN7gameswf11call_methodERKNS_8as_valueEPNS_14as_environmentES2_ii");
+typedef bool (*MemberGetter)(gameswf::character*, const gameswf::tu_stringi&, gameswf::IPadValue*);
+inline gameswf::character* checkedCallbackParent(gameswf::character* character)
+{
+    CharacterFindFields& fields = *reinterpret_cast<CharacterFindFields*>(character);
+    gameswf::character* parent = fields.parent;
+    if (parent) {
+        MovieWeakReference* proxy = fields.parentReference.value;
+        // Use the field address so GCC retains the separate reference guard.
+        const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
+            + __builtin_offsetof(MovieWeakReference, alive);
+        if (!*reinterpret_cast<const bool*>(aliveAddress)) {
+            if (proxy) {
+                if (--proxy->references == 0)
+                    delete proxy;
+                fields.parentReference.value = 0;
+            }
+            fields.parent = 0;
+            parent = 0;
+        }
+    }
+    return parent;
+}
+
+inline gameswf::character* checkedCallbackParent2(gameswf::character* character)
+{
+    CharacterFindFields& fields = *reinterpret_cast<CharacterFindFields*>(character);
+    if (fields.parent) {
+        MovieWeakReference* proxy = fields.parentReference.value;
+        // Use the field address so GCC retains the separate reference guard.
+        const unsigned int aliveAddress = reinterpret_cast<unsigned int>(proxy)
+            + __builtin_offsetof(MovieWeakReference, alive);
+        if (__builtin_expect(!*reinterpret_cast<const bool*>(aliveAddress), 0)) {
+            if (proxy) {
+                if (--proxy->references == 0)
+                    delete proxy;
+                fields.parentReference.value = 0;
+            }
+            fields.parent = 0;
+        }
+    }
+    return fields.parent;
+}
+
+bool RenderFX::InvokeASCallback(gameswf::character* character, const char* callback)
+{
+    if (!character)
+        return false;
+    gameswf::character* sprite;
+    if (__builtin_expect(callbackMethods(character).is(character, 2), 0)) {
+        sprite = character;
+    } else {
+        gameswf::character* parent = checkedCallbackParent(character);
+        if (__builtin_expect(!parent, 0))
+            return false;
+        if (__builtin_expect(!callbackMethods(parent).is(parent, 2), 0))
+            return false;
+        sprite = checkedCallbackParent2(character);
+        if (__builtin_expect(!sprite, 0))
+            return false;
+    }
+    {
+        CharacterReference reference(character);
+        const gameswf::tu_stringi name(callback);
+        gameswf::IPadValue method;
+        if (reinterpret_cast<MemberGetter>(callbackMethods(character).getMember)(character, name, &method)) {
+            CallbackSpriteFields* fields = reinterpret_cast<CallbackSpriteFields*>(sprite);
+            callMethod(method, &fields->stack, gameswf::IPadValue(reinterpret_cast<gameswf::as_object*>(character)), 0,
+                       fields->stackSize - 1);
+            return true;
+        }
+    }
+    return false;
+}
+#else
 bool RenderFX::InvokeASCallback(gameswf::character* character, const char* callback)
 {
     // Branch-likelihood hint: the null character is predicted unlikely.
@@ -2575,6 +2960,7 @@ bool RenderFX::InvokeASCallback(gameswf::character* character, const char* callb
     }
     return false;
 }
+#endif
 
 namespace {
 class InputCharacter {

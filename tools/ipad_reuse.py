@@ -376,8 +376,10 @@ def investigate(work: Path, only: str | None = None) -> tuple[list[list[object]]
             if result.verdict in ("UNPLACED", "DIFFERS") and name not in solved:
                 # A solved name's address is taken: it cannot be found again.
                 matches = [m for m in find(obj, index, target)
-                           if target.names.get(m) in (None, name) or target.names.get(m) not in solved]
-                if len(matches) == 1 and matches[0] != address:
+                           if target.names.get(m) in (None, name)
+                           or target.names.get(m) not in solved and target.names.get(m) not in listed]
+                if len(matches) == 1 and matches[0] != address and not contradictions(
+                        [(relative, obj)], {**solved, name: matches[0]}, target):
                     address, found_by = matches[0], "compile"
                     result = check_function(obj, index, target, address)
             origin = relative

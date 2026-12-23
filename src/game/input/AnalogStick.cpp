@@ -226,20 +226,17 @@ void AnalogStick::processTouch(long id)
     if (dx == 0 && dy == 0)
         return;
 
-    float offsetX;
     if (dy == 0 && dx != 0) {
         const int length = dx < 0 ? -dx : dx;
         const int radius = stickRadius;
         if (length > radius) {
             const float sign = releasedHorizontal ? 1.0f : -1.0f;
-            displacementX = 1.0f;
             dx = static_cast<int>(sign * static_cast<float>(radius));
-            offsetX = static_cast<float>(dx);
+            displacementX = 1.0f;
         } else {
-            offsetX = static_cast<float>(dx);
-            const float extent = static_cast<float>(radius);
-            const float fraction = offsetX / extent;
-            displacementX = fraction > 0.0f ? fraction : -offsetX / extent;
+            const float fraction = static_cast<float>(dx) / static_cast<float>(radius);
+            const bool positive = fraction > 0.0f;
+            displacementX = positive ? fraction : -static_cast<float>(dx) / static_cast<float>(radius);
         }
         displacement = dx <= 0 ? 1.5707964f : -1.5707964f;
     } else if (dx == 0 && dy != 0) {
@@ -247,34 +244,28 @@ void AnalogStick::processTouch(long id)
         const int radius = stickRadius;
         if (length > radius) {
             const float sign = releasedVertical ? 1.0f : -1.0f;
-            displacementX = 1.0f;
             dy = static_cast<int>(sign * static_cast<float>(radius));
+            displacementX = 1.0f;
         } else {
-            const float offset = static_cast<float>(dy);
-            const float extent = static_cast<float>(radius);
-            const float fraction = offset / extent;
-            displacementX = fraction > 0.0f ? fraction : -offset / extent;
+            const float fraction = static_cast<float>(dy) / static_cast<float>(radius);
+            const bool positive = fraction > 0.0f;
+            displacementX = positive ? fraction : -static_cast<float>(dy) / static_cast<float>(radius);
         }
-        offsetX = static_cast<float>(dx);
         displacement = dy > 0 ? 0.0f : 3.1415927f;
     } else {
         const float radius = static_cast<float>(stickRadius);
-        offsetX = static_cast<float>(dx);
-        float offsetY = static_cast<float>(dy);
-        // The iPad's sqrt and atan2 are the double functions.
-        const float length = static_cast<float>(sqrt(static_cast<double>(offsetX) * offsetX +
-                                                     static_cast<double>(offsetY) * offsetY));
+        const float y = static_cast<float>(dy);
+        const float x = static_cast<float>(dx);
+        const float length = static_cast<float>(sqrt(static_cast<double>(y) * y + static_cast<double>(x) * x));
         if (radius < length) {
             const float scale = radius / length;
             displacementX = 1.0f;
-            dy = static_cast<int>(offsetY * scale);
-            dx = static_cast<int>(offsetX * scale);
-            offsetX = static_cast<float>(dx);
-            offsetY = static_cast<float>(dy);
+            dy = static_cast<int>(y * scale);
+            dx = static_cast<int>(x * scale);
         } else {
             displacementX = length / radius;
         }
-        displacement = -static_cast<float>(atan2(offsetX, offsetY));
+        displacement = -static_cast<float>(atan2(static_cast<float>(dx), static_cast<float>(dy)));
     }
 
     if (!ipadUnknown105) {
@@ -296,7 +287,7 @@ void AnalogStick::processTouch(long id)
             events->raise(*event);
         }
     }
-    displacementY = offsetX;
+    displacementY = static_cast<float>(dx);
     magnitude = static_cast<float>(-dy);
     unknown56554(current->x - ipadUnknown64, current->y - ipadUnknown68);
     flags |= 2u;

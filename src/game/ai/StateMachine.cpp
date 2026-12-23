@@ -29,7 +29,11 @@ typedef char StateStackExtent[sizeof(StateStackPrefix) == 12 ? 1 : -1];
 #if !defined(__APPLE__)
 typedef char StatePointerCopyTagExtent[sizeof(StatePointerCopyTag) == 1 ? 1 : -1];
 #endif
+#if !defined(__APPLE__)
 typedef char GS3DStuffAllocationExtent[sizeof(GS3DStuff) == 28 ? 1 : -1];
+#else
+typedef char GS3DStuffAllocationExtent[sizeof(GS3DStuff) == 40 ? 1 : -1];
+#endif
 
 bool StateBase::s_musicPlaying;
 
@@ -171,7 +175,9 @@ typedef char GSInGameMenuAllocationExtent[sizeof(GSInGameMenu) == 20 ? 1 : -1];
 typedef char GSMoviePlayerAllocationExtent[sizeof(GSMoviePlayer) == 4 ? 1 : -1];
 typedef char GSSplashAllocationExtent[sizeof(GSSplash) == 8 ? 1 : -1];
 typedef char GSMainMenuAllocationExtent[sizeof(GSMainMenu) == 20 ? 1 : -1];
+#if !defined(__APPLE__)  // 20 bytes on the iPad
 typedef char GSLoadingAllocationExtent[sizeof(GSLoading) == 12 ? 1 : -1];
+#endif
 typedef char GSWeaponShopMenuAllocationExtent[sizeof(GSWeaponShopMenu) == 4 ? 1 : -1];
 typedef char GSCarRepairMenuAllocationExtent[sizeof(GSCarRepairMenu) == 24 ? 1 : -1];
 typedef char GSCarRentalMenuAllocationExtent[sizeof(GSCarRentalMenu) == 4 ? 1 : -1];

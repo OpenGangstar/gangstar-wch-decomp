@@ -45,6 +45,7 @@ private:
     bool unknown236;
 };
 
+#if !defined(__APPLE__) || !defined(WCH_MENUFX_INLINE_ARRAY)
 namespace gameswf {
 template <>
 inline array<MenuFX::State*>::~array()
@@ -52,6 +53,7 @@ inline array<MenuFX::State*>::~array()
     release_buffer();
 }
 }
+#endif
 
 class MenuFX::State {
 public:

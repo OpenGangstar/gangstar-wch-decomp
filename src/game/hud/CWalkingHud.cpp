@@ -170,6 +170,11 @@ static void _GLOBAL__I__ZN11CWalkingHudC2EP11CHudManager()
 // Read only observed component pointers; their concrete element types remain partial.
 static inline HudElement* walkingComponent(CHudManager* manager,unsigned int offset)
 {
+#if defined(__APPLE__)
+    // The iPad manager has one more element (+0x70), before these.
+    if (offset >= 112)
+        offset += 4;
+#endif
     return *reinterpret_cast<HudElement**>(reinterpret_cast<unsigned char*>(manager)+offset);
 }
 

@@ -28,6 +28,7 @@ public:
 #if defined(__APPLE__)
     void _beginInterruption();
     void _endInterruption();
+    void unknown72698(); // empty in retail; called when the in-game menu closes
 #endif
     void useIPodRadio();
     void useBuiltInRadio();
@@ -125,7 +126,7 @@ public:
     unsigned int flags;
     float unknown60;
 #if defined(__APPLE__)
-    void* ipadUnknown72; // iPad: an object of an unknown class (receiver of the helper at 0xd49dc)
+    struct IPodPlayer* ipadUnknown72; // iPad: the iPod music player (IPodPlayer.h; class name unknown)
 #endif
     int frequencyCount;
     int frequenciesRemaining;
@@ -180,7 +181,7 @@ inline int SoundManager::unknown316fc(int id, bool flag, int value2, bool flag2)
 
 // iPad 0xd49dc: an unnamed member of the object at SoundManager+0x48 (sets its +4 to 0,
 // then calls 0xd4e24 on its first word). Placeholder until the class is known.
-extern "C" void unknownd49dc(void* object);
+extern "C" void unknownd49dc(struct IPodPlayer* object);
 
 // iPad 0x4b84c: playRadio is a header inline on the iPad (weak copy emitted in Vehicle's range).
 inline void SoundManager::playRadio(int station)

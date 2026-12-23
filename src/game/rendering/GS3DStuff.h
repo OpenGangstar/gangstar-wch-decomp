@@ -9,6 +9,9 @@
 #include "../core/PointerVector.h"
 #include "../core/Array.h"
 #include "../core/VideoDriver.h"
+#if defined(__APPLE__)
+#include "../world/LevelObject.h"
+#endif
 
 class CollisionBodyDef;
 class SpawnPoint;
@@ -64,6 +67,9 @@ public:
     virtual void update(StateMachine*);
     virtual void draw(const StateMachine*);
     virtual void draw2d(const StateMachine*);
+#if defined(__APPLE__)
+    void unknown2edb8(); // draws the sun's lens flare
+#endif
     virtual void wakeup(const StateMachine*);
     virtual bool isDrawable() { return drawable; }
     virtual bool isKindOf(int kind) {
@@ -111,6 +117,20 @@ public:
     static irr::scene::ISceneNode* loadCityPart(const char* path);
     static void forceDespawn(LevelObject* object);
     static void forceDespawn(int type);
+#if defined(__APPLE__)
+    // iPad 1.0.0 (0x2f598): a weak inline the visibility tests share.
+    static bool isObjectVisible(const LevelObject* object)
+    {
+        return object->sceneNode && object->sceneNode->isVisible();
+    }
+    // iPad 1.0.0 only, without recovered names (address in the name): the
+    // steps of the restart sequence update() runs, and the mission stop.
+    void unknown2a504();
+    void unknown2a61c();
+    void unknown2a688();
+    void unknown2a724();
+    static void unknown2ab5c();
+#endif
 
     static BulletTraceManager* s_bulletManager;
     static TrailMgr* s_TrailMgr;
@@ -137,6 +157,12 @@ private:
     bool drawable;
     unsigned char unknown22[2];
     int unknown24;
+#if defined(__APPLE__)
+    int unknown28;
+    // "./lensflare1.tga" and "./lensflare2.tga", loaded on first use.
+    irr::video::ITexture* lensFlare1;
+    irr::video::ITexture* lensFlare2;
+#endif
 };
 
 #endif

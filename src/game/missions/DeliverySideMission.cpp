@@ -75,27 +75,27 @@ int DeliverySideMission::getMoneyReward()
 
 int DeliverySideMission::getGoalMessage()
 {
-    return 0x30f1;
+    return SIDE_MISSION_TEXT(0x30f1);
 }
 
 int DeliverySideMission::getStartMessage()
 {
-    return 0x30f0;
+    return SIDE_MISSION_TEXT(0x30f0);
 }
 
 int DeliverySideMission::getEndMessage()
 {
-    return 0x30f4;
+    return SIDE_MISSION_TEXT(0x30f4);
 }
 
 int DeliverySideMission::getObj1Message()
 {
-    return 0x30f2;
+    return SIDE_MISSION_TEXT(0x30f2);
 }
 
 int DeliverySideMission::getObj2Message()
 {
-    return 0x30f3;
+    return SIDE_MISSION_TEXT(0x30f3);
 }
 
 #if defined(__APPLE__)
@@ -135,6 +135,7 @@ void DeliverySideMission::begin(irr::core::vector3d<float> position, int level,
     const float pickupMoney = calculateMoney(position, checkpoint->GetPosition(), 50, difficulty);
     time += pickupTime;
     money = pickupMoney;
+#if !defined(__APPLE__) // the iPad build has no timer texts here
     position.getDistanceFrom(checkpoint->GetPosition());
 
     char totalText[8];
@@ -142,6 +143,7 @@ void DeliverySideMission::begin(irr::core::vector3d<float> position, int level,
     const int totalTime = time;
     formatSideMissionTime(totalText, deliveryMissionTimerFormat, totalTime);
     formatSideMissionTime(pickupText, deliveryMissionTimerFormat, pickupTime);
+#endif
 }
 
 bool DeliverySideMission::dropOff(irr::core::vector3d<float> position)
@@ -167,6 +169,7 @@ bool DeliverySideMission::pickUp(irr::core::vector3d<float> position, int& time,
     const float dropOffMoney = calculateMoney(position, dropOffCheckpoint->GetPosition(), 50, difficulty);
     time += dropOffTime;
     money += dropOffMoney;
+#if !defined(__APPLE__) // the iPad build has no timer texts here
     position.getDistanceFrom(dropOffCheckpoint->GetPosition());
 
     char totalText[8];
@@ -174,11 +177,16 @@ bool DeliverySideMission::pickUp(irr::core::vector3d<float> position, int& time,
     const int totalTime = time;
     formatSideMissionTime(totalText, deliveryMissionTimerFormat, totalTime);
     formatSideMissionTime(dropOffText, deliveryMissionTimerFormat, dropOffTime);
+#endif
     return true;
 }
 
 DeliverySideMission::~DeliverySideMission()
 {
+#if defined(__APPLE__)
+    pickupCheckpoints.clear();
+    _ZN3irr4core5arrayIP10CheckpointNS0_12irrAllocatorIS3_EEED1Ev(&pickupCheckpoints);
+#else
     ::operator delete(pickupCheckpoints.data);
     pickupCheckpoints.data = 0;
     pickupCheckpoints.used = 0;
@@ -186,4 +194,5 @@ DeliverySideMission::~DeliverySideMission()
     pickupCheckpoints.is_sorted = true;
     if (pickupCheckpoints.free_when_destroyed)
         ::operator delete(pickupCheckpoints.data);
+#endif
 }

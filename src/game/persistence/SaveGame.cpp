@@ -100,6 +100,18 @@ SaveGame::SaveGame() {}
     do { flag = false; if ((value) > 0) flag = true; } while (0)
 #endif
 
+#if defined(__APPLE__)
+// The iPad code loads this pointer as a constant (after the stores before it).
+extern "C" AchievementManager* const _ZN18AchievementManager20s_achievementManagerE;
+#define WCH_SAVED_ACHIEVEMENTS _ZN18AchievementManager20s_achievementManagerE
+#define WCH_SAVED_WEAPONS 11 // the iPad has one more weapon
+#define WCH_ACHIEVEMENT_COMPLETED(achievement) ((achievement)->flags & 2)
+#else
+#define WCH_SAVED_ACHIEVEMENTS AchievementManager::s_achievementManager
+#define WCH_SAVED_WEAPONS 10
+#define WCH_ACHIEVEMENT_COMPLETED(achievement) (reinterpret_cast<const AchievementFlags&>((achievement)->flags).completed)
+#endif
+
 bool SaveGame::LoadAndApply(const char* name)
 {
     FileStream file(name, 1);
@@ -193,7 +205,7 @@ bool SaveGame::LoadAndApply(const char* name)
                 result = ReadBlock(block);
                 if (result && block.first < AchievementManager::s_statCount) {
                     AchievementManager::s_stats[block.first].value = block.second;
-                    AchievementManager::s_achievementManager->updateStat(block.first);
+                    WCH_SAVED_ACHIEVEMENTS->updateStat(block.first);
                 }
                 break;
             }
@@ -287,15 +299,29 @@ bool SaveGame::LoadAndApply(const char* name)
             }
             }
         }
+#if defined(__APPLE__)
+        AchievementManager* completed;
+        goto collect;
+pop:
+        completed->popCompletedAchievement();
+        goto test;
+collect:
+        completed = AchievementManager::s_achievementManager;
+test:
+        if (completed->hasNewCompletedAchievements()) goto pop;
+#else
         AchievementManager* completed = AchievementManager::s_achievementManager;
         while (completed->hasNewCompletedAchievements()) completed->popCompletedAchievement();
+#endif
     }
     SetDataStream(0);
     file.Close();
     return result;
 }
 
+#if !defined(__APPLE__)
 extern "C" AchievementManager* const _ZN18AchievementManager20s_achievementManagerE;
+#endif
 namespace {
 struct AchievementFlags {
     unsigned int unlocked : 1;
@@ -315,7 +341,11 @@ bool SaveGame::SampleAndSave(const char* name)
 
     BlockInt version;
     version.id = -1;
+#if defined(__APPLE__)
+    version.value = 0x10000;
+#else
     version.value = 0x30500;
+#endif
     WriteBlock(version);
 
     BlockIntPair scriptBlock;
@@ -346,7 +376,7 @@ bool SaveGame::SampleAndSave(const char* name)
             ammo.count = weapons->getAmmo(type, context);
             WriteBlock(ammo);
         }
-        for (int id = 0; id < 10; ++id) {
+        for (int id = 0; id < WCH_SAVED_WEAPONS; ++id) {
             Weapon* weapon = weapons->getWeaponInList(id, context);
             weaponBlock.locked = weapon->isLocked();
             weaponBlock.weaponId = id;
@@ -418,7 +448,7 @@ bool SaveGame::SampleAndSave(const char* name)
     achievement.id = 16;
     int achievementCount = AchievementManager::s_achievementCount;
     for (int i = 0; i < achievementCount; ++i) {
-        unsigned int completed = reinterpret_cast<const AchievementFlags&>(achievements->getAchievementFromID(i)->flags).completed;
+        unsigned int completed = WCH_ACHIEVEMENT_COMPLETED(achievements->getAchievementFromID(i));
         if (completed) {
             achievement.value = i;
             WriteBlock(achievement);
@@ -437,6 +467,151 @@ bool SaveGame::SampleAndSave(const char* name)
     file.Close();
     return true;
 }
+
+#if defined(__APPLE__)
+// iPad only, name unknown (0x8d8b0, called while the game loads): reads the save file but
+// applies only the achievement statistics and the completed achievements.
+bool SaveGame::unknown8d8b0(const char* name)
+{
+    FileStream file(name, 1);
+    if (!file.IsValid()) return false;
+    DataStream stream(file, DataStream::LittleEndian);
+    SetDataStream(&stream);
+    AchievementManager* achievements = AchievementManager::s_achievementManager;
+    bool result = false;
+    if (file.Size() > 0) {
+        Block header;
+        result = true;
+        while (result && PeekBlock(header)) {
+            switch (header.id) {
+            default: result = true; break;
+            case -1: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 0: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 1: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 2: {
+                BlockWeapon block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 3: {
+                BlockAmmo block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 4: {
+                BlockV3D block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 5: {
+                BlockString block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 6: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 7: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 8: {
+                BlockIntPair block;
+                result = ReadBlock(block);
+                if (result && block.first < AchievementManager::s_statCount) {
+                    AchievementManager::s_stats[block.first].value = block.second;
+                    _ZN18AchievementManager20s_achievementManagerE->updateStat(block.first);
+                }
+                break;
+            }
+            case 9: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 10: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 11: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 12: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 13: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 14: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 15: {
+                BlockIntPair block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 16: {
+                BlockInt block;
+                result = ReadBlock(block);
+                if (result) achievements->completeAchievement(block.value);
+                break;
+            }
+            case 17: {
+                BlockIntPair block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 18: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            case 19: {
+                BlockInt block;
+                result = ReadBlock(block);
+                break;
+            }
+            }
+        }
+        AchievementManager* completed;
+        goto collect;
+pop:
+        completed->popCompletedAchievement();
+        goto test;
+collect:
+        completed = AchievementManager::s_achievementManager;
+test:
+        if (completed->hasNewCompletedAchievements()) goto pop;
+    }
+    SetDataStream(0);
+    file.Close();
+    return result;
+}
+#endif
 
 void operator delete(void*) throw();
 extern "C" {

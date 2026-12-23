@@ -120,6 +120,17 @@ void GSLoading::LoadingPaused()
 extern ASprite* m_background;
 static const char loadingSplashSprite[] = "./splash.bsprite";
 
+#if defined(__APPLE__)
+void GSLoading::ctor(const StateMachine*)
+{
+    unknown10 = true;
+    Application::GetInstance()->GetTouchScreen()->disable();
+    background = new ASprite(loadingSplashSprite);
+    background->unknown33 = false;
+    step = -2;
+    percent = 0;
+}
+#else
 void GSLoading::ctor(const StateMachine*)
 {
     Application::GetInstance()->GetTouchScreen()->disable();
@@ -130,10 +141,27 @@ void GSLoading::ctor(const StateMachine*)
     unknown8 = 0;
     MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(7), 0x5000, 0);
 }
+#endif
 
 #include "Application.h"
 #include "../hud/MenuManager.h"
 #include "../input/TouchScreenBase.h"
+#if defined(__APPLE__)
+#include "../core/SafeDelete.h"
+void GSLoading::dtor(const StateMachine*)
+{
+    SafeDelete(background);
+    MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(7), -1, 0);
+    MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(8), static_cast<const char*>(0), 0);
+    s_bGameLoaded = false;
+    Application::GetInstance()->GetTouchScreen()->clear();
+    Application::GetInstance()->GetTouchScreen()->enable();
+    MenuManager::freeTexture("splash.bmp");
+    MenuManager::freeTexture("splash_final.bmp");
+    Application::GetInstance()->startSoundThread();
+    MenuManager::getInstance()->showTexts();
+}
+#else
 void GSLoading::dtor(const StateMachine*)
 {
     MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(7), -1, 0);
@@ -142,6 +170,7 @@ void GSLoading::dtor(const StateMachine*)
     Application::GetInstance()->GetTouchScreen()->clear();
     Application::GetInstance()->GetTouchScreen()->enable();
 }
+#endif
 
 #include "../app/Application.h"
 #include "../ai/StateMachine.h"
@@ -153,6 +182,42 @@ void GSLoading::dtor(const StateMachine*)
 template<> GS3DStuff* StateMachine::switchState<GS3DStuff>() __attribute__((weak));
 static const char loadingPercentFormat[] = "%i%%";
 
+#if defined(__APPLE__)
+void GSLoading::unknown51294()
+{
+    // Retail passes no argument: the iPad's Application::Init takes the device
+    // from the application itself.
+    Application* application = Application::GetInstance();
+    application->Init(application->GetDevice());
+    MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(7), 0x5000, 0);
+}
+
+void GSLoading::update(StateMachine* machine)
+{
+    Application::GetInstance()->GetTouchScreen()->clear();
+    switch (step) {
+    case -1:
+        unknown51294();
+        // Fall through.
+    case -2:
+        ++step;
+        return;
+    }
+    if (step <= 13) {
+        char text[8];
+        sprintf(text, loadingPercentFormat, percent);
+        MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(8), text, 0);
+        step = GS3DStuff::load(step, percent);
+        Application::GetInstance()->GetTouchScreen()->clear();
+    } else {
+        ++step;
+    }
+    if (step == 17) {
+        Application::GetInstance()->SetDrawAll(true);
+        machine->switchState<GS3DStuff>();
+    }
+}
+#else
 void GSLoading::update(StateMachine* machine)
 {
     if (unknown4 <= 13) {
@@ -167,6 +232,7 @@ void GSLoading::update(StateMachine* machine)
     if (unknown4 == 17)
         machine->switchState<GS3DStuff>();
 }
+#endif
 
 #include "../core/ASprite.h"
 #include "../app/Application.h"
@@ -176,6 +242,14 @@ void GSLoading::update(StateMachine* machine)
 
 extern ASprite* m_background;
 
+#if defined(__APPLE__)
+void GSLoading::draw(const StateMachine*)
+{
+    Application::GetInstance()->GetDevice()->getVideoDriver()->beginScene2D();
+    background->PaintFrame(0, 0, 1, 0);
+    Application::GetInstance()->GetDevice()->getVideoDriver()->endScene2D();
+}
+#else
 void GSLoading::draw(const StateMachine*)
 {
     Application::GetInstance()->GetDevice()->getVideoDriver()->beginScene2D();
@@ -185,3 +259,4 @@ void GSLoading::draw(const StateMachine*)
     m_background->PaintFrame(frame, 0, 0, 0);
     Application::GetInstance()->GetDevice()->getVideoDriver()->endScene2D();
 }
+#endif

@@ -368,7 +368,7 @@ address	symbol	evidence
 0x003dff60	_ZN8RenderFX17CollectCharactersEPN7gameswf9characterEPKci	wave 10 B: called by FindCharacters 0x3e013c and itself
 0x003dfa6c	_ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE	wave 10 B: MyMenuFX vtable 0x4b5374 slot 2
 0x003e2d34	_ZN8RenderFXD1Ev	wave 10 B: branches to the D2 at 0x3e25d0
-0x00091004	_ZN7gameswf9tu_stringC2EPKc	wave 10 B: weak container.h constructor; compiled bytes identical
+0x00091004	_ZN7gameswf9tu_stringC1EPKc	correction: names.tsv has C2; complete-object callers (MenuWidget Volumes/Tutorial, MenuManager::setText) branch here
 0x0000e250	_Z7SwfFreePv	wave 10 B: branches to operator delete 0xe238; called by SwfRealloc
 0x0000e270	_Z8SwfAllocjN3swf7MemHintE	wave 10 B: called by SwfRealloc
 0x0001f048	_Z10SwfReallocPvjjN3swf7MemHintE	wave 10 B: SwfAlloc, memcpy of the smaller size, SwfFree
@@ -379,8 +379,8 @@ address	symbol	evidence
 0x003da8f0	_ZNK7gameswf6matrix12get_rotationEv	wave 10 B: called by RenderFX::SetPosition
 0x003d9c20	_ZN7gameswf6matrix18set_scale_rotationEfff	wave 10 B: called by RenderFX::SetPosition
 0x00388ad4	_ZN7gameswf17get_verbose_parseEv	wave 10 B: called by log_callback
-0x0007ee30	_ZN14IEventReceiverD1Ev	wave 10 C: vtable 0x4b498c slot 0; equal apart from references
-0x0007ee48	_ZN14IEventReceiverD0Ev	wave 10 C: vtable 0x4b498c slot 1; equal apart from references
+0x0007ee30	_ZN20EvWantedLevelChangedD1Ev	wave 11 C: CORRECTS the listed IEventReceiverD1: slot 0 of vtable 0x4b498c, whose third slot is IEvent::getEventID (0x205b8), so an IEvent subclass; AIManager.cpp emits it
+0x0007ee48	_ZN20EvWantedLevelChangedD0Ev	wave 11 C: CORRECTS the listed IEventReceiverD0: slot 1 of vtable 0x4b498c (see 0x7ee30)
 0x00083cb0	_ZN4Cash11SetPositionEii	wave 10 C: stores into HudElement +32/+36; compiled bytes identical
 0x00083ccc	_ZN4Cash7SetCashEi	wave 10 C: Cash setter; compiled bytes identical
 0x00083cd4	_ZN4Cash7GetCashEv	wave 10 C: Cash accessor; compiled bytes identical
@@ -477,3 +477,777 @@ address	symbol	evidence
 0x000210b8	unknown210b8	coordinator: placeholder named by its own address
 0x000210f4	unknown210f4	coordinator: placeholder named by its own address
 0x0009d458	unknown9d458	coordinator: placeholder named by its own address
+0x000206e4	_Z10SafeDeleteI11AnalogStickEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x34; called by _ZN11CHudManagerD2Ev at +0x34; body EXACT
+0x00024834	_ZN18state_stack_detail4copyEPP9StateBaseS2_S2_	wave 11 C: called by _ZN18state_stack_detail18uninitialized_copyEPP9StateBaseS2_S2_ at +0x8; body EXACT
+0x00024860	_ZN18state_stack_detail18uninitialized_copyEPP9StateBaseS2_S2_	wave 11 C: called by _ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_ at +0xac; called by _ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_ at +0xc8; body EXACT
+0x00024870	_ZN18state_stack_detail13copy_backwardEPP9StateBaseS2_S2_	wave 11 C: called by _ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_ at +0x50; body EXACT
+0x000248a0	_ZN18state_stack_detail9Allocator8allocateEmPKv	wave 11 C: called by _ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_ at +0x98; body EXACT
+0x000248c0	_ZN16StateStackPrefix13_M_insert_auxEPP9StateBaseRKS1_	wave 11 C: called by _ZN16StateStackPrefix9push_backERKP9StateBase at +0x34; body EXACT
+0x00025ad8	_ZNK3irr4core8CMatrix4IfE10getInverseERS2_	wave 11 C: called by _ZNK13MeshCollision16isRayCollideMeshERKN3irr4core6line3dIfEE at +0x40; body NOBODY
+0x00026830	_ZN9StateBase8isKindOfEi	wave 11 C: slot +0x38 of every game-state vtable (no overrides on iPad)
+0x000277a8	_ZN15FileSystemWin3211_FileHandleC2EPKcS2_b	wave 11 C: called by _ZN15FileSystemWin3211_FileHandleC1EPKcS2_b at +0x4; body DIFFERS
+0x00027a70	_ZN15FileSystemWin3211_FileHandleC1EPKcS2_b	wave 11 C: called by _ZN15FileSystemWin3213_createHandleEPKcS1_b at +0x30; body EXACT
+0x00028800	_ZN11TouchIDList4sortEv	wave 11 C: called by _ZNK15TouchScreenBase14getTouchIDListEv at +0x60; body DIFFERS
+0x00028db4	_Z10SafeDeleteI7ASpriteEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x2c; called by _ZN11CHudManagerD2Ev at +0x2c; body EXACT
+0x00028f10	_ZN12EventManagerD0Ev	wave 11 C: slot 1 of the EventManager vtable 0x4b1be8
+0x000292bc	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE4findERS1_	wave 11 C: called by _ZN12EventManager5raiseERK6IEvent at +0x50; called by _ZN12EventManager7_attachEiP14IEventReceiver at +0x24
+0x00029318	_ZSt8distanceISt20_List_const_iteratorIPK6IEventEENSt15iterator_traitsIT_E15difference_typeES6_S6_	wave 11 C: called by _ZNKSt4listIPK6IEventSaIS2_EE4sizeEv at +0x10
+0x00029338	_ZNKSt4listIPK6IEventSaIS2_EE4sizeEv	wave 11 C: called by _ZN12EventManager6updateEd at +0x48
+0x00029390	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE11lower_boundERS1_	wave 11 C: called by equal_range; body EXACT
+0x000293c4	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE11upper_boundERS1_	wave 11 C: called by equal_range; body EXACT
+0x000293f8	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE11equal_rangeERS1_	wave 11 C: called by erase(key); body EXACT
+0x00029440	_ZNSt10_List_baseIP14IEventReceiverSaIS1_EE8_M_clearEv	wave 11 C: called by the AIManager destructor for each list; body EXACT
+0x0002946c	_ZNSt10_List_baseIN12EventManager12RegistrationESaIS1_EE8_M_clearEv	wave 11 C: called by _ZN12EventManager7refreshEv at +0x44; called by _ZN12EventManager7refreshEv at +0x7c
+0x00029498	_ZNSt10_List_baseIPK6IEventSaIS2_EE8_M_clearEv	wave 11 C: called by _ZN12EventManagerD0Ev at +0x24; called by _ZN12EventManagerD0Ev at +0x44
+0x0002953c	_ZN9__gnu_cxx13new_allocatorISt10_List_nodeIN12EventManager12RegistrationEEE8allocateEmPKv	wave 11 C: called by _ZNSt4listIN12EventManager12RegistrationESaIS1_EE14_M_create_nodeERKS1_ at +0x14
+0x0002955c	_ZNSt4listIN12EventManager12RegistrationESaIS1_EE14_M_create_nodeERKS1_	wave 11 C: called by _ZNSt4listIN12EventManager12RegistrationESaIS1_EE9push_backERKS1_ at +0xc
+0x000296dc	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE9_M_insertEPSt18_Rb_tree_node_baseSF_RKS7_	wave 11 C: called by _ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE16_M_insert_uniqueESt17_Rb_tree_iteratorIS7_ERKS7_ at +0xf8
+0x00029760	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE16_M_insert_uniqueERKS7_	wave 11 C: called by _ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE16_M_insert_uniqueESt17_Rb_tree_iteratorIS7_ERKS7_ at +0x110
+0x00029820	_ZNSt8_Rb_treeIiSt4pairIKiSt4listIP14IEventReceiverSaIS4_EEESt10_Select1stIS7_ESt4lessIiESaIS7_EE16_M_insert_uniqueESt17_Rb_tree_iteratorIS7_ERKS7_	wave 11 C: called by _ZNSt3mapIiSt4listIP14IEventReceiverSaIS2_EESt4lessIiESaISt4pairIKiS4_EEEixERS8_ at +0x68
+0x00029a4c	_ZNSt3mapIiSt4listIP14IEventReceiverSaIS2_EESt4lessIiESaISt4pairIKiS4_EEEixERS8_	wave 11 C: called by _ZN12EventManager7_attachEiP14IEventReceiver at +0x40
+0x00029b44	_ZN9GS3DStuff4dtorEPK12StateMachine	wave 11 C: _ZTV9GS3DStuff slot +0x14; body EXACT
+0x00029b48	_ZN9GS3DStuff9getSkyBoxEv	wave 11 C: body EXACT
+0x00029b58	_ZN9GS3DStuff16getSkyBoxTextureEv	wave 11 C: body EXACT
+0x0002e510	_ZN9GS3DStuff6updateEP12StateMachine	wave 11 C: _ZTV9GS3DStuff slot +0x20; body DIFFERS
+0x0002f308	_ZN9GS3DStuff6draw2dEPK12StateMachine	wave 11 C: _ZTV9GS3DStuff slot +0x28; body DIFFERS
+0x0002f438	_ZN10b2ShapeDefC2Ev	wave 11 C: called by _ZN10PlayerTestC2EP7b2World at +0x1e0; called by _ZN12b2PolygonDefC2Ev at +0xc; body REFS
+0x0002f488	_ZN12b2PolygonDefC2Ev	wave 11 C: called by _ZN7Vehicle10CreateBodyEv at +0x120; called by _ZN7Vehicle10CreateBodyEv at +0x238; body REFS
+0x0002ffc0	_ZN3irr4core5arrayIPNS_5scene10ISceneNodeENS0_12irrAllocatorIS4_EEE10reallocateEj	wave 11 C: called by _ZN3irr4core5arrayIPNS_5scene10ISceneNodeENS0_12irrAllocatorIS4_EEE9push_backERKS4_ at +0x30; body DIFFERS
+0x0003007c	_ZN3irr4core5arrayIPNS_5scene10ISceneNodeENS0_12irrAllocatorIS4_EEE9push_backERKS4_	wave 11 C: called by _ZN9GS3DStuff14AddRenderablesEPN3irr5scene10ISceneNodeERNS0_4core5arrayIS3_NS4_12irrAllocatorIS3_EEEENS1_16ESCENE_NODE_TYPEE at +0x3c; called by _ZN9GS3DStuff14AddRenderablesEPN3irr5scene10ISceneNodeERNS0_4core5arrayIS3_NS4_12irrAllocatorIS3_EEEENS1_16ESCENE_NODE_TYPEE at +0x68; body EXACT
+0x000308d4	_ZN12b2PolygonDefD1Ev	wave 11 C: _ZTV12b2PolygonDef slot +0x8; body REFS
+0x00030b64	_ZN10b2ShapeDefD1Ev	wave 11 C: _ZTV10b2ShapeDef slot +0x8; body REFS
+0x00031950	_ZN3irr5video9SMaterialaSERKS1_	wave 11 C: called by _ZN21CustomSkyBoxSceneNode5cloneEPN3irr5scene10ISceneNodeEPNS1_13ISceneManagerE at +0x3c; body NOBODY
+0x00031a00	_ZN12b2PolygonDefD0Ev	wave 11 C: _ZTV12b2PolygonDef slot +0xc; body REFS
+0x00031a24	_ZN10b2ShapeDefD0Ev	wave 11 C: _ZTV10b2ShapeDef slot +0xc; body REFS
+0x00031af4	_ZNK11OctTreeAABB15OctTreeAABBNode12getPolysIterERKN3irr4core8aabbox3dIfEEPNS2_5arrayIP16CollisionBodyDefNS2_12irrAllocatorIS9_EEEEPNS7_IP10SpawnPointNSA_ISF_EEEEPNS7_IPNS1_5scene10ISceneNodeENSA_ISL_EEEE	wave 11 C: called by _ZN11OctTreeAABB14calculatePolysERKN3irr4core8aabbox3dIfEEPNS1_5arrayIP16CollisionBodyDefNS1_12irrAllocatorIS8_EEEEPNS6_IP10SpawnPointNS9_ISE_EEEEPNS6_IPNS0_5scene10ISceneNodeENS9_ISK_EEEE at +0x78; body DIFFERS
+0x00031e20	_ZNK3irr4core8aabbox3dIfE9getCenterEv	wave 11 C: body EXACT
+0x00034f2c	_ZN10PlayerTest20updateCarInteractionEv	wave 11 C: called by PlayerTest::Update; bytes equal
+0x00036ae4	_ZN10PlayerTest4moveEff	wave 11 C: called by _ZN21COnFootControlHandler15handleStickMoveEP11EvStickMove at +0x2c; body DIFFERS
+0x000375a0	_ZN10PlayerTest6UpdateEv	wave 11 C: vtable slot and callees; same size, 6 bytes differ
+0x00038564	_ZThn4_N10PlayerTest12isPlayerSlotEv	wave 11 C: _ZTV10PlayerTest slot +0xe0; body EXACT
+0x0003856c	_ZN10PlayerTest12isPlayerSlotEv	wave 11 C: _ZTV10PlayerTest slot +0x34; body EXACT
+0x00038974	_ZN3NPC12isTargetableEv	wave 11 C: identified by callers or vtable slot; body differs
+0x00038a3c	_ZN10PlayerTest8SetSpeedEv	wave 11 C: identified by callers or vtable slot; body differs
+0x00038ad8	_ZN9Character6isDeadEv	wave 11 C: _ZTV10PlayerTest slot +0x94; _ZTV3NPC slot +0x5c; body DIFFERS
+0x000391e4	_ZN10DataStream5WriteEPKvi	wave 11 C: _ZTV10DataStream slot +0x18; body EXACT
+0x000394d4	_ZN10DataStreamD1Ev	wave 11 C: _ZTV10DataStream slot +0x8; body REFS
+0x000394ec	_ZN10DataStreamD0Ev	wave 11 C: _ZTV10DataStream slot +0xc; body REFS
+0x00039b54	_ZN6StreamD1Ev	wave 11 C: _ZTV6Stream slot +0x8; body REFS
+0x00039b6c	_ZN6StreamD0Ev	wave 11 C: _ZTV6Stream slot +0xc; body REFS
+0x00044f4c	_ZN7Vehicle6UpdateEi	wave 11 C: _ZTV7Vehicle slot +0x74; body DIFFERS
+0x0004b194	_ZNK3irr2io26IAttributeExchangingObject19serializeAttributesEPNS0_11IAttributesEPNS0_26SAttributeReadWriteOptionsE	wave 11 C: _ZTC26CustomSkinnedMeshSceneNode0_N3irr2io26IAttributeExchangingObjectE slot +0x18; body NOBODY
+0x0004b198	_ZN3irr2io26IAttributeExchangingObject21deserializeAttributesEPNS0_11IAttributesEPNS0_26SAttributeReadWriteOptionsE	wave 11 C: _ZTC26CustomSkinnedMeshSceneNode0_N3irr2io26IAttributeExchangingObjectE slot +0x1c; body NOBODY
+0x0004b98c	_ZN12SoundManager9stopRadioEv	wave 11 C: called by _ZN7Vehicle14_cleanupSoundsEv at +0x34; body DIFFERS
+0x0004bb88	_ZN16CCarMorphingMeshC1ERKN3irr7collada16CColladaDatabaseERNS1_11SControllerEbPNS0_5video12IVideoDriverE	wave 11 C: called by _ZN11CCarFactory11createMorphERKN3irr7collada16CColladaDatabaseEPNS1_11SControllerE at +0x50; body DIFFERS
+0x0004bdf8	_ZN18EvVehicleDestroyedD0Ev	wave 11 C: body EXACT
+0x0004c128	_ZTv0_n12_N3irr2io26IAttributeExchangingObjectD0Ev	wave 11 C: _ZTC26CustomSkinnedMeshSceneNode0_N3irr2io26IAttributeExchangingObjectE slot +0x3c; body EXACT
+0x0004c144	_ZN3irr2io26IAttributeExchangingObjectD0Ev	wave 11 C: _ZTC26CustomSkinnedMeshSceneNode0_N3irr2io26IAttributeExchangingObjectE slot +0x24; body DIFFERS
+0x0004c17c	_ZTv0_n12_N3irr2io26IAttributeExchangingObjectD1Ev	wave 11 C: _ZTC26CustomSkinnedMeshSceneNode0_N3irr2io26IAttributeExchangingObjectE slot +0x38; body EXACT
+0x0004c198	_ZN3irr2io26IAttributeExchangingObjectD1Ev	wave 11 C: _ZTC26CustomSkinnedMeshSceneNode0_N3irr2io26IAttributeExchangingObjectE slot +0x20; body DIFFERS
+0x0004cdcc	_ZN15CControlManager6updateEv	wave 11 C: identified by callers or vtable slot; body differs
+0x0004d088	_Z10SafeDeleteI21COnFootControlHandlerEvRPT_	wave 11 C: called by _ZN15CControlManagerD2Ev at +0x10; body EXACT
+0x0004d0b4	_Z10SafeDeleteI22CDrivingControlHandlerEvRPT_	wave 11 C: called by _ZN15CControlManagerD2Ev at +0x18; body EXACT
+0x0004d0e0	_Z10SafeDeleteI20SniperControlHandlerEvRPT_	wave 11 C: called by _ZN15CControlManagerD2Ev at +0x20; body EXACT
+0x0004d198	_ZN22CDrivingControlHandler20handleWeaponSwitchedEv	wave 11 C: called by CDrivingControlHandler::onEvent; body EXACT (switchWeapon(false))
+0x0004d1b0	_ZN22CDrivingControlHandler20disableAccelerometerEv	wave 11 C: body EXACT; called by CDrivingControlHandler::onEvent
+0x0004d2f8	_ZN22CDrivingControlHandler7onEventEPK6IEventPK12EventManager	wave 11 C: _ZTV22CDrivingControlHandler slot +0x10; body DIFFERS
+0x0004de8c	_ZN21COnFootControlHandler7onEventEPK6IEventPK12EventManager	wave 11 C: _ZTV21COnFootControlHandler slot +0x10; body DIFFERS
+0x0004e1c4	_ZN11CDrivingHudD1Ev	wave 11 C: called by _Z10SafeDeleteI11CDrivingHudEvRPT_ at +0x1c; body REFS
+0x0004e310	_ZN11CDrivingHud4hideEv	wave 11 C: _ZTV11CDrivingHud slot +0xc; body DIFFERS
+0x0004e57c	_ZN11CDrivingHud4showEv	wave 11 C: _ZTV11CDrivingHud slot +0x8; body DIFFERS
+0x0004e94c	_ZNK4IHud12isWalkingHudEv	wave 11 C: _ZTV10CCameraHud slot +0x14; body EXACT
+0x0004f538	_ZN11CHudManagerC2Ev	wave 11 C: called by _ZN11CHudManagerC1Ev at +0x0; body DIFFERS
+0x0004ff70	_ZN11CHudManager6updateEd	wave 11 C: _ZTV11CHudManager slot +0x10; body DIFFERS
+0x00050600	_Z10SafeDeleteI5WheelEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x3c; called by _ZN11CHudManagerD2Ev at +0x3c; body EXACT
+0x0005062c	_Z10SafeDeleteI12SlideControlEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x44; called by _ZN11CHudManagerD0Ev at +0x4c; body EXACT
+0x00050658	_Z10SafeDeleteI13VirtualButtonEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x144; called by _ZN11CHudManagerD0Ev at +0x14c; body EXACT
+0x00050684	_Z10SafeDeleteI11RetroEffectEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x8c; called by _ZN11CHudManagerD2Ev at +0x8c; body EXACT
+0x000506b0	_Z10SafeDeleteI7MiniMapEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x94; called by _ZN11CHudManagerD2Ev at +0x94; body EXACT
+0x000506dc	_Z10SafeDeleteI9HealthBarEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x9c; called by _ZN11CHudManagerD2Ev at +0x9c; body EXACT
+0x00050708	_Z10SafeDeleteI8ArmorBarEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0xa4; called by _ZN11CHudManagerD2Ev at +0xa4; body EXACT
+0x00050734	_Z10SafeDeleteI6CarBarEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0xac; called by _ZN11CHudManagerD2Ev at +0xac; body EXACT
+0x00050760	_Z10SafeDeleteI8SpyGaugeEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0xb4; called by _ZN11CHudManagerD2Ev at +0xb4; body EXACT
+0x0005078c	_Z10SafeDeleteI4AmmoEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0xbc; called by _ZN11CHudManagerD2Ev at +0xbc; body EXACT
+0x000507b8	_Z10SafeDeleteI4CashEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0xc4; called by _ZN11CHudManagerD2Ev at +0xc4; body EXACT
+0x000507e4	_Z10SafeDeleteI14AnimatedButtonEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x18c; called by _ZN11CHudManagerD0Ev at +0xcc; body EXACT
+0x00050868	_Z10SafeDeleteI11WantedMeterEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x11c; called by _ZN11CHudManagerD2Ev at +0x11c; body EXACT
+0x00050894	_Z10SafeDeleteI10HitWarningEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x124; called by _ZN11CHudManagerD2Ev at +0x124; body EXACT
+0x000508c0	_Z10SafeDeleteI7MessageEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x12c; called by _ZN11CHudManagerD0Ev at +0x134; body EXACT
+0x000508ec	_Z10SafeDeleteI6RewardEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x13c; called by _ZN11CHudManagerD2Ev at +0x13c; body EXACT
+0x00050918	_Z10SafeDeleteI5RadioEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x174; called by _ZN11CHudManagerD2Ev at +0x174; body EXACT
+0x00050944	_Z10SafeDeleteI12Unknown87cccEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x17c; called by _ZN11CHudManagerD2Ev at +0x17c; body EXACT
+0x00050970	_Z10SafeDeleteI12ToggleButtonEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x184; called by _ZN11CHudManagerD2Ev at +0x184; body EXACT
+0x000509e4	_ZN9stlp_priv12_Vector_baseIP10HudElementSaIS2_EED2Ev	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x194; called by _ZN11CHudManagerD2Ev at +0x194; body NOBODY
+0x00050a20	_Z10SafeDeleteI11CDrivingHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0xfc; called by _ZN11CHudManagerD2Ev at +0xfc; body EXACT
+0x00050a54	_Z10SafeDeleteI11CWalkingHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x104; called by _ZN11CHudManagerD2Ev at +0x104; body EXACT
+0x00050a88	_Z10SafeDeleteI10CSniperHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x10c; called by _ZN11CHudManagerD2Ev at +0x10c; body EXACT
+0x00050abc	_Z10SafeDeleteI10CCameraHudEvRPT_	wave 11 C: called by _ZN11CHudManagerD0Ev at +0x114; called by _ZN11CHudManagerD2Ev at +0x114; body EXACT
+0x00050ccc	_ZN11CWalkingHudD1Ev	wave 11 C: called by _Z10SafeDeleteI11CWalkingHudEvRPT_ at +0x1c; body REFS
+0x00051474	_ZN9GSLoading4dtorEPK12StateMachine	slot 3 of the GSLoading vtable 0x4b2dcc (StateBase::dtor); the catalogue gives this name to 0x513e0
+0x0005150c	_ZN10GSMainMenuC1Ev	wave 11 C: called by _ZN12StateMachine11switchStateI10GSMainMenuEEPT_v at +0x18; body REFS
+0x00051a40	_ZN3NPC16triggerCombatSFXEi	wave 11 C: bytes equal; called by the NPC animation events
+0x00054104	_ZN3NPC6UpdateEi	wave 11 C: _ZTV3NPC slot +0x74; body DIFFERS
+0x00054ec4	_ZN9Character12isPlayerSlotEv	wave 11 C: _ZTV3NPC slot +0xa8; _ZTV9Character slot +0xa8; body EXACT
+0x00054f88	_ZN10EvNPCDeathD1Ev	wave 11 C: _ZTV10EvNPCDeath slot +0x8; body REFS
+0x00054fa0	_ZN5EvNPCD1Ev	wave 11 C: _ZTV5EvNPC slot +0x8; body REFS
+0x00054fb8	_ZN10EvNPCDeathD0Ev	wave 11 C: _ZTV10EvNPCDeath slot +0xc; body REFS
+0x00054fdc	_ZN5EvNPCD0Ev	wave 11 C: _ZTV5EvNPC slot +0xc; body REFS
+0x00055c04	_ZThn4_NK10HudElement4drawEv	wave 11 C: _ZTV10Background slot +0x68; _ZTV10HitWarning slot +0x68; body EXACT
+0x00055c0c	_ZNK10HudElement4drawEv	wave 11 C: _ZTV10Background slot +0x40; _ZTV10HitWarning slot +0x40; body EXACT
+0x00055c10	_ZN21EvUpDownStickReleasedD1Ev	wave 11 C: _ZTV21EvUpDownStickReleased slot +0x8; body REFS
+0x00055c40	_ZN24EvLeftRightStickReleasedD1Ev	wave 11 C: _ZTV24EvLeftRightStickReleased slot +0x8; body REFS
+0x00055c70	_ZN15EvStickReleasedD1Ev	wave 11 C: _ZTV15EvStickReleased slot +0x8; body REFS
+0x00055ca0	_ZN11AnalogStickD2Ev	wave 11 C: called by _ZN11AnalogStickD1Ev at +0x8; body REFS
+0x00055cec	_ZThn4_N11AnalogStickD1Ev	wave 11 C: _ZTV11AnalogStick slot +0x60; body EXACT
+0x00055cf4	_ZN11AnalogStickD1Ev	wave 11 C: _ZTV11AnalogStick slot +0x8; body EXACT
+0x00055d04	_ZN21EvUpDownStickReleasedD0Ev	wave 11 C: _ZTV21EvUpDownStickReleased slot +0xc; body REFS
+0x00055d4c	_ZN24EvLeftRightStickReleasedD0Ev	wave 11 C: _ZTV24EvLeftRightStickReleased slot +0xc; body REFS
+0x00055d94	_ZN15EvStickReleasedD0Ev	wave 11 C: _ZTV15EvStickReleased slot +0xc; body REFS
+0x00055ddc	_ZThn4_N11AnalogStickD0Ev	wave 11 C: _ZTV11AnalogStick slot +0x64; body EXACT
+0x00055de4	_ZN11AnalogStickD0Ev	wave 11 C: _ZTV11AnalogStick slot +0xc; body REFS
+0x000563f0	_ZThn4_NK10HudElement15getDrawingLayerEv	wave 11 C: _ZTV10Background slot +0x70; _ZTV10HitWarning slot +0x70; body EXACT
+0x000563f8	_ZNK10HudElement15getDrawingLayerEv	wave 11 C: _ZTV10Background slot +0x48; _ZTV10HitWarning slot +0x48; body EXACT
+0x00056880	_ZThn8_N10HudElement12processTouchEl	wave 11 C: _ZTV10Background slot +0x7c; _ZTV10HitWarning slot +0x7c; body EXACT
+0x00056888	_ZN10HudElement12processTouchEl	wave 11 C: _ZTV10Background slot +0x30; _ZTV10HitWarning slot +0x30; body EXACT
+0x0005688c	_ZThn8_N10HudElement19processTouchReleaseEv	wave 11 C: _ZTV10Background slot +0x80; _ZTV10HitWarning slot +0x80; body EXACT
+0x00056894	_ZN10HudElement19processTouchReleaseEv	wave 11 C: _ZTV10Background slot +0x34; _ZTV10HitWarning slot +0x34; body EXACT
+0x00056898	_ZN10HudElement6updateEd	wave 11 C: _ZTV10HudElement slot +0x10; _ZTV11RetroEffect slot +0x10; body EXACT
+0x00057eb4	_ZNK6Script9getParentEv	wave 11 C: called by _ZN13ScriptManager20rewindRunningScriptsEv at +0x84; body EXACT
+0x0005c590	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE4findERS3_	compiled bytes identical (Script.cpp)
+0x0005c5ec	_ZN20ScriptActionTreeImplC2ERKNS_13NodeAllocatorERKNS_10KeyCompareE	wave 11 C: called by _ZN6ScriptC2Ei at +0x20; body REFS
+0x0005c878	_ZN12StateMachine9pushStateI18GSBlockingTutorialEEPT_v	wave 11 C: called by _ZN18WantedLevelManager19_processWantedLevelEv at +0x88; body EXACT
+0x0005cb74	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE5eraseERS3_	compiled bytes identical (Script.cpp)
+0x0005ccf4	_ZN13ScriptManager15getFailureCauseEv	wave 11 C: called by _ZN9GSFailure6draw2dEPK12StateMachine at +0x108; called by _ZN9GSFailure6draw2dEPK12StateMachine at +0x118
+0x0005cd04	_ZNK13ScriptManager22getCinematicsHudSpriteEv	wave 11 C: called by _ZN9GSFailure4ctorEPK12StateMachine at +0x44; body EXACT
+0x0005cd0c	_ZNK13ScriptManager7getRaceEv	wave 11 C: called by _ZN6Script6rewindEv at +0x2c; body EXACT
+0x0005d508	_ZN13ScriptManager8setStateENS_5StateE	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x00060694	_ZN13ScriptManager12cleanCommandEPN7Structs13ScriptCommandE	wave 11 C: called by _ZN6ScriptD2Ev at +0x24; body DIFFERS
+0x00060ba4	_ZNSt6vectorIP6ScriptSaIS1_EE9push_backERKS1_	wave 11 C: called by _ZNK13ScriptManager26getAvailableMissionScriptsERSt6vectorIP6ScriptSaIS2_EE at +0x88; body DIFFERS
+0x000622d8	_ZN10LockCameraD2Ev	wave 11 C: base destructor called from LockCameraD1 at 0x622fc
+0x000622fc	_ZN10LockCameraD1Ev	wave 11 C: called by CameraManager::clean; stores the Lock camera vtable, branches as D1
+0x00063af4	_ZN13CameraManager6updateEf	wave 11 C: bytes equal; updates the current camera and the shake timer
+0x00064074	_ZNK13CameraManager16getClickedTargetEN3irr4core6line3dIfEEb	wave 11 C: called by _ZNK13CameraManager12tappedTargetERKN3irr4core10position2dIiEERKNS1_8vector3dIfEE at +0xc4; called by _ZNK13CameraManager12tappedTargetERKN3irr4core10position2dIiEERKNS1_8vector3dIfEE at +0xf4; body DIFFERS
+0x00064928	_ZNK3irr4core8aabbox3dIfE18intersectsWithLineERKNS0_8vector3dIfEES6_f	wave 11 C: body EXACT
+0x00064ad0	_ZNK3irr4core6line3dIfE9getMiddleEv	wave 11 C: body EXACT
+0x00064b14	_ZNK3irr4core8aabbox3dIfE18intersectsWithLineERKNS0_6line3dIfEE	wave 11 C: body EXACT
+0x00068044	_ZN21CustomSkyBoxSceneNodeC1EPN3irr5video8ITextureEPNS0_5scene10ISceneNodeEi	wave 11 C: called by _ZN21CustomSkyBoxSceneNode5cloneEPN3irr5scene10ISceneNodeEPNS1_13ISceneManagerE at +0x24; body DIFFERS
+0x000693ac	_ZN3irr5video9SMaterialC2Ev	wave 11 C: called by _ZN11RetroEffectC2Ev at +0x5c; body DIFFERS
+0x00069464	_ZN3irr5video9SMaterial7setFlagENS0_15E_MATERIAL_FLAGEb	wave 11 C: called by _ZN11RetroEffectC2Ev at +0x104; called by _ZN11RetroEffectC2Ev at +0xc4; body NOBODY
+0x00069708	_ZN11SceneCamera4initEP11LevelObjecti	wave 11 C: _ZTV11SceneCamera slot +0x8; body EXACT
+0x0006970c	_ZN11SceneCamera5debugEPN3irr5video12IVideoDriverE	wave 11 C: _ZTV11SceneCamera slot +0x18; body EXACT
+0x00069710	_ZN11SceneCamera6updateEf	wave 11 C: _ZTV11SceneCamera slot +0xc; body EXACT
+0x00069cf4	_ZN12LODSceneNodeC1EiRKN3irr4core8vector3dIfEERKNS1_10quaternionES5_	wave 11 C: called by _ZN9GS3DStuff20parseSceneNodeForLODEPN3irr5scene10ISceneNodeEP12LODSceneNode at +0x148; called by _ZN9GS3DStuff20parseSceneNodeForLODEPN3irr5scene10ISceneNodeEP12LODSceneNode at +0x90; body DIFFERS
+0x00069de4	_ZN12LODSceneNode6addLODEPN3irr5scene10ISceneNodeEf	wave 11 C: called by _ZN9GS3DStuff20parseSceneNodeForLODEPN3irr5scene10ISceneNodeEP12LODSceneNode at +0x158; called by _ZN9GS3DStuff20parseSceneNodeForLODEPN3irr5scene10ISceneNodeEP12LODSceneNode at +0xc4; body DIFFERS
+0x0006a384	_ZN16PhysicAttributesD2Ev	wave 11 C: called by _ZN16PhysicAttributesD1Ev at +0x0; body DIFFERS
+0x0006c33c	_ZN16PhysicAttributes20GetRandomDestinationEtRtRKN3irr4core8vector3dIfEEff	wave 11 C: called by _ZN11SideMission13addCheckpointEiN3irr4core8vector3dIfEEfftRt at +0x2c; body DIFFERS
+0x0007308c	_ZN12SoundManager14setListenerPosERKN3irr4core8vector3dIfEES5_S5_	wave 11 C: called by _ZN13CameraManager6updateEf at +0x88
+0x00073100	_ZN12SoundManager11setPlaylistEi	wave 11 C: called by _ZN7Widgets7Volumes4HideEb at +0x4c; body DIFFERS
+0x0007313c	_ZN12SoundManager12useIPodRadioEv	wave 11 C: called by _ZN7Widgets7Volumes4HideEb at +0x40; body DIFFERS
+0x00073178	_ZN12SoundManager15useBuiltInRadioEv	wave 11 C: called by _ZN7Widgets7Volumes4HideEb at +0x34; body DIFFERS
+0x0007319c	_ZN12SoundManager8initIPodEv	wave 11 C: called by _ZN7Widgets7Volumes4ShowEv at +0x44; body DIFFERS
+0x000731b0	_ZNK12SoundManager10canUseIPodEv	wave 11 C: called by _ZN7Widgets7Volumes4ShowEv at +0x28; body DIFFERS
+0x00074584	_ZN3irr4coremlIffEENS0_8vector3dIT0_EET_RKS4_	wave 11 C: called by _ZN12SoundManager24convertVisual3DToSound3DERKN3irr4core8vector3dIfEE at +0x14; body NOBODY
+0x0007533c	_ZN9Character20checkForWeaponReloadEv	wave 11 C: called by _ZN9Character6UpdateEi at +0x238; body DIFFERS
+0x0007a1f0	_ZN9Character19switchMoveAnimationEv	wave 11 C: called by _ZN9Character15switchAnimationEv at +0x48; body DIFFERS
+0x0007ac44	_ZN9Character5shootEfb	wave 11 C: _ZTV3NPC slot +0xb0; _ZTV9Character slot +0xb0; body DIFFERS
+0x0007e6c4	_ZN21CGameBillboardFactoryD0Ev	wave 11 C: _ZTV21CGameBillboardFactory slot +0xc; body REFS
+0x0007e6e8	_ZN21CGameBillboardFactoryD1Ev	wave 11 C: _ZTV21CGameBillboardFactory slot +0x8; body REFS
+0x0007e9e4	_ZN9AIManager5addAIEP7VehicleN8gameloft2ai7StateIDE	wave 11 C: called by _ZN10SpawnPoint5spawnEv at +0x25c; called by _ZN4Race11addOpponentEP7VehiclePK4Pathf at +0x6c; body DIFFERS
+0x0007ec38	_ZN9AIManager5cleanEv	wave 11 C: body EXACT
+0x0007ee04	_Z10SafeDeleteI14IEventReceiverEvRPT_	wave 11 C: body EXACT
+0x0007ef30	_ZN20CivPassiveControllerD2Ev	wave 11 C: called by _ZN20CivPassiveControllerD1Ev at +0x0; body REFS
+0x0007ef84	_ZN20CivPassiveControllerD1Ev	wave 11 C: _ZTV20CivPassiveController slot +0x8; body EXACT
+0x0007f008	_ZN20CivPassiveControllerD0Ev	wave 11 C: body EXACT
+0x00080244	_ZN6Weapon10reloadSkinEv	wave 11 C: body EXACT; called by the skin setters
+0x00080860	_ZNK3irr4core6stringIcNS0_12irrAllocatorIcEEE9subStringEji	wave 11 C: called by Weapon::reloadSkin; body EXACT
+0x00082040	_ZN22CivAgressiveControllerD2Ev	wave 11 C: body EXACT
+0x00082094	_ZN22CivAgressiveControllerD1Ev	wave 11 C: body EXACT
+0x0008211c	_ZN22CivAgressiveControllerD0Ev	wave 11 C: body EXACT
+0x000834a0	_ZN15EvWantedEscapedD1Ev	wave 11 C: _ZTV15EvWantedEscaped slot +0x8; body REFS
+0x000834b8	_ZN15EvWantedEscapedD0Ev	wave 11 C: _ZTV15EvWantedEscaped slot +0xc; body REFS
+0x00083528	_ZN11WantedMeter6updateEd	wave 11 C: _ZTV11WantedMeter slot +0x10; body DIFFERS
+0x000850f0	_ZN17CCustomFileSystemC1Ev	wave 11 C: called by _ZN16CCustomIrrFactor16createFileSystemEv at +0x14; body DIFFERS
+0x00085e28	_ZN17text_style_detail4copyEPPN7Structs9TextStyleES3_S3_	wave 11 C: called by _ZN17text_style_detail18uninitialized_copyEPPN7Structs9TextStyleES3_S3_ at +0x8; body EXACT
+0x00085e54	_ZN17text_style_detail18uninitialized_copyEPPN7Structs9TextStyleES3_S3_	wave 11 C: called by _ZN15TextStyleVector13_M_insert_auxEPPN7Structs9TextStyleERKS2_ at +0xac; called by _ZN15TextStyleVector13_M_insert_auxEPPN7Structs9TextStyleERKS2_ at +0xc8; body EXACT
+0x00085e64	_ZN17text_style_detail13copy_backwardEPPN7Structs9TextStyleES3_S3_	wave 11 C: called by _ZN15TextStyleVector13_M_insert_auxEPPN7Structs9TextStyleERKS2_ at +0x50; body EXACT
+0x00085e94	_ZN17text_style_detail9Allocator8allocateEmPKv	wave 11 C: called by _ZN15TextStyleVector13_M_insert_auxEPPN7Structs9TextStyleERKS2_ at +0x98; body EXACT
+0x00085eb4	_ZN15TextStyleVector13_M_insert_auxEPPN7Structs9TextStyleERKS2_	wave 11 C: called by _ZN15TextStyleVector9push_backERKPN7Structs9TextStyleE at +0x34; body EXACT
+0x00087624	_ZN26MissionConditionProtectNPCD2Ev	wave 11 C: called by _ZN26MissionConditionProtectNPCD1Ev at +0x0; body REFS
+0x0008763c	_ZN26MissionConditionProtectNPCD1Ev	wave 11 C: _ZTV26MissionConditionProtectNPC slot +0x8; body EXACT
+0x00089bac	_ZN10CSoundData10BufferDataEjiPKvii	wave 11 C: called by _ZN10CSoundData4InitEiiiiPci at +0xa4; called by _ZN6CSound17QueueStreamBufferEPcii at +0xc4; body REFS
+0x0008ec48	_ZN11MenuManagerD2Ev	wave 11 C: called by _ZN11MenuManagerD1Ev at +0x0; body DIFFERS
+0x00090f78	_ZN7gameswf9smart_ptrINS_10weak_proxyEE7set_refEPS1_	wave 11 C: called by _ZNK7gameswf8weak_ptrINS_9characterEE11check_proxyEv at +0x2c; body NOBODY
+0x0009127c	_ZN7gameswf5arrayIPN6MenuFX5StateEE6resizeEi	wave 11 C: called by _ZN8MyMenuFX11ClearStatesEv at +0x4c; body NOBODY
+0x00091434	_ZN8MyMenuFXD1Ev	wave 11 C: _ZTV8MyMenuFX slot +0x8; body DIFFERS
+0x00092764	_ZN27MissionConditionStayBetween4drawEv	wave 11 C: _ZTV27MissionConditionStayBetween slot +0x14; body EXACT
+0x0009296c	_ZN27MissionConditionStayBetweenC2EP11LevelObjectS1_ff	wave 11 C: called by _ZN27MissionConditionStayBetweenC1EP11LevelObjectS1_ff at +0x0; body REFS
+0x00093618	_ZN15GSCarRentalMenuC1Ev	wave 11 C: called by _ZN12StateMachine9pushStateI15GSCarRentalMenuEEPT_v at +0x18; body REFS
+0x00094b08	_ZN6Rocket6launchEN3irr4core8vector3dIfEE	wave 11 C: called by _ZN6Weapon15shootProjectileERKN3irr4core8vector3dIfEE at +0x58; body DIFFERS
+0x000952c0	_ZN15GuardController11switchStateEN8gameloft2ai7StateIDENS1_19TransitionConditionE	wave 11 C: _ZTV15GuardController slot +0x14; called by _ZN15GuardControllerC2EP3NPCN8gameloft2ai7StateIDE at +0x7c; body DIFFERS
+0x00095478	_ZN15GuardControllerD2Ev	wave 11 C: called by _ZN15GuardControllerD1Ev at +0x0; body REFS
+0x000954cc	_ZN15GuardControllerD1Ev	wave 11 C: _ZTV15GuardController slot +0x8; body EXACT
+0x0009555c	_ZN15GuardControllerD0Ev	wave 11 C: _ZTV15GuardController slot +0xc; body REFS
+0x000955b8	_ZN15GuardController7onEventEPK6IEventPK12EventManager	wave 11 C: _ZTV15GuardController slot +0x10; body DIFFERS
+0x00097700	_ZN3irr4core5arrayIP4ItemNS0_12irrAllocatorIS3_EEE10reallocateEj	wave 11 C: called by _ZN3irr4core5arrayIP4ItemNS0_12irrAllocatorIS3_EEE9push_backERKS3_ at +0x30; body DIFFERS
+0x000977bc	_ZN3irr4core5arrayIP4ItemNS0_12irrAllocatorIS3_EEE9push_backERKS3_	wave 11 C: called by _ZN4Item5placeEiN3irr4core8vector3dIfEE at +0x108; body EXACT
+0x0009783c	_ZN3irr4core5arrayIP4ItemNS0_12irrAllocatorIS3_EEE5clearEv	wave 11 C: called by _ZN4Item20removeAllPlacedItemsEv at +0x50; body EXACT
+0x0009786c	_ZN18CarSoundParametersC1Ev	wave 11 C: called by _ZN7Vehicle4LoadERKN7Structs3CarE at +0x780; body EXACT
+0x00097870	_ZN18CarSoundParametersD1Ev	wave 11 C: called by _ZN7VehicleD2Ev at +0x1c8; body EXACT
+0x00099b14	_ZSt8distanceISt20_List_const_iteratorIP7Point2DIsEEENSt15iterator_traitsIT_E15difference_typeES6_S6_	wave 11 C: identified by callers or vtable slot; body differs
+0x00099b34	_ZNKSt4listIP7Point2DIsESaIS2_EE4sizeEv	wave 11 C: body EXACT
+0x00099b4c	_ZNSt10_List_baseIP7Point2DIsESaIS2_EE8_M_clearEv	wave 11 C: body EXACT
+0x00099b78	_ZN9__gnu_cxx13new_allocatorISt10_List_nodeIP7Point2DIsEEE8allocateEmPKv	wave 11 C: body EXACT
+0x00099ba8	_ZNSt4listIP7Point2DIsESaIS2_EE9push_backERKS2_	wave 11 C: body EXACT
+0x00099ec8	_ZN10CSniperHudD1Ev	wave 11 C: called by _Z10SafeDeleteI10CSniperHudEvRPT_ at +0x1c; body REFS
+0x00099ee0	_ZN10CSniperHud4showEv	wave 11 C: _ZTV10CSniperHud slot +0x8; body DIFFERS
+0x0009a114	_ZN10CSniperHud4hideEv	wave 11 C: _ZTV10CSniperHud slot +0xc; body DIFFERS
+0x0009a2c8	_ZN10CCameraHudD1Ev	wave 11 C: called by _Z10SafeDeleteI10CCameraHudEvRPT_ at +0x1c; body REFS
+0x0009a2e0	_ZN10CCameraHud4showEv	wave 11 C: _ZTV10CCameraHud slot +0x8; body DIFFERS
+0x0009a514	_ZN10CCameraHud4hideEv	wave 11 C: _ZTV10CCameraHud slot +0xc; body DIFFERS
+0x0009a694	_ZN15GSCarRepairMenuC2Ev	wave 11 C: called by _ZN15GSCarRepairMenuC1Ev at +0x0; body REFS
+0x0009a6c4	_ZN15GSCarRepairMenuC1Ev	wave 11 C: called by _ZN12StateMachine9pushStateI15GSCarRepairMenuEEPT_v at +0x18; body EXACT
+0x0009a6e8	_ZN15GSCarRepairMenu6draw2dEPK12StateMachine	wave 11 C: _ZTV15GSCarRepairMenu slot +0x28
+0x0009c370	_ZNKSt6vectorIPN16SceneNodeManager4NodeESaIS2_EE4sizeEv	wave 11 C: called by _ZN16SceneNodeManager4grabEiP11LevelObjectiPPPv at +0x184; body EXACT
+0x0009c380	_ZNKSt6vectorIPN16SceneNodeManager4PoolESaIS2_EE4sizeEv	wave 11 C: called by _ZN16SceneNodeManager4grabEiP11LevelObjectiPPPv at +0x28; body EXACT
+0x0009c7a4	_ZNSt6vectorIPN16SceneNodeManager4NodeESaIS2_EE9push_backERKS2_	wave 11 C: called by _ZN16SceneNodeManager4grabEiP11LevelObjectiPPPv at +0x124; body DIFFERS
+0x0009d4b0	_ZN19CCustomSceneManagerC1EPN3irr5video12IVideoDriverEPNS0_2io11IFileSystemEPNS0_3gui14ICursorControlEPNS0_5scene10IMeshCacheEPNS7_15IGUIEnvironmentE	wave 11 C: called by _ZN16CCustomIrrFactor18createSceneManagerEPN3irr5video12IVideoDriverEPNS0_2io11IFileSystemEPNS0_3gui14ICursorControlEPNS7_15IGUIEnvironmentE at +0x44; body NOBODY
+0x000a2e20	_ZNK18AchievementManager4Stat8getValueEv	wave 11 C: called by _ZN5Menus17ServiceWeaponShop18UpdateAvailabilityEv at +0xe0; body EXACT
+0x000a41a4	_ZN20AmbulanceSideMission3endEv	wave 11 C: _ZTV20AmbulanceSideMission slot +0x14; body EXACT
+0x000a41a8	_ZN20AmbulanceSideMission14getMoneyRewardEv	wave 11 C: _ZTV20AmbulanceSideMission slot +0x1c; body EXACT
+0x000a41b0	_ZN20AmbulanceSideMission14getGoalMessageEv	wave 11 C: _ZTV20AmbulanceSideMission slot +0x20; body DIFFERS
+0x000a41b8	_ZN20AmbulanceSideMission15getStartMessageEv	wave 11 C: _ZTV20AmbulanceSideMission slot +0x24; body DIFFERS
+0x000a41c0	_ZN20AmbulanceSideMission13getEndMessageEv	wave 11 C: _ZTV20AmbulanceSideMission slot +0x28; body DIFFERS
+0x000a41c8	_ZN20AmbulanceSideMission14getObj1MessageEv	wave 11 C: _ZTV20AmbulanceSideMission slot +0x2c; body DIFFERS
+0x000a41d0	_ZN20AmbulanceSideMission14getObj2MessageEv	wave 11 C: _ZTV20AmbulanceSideMission slot +0x30; body DIFFERS
+0x000a41d8	_ZN20AmbulanceSideMissionD2Ev	wave 11 C: called by _ZN20AmbulanceSideMissionD1Ev at +0x0; body DIFFERS
+0x000a4208	_ZN20AmbulanceSideMissionD1Ev	wave 11 C: called by _Z10SafeDeleteI20AmbulanceSideMissionEvRPT_ at +0x1c; body EXACT
+0x000a42d8	_ZN20AmbulanceSideMission6pickUpEN3irr4core8vector3dIfEERiRfi	wave 11 C: _ZTV20AmbulanceSideMission slot +0xc; body DIFFERS
+0x000a4414	_ZN20AmbulanceSideMission5beginEN3irr4core8vector3dIfEEiRiRf	wave 11 C: _ZTV20AmbulanceSideMission slot +0x8; body DIFFERS
+0x000a45b4	_ZN3irr4core5arrayIP10CheckpointNS0_12irrAllocatorIS3_EEE5clearEv	wave 11 C: body EXACT
+0x000a45e4	_ZN3irr4core5arrayIP10CheckpointNS0_12irrAllocatorIS3_EEED1Ev	wave 11 C: body EXACT
+0x000a4604	_ZN19DeliverySideMission3endEv	wave 11 C: _ZTV19DeliverySideMission slot +0x14; body EXACT
+0x000a4608	_ZN19DeliverySideMission14getMoneyRewardEv	wave 11 C: _ZTV19DeliverySideMission slot +0x1c; body EXACT
+0x000a4610	_ZN19DeliverySideMission14getGoalMessageEv	wave 11 C: _ZTV19DeliverySideMission slot +0x20; body DIFFERS
+0x000a4618	_ZN19DeliverySideMission15getStartMessageEv	wave 11 C: _ZTV19DeliverySideMission slot +0x24; body DIFFERS
+0x000a4620	_ZN19DeliverySideMission13getEndMessageEv	wave 11 C: _ZTV19DeliverySideMission slot +0x28; body DIFFERS
+0x000a4628	_ZN19DeliverySideMission14getObj1MessageEv	wave 11 C: _ZTV19DeliverySideMission slot +0x2c; body DIFFERS
+0x000a4630	_ZN19DeliverySideMission14getObj2MessageEv	wave 11 C: _ZTV19DeliverySideMission slot +0x30; body DIFFERS
+0x000a4638	_ZN19DeliverySideMissionD2Ev	wave 11 C: called by _ZN19DeliverySideMissionD1Ev at +0x0; body DIFFERS
+0x000a4668	_ZN19DeliverySideMissionD1Ev	wave 11 C: called by _Z10SafeDeleteI19DeliverySideMissionEvRPT_ at +0x1c; body EXACT
+0x000a4738	_ZN19DeliverySideMission6pickUpEN3irr4core8vector3dIfEERiRfi	wave 11 C: _ZTV19DeliverySideMission slot +0xc; body DIFFERS
+0x000a48b8	_ZN19DeliverySideMission5beginEN3irr4core8vector3dIfEEiRiRf	wave 11 C: _ZTV19DeliverySideMission slot +0x8; body DIFFERS
+0x000a49ac	_ZN19DeliverySideMission14checkPassengerEv	wave 11 C: _ZTV19DeliverySideMission slot +0x34; body EXACT
+0x000a5578	_ZN3irr4core5arrayIP10CheckpointNS0_12irrAllocatorIS3_EEE10reallocateEj	wave 11 C: called by _ZN3irr4core5arrayIP10CheckpointNS0_12irrAllocatorIS3_EEE9push_backERKS3_ at +0x30; body DIFFERS
+0x000a5634	_ZN3irr4core5arrayIP10CheckpointNS0_12irrAllocatorIS3_EEE9push_backERKS3_	wave 11 C: called by _ZN11SideMission14getCheckpointsEiRN3irr4core5arrayIP10CheckpointNS1_12irrAllocatorIS4_EEEE at +0x64; body EXACT
+0x000a5768	_ZN18SideMissionManager4drawEv	wave 11 C: bytes equal; counterpart body
+0x000a5da4	_ZN15TaxiSideMissionD1Ev	wave 11 C: called by _Z10SafeDeleteI15TaxiSideMissionEvRPT_ at +0x1c; body REFS
+0x000a5dbc	_ZN15TaxiSideMission3endEv	wave 11 C: _ZTV15TaxiSideMission slot +0x14; body EXACT
+0x000a5dc8	_ZN15TaxiSideMission14getGoalMessageEv	wave 11 C: _ZTV15TaxiSideMission slot +0x20; body DIFFERS
+0x000a5dd0	_ZN15TaxiSideMission15getStartMessageEv	wave 11 C: _ZTV15TaxiSideMission slot +0x24; body DIFFERS
+0x000a5dd8	_ZN15TaxiSideMission13getEndMessageEv	wave 11 C: _ZTV15TaxiSideMission slot +0x28; body DIFFERS
+0x000a5de0	_ZN15TaxiSideMission14getObj1MessageEv	wave 11 C: _ZTV15TaxiSideMission slot +0x2c; body DIFFERS
+0x000a5de8	_ZN15TaxiSideMission14getObj2MessageEv	wave 11 C: _ZTV15TaxiSideMission slot +0x30; body DIFFERS
+0x000a6138	_ZN15TaxiSideMission5beginEN3irr4core8vector3dIfEEiRiRf	wave 11 C: _ZTV15TaxiSideMission slot +0x8; body DIFFERS
+0x000a7f80	_ZN17GSSideMissionMenuC2Ev	wave 11 C: called by _ZN17GSSideMissionMenuC1Ev at +0x0; body REFS
+0x000a7fb0	_ZN17GSSideMissionMenuC1Ev	wave 11 C: called by _ZN12StateMachine9pushStateI17GSSideMissionMenuEEPT_v at +0x18; body EXACT
+0x000b95a8	_ZN16FileSystemIPhone11_FileHandleC2EPKcS2_b	wave 11 C: called by _ZN16FileSystemIPhone11_FileHandleC1EPKcS2_b at +0x4
+0x000c6fa4	_ZThn4_NK11RetroEffect6draw2dEv	wave 11 C: _ZTV11RetroEffect slot +0x6c; body EXACT
+0x000c6fac	_ZNK11RetroEffect6draw2dEv	wave 11 C: _ZTV11RetroEffect slot +0x44; body DIFFERS
+0x000c7354	_ZN7Message6updateEd	wave 11 C: _ZTV7Message slot +0x10; body DIFFERS
+0x000c82f8	_ZN12GSBustedMenu6updateEP12StateMachine	wave 11 C: _ZTV12GSBustedMenu slot +0x20
+0x000c84a4	_ZN5Menus17ServiceWeaponShop13GetEntryIndexEi	wave 11 C: called by _ZN5Menus17ServiceWeaponShop6UpdateEv at +0x54; body REFS
+0x000c85ec	_ZN5Menus17ServiceWeaponShop18UpdateAvailabilityEv	wave 11 C: called by _ZN5Menus17ServiceWeaponShop8GotFocusEv at +0x78; body REFS
+0x000c8aac	_ZN5Menus14IGControlsMenuC2Ev	wave 11 C: called by _ZN5Menus14IGControlsMenuC1Ev at +0x0; body REFS
+0x000ca81c	_ZN5Menus14OptionControls9LostFocusEv	wave 11 C: _ZTVN5Menus14OptionControlsE slot +0x20; body EXACT
+0x000ca8d0	_ZN5Menus14OptionControls7RefreshEv	wave 11 C: called by _ZN5Menus14OptionControls8GotFocusEv at +0x5c; body REFS
+0x000cc7f0	_ZN5Menus14OptionControls6NotifyEPK10MenuWidgeti	wave 11 C: _ZTVN5Menus14OptionControlsE slot +0x3c; body DIFFERS
+0x000cd134	_ZN9stlp_priv12_Vector_baseIP6ScriptSaIS2_EED2Ev	wave 11 C: called by _ZN5Menus15ServiceMissions8GotFocusEv at +0xe0; body NOBODY
+0x000cd150	_ZNK7gameswf8weak_ptrINS_9characterEE11check_proxyEv	wave 11 C: called by _ZN8RenderFX5Event16GetCharacterPathEv at +0x74; body EXACT
+0x000cd2e4	_ZN7gameswf5arrayIiE6removeEi	wave 11 C: called by _ZN5Menus14removeWidgetIdEPN7gameswf5arrayIiEERKi at +0x2c; body NOBODY
+0x000cd340	_ZN5Menus14removeWidgetIdEPN7gameswf5arrayIiEERKi	wave 11 C: called by _ZN5Menus14ConfirmPaymentC2EPKc at +0x34; called by _ZN5Menus16BlockingTutorialC2Ev at +0x3c; body EXACT
+0x000cdf24	_ZN5Menus5InfosD1Ev	wave 11 C: _ZTVN5Menus5InfosE slot +0x8; body DIFFERS
+0x000cf40c	_ZN7Widgets6IGMenu11ShowButtonsEv	wave 11 C: called by _ZN7Widgets6IGMenu4ShowEv at +0x38; body DIFFERS
+0x000d00f4	_ZN7Widgets4Shop7DisableEv	wave 11 C: _ZTVN7Widgets4ShopE slot +0x18; body REFS
+0x000d147c	_ZN7Widgets6IGMenu7OnEventERN8RenderFX5EventE	wave 11 C: _ZTVN7Widgets6IGMenuE slot +0x1c; body DIFFERS
+0x000d46f0	_ZN12GSInGameMenu4ctorEPK12StateMachine	wave 11 C: _ZTV12GSInGameMenu slot +0x10
+0x000d4754	_ZN12GSInGameMenu6updateEP12StateMachine	wave 11 C: _ZTV12GSInGameMenu slot +0x20
+0x000d51a0	_ZN18GSBlockingTutorialD2Ev	wave 11 C: called by _ZN18GSBlockingTutorialD1Ev at +0x0; body REFS
+0x000d51b8	_ZN18GSBlockingTutorialD1Ev	wave 11 C: _ZTV18GSBlockingTutorial slot +0x8; body EXACT
+0x000d5298	_ZN18GSBlockingTutorialC1Ev	wave 11 C: called by _ZN12StateMachine9pushStateI18GSBlockingTutorialEEPT_v at +0x18; body REFS
+0x000d55e0	_ZNK13MeshCollision14checkCollisionERKN3irr4core10triangle3dIfEERKNS1_6line3dIfEE	wave 11 C: called by _ZNK13MeshCollision16isRayCollideMeshERKN3irr4core6line3dIfEE at +0x294; called by _ZNK13MeshCollision16isRayCollideMeshERKN3irr4core6line3dIfEE at +0x380; body DIFFERS
+0x000d5eb8	_ZN33MissionConditionPhotographQuicklyC2EP11LevelObjecti	wave 11 C: called by _ZN33MissionConditionPhotographQuicklyC1EP11LevelObjecti at +0x0; body DIFFERS
+0x002ccee0	_ZN3irr5scene10ISceneNode19OnRegisterSceneNodeEv	wave 11 C: called by _ZN21CustomSkyBoxSceneNode19OnRegisterSceneNodeEv at +0x44; body NOBODY
+0x002cd050	_ZNK3irr5scene10ISceneNode19getAutomaticCullingEv	wave 11 C: called by _ZN18BulletTraceManager19OnRegisterSceneNodeEv at +0x1c; body NOBODY
+0x002cf7d8	_ZN3irr5scene10ISceneNode18setMaterialTextureEjPNS_5video8ITextureE	wave 11 C: identified by callers
+0x002cfec8	_ZN3irr5scene10ISceneNode12cloneMembersEPS1_	wave 11 C: called by _ZN21CustomSkyBoxSceneNode5cloneEPN3irr5scene10ISceneNodeEPNS1_13ISceneManagerE at +0x30; body NOBODY
+0x002d0904	_ZN3irr11CIrrFactory20createTextureManagerEPNS_5video11CNullDriverE	wave 11 C: _ZTV16CCustomIrrFactor slot +0x1c; body NOBODY
+0x002d0930	_ZN3irr11CIrrFactory20createGUIEnvironmentEPNS_2io11IFileSystemEPNS_5video12IVideoDriverEPNS_11IOSOperatorE	wave 11 C: _ZTV16CCustomIrrFactor slot +0x18; body NOBODY
+0x002f44bc	_ZN3irr7collada15CColladaFactory34createParticleSystemDeflectorForceERKNS0_16CColladaDatabaseEPNS0_6SForceE	wave 11 C: _ZTV11CCarFactory slot +0x58; _ZTV21CGameBillboardFactory slot +0x58; body NOBODY
+0x002f482c	_ZN3irr7collada15CColladaFactory11createSceneERKNS0_16CColladaDatabaseE	wave 11 C: _ZTV11CCarFactory slot +0x40; body NOBODY
+0x002f4aac	_ZN3irr7collada15CColladaFactory14createMaterialERKNS0_16CColladaDatabaseEPNS0_9SMaterialEPNS0_14IRootSceneNodeE	wave 11 C: _ZTV11CCarFactory slot +0x1c; _ZTV21CGameBillboardFactory slot +0x1c; body NOBODY
+0x002f4e34	_ZN3irr7collada15CColladaFactory29createParticleSystemWindForceERKNS0_16CColladaDatabaseEPNS0_6SForceE	wave 11 C: _ZTV11CCarFactory slot +0x54; _ZTV21CGameBillboardFactory slot +0x54; body NOBODY
+0x002f4fd4	_ZN3irr7collada15CColladaFactory32createParticleSystemGravityForceERKNS0_16CColladaDatabaseEPNS0_6SForceE	wave 11 C: _ZTV11CCarFactory slot +0x50; _ZTV21CGameBillboardFactory slot +0x50; body NOBODY
+0x002f9b28	_ZN3irr5scene21CColladaMeshSceneNodeD2Ev	wave 11 C: called by _ZN3irr7collada21CSkinnedMeshSceneNodeD2Ev at +0x30; body NOBODY
+0x002faac8	_ZN3irr7collada20CColladaMorphingMesh27onPrepareBufferForRenderingENS_5scene12IColladaMesh21E_PREPARE_BUFFER_STEPEPNS_5video12IVideoDriverEj	wave 11 C: called by _ZN16CCarMorphingMesh27onPrepareBufferForRenderingEN3irr5scene12IColladaMesh21E_PREPARE_BUFFER_STEPEPNS0_5video12IVideoDriverEj at +0x1c; body NOBODY
+0x00304e9c	_ZN3irr7collada21CSkinnedMeshSceneNode20setIsSkinningEnabledEb	wave 11 C: called by _ZN7Vehicle14enableSkinningEb at +0x18; body NOBODY
+0x00317740	_ZNK3irr5video24S3DVertexComponentArrays19getPositionAccessorERNS1_11SAccessorExINS_4core8vector3dEfEE	wave 11 C: called by _ZNK13MeshCollision16isRayCollideMeshERKN3irr4core6line3dIfEE at +0x2e4; body NOBODY
+0x00317798	_ZNK3irr5video24S3DVertexComponentArrays19getPositionAccessorERNS1_11SAccessorExINS_4core8vector3dEsEE	wave 11 C: called by _ZNK13MeshCollision16isRayCollideMeshERKN3irr4core6line3dIfEE at +0x3bc; body NOBODY
+0x0033eb28	_ZN12b2PolygonDef8SetAsBoxEffRK6b2Vec2f	wave 11 C: called by _ZN7Vehicle10CreateBodyEv at +0x290; body NOBODY
+0x003412a8	_ZN7b2World16SetContactFilterEP15b2ContactFilter	wave 11 C: called by _ZN16PhysicAttributes9InitWorldEv at +0xd4; body NOBODY
+0x003412b8	_ZN7b2World18SetContactListenerEP17b2ContactListener	wave 11 C: called by _ZN16PhysicAttributes9InitWorldEv at +0xc8; body NOBODY
+0x00342104	_ZN7b2WorldC1ERK6b2AABBRK6b2Vec2b	wave 11 C: called by _ZN16PhysicAttributes9InitWorldEv at +0x5c; body NOBODY
+0x0034210c	_ZN7b2World11CreateJointEPK10b2JointDef	wave 11 C: called by _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo at +0x37c; called by _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo at +0x3c8; body NOBODY
+0x003422f4	_ZN7b2WorldD1Ev	wave 11 C: called by _Z10SafeDeleteI7b2WorldEvRPT_ at +0x1c; body NOBODY
+0x0034709c	_ZN19b2PrismaticJointDef10InitializeEP6b2BodyS1_RK6b2Vec2S4_	wave 11 C: called by _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo at +0x3ac; body NOBODY
+0x00348cac	_ZN18b2RevoluteJointDef10InitializeEP6b2BodyS1_RK6b2Vec2	wave 11 C: called by _ZN7Vehicle12CreateWheelsEP13Box2DUserInfo at +0x364; body NOBODY
+0x003634a0	_ZN7gameswf21clear_standard_fnamesEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x54; body NOBODY
+0x003781cc	_ZN7gameswf12clear_disasmEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x60; body NOBODY
+0x00388b0c	_ZNK7gameswf11ref_counted7add_refEv	wave 11 C: called by _ZN8RenderFX10EndDisplayEv at +0x18; called by _ZN8RenderFX11SetViewportEiiii at +0x2c; body NOBODY
+0x00395d84	_ZN7gameswf18clears_tag_loadersEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x4c; body NOBODY
+0x003a3ee4	_ZN7gameswf17clear_shared_libsEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x50; body NOBODY
+0x003a4c78	_ZN7gameswf27clear_standard_property_mapEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x5c; body NOBODY
+0x003a4d34	_ZN7gameswf25clear_standard_method_mapEv	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x58; body NOBODY
+0x003ab274	_ZN7gameswf18set_render_handlerEPNS_14render_handlerE	wave 11 C: called by _ZN8RenderFX8FinalizeEv at +0x48; body NOBODY
+0x003b93b8	_ZN7gameswf4root20set_display_viewportEiiii	wave 11 C: called by _ZN8RenderFX11SetViewportEiiii at +0x48; called by _ZN8RenderFX11SetViewportEiiii at +0x74
+0x003ba010	_ZN7gameswf4root7displayEv	checks visibility, displays the movie (slot 0x114) and flushes fonts; only caller is RenderFX::Render
+0x003e1864	_ZN6MenuFX13RegisterStateEPNS_5StateEPKc	wave 11 C: called by _ZN11MenuManager5setupEb at +0x67c; called by _ZN11MenuManager5setupEb at +0x6a0; body DIFFERS
+0x003e25d0	_ZN8RenderFXD2Ev	wave 11 C: called by _ZN8RenderFXD1Ev at +0x0; body DIFFERS
+0x003e3364	_ZN6MenuFXC2Ev	wave 11 C: called by _ZN11MenuManager5setupEb at +0x228; body DIFFERS
+0x002cce74	_ZTv0_n16_N3irr5scene10ISceneNode8onDeleteEv	coordinator: slot +0x150 of the CustomSkinnedMeshSceneNode vtable; adjusts this by the vtable word at -0x10
+0x000029e0	unknown29e0	callee of matched bodies in GS3DStuff.cpp
+0x0001f0c4	_ZN11Application19GetMaterialRendererEv	compiled bytes identical, data references pending (Application.cpp)
+0x0001f11c	_ZNK11Application12unknown1f11cERfS0_	compiled bytes identical (Application.cpp)
+0x0001f184	_ZN11Application5PauseEv	compiled bytes identical, data references pending (Application.cpp)
+0x0001f404	_ZN11Application7_UpdateEi	compiled bytes identical, data references pending (Application.cpp)
+0x0001f530	_ZN11Application5_DrawEv	identified by structure, bytes still differ (Application.cpp)
+0x0001f7e4	_ZN11Application20InitIPhoneFileSystemEv	compiled bytes identical (Application.cpp)
+0x0001f808	_ZN11Application12unknown1f808Ev	compiled bytes identical (Application.cpp)
+0x0001f834	_ZN11Application12unknown1f834Ev	compiled bytes identical (Application.cpp)
+0x0001f890	_ZN11Application12unknown1f890Ev	compiled bytes identical (Application.cpp)
+0x0001f910	_ZN11Application12unknown1f910EPN3irr14IrrlichtDeviceE	compiled bytes identical, data references pending (Application.cpp)
+0x0001f9c8	_ZN11Application10InitIPhoneEPN3irr14IrrlichtDeviceEffff	compiled bytes identical (Application.cpp)
+0x0001fa58	_ZN11Application4QuitEv	compiled bytes identical, data references pending (Application.cpp)
+0x0001fbd4	_ZN11ApplicationC2Ev	compiled bytes identical, data references pending (Application.cpp); replaces the catalogue name _ZN11ApplicationC1Ev
+0x0001fd60	_ZN11Application7OnEventERKN3irr6SEventE	compiled bytes identical, data references pending (Application.cpp)
+0x0001ff60	_ZN11Application6ResumeEv	compiled bytes identical, data references pending (Application.cpp)
+0x000200ac	_ZN11Application12unknown200acEv	compiled bytes identical, data references pending (Application.cpp)
+0x000202f4	_ZN11Application6UpdateEv	compiled bytes identical, data references pending (Application.cpp)
+0x0002041c	_ZN11ApplicationD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020490	_ZN11ApplicationD2Ev	compiled bytes identical, data references pending (Application.cpp)
+0x000204fc	_ZN11ApplicationD1Ev	compiled bytes identical (Application.cpp)
+0x000205c0	_ZN10EvKeyboardC2Eiwbbbb	compiled bytes identical, data references pending (Application.cpp)
+0x0002060c	_ZN10EvKeyboardC1Eiwbbbb	compiled bytes identical (Application.cpp)
+0x0002066c	_ZN42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAC1EPN3irr5video15CCommonGLDriverE	identified by structure, bytes still differ (Application.cpp)
+0x00020710	_Z10SafeDeleteI17AccelerometerBaseEvRPT_	compiled bytes identical (Application.cpp)
+0x0002073c	_Z10SafeDeleteI15TouchScreenBaseEvRPT_	compiled bytes identical (Application.cpp)
+0x00020768	_Z10SafeDeleteI14FileSystemBaseEvRPT_	compiled bytes identical (Application.cpp)
+0x00020794	_Z10SafeDeleteI11CHudManagerEvRPT_	compiled bytes identical (Application.cpp)
+0x000207c0	_Z10SafeDeleteI13WeaponManagerEvRPT_	compiled bytes identical (Application.cpp)
+0x000207ec	_Z10SafeDeleteI13StringManagerEvRPT_	compiled bytes identical (Application.cpp)
+0x00020818	_Z10SafeDeleteI12EventManagerEvRPT_	compiled bytes identical (Application.cpp)
+0x00020844	_Z10SafeDeleteI42CCustomMaterialRenderer_VERTEX_COLOR_ALPHAEvRPT_	compiled bytes identical (Application.cpp)
+0x0002087c	_ZNSt8_Rb_treeIPvSt4pairIKS0_PKcESt10_Select1stIS5_ESt4lessIS0_ESaIS5_EE13_Rb_tree_implC2ERKSA_RKS9_	compiled bytes identical, data references pending (Application.cpp)
+0x000208bc	_ZNSt8_Rb_treeIPvSt4pairIKS0_PKcESt10_Select1stIS5_ESt4lessIS0_ESaIS5_EE8_M_eraseEPSt13_Rb_tree_nodeIS5_E	compiled bytes identical (Application.cpp)
+0x000208f8	_ZNSt10_List_baseIPN3irr14IEventReceiverESaIS2_EE8_M_clearEv	compiled bytes identical (Application.cpp)
+0x00020950	_ZNSt10_List_baseIP10IUpdatableSaIS1_EE8_M_clearEv	compiled bytes identical (Application.cpp)
+0x0002097c	_ZN12EvMouseWheelD1Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020994	_ZN13EvMouseButtonD1Ev	compiled bytes identical, data references pending (Application.cpp)
+0x000209ac	_ZN10EvKeyboardD1Ev	compiled bytes identical, data references pending (Application.cpp)
+0x000209e8	_ZN3irr14IEventReceiverD1Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020f0c	_Z10SafeDeleteI12Unknownb8468EvRPT_	compiled bytes identical (Application.cpp)
+0x00020f40	_ZN12EvMouseWheelD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020f64	_ZN13EvMouseButtonD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020f88	_ZN10EvKeyboardD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x00020fac	_ZN3irr14IEventReceiverD0Ev	compiled bytes identical, data references pending (Application.cpp)
+0x000255e4	_ZNK3irr4core8CMatrix4IfE13getTransposedERS2_	compiled bytes identical (ASprite.cpp)
+0x00025670	_ZN3irr4core8CMatrix4IfE20setbyproduct_nocheckERKS2_S4_	compiled bytes identical (ASprite.cpp)
+0x00025f38	_ZN3irr4core8CMatrix4IfEmLERKS2_	compiled bytes identical (ASprite.cpp); replaces the catalogue name _ZN3irr2io11CAttributes12setAttributeEiRKNS_4core8CMatrix4IfEE
+0x0002677c	unknown2677c	callee of matched bodies in StringManager.cpp
+0x000271e4	_ZN16FileSystemIPhoneC1Ev	callee of matched bodies in Application.cpp
+0x00028ac0	_ZN17TouchScreenIPhoneC1Effff	compiled bytes identical, data references pending (TouchScreenIPhone.cpp)
+0x00028dec	unknown28dec	callee of matched bodies in Application.cpp
+0x00028e9c	_ZN12EventManagerC1Ev	callee of matched bodies in Application.cpp
+0x00029b7c	_ZN9GS3DStuff15getSceneOctTreeEv	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x00029b8c	__tcf_5	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x00029ba8	__tcf_4	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a4e8	__tcf_3	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a504	_ZN9GS3DStuff12unknown2a504Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a61c	_ZN9GS3DStuff12unknown2a61cEv	compiled bytes identical (GS3DStuff.cpp)
+0x0002a688	_ZN9GS3DStuff12unknown2a688Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a724	_ZN9GS3DStuff12unknown2a724Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a880	__tcf_1	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002a988	_ZN9GS3DStuff4ctorEPK12StateMachine	compiled bytes identical (GS3DStuff.cpp); replaces the catalogue name _ZN9GS3DStuff18SetMaterialTextureEPN3irr5scene10ISceneNodeEPNS0_5video8ITextureE
+0x0002ab5c	_ZN9GS3DStuff12unknown2ab5cEv	compiled bytes identical (GS3DStuff.cpp)
+0x0002bf9c	__tcf_0	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002edb8	_ZN9GS3DStuff12unknown2edb8Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002f598	_ZN9GS3DStuff15isObjectVisibleEPK11LevelObject	compiled bytes identical (ScriptManager.cpp)
+0x0002f5b8	_Z19setPlayingFarValuesv	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x0002f66c	_ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE	compiled bytes identical (GS3DStuff.cpp)
+0x0002f6b0	_Z10SafeDeleteI12b2PolygonDefEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x0002f708	_Z10SafeDeleteI10SpawnPointEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x0002f7b8	_Z10SafeDeleteI8TrailMgrEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x0002f7e4	_Z10SafeDeleteI10PlayerTestEvRPT_	compiled bytes identical (ScriptManager.cpp)
+0x0002f810	_ZNKSt6vectorIP7VehicleSaIS1_EE4sizeEv	compiled bytes identical (GS3DStuff.cpp)
+0x0002f820	_ZNKSt6vectorIP4ItemSaIS1_EE4sizeEv	compiled bytes identical (GS3DStuff.cpp)
+0x0002f830	_ZN3irr4core8aabbox3dIfE16addInternalPointEfff	compiled bytes identical (GS3DStuff.cpp)
+0x0002f95c	_ZN3irr4core17arrayBinarySearchIPNS_5scene10ISceneNodeEEEiRKNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEERKS6_ii	compiled bytes identical (GS3DStuff.cpp)
+0x0002f9b0	_ZN3irr4core17arrayBinarySearchIP16CollisionBodyDefEEiRKNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEERKS5_ii	compiled bytes identical (GS3DStuff.cpp)
+0x0002fa04	_ZN3irr4core8heapsinkIPNS_5scene10ISceneNodeEEEvPT_ii	compiled bytes identical (GS3DStuff.cpp)
+0x0002fa64	_ZN3irr4core8heapsortIPNS_5scene10ISceneNodeEEEvPT_i	compiled bytes identical (GS3DStuff.cpp)
+0x0002faec	_ZN3irr4core8heapsinkIP16CollisionBodyDefEEvPT_ii	compiled bytes identical (GS3DStuff.cpp)
+0x0002fb4c	_ZN3irr4core8heapsortIP16CollisionBodyDefEEvPT_i	compiled bytes identical (GS3DStuff.cpp)
+0x0002fbd4	_ZN3irr4core5arrayIP6b2BodyNS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x0002fc90	_ZN3irr4core5arrayIP6b2BodyNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x0002fd10	_ZN12UpdateVectorI4ItemED1Ev	compiled bytes identical (GS3DStuff.cpp)
+0x0002fd2c	_ZN12UpdateVectorI7VehicleED1Ev	compiled bytes identical (GS3DStuff.cpp)
+0x0002fd48	_ZN3irr4core5arrayIP12b2PolygonDefNS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x0002fe04	_ZN3irr4core5arrayIP12b2PolygonDefNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x0002fe84	_ZN3irr4core5arrayIP9b2BodyDefNS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x0002ff40	_ZN3irr4core5arrayIP9b2BodyDefNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x000300fc	_ZN3irr4core5arrayIP10SpawnPointNS0_12irrAllocatorIS3_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x000301b8	_ZN3irr4core5arrayIP10SpawnPointNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x00030238	_ZN3irr4core5arrayIP16CollisionBodyDefNS0_12irrAllocatorIS3_EEE10reallocateEj	identified by structure, bytes still differ (GS3DStuff.cpp)
+0x000302f4	_ZN3irr4core5arrayIP16CollisionBodyDefNS0_12irrAllocatorIS3_EEE9push_backERKS3_	compiled bytes identical (GS3DStuff.cpp)
+0x00030374	_ZN3irr4core12arrayDestroyIP12b2PolygonDefEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x00030394	_ZN3irr4core12arrayDestroyIP9b2BodyDefEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x000303b4	_ZN3irr4core12arrayDestroyIP6b2BodyEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x000303d4	_ZN3irr4core11arrayAssignIP16CollisionBodyDefEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEERKS8_	compiled bytes identical (GS3DStuff.cpp)
+0x00030478	_ZN3irr4core11arrayAssignIPNS_5scene10ISceneNodeEEEvRNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEERKS9_	compiled bytes identical (GS3DStuff.cpp)
+0x0003051c	_ZN3irr4core12arrayDestroyIP10SpawnPointEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x0003053c	_ZN3irr4core12arrayDestroyIPNS_5scene10ISceneNodeEEEvRNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x0003055c	_ZN3irr4core12arrayDestroyIP16CollisionBodyDefEEvRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x0003057c	_Z10SafeDeleteIN3irr4core5arrayIP10SpawnPointNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000305b0	_Z10SafeDeleteIN3irr4core5arrayIPNS0_5scene10ISceneNodeENS1_12irrAllocatorIS5_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000305e4	_Z10SafeDeleteIN3irr4core5arrayIP16CollisionBodyDefNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x00030618	_ZN3irr4core5arrayIPNS_5scene10ISceneNodeENS0_12irrAllocatorIS4_EEE5clearEv	compiled bytes identical (GS3DStuff.cpp)
+0x00030648	_ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEE5clearEv	compiled bytes identical (GS3DStuff.cpp)
+0x00030678	_ZN3irr4core12arrayDestroyIPN11OctTreeAABB8RootNodeEEEvRNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x00030698	_Z10SafeDeleteIN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS1_12irrAllocatorIS5_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000306cc	_ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEE10reallocateEj	compiled bytes identical (GS3DStuff.cpp)
+0x00030788	_ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEEC1Ej	compiled bytes identical (GS3DStuff.cpp)
+0x000307b8	_ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEE9push_backERKS4_	compiled bytes identical (GS3DStuff.cpp)
+0x00030838	_Z10SafeDeleteIN3irr4core5arrayIP12b2PolygonDefNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x0003086c	_Z10SafeDeleteIN3irr4core5arrayIP9b2BodyDefNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000308a0	_Z10SafeDeleteIN3irr4core5arrayIP6b2BodyNS1_12irrAllocatorIS4_EEEEEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x000309e4	_ZN11OctTreeAABB8RootNodeD2Ev	compiled bytes identical (GS3DStuff.cpp)
+0x00030a1c	_Z10SafeDeleteIN11OctTreeAABB8RootNodeEEvRPT_	compiled bytes identical (GS3DStuff.cpp); replaces the catalogue name _Z10SafeDeleteIN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS1_12irrAllocatorIS5_EEEEEvRPT_
+0x00030acc	_ZN11OctTreeAABBD2Ev	compiled bytes identical (GS3DStuff.cpp)
+0x00030b18	_Z10SafeDeleteI11OctTreeAABBEvRPT_	compiled bytes identical (GS3DStuff.cpp)
+0x00030b4c	_ZN12CGameFactoryD1Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x00030c44	_ZN11OctTreeAABB20CountRenderableNodesEPN3irr5scene10ISceneNodeE	compiled bytes identical (GS3DStuff.cpp)
+0x00030cf8	_ZNSt6vectorIP4ItemSaIS1_EE11_M_allocateEmPKv	compiled bytes identical (GS3DStuff.cpp)
+0x00030d18	_ZNSt6vectorIP7VehicleSaIS1_EE11_M_allocateEmPKv	compiled bytes identical (GS3DStuff.cpp)
+0x0003109c	unknown3109c	callee of matched bodies in GS3DStuff.cpp
+0x000310cc	_ZSt11__ipad_copyIP4ItemEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x000310f8	_ZSt25__ipad_uninitialized_copyIP4ItemEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x00031108	_ZSt11__ipad_copyIP7VehicleEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x00031134	_ZSt25__ipad_uninitialized_copyIP7VehicleEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x00031144	_ZSt20__ipad_copy_backwardIP4ItemEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x00031174	_ZNSt6vectorIP4ItemSaIS1_EE13_M_insert_auxEPS1_RKS1_	compiled bytes identical (GS3DStuff.cpp)
+0x00031274	_ZNSt6vectorIP4ItemSaIS1_EE9push_backERKS1_	compiled bytes identical (GS3DStuff.cpp)
+0x000312b0	_ZSt20__ipad_copy_backwardIP7VehicleEPT_S3_S3_S3_	compiled bytes identical (GS3DStuff.cpp)
+0x000312e0	_ZNSt6vectorIP7VehicleSaIS1_EE13_M_insert_auxEPS1_RKS1_	compiled bytes identical (GS3DStuff.cpp)
+0x000313e0	_ZNSt6vectorIP7VehicleSaIS1_EE9push_backERKS1_	compiled bytes identical (GS3DStuff.cpp)
+0x0003150c	_ZN12CGameFactory10createNodeERKN3irr7collada16CColladaDatabaseEPNS1_5SNodeE	compiled bytes identical (GS3DStuff.cpp)
+0x00031750	_ZNK3irr4core8CMatrix4IfE18getRotationDegreesEv	callee of matched bodies in GS3DStuff.cpp
+0x00031a48	_ZN12CGameFactoryD0Ev	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x00031a6c	_ZNK3irr4core8aabbox3dIfE12isFullInsideERKS2_	compiled bytes identical (GS3DStuff.cpp)
+0x00031d94	_ZNK3irr4core8vector3dIfE6equalsERKS2_f	compiled bytes identical (GS3DStuff.cpp)
+0x00031fa0	_ZN3irr4core17arrayBinarySearchIPNS_5scene10ISceneNodeEEEiRNS0_5arrayIT_NS0_12irrAllocatorIS6_EEEERKS6_	compiled bytes identical (GS3DStuff.cpp)
+0x00031ff8	_ZN3irr4core17arrayBinarySearchIP16CollisionBodyDefEEiRNS0_5arrayIT_NS0_12irrAllocatorIS5_EEEERKS5_	compiled bytes identical (GS3DStuff.cpp)
+0x000320d4	_ZN11OctTreeAABB14BuildRootNodesEPN3irr5scene10ISceneNodeEPNS0_4core5arrayIPNS_8RootNodeENS4_12irrAllocatorIS7_EEEE	compiled bytes identical (GS3DStuff.cpp)
+0x000323ec	_ZN11OctTreeAABB20BuildSpawnPointNodesEPN3irr4core5arrayIPNS_8RootNodeENS1_12irrAllocatorIS4_EEEE	compiled bytes identical, data references pending (GS3DStuff.cpp)
+0x000324bc	_ZNK3irr4core8aabbox3dIfE8getEdgesEPNS0_8vector3dIfEE	compiled bytes identical (GS3DStuff.cpp)
+0x0003258c	_ZN11OctTreeAABB15OctTreeAABBNodeC2ERiiPN3irr4core5arrayIPNS_8RootNodeENS3_12irrAllocatorIS6_EEEEjNS3_8aabbox3dIfEE	compiled bytes identical (GS3DStuff.cpp)
+0x00032888	_ZN11OctTreeAABBC2EPN3irr5scene10ISceneNodeEj	identified by structure, bytes still differ (GS3DStuff.cpp)
+0x00038530	_Z12unknown38530RK18CharacterStateView	coordinator: compiled bytes identical (PlayerTest.cpp); placeholder name
+0x00045ef4	_ZN7Vehicle12UpdatePhysicEf	identified by structure, bytes still differ (Vehicle.cpp)
+0x00047bc4	_ZN7Vehicle4stepEv	identified by structure, bytes still differ (Vehicle.cpp)
+0x00056dd8	_ZN13VirtualButtonC1EP7ASpriteiN9EvVButton10ButtonType4TypeEb	compiled bytes identical, data references pending (VirtualButton.cpp); replaces the catalogue name _ZN12BufferStreamC1EiiPvb
+0x0005c62c	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE11lower_boundERS3_	compiled bytes identical (Script.cpp)
+0x0005c660	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE11upper_boundERS3_	compiled bytes identical (Script.cpp)
+0x0005c694	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE11equal_rangeERS3_	compiled bytes identical (Script.cpp)
+0x0005c6dc	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE8_M_eraseEPSt13_Rb_tree_nodeIS4_E	compiled bytes identical (Script.cpp); replaces the catalogue name _ZN9stlp_priv8_Rb_treeIP11LevelObjectSt4lessIS2_ESt4pairIKS2_iENS_10_Select1stIS7_EENS_11_MapTraitsTIS7_EESaIS7_EE8_M_eraseEPNS_18_Rb_tree_node_baseE
+0x0005c718	_ZN9__gnu_cxx13new_allocatorISt13_Rb_tree_nodeISt4pairIKP11LevelObjectiEEE8allocateEmPKv	compiled bytes identical (Script.cpp)
+0x0005c748	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE14_M_create_nodeERKS4_	compiled bytes identical (Script.cpp)
+0x0005c778	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE9_M_insertEPSt18_Rb_tree_node_baseSC_RKS4_	identified by structure, bytes still differ (Script.cpp)
+0x0005c7fc	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE5eraseESt17_Rb_tree_iteratorIS4_E	compiled bytes identical (Script.cpp)
+0x0005c8a8	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE16_M_insert_uniqueERKS4_	compiled bytes identical (Script.cpp)
+0x0005c968	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE16_M_insert_uniqueESt17_Rb_tree_iteratorIS4_ERKS4_	compiled bytes identical (Script.cpp)
+0x0005ca8c	_ZNSt3mapIP11LevelObjectiSt4lessIS1_ESaISt4pairIKS1_iEEEixERS5_	compiled bytes identical (Script.cpp); replaces the catalogue name _ZNSt3mapIP11LevelObjectiSt4lessIS1_ESaISt4pairIKS1_iEEEixIS1_EERiRKT_
+0x0005caf8	_ZNSt8_Rb_treeIP11LevelObjectSt4pairIKS1_iESt10_Select1stIS4_ESt4lessIS1_ESaIS4_EE5eraseESt17_Rb_tree_iteratorIS4_ESC_	compiled bytes identical (Script.cpp)
+0x0005cdf0	_ZN13ScriptManager10moveObjectEP11LevelObjectS1_	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x0005d8fc	_ZN13ScriptManagerD2Ev	compiled bytes identical (ScriptManager.cpp)
+0x0005ddb4	_ZN13ScriptManager6unloadEv	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x0005e9fc	_ZN13ScriptManager11loadCommandER10DataStream	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x0006016c	_ZN13ScriptManager10loadScriptEPKcb	compiled bytes identical (ScriptManager.cpp)
+0x0006030c	_ZN13ScriptManager8tearDownEv	compiled bytes identical (ScriptManager.cpp)
+0x000603f4	_ZN13ScriptManager4drawEv	compiled bytes identical, data references pending (ScriptManager.cpp)
+0x00060a18	_ZSt11__ipad_copyIP6ScriptEPT_S3_S3_S3_	compiled bytes identical (ScriptManager.cpp)
+0x00060a44	_ZSt25__ipad_uninitialized_copyIP6ScriptEPT_S3_S3_S3_	compiled bytes identical (ScriptManager.cpp)
+0x00060a54	_ZSt20__ipad_copy_backwardIP6ScriptEPT_S3_S3_S3_	compiled bytes identical (ScriptManager.cpp)
+0x00060a84	_ZNSt6vectorIP6ScriptSaIS1_EE11_M_allocateEmPKv	compiled bytes identical (ScriptManager.cpp)
+0x00060aa4	_ZNSt6vectorIP6ScriptSaIS1_EE13_M_insert_auxEPS1_RKS1_	compiled bytes identical (ScriptManager.cpp)
+0x00060be0	_ZN7Structs21WaitIfNotPhotographed4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060c18	_ZN7Structs10WaitEscape4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060c50	_ZN7Structs18VehicleChasePlayer4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060ccc	_ZN7Structs13IPadSpyTarget4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060d1c	_ZN7Structs12ShowTutorial4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060e08	_ZN7Structs10ProtectNPC4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060e40	_ZN7Structs10ProtectCar4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060e78	_ZN7Structs9PlaceItem4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060eb0	_ZN7Structs17PhotographQuickly4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060ee8	_ZN7Structs9NPCWeapon4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060f20	_ZN7Structs6MoveTo4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060f58	_ZN7Structs10IPadTintIn4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00060f90	_ZN7Structs6Enable4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x0006100c	_ZN7Structs11CarSetSpeed4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00061044	_ZN7Structs10CarSetPath4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x0006107c	_ZN7Structs10CarDriveTo4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x000610b4	_ZN7Structs6CamSet4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x000611a0	_ZN7Structs10ActorRunTo4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x000611d8	_ZN7Structs12ActorRunPath4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00061210	_ZN7Structs10ActorGetIn4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00061248	_ZN7Structs11ActorFollow4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00061280	_ZN7Structs11ActorAttack4ReadER10DataStream	compiled bytes identical (ScriptManager.cpp)
+0x00064c78	unknown64c78	callee of matched bodies in Application.cpp
+0x000657f0	_ZN7MiniMap27deregisterAllForMapTrackingEv	callee of matched bodies in GS3DStuff.cpp
+0x00072698	_ZN12SoundManager12unknown72698Ev	compiled bytes identical (SoundManager.cpp)
+0x00072ad8	_ZN12SoundManager18_beginInterruptionEv	identified by structure, bytes still differ (SoundManager.cpp)
+0x00072b3c	_ZL25soundInterruptionListenerPvj	compiled bytes identical (SoundManager.cpp)
+0x00073114	_ZNK12SoundManager15getPlaylistNameEiPc	compiled bytes identical (SoundManager.cpp)
+0x00073128	_ZNK12SoundManager16getPlaylistCountEv	compiled bytes identical (SoundManager.cpp)
+0x0007d120	_ZNK10SpawnPoint12unknown7d120Ev	compiled bytes identical (SpawnPoint.cpp)
+0x0008f568	_ZN11MenuManager8tearDownEv	identified by structure, bytes still differ (MenuManager.cpp)
+0x0008f7c4	_ZN11MenuManager6updateEP12StateMachine	identified by structure, bytes still differ (MenuManager.cpp)
+0x000938e4	_ZN18BulletTraceManagerC1Ev	identified by structure, bytes still differ (BulletTraceManager.cpp)
+0x0009676c	_ZN4Item24resetAchievementCountersEv	compiled bytes identical, data references pending (Item.cpp)
+0x0009b904	_ZN16SceneNodeManager5setupEv	compiled bytes identical (SceneNodeManager.cpp)
+0x0009ce38	_ZN19CCustomSceneManager15toggleCullBatchEv	callee of matched bodies in GS3DStuff.cpp
+0x0009ce48	_ZN19CCustomSceneManager12setBatchRootEPN3irr5scene10ISceneNodeE	callee of matched bodies in GS3DStuff.cpp
+0x0009ce50	_ZN19CCustomSceneManager21getRenderableNodeListEv	callee of matched bodies in GS3DStuff.cpp
+0x0009d144	_ZN19CCustomSceneManager12compileBatchEv	callee of matched bodies in GS3DStuff.cpp
+0x000a2d0c	_ZN12UnknownA2d40D1Ev	callee of matched bodies in Application.cpp
+0x000a2d40	_ZN12UnknownA2d40C1Ev	callee of matched bodies in Application.cpp
+0x000a5b08	unknowna5b08	callee of matched bodies in GS3DStuff.cpp
+0x000a7c9c	_ZN8TrailMgrC1Ev	callee of matched bodies in GS3DStuff.cpp
+0x000b8468	_ZN12Unknownb8468C1Ev	callee of matched bodies in Application.cpp
+0x000b846c	_ZN12Unknownb8468D1Ev	callee of matched bodies in Application.cpp
+0x000c7f40	_ZN6Revive6updateEi	identified by structure, bytes still differ (Revive.cpp)
+0x000d4928	unknownd4928	compiled bytes identical (SoundManager.cpp)
+0x000d4934	unknownd4934	compiled bytes identical (SoundManager.cpp)
+0x000d4940	unknownd4940	compiled bytes identical (SoundManager.cpp)
+0x000d4954	unknownd4954	compiled bytes identical (SoundManager.cpp)
+0x000d4968	unknownd4968	compiled bytes identical (SoundManager.cpp)
+0x000d497c	unknownd497c	compiled bytes identical (SoundManager.cpp)
+0x000d4990	unknownd4990	compiled bytes identical (SoundManager.cpp)
+0x000d49f8	unknownd49f8	compiled bytes identical (SoundManager.cpp)
+0x000d4a0c	unknownd4a0c	compiled bytes identical (SoundManager.cpp)
+0x000d4a20	unknownd4a20	compiled bytes identical (SoundManager.cpp)
+0x000d4b70	unknownd4b70	callee of matched bodies in SoundManager.cpp
+0x000d4c4c	unknownd4c4c	callee of matched bodies in SoundManager.cpp
+0x000d4c50	unknownd4c50	callee of matched bodies in SoundManager.cpp
+0x000d4d40	unknownd4d40	callee of matched bodies in SoundManager.cpp
+0x000d4d74	unknownd4d74	callee of matched bodies in SoundManager.cpp
+0x000d4da0	unknownd4da0	callee of matched bodies in SoundManager.cpp
+0x000d4dcc	unknownd4dcc	callee of matched bodies in SoundManager.cpp
+0x000d4df8	unknownd4df8	callee of matched bodies in SoundManager.cpp
+0x000d4e24	unknownd4e24	callee of matched bodies in SoundManager.cpp
+0x000d4e50	unknownd4e50	callee of matched bodies in SoundManager.cpp
+0x000d4eb8	unknownd4eb8	callee of matched bodies in SoundManager.cpp
+0x000d5010	unknownd5010	callee of matched bodies in SoundManager.cpp
+0x00103b80	_ZN3irr5scene13CSceneManager15collectAllNodesEv	callee of matched bodies in GS3DStuff.cpp
+0x002ccebc	_ZN3irr5scene10ISceneNode9SetOptionENS0_13E_OPTION_FLAGEb	callee of matched bodies in GS3DStuff.cpp
+0x002cd62c	_ZN3irr5scene10ISceneNode21getSceneNodesFromTypeENS0_16ESCENE_NODE_TYPEERNS_4core5arrayIPS1_NS3_12irrAllocatorIS5_EEEE	callee of matched bodies in GS3DStuff.cpp
+0x003430ac	_ZN7b2World4StepEfi	callee of matched bodies in GS3DStuff.cpp
+0x00306f24	_ZN3irr7collada10CSceneNodeC1ERKNS0_16CColladaDatabaseEPNS0_5SNodeE	coordinator: called by CGameFactory::createNode and CCarFactory::createNode at +0x7c, both otherwise exact
+0x0004e190	_ZN11CDrivingHudC2EP11CHudManager	coordinator: compiled bytes identical (CDrivingHud.cpp); nothing in retail calls it
+0x00099e94	_ZN10CSniperHudC2EP11CHudManager	coordinator: compiled bytes identical (SniperHud.cpp); nothing in retail calls it
+0x000d55c0	_ZN13MeshCollisionC2EPKN3irr5scene5IMeshEPKNS1_10ISceneNodeE	coordinator: compiled bytes identical (MeshCollision.cpp); nothing in retail calls it
+0x0005689c	_ZN13VirtualButton12unknown56820Ev	vtable slot ToggleButton.cpp vtable at 0x4b85c0+0x50; compiled bytes identical
+0x000a2b84	_ZThn4_N12ToggleButtonD1Ev	vtable slot ToggleButton.cpp vtable at 0x4b85c0+0x60; compiled bytes identical apart from references
+0x000a2b8c	_ZN12ToggleButtonD1Ev	vtable slot ToggleButton.cpp vtable at 0x4b85c0+0x8; compiled bytes identical apart from references
+0x000a2b9c	_ZThn4_N12ToggleButtonD0Ev	vtable slot ToggleButton.cpp vtable at 0x4b85c0+0x64; compiled bytes identical apart from references
+0x00055008	_ZN11AnalogStick12unknown56820Ev	vtable slot AnalogStick vtable at 0x4b2f20+0x50 (row paired __tcf_2 by order only); compiled bytes identical
+0x00056c58	_ZN13VirtualButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeEb	called at the same place by the byte-identical caller _ZN12ToggleButtonC2EP7ASpriteii; our body differs
+0x000861c8	_ZN3MapC1Ev	called at the same place by the byte-identical caller _ZN3Map11getInstanceEv; our body differs
+0x00094ea0	_ZN6Rocket12unknown94ea0EN3irr4core8vector3dIfEE	called at the same place by the byte-identical caller _ZN6Weapon15shootProjectileERKN3irr4core8vector3dIfEE
+0x000a2b38	_ZN12ToggleButtonD2Ev	called at the same place by the byte-identical caller _ZN12ToggleButtonD1Ev; our body differs
+0x000a2ba4	_ZN12ToggleButtonD0Ev	called at the same place by the byte-identical caller _ZThn4_N12ToggleButtonD0Ev; our body differs
+0x000ce0c0	_ZN7Widgets7Mission9SetScriptEPK6Script	stores r1 at +0x14; called by ServiceMissions::Notify on the mission widget (6) before UpdateLocalization
+0x000ce0f0	_ZN7Widgets11GameSetting10SetTitleIdEi	stores r1 at +0x14; called by OptionGameSettings::Notify with the setting table title id
+0x000ce0f8	_ZN7Widgets11GameSetting10SetValueIdEi	stores r1 at +0x18; called by OptionGameSettings::Notify with the value text ids
+0x000ce100	_ZN7Widgets4Help9SetTextIdEi	stores r1 at +0x14; called by InfoHelp::Notify on the help widget (13)
+0x000920c8	_ZN11MenuManager9updateMapEi	iPad map touch update; called by Menus::Map::Update (0xc95a0) with inputDelay (+0x6c)
+0x00091888	_ZN11MenuManager13updateMarkersEv	called by Menus::Map::Update right after updateMap, as on Android
+0x000cf380	_ZN7Widgets4Shop5ResetEv	called by ServiceCarRental::Notify on the shop widget after SetAvailabilityText, as on Android; stores Item() in eight items
+0x0035a6b4	_ZNK7gameswf9tu_string14utf8_substringEii	sret call (0, 17) in Volumes::UpdateLocalization
+0x003db9a0	_ZN7gameswf8as_valueC1Ev	correction: catalogue pairs set_bool; called with this only before get_member
+0x003dcc38	_ZNK7gameswf8as_value9to_numberEv	correction: catalogue pairs as_property::set; switch on the value type returning a double
+0x003dba24	_ZN7gameswf8as_value9drop_refsEv	drops object/property refs for types 4 and 5; called by as_value D1
+0x0035a570	_ZN7gameswf9tu_string15utf8_char_countEPKci	called by tu_string::utf8_length (0xd44f4)
+0x003df8b4	_ZN8RenderFX6RenderEv	correction: catalogue pairs EndDisplay; called by MenuManager::draw where Render stands
+0x003df8ac	_ZNK8RenderFX7GetRootEv	correction: catalogue pairs MenuManager::getMenuFX; returns RenderFX+0x1c (root), called on menuFX in get_fontfile and preloadGlyphs
+0x003e1120	_ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE	called with 0 by MenuManager::preloadGlyphs
+0x003e0ab8	_ZN8RenderFX13PreloadGlyphsEv	called on menuFX by MenuManager::preloadGlyphs
+0x000919d8	_ZNK11MenuManager8_drawMapEv	called by MenuManager::draw when the depth is the map state's
+0x00086218	_ZNK3Map4drawEv	called on the Map singleton by MenuManager::draw
+0x00090fcc	_ZNK7gameswf8weak_ptrINS_6playerEE11check_proxyEv	weak copy called by get_fontfile on root+0xa8
+0x00090f58	_ZN11MenuManager11OwnedBufferD2Ev	called by ~MenuManager on the string at +0x64 (frees +0 when the +0xc flag is set)
+0x000db4e0	unknowndb4e0	placeholder: (sret point, world position, map bounds, scaled size); called by updateMarkers and _drawMap
+0x00065420	_ZN7MiniMap12unknown65420Ed	placeholder: updates the frame of every flagged map marker with the elapsed time
+0x00091b48	_ZN11MenuManager10_scrollMapERKSt4listI7Point2DIsESaIS2_EE	one-finger helper called by updateMap(int); body follows Android _scrollMap
+0x00091c68	_ZN11MenuManager8_zoomMapERKSt4listI7Point2DIsESaIS2_EE	correction: catalogue pairs updateMap(); two-finger helper, body follows Android _zoomMap
+0x000864b0	_ZNK12TargetMarker4drawEv	called on the TargetMarker singleton at the end of _drawMap
+0x00091630	_ZNK11MenuManager12unknown91630Eii	placeholder: map view point to world position
+0x0008f27c	_ZNK11MenuManager12unknown8f27cEv	placeholder: rectangle of widget 2's button area
+0x0008f308	_ZNK11MenuManager12unknown8f308Ev	placeholder: rectangle of widget 4's button area
+0x00064d08	_ZNK7MiniMap12unknown64d08EPK11LevelObject	placeholder: whether the object is on the tracking list at +0x8c
+0x0009256c	_Z16mapPointDistancePKSt15_List_node_baseS1_	placeholder for std::__distance over list<Point2D<short> >
+0x0009258c	_ZNK9MapPoints4sizeEv	list<Point2D<short> >::size
+0x000925a4	_ZN9MapPoints5clearEv	_List_base<Point2D<short> >::_M_clear
+0x000925e4	_ZN17MapPointAllocator8allocateEmPKv	new_allocator<_List_node<Point2D<short> > >::allocate
+0x00092604	_ZN9MapPoints10createNodeERK7Point2DIsE	list<Point2D<short> >::_M_create_node
+0x0009264c	_ZN9MapPoints9push_backERK7Point2DIsE	correction: catalogue pairs GSWeaponShopMenu C1; list<Point2D<short> >::push_back
+0x003dc1dc	_ZN7gameswf8as_value10set_doubleEd	stores a double value; called by MenuManager::setText before set_member("_y")
+0x0008f71c	_ZN11MenuManager22updateWidgetVisibilityEv	called by MenuManager::update; walks the 33 widget slots as the Android body
+0x000cdf3c	_ZN10MenuWidgetD1Ev	called with operator delete by MenuManager::tearDown for each widget; stores the MenuWidget vtable 0x4b9bf4
+0x00090f00	_Z10SafeDeleteI8MyMenuFXEvRPT_	called by MenuManager::tearDown with &menuFX; virtual delete then zero
+0x00091184	_ZNSt4listIlSaIlEEaSERKS1_	called by MenuManager::update on two touch id lists; list assignment
+0x000509cc	_ZNK11TouchIDList4sizeEv	called by MenuManager::update and CHudManager::updateButtonActions on a touch id list; compared with 0
+0x003e3490	_ZN8RenderFX12UpdateCursorERNS_6CursorEi	called by MenuManager::update for each cursor entry with (cursor, index)
+0x0008e998	_Z12fs_open_funcPKcS0_	between fs_read_func and setMenuFXText as in the source; called by gameswf::tu_file(name, mode); fopen
+0x0008ee7c	_ZN11MenuManager12unknown8ee7cEv	placeholder: unnamed; creates the 84-byte object kept at MenuManager+0x1e8, called by GS3DStuff::load
+0x000d6260	_ZN16DestTargetMarkerC1Ev	class name inferred from the object name string "DestTargetMarker" its constructor sets; called after operator new(84)
+0x00050810	_Z10SafeDeleteI10HudElementEvRPT_	called by ~CHudManager on the HudElement member +0x74; virtual delete then zero
+0x0005083c	_Z10SafeDeleteI10BackgroundEvRPT_	called by ~CHudManager on the Background member +0x78; virtual delete then zero
+0x000823a8	_ZN9HealthBarC1EP7ASpriteiii	fourth gauge-like object of the CHudManager constructor, kept at +0x90 (HealthBar)
+0x00096768	_ZN8ArmorBarC1EP7ASpriteiii	CHudManager constructor, object kept at +0x94 (ArmorBar)
+0x000952bc	_ZN6CarBarC1EP7ASpriteiii	CHudManager constructor, object kept at +0x98 (CarBar)
+0x00092edc	_ZN8SpyGaugeC1EP7ASpriteiiiii	CHudManager constructor, object kept at +0x9c (SpyGauge)
+0x00087d84	_ZN5RadioC1EP7ASpriteiiiiii	CHudManager constructor, object kept at +0x6c (Radio)
+0x00087ccc	_ZN12Unknown87cccC1EP7ASpriteiiii	placeholder class name; CHudManager constructor, iPad-only object kept at +0x70
+0x000c7adc	_ZN6RewardC1EP7ASpritei	CHudManager constructor, object kept at +0xb8 (Reward)
+0x00083824	_ZN11WantedMeterC1EP7ASpritei	CHudManager constructor, object kept at +0xa8 (WantedMeter)
+0x0006575c	_ZN7MiniMapC1EP7ASpriteiiiiiiiiiiiii	CHudManager constructor, object kept at +0x8c (MiniMap); fourteen frame arguments
+0x00087310	_ZN12SlideControlC1EP7ASpriteiiNS_16SlideControlModeE	CHudManager constructor, objects kept at +0x50 and +0x54 (SlideControl)
+0x00056144	_ZN14AnimatedButtonC1EP7ASpriteiN9EvVButton10ButtonType4TypeE	CHudManager constructor, objects kept at +0xc0, +0x84 and +0xbc (AnimatedButton)
+0x00057350	_ZN5WheelC1EP7ASpritei	CHudManager constructor, object kept at +0x28 (Wheel)
+0x00099ec4	_ZN10CSniperHudC1EP11CHudManager	CHudManager constructor, object kept at +0x10 (CSniperHud)
+0x0004e1c0	_ZN11CDrivingHudC1EP11CHudManager	CHudManager constructor, object kept at +0xc (CDrivingHud)
+0x00050c5c	_ZNSt6vectorIP10HudElementSaIS1_EE9push_backERKS1_	CHudManager constructor, called on the element vector +0xc4 for each element
+0x00083654	_ZN11WantedMeterC2EP7ASpritei	target of the branch at the complete constructor 0x83824
+0x00056914	_ZN13VirtualButton6updateEd	slot 2 of the VirtualButton vtable 0x4b3130; called by AnimatedButton::update
+0x00056adc	_ZN13VirtualButton12processTouchEl	slot 10 of the VirtualButton vtable 0x4b3130; raises the pressed and held events
+0x00056ad4	_ZThn8_N13VirtualButton12processTouchEl	ITouchable thunk of the VirtualButton vtable 0x4b3130
+0x00056bec	_ZN13VirtualButton12unknown56554Eff	placeholder: slot 17 of the VirtualButton vtable 0x4b3130, overriding the placeholder HudElement::unknown56554 (0x56554)
+0x00055f80	_ZN14AnimatedButton6updateEd	slot 2 of the AnimatedButton vtable 0x4b3020; calls VirtualButton::update and AnimObject::UpdateFrame
+0x00055fb8	_ZN14AnimatedButtonC2EP7ASpriteiN9EvVButton10ButtonType4TypeE	target of the branch at the complete constructor 0x56144
+0x0009274c	_ZN16GSWeaponShopMenuC1Ev	called by StateMachine::pushState<GSWeaponShopMenu>
+0x000513e0	_ZN9GSLoading4drawEPK12StateMachine	slot 7 of the GSLoading vtable 0x4b2dcc (StateBase::draw); catalogued as GSLoading::dtor
+0x000562bc	_ZN13VirtualButtonD2Ev	called by ToggleButton's and AnimatedButton's destructors after they store their vtable, and by the wrapper 0x56dec
+0x00056dec	_ZN13VirtualButtonD1Ev	slot 0 of the VirtualButton vtable 0x4b3130
+0x00056e04	_ZN13VirtualButtonD0Ev	slot 1 of the VirtualButton vtable 0x4b3130
+0x000562ec	_ZN14AnimatedButtonD2Ev	called by the wrapper 0x56350
+0x00056350	_ZN14AnimatedButtonD1Ev	slot 0 of the AnimatedButton vtable 0x4b3020
+0x00056368	_ZN14AnimatedButtonD0Ev	slot 1 of the AnimatedButton vtable 0x4b3020
+0x00056348	_ZThn4_N14AnimatedButtonD1Ev	IDrawable thunk of the AnimatedButton vtable 0x4b3020
+0x00056360	_ZThn4_N14AnimatedButtonD0Ev	IDrawable thunk of the AnimatedButton vtable 0x4b3020
+0x0004d10c	_ZN15EvVirtualButtonD1Ev	slot 0 of the EvVirtualButton vtable 0x4b2d20 stored by VirtualButton::processTouch; compiled bytes identical apart from references
+0x0004d124	_ZN15EvVirtualButtonD0Ev	slot 1 of the EvVirtualButton vtable 0x4b2d20; compiled bytes identical apart from references
+0x00051294	_ZN9GSLoading12unknown51294Ev	placeholder: iPad-only helper called by GSLoading::update; real name unknown
+0x00026838	_ZN12StateMachine11switchStateI9GS3DStuffEEPT_v	called by GSLoading::update at step 17; allocates 40 bytes and calls StateMachine::_switchState
+0x00024818	_ZN18state_stack_detail10VectorBaseD2Ev	called at the end of the StateMachine destructor 0x245e8 on the state vector (+0xc); frees its storage
+0x00069374	_ZN3irr5video8ITexture12unknown69374Eh	placeholder: stores both wrap modes (+0x26, +0x27) and their dirty flags; called by Map::setMap and CustomSkyBoxSceneNode
+0x0008617c	_ZN3MapC2Ev	target of the Map C1 branch at 0x861c8; the catalogue includes it in Map::setMap
+0x00086370	_ZN3irr4core8CMatrix4IfE21buildTextureTransformEfRKNS0_8vector2dIfEES6_S6_	called by Map::draw with the rotation, centre, translation and scale; cosf/sinf texture matrix of Irrlicht
+0x00065490	_ZN7MiniMapD2Ev	MiniMap vtable stores, marker loop, list clear and VirtualButton D2
+0x000658bc	_ZN7MiniMapD0Ev	same body as D2 followed by operator delete
+0x00066298	_ZN7MiniMap13TrackableList8_M_clearEv	std::list<TrackableObject>::_M_clear, called by the MiniMap destructor and deregisterAllForMapTracking
+0x000663e4	_ZN7MiniMap13TrackableList5eraseEPNS_12TrackingLinkE	std::list<TrackableObject>::erase, called by deregisterForMapTracking
+0x00066474	_ZN7MiniMap13TrackableList9push_backERKNS_15TrackableObjectE	std::list<TrackableObject>::push_back, called by registerForMapTracking
+0x0006643c	_ZN7MiniMap13TrackableList10createNodeERKNS_15TrackableObjectE	node creation called by push_back
+0x0006640c	_ZN7MiniMap18TrackableAllocator8allocateEmPKv	node allocator called by createNode
+0x000658b4	_ZThn4_N7MiniMapD0Ev	this-4 thunk to the MiniMap D0 at 0x658bc
+0x00086864	_ZN12SlideControl19processTouchReleaseEv	slot of the SlideControl vtable (thunk 0x8685c); raises EvLeftRightStickReleased/EvUpDownStickReleased as on Android
+0x0008685c	_ZThn8_N12SlideControl19processTouchReleaseEv	this-8 thunk to 0x86864
+0x0008693c	_ZN12SlideControl12unknown56554Eff	placeholder method name: SlideControl override of the virtual at 0x56554 (vtable slot +0x44)
+0x00086e88	_ZN12SlideControlC2EP7ASpriteiiNS_16SlideControlModeE	target of the C1 branch at 0x87310
+0x00086d08	_ZNK12SlideControl6draw2dEv	slot of the SlideControl vtable; draws both frames
+0x0008868c	_ZN11SwipeButton12unknown56820Ev	placeholder method name: SwipeButton override of the virtual at 0x56820 (vtable slot +0x48 of 0x4b4f84); the catalogue pairs this address with processTouch
+0x00088818	_ZN11SwipeButton12unknown56554Eff	placeholder method name: SwipeButton override of the virtual at 0x56554 (vtable slot +0x44)
+0x00088738	_ZN11SwipeButton12processTouchEl	vtable 0x4b4f84; getTouchPoint, getSwipeDirection, clearTouchPoint as on Android
+0x00088730	_ZThn8_N11SwipeButton12processTouchEl	this-8 thunk to 0x88738
+0x000887c0	_ZNK11SwipeButton6draw2dEv	vtable 0x4b4f84; paints the frame when visible
+0x000887b8	_ZThn4_NK11SwipeButton6draw2dEv	this-4 thunk to 0x887c0
+0x00088884	_ZN11SwipeButtonC2EP7ASpritei	stores the vtable 0x4b4f84 and reads the frame geometry; called by the Radio constructors
+0x00088688	_ZN11SwipeButton19processTouchReleaseEv	vtable 0x4b4f84; empty body
+0x00088680	_ZThn8_N11SwipeButton19processTouchReleaseEv	this-8 thunk to 0x88688
+0x000889fc	_ZN11SwipeButtonD0Ev	stores the vtable 0x4b4f84, HudElement D2, operator delete
+0x000889f4	_ZThn4_N11SwipeButtonD0Ev	this-4 thunk to 0x889fc
+0x00055c28	_ZN17EvUpDownStickMoveD1Ev	vtable slot AnalogStick.cpp vtable at 0x4b2ff8+0x8; compiled bytes identical apart from references
+0x00055c58	_ZN20EvLeftRightStickMoveD1Ev	vtable slot AnalogStick.cpp vtable at 0x4b2fe4+0x8; compiled bytes identical apart from references
+0x00055c88	_ZN11EvStickMoveD1Ev	vtable slot AnalogStick.cpp vtable at 0x4b300c+0x8; compiled bytes identical apart from references
+0x00055d28	_ZN17EvUpDownStickMoveD0Ev	vtable slot AnalogStick.cpp vtable at 0x4b2ff8+0xc; compiled bytes identical apart from references
+0x00055d70	_ZN20EvLeftRightStickMoveD0Ev	vtable slot AnalogStick.cpp vtable at 0x4b2fe4+0xc; compiled bytes identical apart from references
+0x00055db8	_ZN11EvStickMoveD0Ev	vtable slot AnalogStick.cpp vtable at 0x4b300c+0xc; compiled bytes identical apart from references
+0x00065528	_ZThn4_N7MiniMapD1Ev	vtable slot MiniMap.cpp vtable at 0x4b339c+0x60; compiled bytes identical apart from references
+0x000867d8	_ZN12SlideControl6updateEd	vtable slot SlideControl.cpp vtable at 0x4b4d7c+0x10; compiled bytes identical
+0x00087360	_ZThn4_N12SlideControlD1Ev	vtable slot SlideControl.cpp vtable at 0x4b4d7c+0x60; compiled bytes identical apart from references
+0x00087378	_ZThn4_N12SlideControlD0Ev	vtable slot SlideControl.cpp vtable at 0x4b4d7c+0x64; compiled bytes identical apart from references
+0x00087380	_ZN12SlideControlD0Ev	vtable slot SlideControl.cpp vtable at 0x4b4d7c+0xc; compiled bytes identical apart from references
+0x003b093c	_ZN7gameswf30create_render_handler_irrlichtEPv	called at the same place by the byte-identical caller RenderFX::Initialize; allocates 928 bytes and stores the driver argument (the inlined render_handler_irrlicht constructor)
+0x0037718c	_ZN7gameswf9character16get_world_cxformEv	called at the same place by the byte-identical caller RenderFX::TraceHierarchy, which reads channels[3][0] of the result
+0x003df6a8	_ZN8RenderFX13CreateContextERNS_24InitializationParametersE	called by the matched RenderFX::Initialize at our CreateContext call; allocates the player context and both glyph providers
+0x003e05b4	_Z19CanHandleMouseEventPN7gameswf9characterE	tests the name for "btn", is(2) and the enabled flag, as the source function does; called by the gameswf mouse code
+0x003e0614	_ZN8RenderFX13PreloadGlyphsEPtiPKcibbPN7gameswf6filterE	called by PreloadGlyphs(const char*, ...) 0x3e092c with the decoded glyph array
+0x003e092c	_ZN8RenderFX13PreloadGlyphsEPKcS1_ibbPN7gameswf6filterE	called twice by RenderFX::PreloadGlyphs() 0x3e0ab8; decodes the text with decode_next_unicode_character
+0x003e2b04	_ZN6MenuFXD1Ev	slot 0 of the MenuFX vtable 0x4e7468
+0x003e29e4	_ZN6MenuFXD0Ev	slot 1 of the MenuFX vtable 0x4e7468
+0x003e21b4	_ZN8RenderFXD0Ev	slot 1 of the RenderFX vtable 0x4e74b4
+0x00381e4c	_ZN7gameswf14glyph_providerC1Eiib	called by RenderFX::CreateContext 0x3df6a8 for new glyph_provider; branches to the C2 body at 0x381d88
+0x00381d88	_ZN7gameswf14glyph_providerC2Eiib	target of the C1 at 0x381e4c; functions.tsv has the C1 name here
+0x003a3804	_ZN7gameswf14player_contextC1Ev	called by RenderFX::CreateContext 0x3df6a8 on new player_context (36 bytes)
+0x003e5774	_ZN7gameswf26bitmap_glyph_texture_cacheC1Eii	called by the inlined bitmap_glyph_provider constructor in RenderFX::CreateContext 0x3df6a8
+0x00057160	_ZN5WheelC2EP7ASpritei	called at the same place by the byte-identical caller _ZN5WheelC1EP7ASpritei; our body differs
+0x00065530	_ZN7MiniMapD1Ev	called at the same place by the byte-identical caller _ZThn4_N7MiniMapD1Ev; our body differs
+0x00065534	_ZN7MiniMapC2EP7ASpriteiiiiiiiiiiiii	called at the same place by the byte-identical caller _ZN7MiniMapC1EP7ASpriteiiiiiiiiiiiii; our body differs
+0x00082348	_ZN9HealthBarC2EP7ASpriteiii	called at the same place by the byte-identical caller _ZN9HealthBarC1EP7ASpriteiii; compiled bytes identical apart from references
+0x00087368	_ZN12SlideControlD1Ev	called at the same place by the byte-identical caller _ZThn4_N12SlideControlD1Ev; our body differs
+0x00087cd0	_ZN5RadioC2EP7ASpriteiiiiii	called at the same place by the byte-identical caller _ZN5RadioC1EP7ASpriteiiiiii; our body differs
+0x00092e64	_ZN8SpyGaugeC2EP7ASpriteiiiii	called at the same place by the byte-identical caller _ZN8SpyGaugeC1EP7ASpriteiiiii; our body differs
+0x0009525c	_ZN6CarBarC2EP7ASpriteiii	called at the same place by the byte-identical caller _ZN6CarBarC1EP7ASpriteiii; compiled bytes identical apart from references
+0x00096708	_ZN8ArmorBarC2EP7ASpriteiii	called at the same place by the byte-identical caller _ZN8ArmorBarC1EP7ASpriteiii; compiled bytes identical apart from references
+0x000c79dc	_ZN6RewardC2EP7ASpritei	called at the same place by the byte-identical caller _ZN6RewardC1EP7ASpritei; our body differs
+0x00388b40	_ZN7gameswf32register_texture_loader_callbackEPFPN3irr5video8ITextureEPKciiE	called at the same place by the byte-identical caller _ZN8RenderFX10InitializeERNS_24InitializationParametersE
+0x003926c0	_ZN7gameswf21register_log_callbackEPFvbPKcE	called at the same place by the byte-identical caller _ZN8RenderFX10InitializeERNS_24InitializationParametersE
+0x0039f06c	_ZN7gameswf9as_object11find_targetERKNS_8as_valueE	called at the same place by the byte-identical caller _ZN8RenderFX4FindEPKc
+0x003a370c	_ZN7gameswf29register_file_opener_callbackEPFPNS_7tu_fileEPKcE	called at the same place by the byte-identical caller _ZN8RenderFX10InitializeERNS_24InitializationParametersE
+0x003a3770	_ZN7gameswf27register_fscommand_callbackEPFvPNS_9characterEPKcS3_E	called at the same place by the byte-identical caller _ZN8RenderFX10InitializeERNS_24InitializationParametersE
+0x003a37bc	_ZN7gameswf6player11set_workdirEPKc	called at the same place by the byte-identical caller _ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE
+0x003a6bdc	_ZN7gameswf6playerC1EPNS_14player_contextE	called at the same place by the byte-identical caller _ZN8RenderFX4LoadEPKcPN7gameswf14player_contextE
+0x003b8af0	_ZN7gameswf4root14get_root_movieEv	called at the same place by the byte-identical caller _ZN8RenderFX4FindEPKc
+0x003dba78	_ZN7gameswf8as_valueC1EPKc	called at the same place by the byte-identical caller _ZN8RenderFX4FindEPKc
+0x003eacc8	_ZN7gameswf13texture_cache5resetEv	called at the same place by the byte-identical caller _ZN8RenderFX10ClearFontsEPN7gameswf14player_contextE
+0x00082178	_ZThn4_NK9HealthBar6draw2dEv	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x6c; compiled bytes identical apart from references
+0x00082180	_ZNK9HealthBar6draw2dEv	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x44; compiled bytes identical apart from references
+0x00082290	_ZThn4_N9HealthBarD0Ev	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x64; compiled bytes identical apart from references
+0x00082298	_ZN9HealthBarD0Ev	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0xc; compiled bytes identical apart from references
+0x0008233c	_ZThn4_N9HealthBarD1Ev	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x60; compiled bytes identical apart from references
+0x00082344	_ZN9HealthBarD1Ev	vtable slot HealthBar.cpp vtable at 0x4b4ac0+0x8; compiled bytes identical apart from references
+0x0009515c	_ZThn4_NK6CarBar6draw2dEv	vtable slot CarBar.cpp vtable at 0x4b5a60+0x6c; compiled bytes identical apart from references
+0x000951a4	_ZThn4_N6CarBarD0Ev	vtable slot CarBar.cpp vtable at 0x4b5a60+0x64; compiled bytes identical apart from references
+0x000951ac	_ZN6CarBarD0Ev	vtable slot CarBar.cpp vtable at 0x4b5a60+0xc; compiled bytes identical apart from references
+0x00095250	_ZThn4_N6CarBarD1Ev	vtable slot CarBar.cpp vtable at 0x4b5a60+0x60; compiled bytes identical apart from references
+0x00095258	_ZN6CarBarD1Ev	vtable slot CarBar.cpp vtable at 0x4b5a60+0x8; compiled bytes identical apart from references
+0x0009658c	_ZThn4_NK8ArmorBar6draw2dEv	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x6c; compiled bytes identical apart from references
+0x00096594	_ZNK8ArmorBar6draw2dEv	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x44; compiled bytes identical apart from references
+0x00096650	_ZThn4_N8ArmorBarD0Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x64; compiled bytes identical apart from references
+0x00096658	_ZN8ArmorBarD0Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0xc; compiled bytes identical apart from references
+0x000966fc	_ZThn4_N8ArmorBarD1Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x60; compiled bytes identical apart from references
+0x00096704	_ZN8ArmorBarD1Ev	vtable slot ArmorBar.cpp vtable at 0x4b5ba8+0x8; compiled bytes identical apart from references
+0x00450970	_ZN5Float7HALF_PIE	coordinator: holds 1.5707964; read where AccelerometerBase::_calcAngles uses Float::HALF_PI
+0x00450974	_ZN5Float7EPSILONE	coordinator: holds 0.001; read where AccelerometerBase uses Float::EPSILON
+0x004b1954	_ZTVN3irr17IReferenceCountedE	coordinator: vtable with onDelete at +0x10; stored by the irr::IReferenceCounted destructors our bodies inline
+0x004e758c	_ZTVN7gameswf21bitmap_glyph_providerE	wave 11 B: vtable stored by the inlined base constructor in RenderFX
+0x004f1de4	_ZN3irr4core14IdentityMatrixE	coordinator: 68 zero-filled bytes, the matrix ASprite::PaintModule passes as its transform

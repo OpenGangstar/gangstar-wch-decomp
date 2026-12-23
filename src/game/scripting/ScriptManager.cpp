@@ -15,6 +15,7 @@
 #include "../core/SceneNode.h"
 #include "../core/IrrlichtDevice.h"
 #include "../core/PointerVector.h"
+#include "../core/IPadPointerVector.h"
 #include "../world/ResStream.h"
 #include "../core/ASprite.h"
 #include "../core/Rct.h"
@@ -278,6 +279,9 @@ void ScriptManager::skipCutscene()
 
 ScriptManager::~ScriptManager()
 {
+#if defined(__APPLE__)
+    ipadUnknown108 = false;
+#endif
     SafeDelete(revive);
 }
 
@@ -1412,6 +1416,76 @@ static void _GLOBAL__I__ZN13ScriptManager12s_playerTestE()
 }
 }
 
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x60694): the renumbered opcodes, in the iPad source order.
+void ScriptManager::cleanCommand(Structs::ScriptCommand* command)
+{
+    switch (command->opcode) {
+    case 119: {
+        Structs::SetPhotoTarget* args = reinterpret_cast<Structs::SetPhotoTarget*>(command);
+        delete[] args->argument;
+        break;
+    }
+    case 6: case 21: case 25: {
+        Structs::SetAnim* args = reinterpret_cast<Structs::SetAnim*>(command);
+        delete[] args->argument2;
+        args->argument2 = 0;
+        delete[] args->argument1;
+        args->argument1 = 0;
+        break;
+    }
+    case 7: {
+        Structs::SetAnim2* args = reinterpret_cast<Structs::SetAnim2*>(command);
+        delete[] args->argument3;
+        args->argument3 = 0;
+        delete[] args->argument1;
+        args->argument1 = 0;
+        delete[] args->argument2;
+        args->argument2 = 0;
+        break;
+    }
+    case 108: {
+        Structs::AddRacer* args = reinterpret_cast<Structs::AddRacer*>(command);
+        delete[] args->argument3;
+        args->argument3 = 0;
+        delete[] args->argument1;
+        args->argument1 = 0;
+        break;
+    }
+    case 26: case 27: case 30: case 33: case 35: case 36: case 38: case 39:
+    case 57: case 60: case 110: {
+        Structs::SetAnim* args = reinterpret_cast<Structs::SetAnim*>(command);
+        delete[] args->argument1;
+        args->argument1 = 0;
+        delete[] args->argument2;
+        args->argument2 = 0;
+        break;
+    }
+    case 74: case 79: case 88: {
+        Structs::ProtectNPC* args = reinterpret_cast<Structs::ProtectNPC*>(command);
+        delete[] args->argument2;
+        args->argument2 = 0;
+        break;
+    }
+    case 0: case 5: case 8: case 9: case 12: case 23: case 24: case 34:
+    case 37: case 40: case 49: case 50: case 54: case 58: case 69: case 75:
+    case 76: case 81: case 82: case 87: case 90: case 92: case 93: case 94:
+    case 104: case 105: case 106: case 107: case 111: case 112: case 113: case 120:
+    case 121: {
+        Structs::WaitCheckpoint* args = reinterpret_cast<Structs::WaitCheckpoint*>(command);
+        delete[] args->argument;
+        args->argument = 0;
+        break;
+    }
+    case 122: {
+        Structs::WaitCheckpoint* args = reinterpret_cast<Structs::WaitCheckpoint*>(command);
+        delete[] args->argument;
+        args->argument = 0;
+        break;
+    }
+    }
+}
+#else
 void ScriptManager::cleanCommand(Structs::ScriptCommand* command)
 {
     switch (command->opcode) {
@@ -1648,6 +1722,8 @@ void ScriptManager::cleanCommand(Structs::ScriptCommand* command)
 
     }
 }
+#endif
+
 void ScriptManager::freezeRunningScripts(const Script* script, PlayerTest::eContext context)
 {
     unsigned int targetContext = context;
@@ -1875,7 +1951,10 @@ void ScriptManager::loadScript(const char* filename, bool loadSave)
         }
         addScript(script);
     }
+#if !defined(__APPLE__)
+    // iPad: the caller loads the saved game, not loadScript.
     loadGame(!loadSave);
+#endif
 }
 
 int ScriptManager::getAvailableMissionScripts(std::vector<Script*>& output) const
@@ -2006,7 +2085,11 @@ void ScriptManager::moveObject(LevelObject* object, LevelObject* target)
     if (reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())) == object) {
         PlayerTest* player = PlayerTest::GetPlayer();
         if (LevelObject::s_type[target->objectType] == 3) {
+#if defined(__APPLE__)
+            if (static_cast<SavePositionInterface&>(*player).isInVehicle()) {
+#else
             if ((player->flags240 & 0x400u) && static_cast<SavePositionInterface*>(player)->getVehicle()) {
+#endif
                 player->stopDriving(playertest::PlayerCarState::MovingOut, true);
                 player->finishedStopDriving();
             }
@@ -2029,8 +2112,12 @@ void ScriptManager::unload()
     cinematicBars->SetAnim(-1);
     cinematicCharacterAnimation->SetAnim(-1);
     cinematicHudAnimation2->SetAnim(-1);
+#if defined(__APPLE__)
+    SafeDelete(s_playerTest);
+#else
     delete s_playerTest;
     s_playerTest = 0;
+#endif
     delete race;
     race = 0;
     delete mission;
@@ -2049,24 +2136,38 @@ void ScriptManager::unload()
     s_failureTime = 0;
     s_raceTimer = 0;
     s_raceTimeSeconds = 0;
+#if defined(__APPLE__)
+    ipadUnknown108 = false;
+#endif
 }
 
 extern template void SafeDelete<AnimObject>(AnimObject*&);
 
 void ScriptManager::tearDown()
 {
+#if defined(__APPLE__)
+    SafeDelete(reinterpret_cast<VirtualButton*&>(skipButton));
+    SafeDelete(reinterpret_cast<VirtualButton*&>(skipButton)); // the iPad deletes it twice
+#else
     delete skipButton;
     skipButton = 0;
+#endif
     SafeDelete(vehicleNameAnimation);
     SafeDelete(cinematicBars);
     SafeDelete(cinematicHudAnimation2);
     SafeDelete(introAnimation);
+#if defined(__APPLE__)
+    SafeDelete(cinematicsHudSprite);
+    SafeDelete(cinematicCharacterSprite);
+    SafeDelete(introSprite);
+#else
     delete cinematicsHudSprite;
     cinematicsHudSprite = 0;
     delete cinematicCharacterSprite;
     cinematicCharacterSprite = 0;
     delete introSprite;
     introSprite = 0;
+#endif
     SafeDelete(cinematicCharacterAnimation);
     delete race;
     race = 0;
@@ -2079,12 +2180,21 @@ void ScriptManager::tearDown()
         delete[] scripts;
         scripts = 0;
     }
+#if defined(__APPLE__)
+    ipadUnknown108 = false;
+#endif
 }
 
+#if !defined(__APPLE__)
 extern template struct Rct<int>;
+#endif
 
 void ScriptManager::draw()
 {
+#if defined(__APPLE__)
+    if (!ipadUnknown108)
+        return;
+#endif
     if (paused)
         return;
     int width, height;
@@ -2111,6 +2221,16 @@ void ScriptManager::draw()
             s_fadeIntensity = 0;
         drawFade();
     }
+#if defined(__APPLE__)
+    // iPad only: the screen tint over the scene.
+    if (s_tintColor.a != 0) {
+        Application* application = Application::GetInstance();
+        irr::video::IVideoDriver* driver = application->GetDevice()->getVideoDriver();
+        int screenWidth, screenHeight;
+        application->GetScreenDimensions(screenWidth, screenHeight);
+        driver->draw2DRectangle(s_tintColor, irr::core::rect<int>(0, 0, screenWidth, screenHeight));
+    }
+#endif
     if (vehicleNameAnimation->animation != -1)
         vehicleNameAnimation->Draw();
     if (mission)
@@ -2135,6 +2255,182 @@ inline void NoPayloadCommand::Read(DataStream& stream)
 
 }
 
+#if defined(__APPLE__)
+namespace Structs {
+// iPad only: payload records of opcodes 22, 44, 45 and 47, and the iPad's
+// longer opcode 105 record; the names describe the layout.
+struct IPadObjectCommand {
+    int opcode;
+    char* argument;
+    void Read(DataStream& stream)
+    {
+        opcode = stream.ReadInt();
+        argument = stream.ReadAndAllocateString();
+    }
+};
+
+struct IPadIntCommand {
+    int opcode;
+    int argument;
+    void Read(DataStream& stream)
+    {
+        opcode = stream.ReadInt();
+        argument = stream.ReadInt();
+    }
+};
+
+struct IPadTintIn {
+    int opcode;
+    int argument1;
+    int argument2;
+    void Read(DataStream& stream)
+    {
+        opcode = stream.ReadInt();
+        argument1 = stream.ReadInt();
+        argument2 = stream.ReadInt();
+    }
+};
+
+struct IPadSpyTarget {
+    int opcode;
+    char* argument1;
+    char* argument2;
+    int argument3;
+    int argument4;
+    void Read(DataStream& stream)
+    {
+        opcode = stream.ReadInt();
+        argument1 = stream.ReadAndAllocateString();
+        argument2 = stream.ReadAndAllocateString();
+        argument3 = stream.ReadInt();
+        argument4 = stream.ReadInt();
+    }
+};
+}
+
+#define LOAD_SCRIPT_COMMAND(number, Type) \
+    case number: \
+        command = reinterpret_cast<Structs::ScriptCommand*>(new Structs::Type()); \
+        reinterpret_cast<Structs::Type*>(command)->Read(stream); \
+        break;
+
+// iPad 1.0.0 (0x5e9fc): five more opcodes (22, 44-47), the rest renumbered
+// (+1 from 22, +5 from 43), and the cases in the iPad source order.
+Structs::ScriptCommand* ScriptManager::loadCommand(DataStream& stream)
+{
+    Structs::ScriptCommand* command = 0;
+    switch (stream.Peek4()) {
+    LOAD_SCRIPT_COMMAND(0, SetMe)
+    LOAD_SCRIPT_COMMAND(62, Wait)
+    LOAD_SCRIPT_COMMAND(121, WaitIfNotPhotographed)
+    LOAD_SCRIPT_COMMAND(5, WaitForStop)
+    LOAD_SCRIPT_COMMAND(6, SetAnim)
+    LOAD_SCRIPT_COMMAND(106, WaitEscape)
+    LOAD_SCRIPT_COMMAND(69, WaitCheckpoint)
+    LOAD_SCRIPT_COMMAND(110, WaitCheckpointCar)
+    LOAD_SCRIPT_COMMAND(111, DestroyCar)
+    LOAD_SCRIPT_COMMAND(112, KillNPC)
+    LOAD_SCRIPT_COMMAND(113, WaitForLock)
+    LOAD_SCRIPT_COMMAND(1, PlayScript)
+    LOAD_SCRIPT_COMMAND(4, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(90, TagForKill)
+    LOAD_SCRIPT_COMMAND(94, WaitStolen)
+    LOAD_SCRIPT_COMMAND(91, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(92, WaitKilled)
+    LOAD_SCRIPT_COMMAND(93, WaitShot)
+    LOAD_SCRIPT_COMMAND(119, SetPhotoTarget)
+    LOAD_SCRIPT_COMMAND(96, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(61, Dialog)
+    LOAD_SCRIPT_COMMAND(2, LockScript)
+    LOAD_SCRIPT_COMMAND(3, UnlockScript)
+    LOAD_SCRIPT_COMMAND(15, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(16, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(17, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(18, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(13, CamDefault)
+    LOAD_SCRIPT_COMMAND(12, CamSet)
+    LOAD_SCRIPT_COMMAND(21, Enable)
+    LOAD_SCRIPT_COMMAND(22, IPadObjectCommand)
+    LOAD_SCRIPT_COMMAND(23, Disable)
+    LOAD_SCRIPT_COMMAND(24, Release)
+    LOAD_SCRIPT_COMMAND(81, LockShop)
+    LOAD_SCRIPT_COMMAND(82, UnlockShop)
+    LOAD_SCRIPT_COMMAND(84, GiveWeapon)
+    LOAD_SCRIPT_COMMAND(25, MoveTo)
+    LOAD_SCRIPT_COMMAND(26, ActorWalkTo)
+    LOAD_SCRIPT_COMMAND(27, ActorRunTo)
+    LOAD_SCRIPT_COMMAND(30, ActorAttack)
+    LOAD_SCRIPT_COMMAND(33, ActorFollow)
+    LOAD_SCRIPT_COMMAND(34, ActorStopFollow)
+    LOAD_SCRIPT_COMMAND(38, VehicleChasePlayer)
+    LOAD_SCRIPT_COMMAND(39, ActorGetIn)
+    LOAD_SCRIPT_COMMAND(40, ActorGetOut)
+    LOAD_SCRIPT_COMMAND(35, ActorWalkPath)
+    LOAD_SCRIPT_COMMAND(36, ActorRunPath)
+    LOAD_SCRIPT_COMMAND(37, ActorLoopPath)
+    LOAD_SCRIPT_COMMAND(57, CarDriveTo)
+    LOAD_SCRIPT_COMMAND(58, CarSetSpeed)
+    LOAD_SCRIPT_COMMAND(60, CarSetPath)
+    LOAD_SCRIPT_COMMAND(88, PlaceItem)
+    LOAD_SCRIPT_COMMAND(89, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(85, LimitToWeapon)
+    LOAD_SCRIPT_COMMAND(86, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(87, NPCWeapon)
+    LOAD_SCRIPT_COMMAND(42, FadeIn)
+    LOAD_SCRIPT_COMMAND(43, FadeOut)
+    LOAD_SCRIPT_COMMAND(44, IPadTintIn)
+    LOAD_SCRIPT_COMMAND(45, IPadIntCommand)
+    LOAD_SCRIPT_COMMAND(48, SetDecal)
+    LOAD_SCRIPT_COMMAND(65, PlaySfx)
+    LOAD_SCRIPT_COMMAND(66, StopSfx)
+    LOAD_SCRIPT_COMMAND(67, PlayMusic)
+    LOAD_SCRIPT_COMMAND(68, StopMusic)
+    LOAD_SCRIPT_COMMAND(7, SetAnim2)
+    LOAD_SCRIPT_COMMAND(8, SetAnimSpeed)
+    LOAD_SCRIPT_COMMAND(9, DebugScript)
+    LOAD_SCRIPT_COMMAND(104, StopObject)
+    LOAD_SCRIPT_COMMAND(101, SetWantedLevel)
+    LOAD_SCRIPT_COMMAND(103, DropWantedLevel)
+    LOAD_SCRIPT_COMMAND(102, RaiseWantedLevel)
+    LOAD_SCRIPT_COMMAND(95, WaitWantedLevel)
+    LOAD_SCRIPT_COMMAND(70, MissionStart)
+    LOAD_SCRIPT_COMMAND(71, MissionObjective)
+    LOAD_SCRIPT_COMMAND(72, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(73, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(74, ProtectNPC)
+    LOAD_SCRIPT_COMMAND(75, ProtectCar)
+    LOAD_SCRIPT_COMMAND(76, StayWithin)
+    LOAD_SCRIPT_COMMAND(77, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(78, BeQuick)
+    LOAD_SCRIPT_COMMAND(79, SetUsUpTheBomb)
+    LOAD_SCRIPT_COMMAND(105, IPadSpyTarget)
+    LOAD_SCRIPT_COMMAND(49, AttackAsGood)
+    LOAD_SCRIPT_COMMAND(50, AttackAsBad)
+    LOAD_SCRIPT_COMMAND(51, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(118, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(52, ShowTutorial)
+    LOAD_SCRIPT_COMMAND(117, ShowTutorial)
+    LOAD_SCRIPT_COMMAND(53, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(54, WaitPathEnded)
+    LOAD_SCRIPT_COMMAND(107, StartRace)
+    LOAD_SCRIPT_COMMAND(108, AddRacer)
+    LOAD_SCRIPT_COMMAND(109, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(114, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(115, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(116, HudHighlight)
+    LOAD_SCRIPT_COMMAND(120, FlagAsInRace)
+    LOAD_SCRIPT_COMMAND(122, PhotographQuickly)
+    LOAD_SCRIPT_COMMAND(46, NoPayloadCommand)
+    LOAD_SCRIPT_COMMAND(47, IPadIntCommand)
+    default:
+        break;
+    }
+    if (command)
+        printCommand(*command);
+    return command;
+}
+#undef LOAD_SCRIPT_COMMAND
+#else
 Structs::ScriptCommand* ScriptManager::loadCommand(DataStream& stream)
 {
     Structs::ScriptCommand* command = 0;
@@ -2727,6 +3023,7 @@ Structs::ScriptCommand* ScriptManager::loadCommand(DataStream& stream)
     if (command) printCommand(*command);
     return command;
 }
+#endif
 
 static inline bool isScriptRunning(const Script* script)
 {
@@ -2772,7 +3069,11 @@ extern "C" void _ZN5Menus11Achievement14SetAchievementEPKN18AchievementManager11
 extern "C" void* _ZN12StateMachine9pushStateI9GSFailureEEPT_v(StateMachine* machine) __attribute__((weak));
 extern "C" bool _ZN11MenuManager7setTextENS_5eTextEiPi(
     MenuManager* manager, MenuManager::eText slot, int textId, int* arguments);
+#if defined(__APPLE__)
+struct MenuWidgetTableView { unsigned char unknown0[472]; MenuWidget** elements; int size; };
+#else
 struct MenuWidgetTableView { unsigned char unknown0[420]; MenuWidget** elements; int size; };
+#endif
 static inline MenuWidget* getMenuWidgetHidden(MenuManager* menu, int index)
 {
     const MenuWidgetTableView* view = reinterpret_cast<const MenuWidgetTableView*>(menu);
@@ -2787,6 +3088,171 @@ static inline MenuWidget* getMenuWidgetHidden(MenuManager* menu, int index)
 static const char updateAchievementState[] = "Achievement";
 static const char updateTutorialState[] = "Tutorial";
 
+#if defined(__APPLE__)
+#include "../missions/SideMissionManager.h"
+
+// iPad only (0x38530, PlayerTest.cpp): the flag pair that ends the player's life.
+struct CharacterStateView;
+bool unknown38530(const CharacterStateView& character);
+
+// An inline call as the last && operand puts the else block at the function's
+// end, as in retail.
+static inline bool isFadeVisible() { return ScriptManager::s_fadeIntensity > 0; }
+
+// iPad 1.0.0 (0x5e224): float animation times, a mission may be missing, and
+// the screen tint of opcodes 44 and 45 advances at the end.
+void ScriptManager::update(int elapsed)
+{
+    if (paused)
+        return;
+
+    MenuManager* menu = MenuManager::getInstance();
+    if (vehicleNameAnimation->animation != -1) {
+        vehicleNameTimer -= elapsed;
+        if (vehicleNameTimer > 0 && !isInCinematic() && !isFadeVisible()) {
+            if (!vehicleNameAnimation->IsAnimOver(elapsed)) {
+                vehicleNameAnimation->Update(elapsed);
+            } else if (_ZNK11MenuManager9getTextIdENS_5eTextE(menu, 0) == -1) {
+                Vehicle* vehicle = PlayerTest::GetPlayer()->getVehicle();
+                if (vehicle)
+                    _ZN11MenuManager7setTextENS_5eTextEiPi(menu, static_cast<MenuManager::eText>(0),
+                        *reinterpret_cast<const int*>(reinterpret_cast<const char*>(vehicle) + 448), 0);
+            }
+        } else {
+            _ZN11MenuManager7setTextENS_5eTextEiPi(menu, static_cast<MenuManager::eText>(0), -1, 0);
+            vehicleNameTimer = 0;
+            vehicleNameAnimation->SetAnim(-1);
+        }
+    }
+
+    Application* app = Application::GetInstance();
+    if (isInCinematic()) {
+        skipButton->update(0.0);
+        if (app->GetTouchScreen()->getTouchIDInitiatedInRegion(skipButton->getTouchRegion()) == -1)
+            checkScreenPress();
+    }
+
+    if (cinematicState == 1) {
+        cinematicBars->SetAnim(unknown88, 0);
+        if (cinematicBars->IsAnimOver(elapsed))
+            _ZN13ScriptManager8setStateENS_5StateE(this, 2);
+    } else if (cinematicState == 3) {
+        cinematicBars->SetAnim(unknown84, 0);
+        if (cinematicBars->IsAnimOver(elapsed))
+            _ZN13ScriptManager8setStateENS_5StateE(this, 0);
+    } else if (cinematicState == 4) {
+        _ZN13ScriptManager8setStateENS_5StateE(this, 5);
+    } else if (cinematicState == 6) {
+        _ZN13ScriptManager8setStateENS_5StateE(this, 0);
+    } else if (cinematicState == 2) {
+        if (cinematicBars->animation != -1 && cinematicBars->animation != unknown88)
+            cinematicBars->SetAnim(unknown88, 0);
+    }
+
+    if (!cinematicBars->IsAnimOver(elapsed))
+        cinematicBars->Update(elapsed);
+
+    if (!s_failure && mission) {
+        if (unknown38530(reinterpret_cast<const CharacterStateView&>(static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()))))
+            s_failure |= 5;
+        else if (mission->getState() == 6)
+            s_failure |= 1;
+        else if (PlayerTest::GetPlayer()->unknown424)
+            s_failure |= 2;
+
+        if (s_failure) {
+            _ZN13ScriptManager8setStateENS_5StateE(ScriptManager::getInstance(), 0);
+            SideMissionManager::stop(false);
+            menu->popAll(false);
+            mission->idle();
+            Explosion::s_cameraShakeTimer = 0.0f;
+            _ZN11MenuManager7setTextENS_5eTextEiPi(menu, static_cast<MenuManager::eText>(2), -1, 0);
+            _ZN11MenuManager15hideDialogArrowEv(menu);
+            cinematicCharacterAnimation->SetAnim(-1);
+            _ZN12StateMachine9pushStateI9GSFailureEEPT_v(StateMachine::getInstance());
+        }
+    } else {
+        rewindRunningScripts();
+        s_failure = 0;
+    }
+
+    if (!s_failure) {
+        if (mission)
+            mission->update(elapsed);
+        for (int i = 0; i < scriptCount; ++i) {
+            if (scripts[i]->getState() == Script::State2)
+                scripts[i]->execute(elapsed);
+        }
+    }
+
+    AchievementManager* achievements = AchievementManager::s_achievementManager;
+    if (achievements->hasNewCompletedAchievements() && !isInCinematic() && unknown104 <= 0) {
+        const AchievementManager::Achievement* completed = achievements->popCompletedAchievement();
+        MenuWidget* widget = getMenuWidgetHidden(menu, 10);
+        _ZN5Menus11Achievement14SetAchievementEPKN18AchievementManager11AchievementE(menu->getState(updateAchievementState), completed);
+        widget->Show();
+        widget->UpdateLocalization();
+        SoundManager::getInstance()->unknown316fc(217, false, 0, true);
+        unknown104 = 5000;
+        menu->resetWidgetVisibility();
+    }
+    if (unknown104 > 0) {
+        unknown104 -= elapsed;
+        if (unknown104 <= 0 || isInCinematic()) {
+            unknown104 = 0;
+            getMenuWidgetHidden(menu, 10)->Hide(true);
+        }
+    }
+
+    if (mission && unknown78 && menu->getDepth() <= 0 && !isInCinematic() &&
+        (mission->getState() == 0 || mission->getState() == 4) &&
+        vehicleNameTimer <= 0 && !app->GetHudManager()->isAnyMessageDisplayed() &&
+        !PlayerTest::GetPlayer()->flag383 && app->GetHudManager()->isWeaponVisible()) {
+        MenuManager::getInstance()->setTutorialIds(0x307b, 0x307c);
+        MenuManager::getInstance()->push(updateTutorialState, true);
+        app->GetHudManager()->blink(6);
+        PlayerTest::GetPlayer()->flag383 = true;
+    }
+
+    if (introAnimation->animation != -1 && !introAnimation->IsAnimOver(elapsed))
+        introAnimation->Update(elapsed);
+
+    if (revive && revive->update(elapsed))
+        SafeDelete(revive);
+
+    if (s_tintState) {
+        if (s_tintState == 1)
+            s_tintTime += static_cast<float>(elapsed);
+        else
+            s_tintTime += static_cast<float>(elapsed);
+        const float progress = static_cast<float>(s_tintTime) / s_tintDuration;
+        const int base = s_tintState == -1 ? 255 : 0;
+        float alpha = s_tintState * (progress * 255.0f);
+        if (s_tintState == 1) {
+            if (alpha > 255.0f)
+                alpha = 255.0f;
+            else if (alpha < 0.0f)
+                alpha = 0.0f;
+        } else {
+            if (alpha < -255.0f)
+                alpha = -255.0f;
+            else if (alpha > 0.0f)
+                alpha = 0.0f;
+        }
+        s_tintColor.a = static_cast<unsigned int>(base + alpha);
+        if (s_tintTime >= s_tintDuration) {
+            if (s_tintState == 1) {
+                s_tintState = -1;
+                s_tintTime = 0;
+            } else {
+                s_tintTime = 0;
+                s_tintState = 0;
+                s_tintColor.a = 0;
+            }
+        }
+    }
+}
+#else
 void ScriptManager::update(int elapsed)
 {
     if (paused)
@@ -2918,6 +3384,7 @@ void ScriptManager::update(int elapsed)
     if (revive && revive->update(elapsed))
         SafeDelete(revive);
 }
+#endif
 
 #include "../core/CameraManager.h"
 #include "../input/CControlManager.h"
@@ -2962,6 +3429,9 @@ struct LevelObjectLayout {
 };
 enum State { State0, State1, State2, State3, State4, State5, State6 };
 
+#if defined(__APPLE__)
+static inline int spawnType(const SpawnPoint* point);
+#endif
 static inline bool hasDriver(const Vehicle* vehicle)
 {
     return vehicle->getDriver() != 0;
@@ -2983,7 +3453,97 @@ static inline bool flagsSetHint(LevelObjectLayout* object)
 }
 
 extern "C" const script_manager_state::SpawnConstants** _ZN10SpawnPoint19s_metatypesSpawnCstE;
+#if defined(__APPLE__)
+static inline int script_manager_state::spawnType(const SpawnPoint* point)
+{
+    return _ZN10SpawnPoint19s_metatypesSpawnCstE[reinterpret_cast<const SpawnPointLayout*>(point)->spawnGroup]->type;
+}
+#endif
 
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x5d508): no cutscene flag, State0 last, and the player's
+// distance to a spawn point through vector3d::getDistanceFromSQ.
+extern "C" void _ZN13ScriptManager8setStateENS_5StateE(ScriptManager* self, int state)
+{
+    using namespace script_manager_state;
+    if (self->cinematicState == state)
+        return;
+
+    Application* application = Application::GetInstance();
+    switch (state) {
+    case State4:
+        reinterpret_cast<AnimObjectLayout*>(self->cinematicBars)->animation = -1;
+    case State1: {
+        application->GetHudManager()->hide();
+        self->showSkipButton();
+        ScriptManager::s_playerTest->_SetTarget(0, false);
+        static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).goToIdle();
+        CameraManager::getInstance()->setTouchScreenInputs(false);
+        CameraManager::getInstance()->updateUpVector(0.0f);
+        application->GetControlManager()->lock();
+        WantedLevelManager::getInstance()->storeWantedLevel();
+        WantedLevelManager::getInstance()->resetWantedLevel();
+        WantedLevelManager::getInstance()->lock(0);
+        GS3DStuff::forceDespawn(3);
+        GS3DStuff::forceDespawn(5);
+
+        Vehicle* vehicle = static_cast<Vehicle*>(ScriptManager::s_playerTest->unknown316);
+        if (vehicle && GS3DStuff::isObjectVisible(vehicle) &&
+            !(vehicle->getDriver() && static_cast<Mission*>(self->getMission())->getState() == 4)) {
+            LevelObjectLayout* object = reinterpret_cast<LevelObjectLayout*>(vehicle);
+            if (!vehicle->getName() || !*vehicle->getName() || (object->flags & 0x400u)) {
+                irr::core::array<SceneOctTreeRoot*>* roots =
+                    reinterpret_cast<SceneOctTree*>(GS3DStuff::getSceneOctTree())->roots;
+                const irr::core::vector3d<float> playerPosition =
+                    static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).position();
+                SpawnPointLayout* closest = 0;
+                float closestDistance = 0.0f;
+                for (unsigned int i = 0; i < roots->used; ++i) {
+                    SpawnPoint* point = roots->data[i]->spawn;
+                    // The inline call as the last || operand puts the next block at the
+                    // function's end, as in retail.
+                    if (!point || spawnType(point) != 11)
+                        continue;
+                    const float distance = playerPosition.getDistanceFromSQ(point->getPosition());
+                    if ((!closest || distance < closestDistance) && !point->hasCloseNeighbors()) {
+                        closest = reinterpret_cast<SpawnPointLayout*>(point);
+                        closestDistance = distance;
+                    }
+                }
+                irr::core::vector3d<float> vehiclePosition = closest->position;
+                vehiclePosition.Z = object->physicAttributes->GetHeight(vehiclePosition, 0, false);
+                vehicle->SetRotation(closest->rotation);
+                vehicle->SetPosition(vehiclePosition);
+            }
+        }
+        break;
+    }
+
+    case State3:
+    case State6:
+        self->hideSkipButton();
+        if (self->cutsceneSkipped) {
+            self->resumeBlockingCommands();
+            self->cutsceneSkipped = false;
+        }
+        WantedLevelManager::getInstance()->unlock();
+        WantedLevelManager::getInstance()->restoreWantedLevel();
+        ScriptManager::s_playerTest->unknown377 = 0;
+        break;
+
+    case State0:
+        application->GetHudManager()->show();
+        CameraManager::getInstance()->setTouchScreenInputs(true);
+        static_cast<SavePositionInterface&>(*ScriptManager::s_playerTest).setNextAnimation(-1, 1, false, false, false);
+        application->GetControlManager()->unlock();
+        break;
+
+    default:
+        break;
+    }
+    self->cinematicState = state;
+}
+#else
 extern "C" void _ZN13ScriptManager8setStateENS_5StateE(ScriptManager* self, int state)
 {
     using namespace script_manager_state;
@@ -3101,6 +3661,7 @@ extern "C" void _ZN13ScriptManager8setStateENS_5StateE(ScriptManager* self, int 
     else
         self->cinematicState = state;
 }
+#endif
 
 // Static members, in retail address order. The fade state starts at -999
 // ("no fade"); debugOn is spelled as the other units declare it.
@@ -3119,7 +3680,19 @@ LevelObject* ScriptManager::s_me = 0;
 #else
 LevelObject* ScriptManager::s_me;
 #endif
+#if defined(__APPLE__)
+// Zero-initialised in retail's __data too; the tint fields follow them.
+int ScriptManager::s_failure = 0;
+int ScriptManager::s_failureTime = 0;
+int ScriptManager::s_raceTimer = 0;
+int ScriptManager::s_raceTimeSeconds = 0;
+int ScriptManager::s_tintTime = 0;
+int ScriptManager::s_tintState = 0;
+int ScriptManager::s_tintDuration = 0;
+irr::video::SColor ScriptManager::s_tintColor;
+#else
 int ScriptManager::s_failure;
 int ScriptManager::s_failureTime;
 int ScriptManager::s_raceTimer;
 int ScriptManager::s_raceTimeSeconds;
+#endif

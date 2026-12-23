@@ -22,6 +22,95 @@ extern "C" void clearTrackedObjects(void*)
     __asm__("_ZN9stlp_priv10_List_baseIN7MiniMap15TrackableObjectESaIS2_EE5clearEv")
     __attribute__((weak));
 
+#if defined(__APPLE__)
+void* operator new(unsigned long size);
+extern "C" {
+void _ZNSt15_List_node_base4hookEPS_(void* node, void* position);
+void _ZNSt15_List_node_base6unhookEv(void* node);
+void _ZSt17__throw_bad_allocv() __attribute__((noreturn));
+}
+
+inline MiniMap::TrackableNode* MiniMap::TrackableAllocator::allocate(unsigned long count, const void*)
+{
+    if (count > max_size())
+        _ZSt17__throw_bad_allocv();
+    return static_cast<TrackableNode*>(::operator new(count * sizeof(TrackableNode)));
+}
+
+inline MiniMap::TrackableNode* MiniMap::TrackableList::createNode(const TrackableObject& value)
+{
+    TrackableNode* node = allocate(1);
+    // The library's placement new is throw(): it tests the address.
+    TrackableObject* data = &node->value;
+    if (data != 0)
+        *data = value;
+    return node;
+}
+
+inline void MiniMap::TrackableList::push_back(const TrackableObject& value)
+{
+    _ZNSt15_List_node_base4hookEPS_(createNode(value), &node);
+}
+
+inline MiniMap::TrackingLink* MiniMap::TrackableList::erase(TrackingLink* position)
+{
+    TrackingLink* next = position->next;
+    _ZNSt15_List_node_base6unhookEv(position);
+    ::operator delete(position);
+    return next;
+}
+
+inline void MiniMap::TrackableList::_M_clear()
+{
+    TrackingLink* current = node.next;
+    while (current != &node) {
+        TrackingLink* removed = current;
+        current = current->next;
+        ::operator delete(removed);
+    }
+}
+
+void MiniMap::deregisterAllForMapTracking()
+{
+    TrackingLink* const end = &trackedObjects.node;
+    for (TrackingLink* link = trackedObjects.node.next; link != end; link = link->next)
+        delete static_cast<TrackableNode*>(link)->value.marker;
+    trackedObjects.clear();
+}
+
+void MiniMap::registerForMapTracking(LevelObject* object, bool flag)
+{
+    if (object->unknown44 == -1)
+        return;
+    for (TrackingLink* link = trackedObjects.node.next; link != &trackedObjects.node; link = link->next) {
+        if (static_cast<TrackableNode*>(link)->value.object == object)
+            return;
+    }
+    AnimObject* marker = new AnimObject;
+    marker->sprite = sprite;
+    marker->SetAnim(object->unknown44);
+    trackedObjects.push_back(TrackableObject(object, marker, flag));
+}
+
+void MiniMap::deregisterForMapTracking(LevelObject* object)
+{
+    if (object->unknown44 == -1)
+        return;
+    for (TrackableIterator it = trackedObjects.begin(); it != trackedObjects.end(); ++it) {
+        if (it->object == object) {
+            delete it->marker;
+            trackedObjects.erase(it.link);
+            return;
+        }
+    }
+}
+
+inline MiniMap::~MiniMap()
+{
+    for (TrackableIterator it = trackedObjects.begin(), end = trackedObjects.end(); it != end; ++it)
+        delete it->marker;
+}
+#else
 void MiniMap::deregisterAllForMapTracking()
 {
     TrackingLink* const end = &trackedObjects;
@@ -97,6 +186,7 @@ MiniMap::~MiniMap()
     }
     clearTrackedObjects(link);
 }
+#endif
 
 void MiniMap::update(double)
 {
@@ -112,9 +202,15 @@ void MiniMap::update(double)
     else
         scale = maximumScale;
 
+    #if defined(__APPLE__)
+    TrackingLink* const end = &trackedObjects.node;
+    for (TrackingLink* link = end->next; link != end; link = link->next) {
+        TrackableObject* node = &static_cast<TrackableNode*>(link)->value;
+#else
     TrackingLink* const end = &trackedObjects;
     for (TrackingLink* link = trackedObjects.next; link != end; link = link->next) {
         TrackingNode* node = static_cast<TrackingNode*>(link);
+#endif
         if (node->flag)
             node->marker->UpdateFrame();
     }
@@ -170,7 +266,11 @@ static void __tcf_5()
 }
 }
 
-MiniMap::MiniMap(ASprite* spriteValue, int frame, int markerFrame, int targetFrame, int value112)
+MiniMap::MiniMap(ASprite* spriteValue, int frame, int markerFrame, int targetFrame, int value112
+#if defined(__APPLE__)
+    , int, int, int, int, int, int, int, int, int
+#endif
+    )
     : VirtualButton(spriteValue, frame, static_cast<EvVButton::ButtonType::Type>(7), true),
       followedObject(0), inset(18), scale(1.0f), minimumSpeed(30.0f), maximumSpeed(100.0f),
       minimumScale(1.5f), maximumScale(2.5f), unknown112(value112)

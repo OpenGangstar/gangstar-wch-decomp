@@ -39,6 +39,7 @@
 #include "../core/NativeStrings.h"
 #include "../core/PlacementNew.h"
 #include "../core/PointerVector.h"
+#include "../core/IPadPointerVector.h"
 #include "../core/Lock.h"
 #include "../app/Application.h"
 #include "../persistence/DataStream.h"
@@ -95,6 +96,15 @@ public:
     int vertexCount;
 };
 
+#if defined(__APPLE__)
+// iPad emits only the inline members it calls, and always expands the small ones.
+#define WCH_OCT_USED
+#define WCH_OCT_INLINE __attribute__((always_inline))
+#else
+#define WCH_OCT_USED __attribute__((used))
+#define WCH_OCT_INLINE
+#endif
+
 class CollisionBodyDef {
 public:
     inline CollisionBodyDef() __attribute__((used));
@@ -102,6 +112,9 @@ public:
 
 private:
     friend class OctTreeAABB;
+#if defined(__APPLE__)
+public:
+#endif
     irr::core::array<b2Body*>* bodies;
     irr::core::array<b2BodyDef*>* bodyDefinitions;
     irr::core::array<b2PolygonDef*>* polygonDefinitions;
@@ -113,7 +126,7 @@ private:
 class OctTreeAABB {
 public:
     struct RootNode {
-        RootNode() : sceneNode(0), collision(0), spawn(0),
+        WCH_OCT_INLINE RootNode() : sceneNode(0), collision(0), spawn(0),
             bounds(irr::core::vector3d<float>(-1.0f, -1.0f, -1.0f))
         {
             bounds.MaxEdge = irr::core::vector3d<float>(1.0f, 1.0f, 1.0f);
@@ -127,7 +140,7 @@ public:
 
     struct OctTreeAABBNode {
         inline OctTreeAABBNode(int& nodeId, int depth, irr::core::array<RootNode*>* roots,
-            unsigned int maxDepth, irr::core::aabbox3d<float> bounds) __attribute__((used));
+            unsigned int maxDepth, irr::core::aabbox3d<float> bounds) WCH_OCT_USED;
         inline ~OctTreeAABBNode();
         void getPolysIter(const irr::core::aabbox3d<float>& box,
             irr::core::array<CollisionBodyDef*>* collisions, irr::core::array<SpawnPoint*>* spawns,
@@ -138,15 +151,18 @@ public:
         int depth;
     };
 
+#if defined(__APPLE__)
+    inline
+#endif
     OctTreeAABB(irr::scene::ISceneNode* node, unsigned int maxDepth);
     inline ~OctTreeAABB();
-    inline void BuildSpawnPointNodes(irr::core::array<RootNode*>* roots) __attribute__((used));
-    inline int CountRenderableNodes(irr::scene::ISceneNode* node) __attribute__((used));
+    inline void BuildSpawnPointNodes(irr::core::array<RootNode*>* roots) WCH_OCT_USED;
+    inline int CountRenderableNodes(irr::scene::ISceneNode* node) WCH_OCT_USED;
     inline void BuildRootNodes(irr::scene::ISceneNode* node,
-        irr::core::array<RootNode*>* roots) __attribute__((used));
+        irr::core::array<RootNode*>* roots) WCH_OCT_USED;
     inline void calculatePolys(const irr::core::aabbox3d<float>& box,
         irr::core::array<CollisionBodyDef*>* collisions, irr::core::array<SpawnPoint*>* spawns,
-        irr::core::array<irr::scene::ISceneNode*>* nodes) __attribute__((used));
+        irr::core::array<irr::scene::ISceneNode*>* nodes) WCH_OCT_USED;
 private:
     OctTreeAABBNode* root;
     irr::core::array<RootNode*>* roots;
@@ -154,10 +170,23 @@ private:
     int nodeCount;
 };
 
+#if defined(__APPLE__)
+#include "../core/IPadArray.h"
+#endif
+
 namespace {
 template<class T>
 inline __attribute__((always_inline)) void safeDeletePointerArray(irr::core::array<T*>*& array)
 {
+#if defined(__APPLE__)
+    // iPad calls the weak array destructor.
+    irr::core::array<T*>* storage = array;
+    if (storage) {
+        irr::core::arrayDestroy(*storage);
+        ::operator delete(storage);
+    }
+    array = 0;
+#else
     irr::core::array<T*>* storage = array;
     if (storage) {
         if (storage->free_when_destroyed)
@@ -165,6 +194,7 @@ inline __attribute__((always_inline)) void safeDeletePointerArray(irr::core::arr
         delete storage;
     }
     array = 0;
+#endif
 }
 
 template<class T>
@@ -183,11 +213,15 @@ inline __attribute__((always_inline)) irr::core::array<T*>* newPointerArray()
 template<class T>
 inline void clearPointerArray(irr::core::array<T*>& array)
 {
+#if defined(__APPLE__)
+    array.clear();
+#else
     ::operator delete(array.data);
     array.data = 0;
     array.used = 0;
     array.allocated = 0;
     array.is_sorted = true;
+#endif
 }
 }
 
@@ -228,9 +262,27 @@ struct OctTreeQueryFrame {
     int mode;
 };
 
+#if defined(__APPLE__)
+inline WCH_OCT_INLINE bool nextOctTreeQueryNode(OctTreeQueryFrame (&frames)[10], int& depth,
+#else
 inline bool nextOctTreeQueryNode(OctTreeQueryFrame* frames, int& depth,
+#endif
     const OctTreeAABB::OctTreeAABBNode*& node, int& mode)
 {
+#if defined(__APPLE__)
+    while (depth > 0) {
+        --depth;
+        if (frames[depth].child <= 6) {
+            ++frames[depth].child;
+            mode = frames[depth].mode;
+            node = frames[depth].node->children[frames[depth].child];
+            ++depth;
+            if (node)
+                return true;
+        }
+    }
+    return false;
+#else
     while (depth > 0) {
         OctTreeQueryFrame& frame = frames[--depth];
         if (frame.child <= 6) {
@@ -243,6 +295,7 @@ inline bool nextOctTreeQueryNode(OctTreeQueryFrame* frames, int& depth,
         }
     }
     return false;
+#endif
 }
 
 // Copy of nextOctTreeQueryNode used at one call site only (keeps the
@@ -302,6 +355,156 @@ inline bool boxContains(const irr::core::aabbox3d<float>& box, const irr::core::
 }
 }
 
+#if defined(__APPLE__)
+// iPad keeps Irrlicht's box, vector and array members below weak and out of line.
+#define WCH_IPAD_WEAK __attribute__((weak, noinline))
+extern "C" {
+// aabbox3d<float>::intersectsWithBox (0x2f8a0)
+WCH_IPAD_WEAK bool _ZNK3irr4core8aabbox3dIfE17intersectsWithBoxERKS2_(
+    const irr::core::aabbox3d<float>* self, const irr::core::aabbox3d<float>& other)
+{
+    return self->MinEdge.X <= other.MaxEdge.X && self->MinEdge.Y <= other.MaxEdge.Y && self->MinEdge.Z <= other.MaxEdge.Z &&
+           self->MaxEdge.X >= other.MinEdge.X && self->MaxEdge.Y >= other.MinEdge.Y && self->MaxEdge.Z >= other.MinEdge.Z;
+}
+// aabbox3d<float>::isFullInside (0x31a6c)
+WCH_IPAD_WEAK bool _ZNK3irr4core8aabbox3dIfE12isFullInsideERKS2_(
+    const irr::core::aabbox3d<float>* self, const irr::core::aabbox3d<float>& other)
+{
+    return self->MinEdge.X >= other.MinEdge.X && self->MinEdge.Y >= other.MinEdge.Y && self->MinEdge.Z >= other.MinEdge.Z &&
+           self->MaxEdge.X <= other.MaxEdge.X && self->MaxEdge.Y <= other.MaxEdge.Y && self->MaxEdge.Z <= other.MaxEdge.Z;
+}
+// aabbox3d<float>::addInternalPoint(x, y, z) (0x2f830)
+WCH_IPAD_WEAK void _ZN3irr4core8aabbox3dIfE16addInternalPointEfff(irr::core::aabbox3d<float>* self, float x, float y, float z)
+{
+    if (x > self->MaxEdge.X) self->MaxEdge.X = x;
+    if (y > self->MaxEdge.Y) self->MaxEdge.Y = y;
+    if (z > self->MaxEdge.Z) self->MaxEdge.Z = z;
+    if (x < self->MinEdge.X) self->MinEdge.X = x;
+    if (y < self->MinEdge.Y) self->MinEdge.Y = y;
+    if (z < self->MinEdge.Z) self->MinEdge.Z = z;
+}
+// aabbox3d<float>::getCenter (0x31e20)
+WCH_IPAD_WEAK irr::core::vector3d<float> _ZNK3irr4core8aabbox3dIfE9getCenterEv(const irr::core::aabbox3d<float>* self)
+{
+    return (self->MinEdge + self->MaxEdge) / 2;
+}
+// aabbox3d<float>::getEdges (0x324bc)
+WCH_IPAD_WEAK void _ZNK3irr4core8aabbox3dIfE8getEdgesEPNS0_8vector3dIfEE(
+    const irr::core::aabbox3d<float>* self, irr::core::vector3d<float>* edges)
+{
+    const irr::core::vector3d<float> middle = _ZNK3irr4core8aabbox3dIfE9getCenterEv(self);
+    const irr::core::vector3d<float> diag = middle - self->MaxEdge;
+    edges[0] = irr::core::vector3d<float>(middle.X + diag.X, middle.Y + diag.Y, middle.Z + diag.Z);
+    edges[1] = irr::core::vector3d<float>(middle.X + diag.X, middle.Y - diag.Y, middle.Z + diag.Z);
+    edges[2] = irr::core::vector3d<float>(middle.X + diag.X, middle.Y + diag.Y, middle.Z - diag.Z);
+    edges[3] = irr::core::vector3d<float>(middle.X + diag.X, middle.Y - diag.Y, middle.Z - diag.Z);
+    edges[4] = irr::core::vector3d<float>(middle.X - diag.X, middle.Y + diag.Y, middle.Z + diag.Z);
+    edges[5] = irr::core::vector3d<float>(middle.X - diag.X, middle.Y - diag.Y, middle.Z + diag.Z);
+    edges[6] = irr::core::vector3d<float>(middle.X - diag.X, middle.Y + diag.Y, middle.Z - diag.Z);
+    edges[7] = irr::core::vector3d<float>(middle.X - diag.X, middle.Y - diag.Y, middle.Z - diag.Z);
+}
+// irrMath.h equals
+static inline bool floatEquals(const float a, const float b, const float tolerance)
+{
+    return (a + tolerance >= b) && (a - tolerance <= b);
+}
+// vector3d<float>::equals (0x31d94)
+WCH_IPAD_WEAK bool _ZNK3irr4core8vector3dIfE6equalsERKS2_f(
+    const irr::core::vector3d<float>* self, const irr::core::vector3d<float>& other, const float tolerance)
+{
+    return floatEquals(self->X, other.X, tolerance) && floatEquals(self->Y, other.Y, tolerance) &&
+           floatEquals(self->Z, other.Z, tolerance);
+}
+}
+
+namespace {
+// aabbox3d::reset(const vector3d&)
+inline void resetBox(irr::core::aabbox3d<float>& box, const irr::core::vector3d<float>& point)
+{
+    box.MaxEdge = point;
+    box.MinEdge = box.MaxEdge;
+}
+}
+
+// array<RootNode*>::array(u32) (0x30788)
+extern "C" WCH_IPAD_WEAK void _ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEEC1Ej(
+    irr::core::array<OctTreeAABB::RootNode*>* self, unsigned int startCount)
+{
+    self->data = 0;
+    self->allocated = 0;
+    self->used = 0;
+    self->free_when_destroyed = true;
+    self->is_sorted = true;
+    self->unknown16 = 1;
+    self->reallocate(startCount);
+}
+#endif
+
+#if defined(__APPLE__)
+void OctTreeAABB::OctTreeAABBNode::getPolysIter(
+    const irr::core::aabbox3d<float>& box,
+    irr::core::array<CollisionBodyDef*>* collisions,
+    irr::core::array<SpawnPoint*>* spawns,
+    irr::core::array<irr::scene::ISceneNode*>* nodes) const
+{
+    OctTreeQueryFrame frames[10];
+    int depth = 0;
+    const OctTreeAABBNode* node = this;
+    int mode = 0;
+    do {
+    top:
+        if (mode != 2) {
+            if (!_ZNK3irr4core8aabbox3dIfE17intersectsWithBoxERKS2_(&node->bounds, box)) {
+                if (nextOctTreeQueryNode(frames, depth, node, mode))
+                    goto top;
+                return;
+            }
+            mode = _ZNK3irr4core8aabbox3dIfE12isFullInsideERKS2_(&bounds, box) ? 2 : 1;
+        }
+        if (node->roots) {
+            const irr::core::array<RootNode*>* roots = node->roots;
+            const int count = static_cast<int>(roots->used);
+            for (int i = 0; i < count; ++i) {
+                CollisionBodyDef* collision = roots->data[i]->collision;
+                if (collision) {
+                    if (collision->inQueryResults)
+                        continue;
+                    collisions->push_back(collision);
+                    if (roots->data[i]->sceneNode)
+                        nodes->push_back(roots->data[i]->sceneNode);
+                    collision->inQueryResults = true;
+                } else {
+                    if (rootAt(roots->data, i)->sceneNode)
+                        nodes->push_back(rootAt(roots->data, i)->sceneNode);
+                    if (rootAt(roots->data, i)->spawn)
+                        spawns->push_back(rootAt(roots->data, i)->spawn);
+                }
+            }
+            if (nextOctTreeQueryNode(frames, depth, node, mode))
+                goto top;
+            return;
+        } else {
+            frames[depth].node = node;
+            frames[depth].mode = mode;
+            const OctTreeAABBNode* const parent = node;
+            int child = 0;
+            do {
+                node = parent->children[child];
+                if (node)
+                    break;
+                ++child;
+            } while (child < 8);
+            if (node) {
+                frames[depth++].child = child;
+            } else if (nextOctTreeQueryNode(frames, depth, node, mode)) {
+                goto top;
+            } else {
+                return;
+            }
+        }
+    } while (depth > 0);
+}
+#else
 void OctTreeAABB::OctTreeAABBNode::getPolysIter(
     const irr::core::aabbox3d<float>& box,
     irr::core::array<CollisionBodyDef*>* collisions,
@@ -378,6 +581,7 @@ void OctTreeAABB::OctTreeAABBNode::getPolysIter(
         }
     } while (depth > 0);
 }
+#endif
 
 
 template<> void SafeDelete(irr::core::array<SpawnPoint*>*& array) __attribute__((weak));
@@ -413,11 +617,16 @@ CollisionBodyDef::~CollisionBodyDef()
                 delete entry;
             entry = 0;
         }
+#if defined(__APPLE__)
+        for (int i = 0; static_cast<unsigned int>(i) < polygonDefinitions->used; ++i)
+            SafeDelete(polygonDefinitions->data[i]);
+#else
         for (int i = 0; static_cast<unsigned int>(i) < polygonDefinitions->used; ++i) {
             b2PolygonDef*& entry = polygonDefinitions->data[i];
             delete entry;
             entry = 0;
         }
+#endif
 
         SafeDelete(bodies);
         SafeDelete(bodyDefinitions);
@@ -442,9 +651,15 @@ void GS3DStuff::freeGameData(irr::scene::ISceneNode* node)
 
 OctTreeAABB::RootNode::~RootNode()
 {
+#if defined(__APPLE__)
+    if (collision && collision->references > 0)
+        SafeDelete(collision);
+    SafeDelete(spawn);
+#else
     SafeDelete(collision);
     delete spawn;
     spawn = 0;
+#endif
 }
 
 OctTreeAABB::OctTreeAABBNode::~OctTreeAABBNode()
@@ -555,7 +770,11 @@ void OctTreeAABB::BuildSpawnPointNodes(irr::core::array<RootNode*>* roots)
 int OctTreeAABB::CountRenderableNodes(irr::scene::ISceneNode* node)
 {
     const int type = node->getType();
+#if defined(__APPLE__)
+    int count = (type == colladaMeshNode || type == colladaSkinnedNode || type == lodNode) ? 1 : 0;
+#else
     int count = type == colladaMeshNode || type == colladaSkinnedNode || type == lodNode;
+#endif
     if (node->getType() != lodNode) {
         for (irr::scene::SceneNodeList::Node* child = node->getChildren().begin();
              child != node->getChildren().end(); child = child->next) {
@@ -908,6 +1127,160 @@ inline int visibilityFind(const irr::core::array<T*>& array, T* const& element)
 }
 }
 
+#if defined(__APPLE__)
+// Sorted copies of the visible lists, searched instead of scanned on iPad.
+irr::core::array<irr::scene::ISceneNode*> sortedSceneNodes;
+irr::core::array<CollisionBodyDef*> sortedNodes;
+
+namespace {
+struct VisibilityCharacterView {
+    unsigned char unknown0[820];
+    VisibilityWeaponView* weapons[4];
+};
+struct VisibilityBodyView {
+    unsigned char unknown0[16];
+    const unsigned char* userData;
+};
+struct VisibilityShapeView {
+    unsigned char unknown0[28];
+    unsigned short categoryBits;
+};
+}
+// Current performance profile (0x4f1a2c, 16 bytes).
+struct PerformanceProfile {
+    int level;
+    unsigned char unknown4[8];
+    bool lensFlare;
+    bool unknown13;
+    bool collide;
+    bool unknown15;
+};
+extern "C" PerformanceProfile unknown4f1a2c;
+
+void GS3DStuff::updateVisibility(unsigned int elapsed)
+{
+    b2World* world = PhysicAttributes::s_world;
+    CCustomSceneManager* manager =
+        reinterpret_cast<CCustomSceneManager*>(Application::GetInstance()->GetDevice()->getSceneManager());
+    visibilityRenderables(manager).used = 0;
+    irr::core::aabbox3d<float> box;
+    irr::scene::ICameraSceneNode* camera = CameraManager::getInstance()->getCamera();
+    box = reinterpret_cast<const VisibilityFrustumView*>(camera->getViewFrustum())->boundingBox;
+    irr::core::vector3d<float> direction = camera->getTarget() - camera->getPosition();
+    direction.normalize();
+
+    LastVisibleNodes->used = 0;
+    LastVisibleSceneNodes->used = 0;
+    const int nodeCount = VisibleNodes->used;
+    for (int i = 0; i < nodeCount; ++i)
+        LastVisibleNodes->push_back(VisibleNodes->data[i]);
+    const int sceneNodeCount = VisibleSceneNodes->used;
+    for (int i = 0; i < sceneNodeCount; ++i)
+        LastVisibleSceneNodes->push_back(VisibleSceneNodes->data[i]);
+    sceneOcttree->calculatePolys(box, VisibleNodes, VisibleSpawnPoint, VisibleSceneNodes);
+
+    arrayAssign(sortedSceneNodes, *VisibleSceneNodes);
+    arraySort(sortedSceneNodes);
+    for (unsigned int i = 0; i < LastVisibleSceneNodes->used; ++i) {
+        if (LastVisibleSceneNodes->data[i]->isVisible()
+            && arrayBinarySearch(sortedSceneNodes, LastVisibleSceneNodes->data[i]) == -1)
+            LastVisibleSceneNodes->data[i]->setVisible(false);
+    }
+    for (unsigned int i = 0; i < VisibleSceneNodes->used; ++i) {
+        if (!VisibleSceneNodes->data[i]->isVisible())
+            VisibleSceneNodes->data[i]->setVisible(true);
+        AddRenderables(VisibleSceneNodes->data[i], visibilityRenderables(manager), irr::scene::ESNT_ANY);
+    }
+    for (unsigned int i = 0; i < VisibleSpawnPoint->used; ++i)
+        VisibleSpawnPoint->data[i]->Update(elapsed);
+
+    arrayAssign(sortedNodes, *VisibleNodes);
+    arraySort(sortedNodes);
+    for (unsigned int i = 0; i < LastVisibleNodes->used; ++i) {
+        if (reinterpret_cast<VisibilityCollisionView*>(LastVisibleNodes->data[i])->active
+            && arrayBinarySearch(sortedNodes, LastVisibleNodes->data[i]) == -1) {
+            VisibilityCollisionView* collision = reinterpret_cast<VisibilityCollisionView*>(LastVisibleNodes->data[i]);
+            if (collision) {
+                for (int j = 0; static_cast<unsigned int>(j) < collision->bodies->used; ++j)
+                    _ZN7b2World11DestroyBodyEP6b2Body(world, collision->bodies->data[j]);
+                collision->bodies->used = 0;
+            }
+            reinterpret_cast<VisibilityCollisionView*>(LastVisibleNodes->data[i])->active = false;
+        }
+    }
+
+    if (Explosion::s_explosion && Explosion::s_explosion->isVisible())
+        AddRenderables(Explosion::s_explosion, visibilityRenderables(manager), irr::scene::ESNT_ANY);
+    if (_ZN9Character13m_bloodSplashE && _ZN9Character13m_bloodSplashE->isVisible())
+        AddRenderables(_ZN9Character13m_bloodSplashE, visibilityRenderables(manager), irr::scene::ESNT_ANY);
+
+    for (LevelObject* object = gom->GetFirst(0); object; object = object->next) {
+        if (!isObjectVisible(object))
+            continue;
+        const VisibilityObjectView* view = reinterpret_cast<const VisibilityObjectView*>(object);
+        if (LevelObject::s_type[object->getObjectType()] == 15)
+            AddRenderables(visibilityBillboardAt(object, 104), visibilityRenderables(manager), visibilityColladaMesh);
+        if (LevelObject::s_type[object->getObjectType()] == 5) {
+            AddRenderables(visibilityNodeAt(object, 200), visibilityRenderables(manager), visibilityColladaMesh);
+            AddRenderables(view->sceneNode, visibilityRenderables(manager), visibilityColladaSkin);
+            AddRenderables(view->sceneNode, visibilityRenderables(manager), visibilityColladaMesh);
+        } else if (LevelObject::s_type[object->getObjectType()] == 3) {
+            AddRenderables(view->sceneNode, visibilityRenderables(manager), visibilityColladaSkin);
+            AddRenderables(view->sceneNode, visibilityRenderables(manager), visibilityColladaMesh);
+            AddRenderables(visibilityNodeAt(object, 696), visibilityRenderables(manager), visibilityColladaMesh);
+            if (visibilityNodeAt(object, 840) && visibilityNodeAt(object, 840)->isVisible())
+                AddRenderables(visibilityNodeAt(object, 840), visibilityRenderables(manager), irr::scene::ESNT_ANY);
+            if (visibilityNodeAt(object, 920) && visibilityNodeAt(object, 920)->isVisible())
+                AddRenderables(visibilityNodeAt(object, 920), visibilityRenderables(manager), irr::scene::ESNT_ANY);
+            const VisibilityCharacterView* character = reinterpret_cast<const VisibilityCharacterView*>(object);
+            for (int k = 0; k < 4; ++k) {
+                if (character->weapons[k] && character->weapons[k]->node && character->weapons[k]->node->isVisible())
+                    AddRenderables(character->weapons[k]->node, visibilityRenderables(manager), irr::scene::ESNT_ANY);
+            }
+        } else if (LevelObject::s_type[object->getObjectType()] == 12) {
+            AddRenderables(view->sceneNode, visibilityRenderables(manager), visibilityColladaMesh);
+            if (visibilityNodeAt(object, 72))
+                AddRenderables(visibilityNodeAt(object, 72), visibilityRenderables(manager), irr::scene::ESNT_ANY);
+        } else {
+            AddRenderables(view->sceneNode, visibilityRenderables(manager), visibilityColladaMesh);
+        }
+        if (view->shadowNode)
+            AddRenderables(view->shadowNode, visibilityRenderables(manager), visibilityColladaMesh);
+    }
+
+    visibilityRenderables(manager).push_back(sunGlow ? reinterpret_cast<irr::scene::ISceneNode*>(reinterpret_cast<unsigned char*>(sunGlow) + 4) : 0);
+    AddRenderables(skyBox, visibilityRenderables(manager), visibilitySkyBox);
+    AddRenderables(s_bulletManager, visibilityRenderables(manager), visibilityUnknown);
+    AddRenderables(visibilityNodeAt(playerTest, 20), visibilityRenderables(manager), visibilityColladaSkin);
+    AddRenderables(visibilityNodeAt(playerTest, 20), visibilityRenderables(manager), visibilityColladaMesh);
+    AddRenderables(visibilityNodeAt(playerTest, 204), visibilityRenderables(manager), visibilityColladaMesh);
+    AddRenderables(Lock::getInstance()->billboard, visibilityRenderables(manager), visibilityColladaMesh);
+    if (Explosion::getExplosionNode() && Explosion::getExplosionNode()->isVisible())
+        AddRenderables(Explosion::getExplosionNode(), visibilityRenderables(manager), visibilityColladaMesh);
+    if (_ZN9Character13m_bloodSplashE && _ZN9Character13m_bloodSplashE->isVisible())
+        AddRenderables(_ZN9Character13m_bloodSplashE, visibilityRenderables(manager), visibilityColladaMesh);
+    for (int i = 0; i < 8; ++i)
+        AddRenderables(s_bulletManager->getImpacts()[i], visibilityRenderables(manager), visibilityColladaMesh);
+    for (unsigned int i = 0; i < lightsNodes.used; ++i)
+        visibilityRenderables(manager).push_back(lightsNodes.data[i]);
+
+    // The pointer round trip keeps the build's address operand order below.
+    for (unsigned int i = 0; i < VisibleNodes->used; i = reinterpret_cast<unsigned int>(reinterpret_cast<char*>(i) + 1)) {
+        VisibilityCollisionView* collision = reinterpret_cast<VisibilityCollisionView*>(VisibleNodes->data[i]);
+        if (!collision->active) {
+            for (int j = 0; static_cast<unsigned int>(j) < collision->bodyDefinitions->used; ++j) {
+                b2Body* body = _ZN7b2World10CreateBodyEPK9b2BodyDef(world, collision->bodyDefinitions->data[j]);
+                if (reinterpret_cast<const VisibilityBodyView*>(collision->bodyDefinitions->data[j])->userData[26])
+                    reinterpret_cast<VisibilityShapeView*>(collision->shapeDefinitions->data[j])->categoryBits =
+                        unknown4f1a2c.collide ? 0xffff : 0;
+                _ZN6b2Body11CreateShapeEP10b2ShapeDef(body, collision->shapeDefinitions->data[j]);
+                collision->bodies->push_back(body);
+            }
+            reinterpret_cast<VisibilityCollisionView*>(VisibleNodes->data[i])->active = true;
+        }
+    }
+}
+#else
 void GS3DStuff::updateVisibility(unsigned int elapsed)
 {
     b2World* world = PhysicAttributes::s_world;
@@ -1032,7 +1405,153 @@ void GS3DStuff::updateVisibility(unsigned int elapsed)
         }
     }
 }
+#endif
 
+
+#if defined(__APPLE__)
+namespace {
+// Device slot 9 and the slots of the objects below that only this body uses.
+class CursorControlView {
+public:
+    virtual void unknown0(); virtual void unknown1(); virtual void unknown2();
+    virtual void unknown3(); virtual void unknown4(); virtual void unknown5();
+    virtual irr::core::position2d<int> getPosition();
+};
+class DeviceView {
+public:
+    virtual void unknown0(); virtual void unknown1(); virtual void unknown2();
+    virtual void unknown3(); virtual void unknown4(); virtual void unknown5();
+    virtual void unknown6(); virtual void unknown7(); virtual void unknown8();
+    virtual CursorControlView* getCursorControl();
+};
+class CollisionManagerView {
+public:
+    virtual void unknown0(); virtual void unknown1(); virtual void unknown2();
+    virtual void unknown3();
+    virtual irr::core::line3d<float> getRayFromScreenCoordinates(
+        irr::core::position2d<int> point, irr::scene::ICameraSceneNode* camera);
+    virtual irr::core::position2d<int> getScreenCoordinatesFrom3DPosition(
+        irr::core::vector3d<float> position, irr::scene::ICameraSceneNode* camera);
+};
+class DriverView {
+public:
+#define WCH_SLOTS7(n) virtual void unknown##n##0(); virtual void unknown##n##1(); virtual void unknown##n##2(); \
+    virtual void unknown##n##3(); virtual void unknown##n##4(); virtual void unknown##n##5(); virtual void unknown##n##6();
+    WCH_SLOTS7(0) WCH_SLOTS7(1) WCH_SLOTS7(2) WCH_SLOTS7(3) WCH_SLOTS7(4) WCH_SLOTS7(5) WCH_SLOTS7(6)
+#undef WCH_SLOTS7
+    virtual void draw2DImage(const irr::video::ITexture* texture, const irr::core::rect<int>& destination,
+        const irr::core::rect<int>& source, const irr::core::rect<int>* clip,
+        const irr::video::SColor* colors, bool useAlpha);
+};
+
+// Distance along the line from the sun to the screen centre, and half size, of each flare.
+const float flarePositions[6] = { 0.35f, 0.25f, 0.15f, 0.1f, 0.0f, -0.1f };
+const float flareSizes[6] = { 0.25f, 0.4f, 0.5f, 0.7f, 1.0f, 1.4f };
+
+inline int fadeMin(int a, int b) { return a < b ? a : b; }
+inline irr::video::SColor flareColor(unsigned int a, unsigned int r, unsigned int g, unsigned int b)
+{
+    irr::video::SColor color;
+    color.a = a;
+    color.r = r;
+    color.g = g;
+    color.b = b;
+    return color;
+}
+}
+
+// rect<int>::isPointInside (0x2f66c)
+extern "C" WCH_IPAD_WEAK bool _ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE(
+    const irr::core::rect<int>* self, const irr::core::position2d<int>& point)
+{
+    return self->UpperLeftCorner.X <= point.X && self->UpperLeftCorner.Y <= point.Y &&
+           self->LowerRightCorner.X >= point.X && self->LowerRightCorner.Y >= point.Y;
+}
+
+void GS3DStuff::unknown2edb8()
+{
+    if (!unknown4f1a2c.lensFlare)
+        return;
+    if (*reinterpret_cast<const int*>(reinterpret_cast<const char*>(PlayerTest::GetPlayer()) + 456) == 1)
+        return;
+    if (!lensFlare1)
+        lensFlare1 = Application::GetInstance()->GetDevice()->getVideoDriver()->getTexture("./lensflare1.tga");
+    if (!lensFlare2)
+        lensFlare2 = Application::GetInstance()->GetDevice()->getVideoDriver()->getTexture("./lensflare2.tga");
+    if (!sunNode)
+        return;
+
+    CollisionManagerView* collision = reinterpret_cast<CollisionManagerView*>(
+        Application::GetInstance()->GetDevice()->getSceneManager()->getSceneCollisionManager());
+    irr::scene::ICameraSceneNode* camera = CameraManager::getInstance()->getCamera();
+    const irr::core::vector3d<float> eye = camera->getAbsolutePosition();
+    const irr::core::vector3d<float> view = camera->getTarget() - eye;
+    const irr::core::vector3d<float> sunPosition = sunNode->getAbsolutePosition();
+    irr::core::vector3d<float> sun;
+    // Copied last component first, which gives the build's load order.
+    sun.Z = sunPosition.Z;
+    sun.Y = sunPosition.Y;
+    sun.X = sunPosition.X;
+    irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+    if (view.dotProduct(sun - eye) <= 0.0f)
+        return;
+
+    const irr::core::position2d<int> sunOnScreen = collision->getScreenCoordinatesFrom3DPosition(sun, camera);
+    const irr::core::position2d<int> cursor =
+        reinterpret_cast<DeviceView*>(Application::GetInstance()->GetDevice())->getCursorControl()->getPosition();
+    collision->getRayFromScreenCoordinates(cursor, camera);
+
+    LevelObject* hit = 0;
+    irr::core::vector3d<float> point;
+    irr::core::vector3d<float> normal;
+    if (!PlayerTest::GetPlayer()->CastRay(eye, sun - eye, point, normal, hit, false))
+        return;
+
+    int height;
+    int width;
+    Application::GetInstance()->GetScreenDimensions(width, height);
+    const irr::core::rect<int> screen(0, 0, width, height);
+    if (!_ZNK3irr4core4rectIiE13isPointInsideERKNS0_10position2dIiEE(&screen, sunOnScreen))
+        return;
+
+    const irr::core::position2d<int> center(width / 2, height / 2);
+    // The flares fade out over the last 40 pixels before each screen edge.
+    int alpha = 255;
+    if (sunOnScreen.X < 40) {
+        alpha = sunOnScreen.X * 255 / 40;
+        if (alpha >= 255)
+            alpha = 255;
+    }
+    if (sunOnScreen.X > width - 40)
+        alpha = fadeMin(alpha, (width - sunOnScreen.X) * 255 / 40);
+    if (sunOnScreen.Y < 40)
+        alpha = fadeMin(alpha, sunOnScreen.Y * 255 / 40);
+    if (sunOnScreen.Y > height - 40)
+        alpha = fadeMin(alpha, (height - sunOnScreen.Y) * 255 / 40);
+
+    const irr::video::SColor colors[4] = {
+        flareColor(alpha, 255, 255, 255), flareColor(alpha, 255, 255, 255),
+        flareColor(alpha, 255, 255, 255), flareColor(alpha, 255, 255, 255)
+    };
+    for (int i = 0; i < 6; ++i) {
+        const float t = flarePositions[i];
+        const float size = flareSizes[i];
+        const irr::core::position2d<int> position(
+            static_cast<int>(center.X * (1.0f - t) + sunOnScreen.X * t), static_cast<int>(center.Y * (1.0f - t) + sunOnScreen.Y * t));
+        irr::video::ITexture* const texture = (i & 1) ? lensFlare1 : lensFlare2;
+        const irr::core::rect<int> destination(
+            static_cast<int>(position.X + size * -128.0f), static_cast<int>(position.Y + size * -128.0f),
+            static_cast<int>(position.X + size * 128.0f), static_cast<int>(position.Y + size * 128.0f));
+        reinterpret_cast<DriverView*>(driver)->draw2DImage(texture,
+            destination, irr::core::rect<int>(0, 0, 128, 128), 0, colors, true);
+    }
+}
+
+void GS3DStuff::draw2d(const StateMachine*)
+{
+    unknown2edb8();
+}
+#endif
 
 void irr::video::ITexture::setMinFilter(unsigned char filter)
 {
@@ -1058,11 +1577,73 @@ void irr::video::ITexture::setLodBias(float bias)
     }
 }
 
+#if defined(__APPLE__)
+namespace {
+// ITexture's filter fields: the flag word (bit 8 marks mipmaps) is private in core/Material.h,
+// and one type for all of them lets the compiler carry the flags from setter to setter.
+struct TextureFilterView {
+    unsigned char unknown0[36];
+    unsigned char minFilter;
+    unsigned char magFilter;
+    unsigned char unknown38[6];
+    float lodBias;
+    unsigned char unknown48[8];
+    unsigned int flags;
+
+    void setMinFilter(unsigned char filter)
+    {
+        if (minFilter != filter) {
+            minFilter = filter;
+            flags |= 1;
+        }
+    }
+    void setMagFilter(unsigned char filter)
+    {
+        if (magFilter != filter) {
+            magFilter = filter;
+            flags |= 2;
+        }
+    }
+    void setLodBias(float bias)
+    {
+        if (lodBias != bias) {
+            lodBias = bias;
+            flags |= 32;
+        }
+    }
+};
+}
+#endif
+
 void GS3DStuff::SetMaterialFiltering(irr::scene::ISceneNode* node, bool enabled, bool force)
 {
     for (int i = 0; static_cast<unsigned int>(i) < node->getMaterialCount(); ++i) {
+#if defined(__APPLE__)
+        TextureFilterView* texture = reinterpret_cast<TextureFilterView*>(node->getMaterial(i).layers[0].texture);
+#else
         irr::video::ITexture* texture = node->getMaterial(i).layers[0].texture;
+#endif
         if (texture) {
+#if defined(__APPLE__)
+            // iPad keeps mipmapped textures on the mipmap filters.
+            if (enabled) {
+                texture->setMagFilter(1);
+                if (texture->flags & 256)
+                    texture->setMinFilter(3);
+                else
+                    texture->setMinFilter(1);
+            } else if (force) {
+                texture->setLodBias(-3.0f);
+                texture->setMagFilter(1);
+                if (texture->flags & 256)
+                    texture->setMinFilter(5);
+                else
+                    texture->setMinFilter(1);
+            } else {
+                texture->setMagFilter(0);
+                texture->setMinFilter(0);
+            }
+#else
             if (enabled) {
                 texture->setMagFilter(1);
                 texture->setMinFilter(1);
@@ -1074,6 +1655,7 @@ void GS3DStuff::SetMaterialFiltering(irr::scene::ISceneNode* node, bool enabled,
                 texture->setMagFilter(force);
                 texture->setMinFilter(force);
             }
+#endif
         }
     }
 
@@ -1168,11 +1750,16 @@ void GS3DStuff::draw(const StateMachine*)
 
 void GS3DStuff::ctor(const StateMachine*)
 {
+#if defined(__APPLE__)
+    SoundManager* sound = SoundManager::getInstance();
+    sound->unknown316fc(PlayerTest::GetPlayer()->getAmbientSound(), true, 0, true);
+#else
     SoundManager* sound = SoundManager::getInstance();
     int ambientSound = PlayerTest::GetPlayer()->getAmbientSound();
     sound->unknown140 = true;
     sound->playEx(ambientSound, 0, true, 1.0f, 0, true, 1.0f, 0);
     sound->unknown140 = false;
+#endif
     Application::GetInstance()->GetHudManager()->show();
     reinterpret_cast<ApplicationEventView*>(Application::GetInstance())->touchScreen->clear();
 }
@@ -1216,7 +1803,9 @@ irr::scene::ISceneNode* GS3DStuff::getSkyBox() { return skyBox; }
 irr::video::ITexture* GS3DStuff::getSkyBoxTexture() { return skyBoxTexture; }
 char* GS3DStuff::getTextureNameSuffix() { return s_phonePerformanceProfile.textureNameSuffix; }
 OctTreeAABB* GS3DStuff::getSceneOctTree() { return sceneOcttree; }
+#if !defined(__APPLE__)
 void GS3DStuff::draw2d(const StateMachine*) {}
+#endif
 
 namespace {
 const char cityPartsFile[] = "./cityparts.array";
@@ -1250,6 +1839,19 @@ void GS3DStuff::forceDespawn(int type)
 {
     LevelObject* object = gom->GetFirst(0);
     PlayerTest* player = PlayerTest::GetPlayer();
+#if defined(__APPLE__)
+    while (object) {
+        // The nested test keeps the "next object" block in place (retail order).
+        if (object->unknown4 & 0x490) {
+            if (LevelObject::s_type[object->getObjectType()] == type
+                && player->unknown368 != object && player->unknown312 != object && player->unknown316 != object) {
+                object = gom->despawn(object);
+                continue;
+            }
+        }
+        object = object->next;
+    }
+#else
     while (object) {
         if ((object->unknown4 & 0x490) && LevelObject::s_type[object->getObjectType()] == type
             && player->unknown368 != object && player->unknown312 != object && player->unknown316 != object)
@@ -1257,6 +1859,7 @@ void GS3DStuff::forceDespawn(int type)
         else
             object = object->next;
     }
+#endif
 }
 
 namespace {
@@ -1560,6 +2163,125 @@ extern "C" irr::core::vector3d<float> _ZNK3irr4core8CMatrix4IfE18getRotationDegr
 // spelled at file scope under its retail mangled name (local binding, .bss).
 static unsigned char _ZZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_E2ID = 0;
 
+#if defined(__APPLE__)
+// PhysicsBodyData(object, node, lower, upper, value16, value20, flag24, identifier); the last
+// argument is passed as a byte here, not as a truth value.
+extern "C" void _ZN15PhysicsBodyDataC1EP11LevelObjectPN3irr5scene10ISceneNodeEffffbb(PhysicsBodyData* self,
+    LevelObject* object, irr::scene::ISceneNode* node, float lower, float upper, float value16, float value20,
+    bool flag24, unsigned char identifier);
+
+extern "C" void _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_(
+    irr::scene::ISceneNode* node, irr::scene::ISceneNode* owner,
+    irr::scene::ISceneNode* transform, irr::scene::ISceneNode* context)
+{
+    using irr::core::vector3d;
+    node->updateAbsolutePosition(false);
+    const bool jump = strstr(node->getUID(), jumpNodeMarker) != 0;
+    if ((node->getType() == colladaMeshNode || node->getType() == colladaSkinnedNode) &&
+        (strstr(node->getUID(), planeNodeMarker) || jump)) {
+        node->setVisible(false);
+        if (reinterpret_cast<StaticMeshBufferView*>(static_cast<irr::scene::IMeshSceneNode*>(node)->getMesh()->getMeshBuffer(0))->getVertexCount() != 4)
+            return;
+        b2BodyDef* body = new b2BodyDef;
+        const vector3d<float> position = node->getAbsolutePosition();
+        const vector3d<float> angles = _ZNK3irr4core8CMatrix4IfE18getRotationDegreesEv(&node->getAbsoluteTransformation());
+        b2BodyDef* const placed = body;
+        b2Vec2 origin;
+        origin.y = position.Y / 100.0f;
+        origin.x = position.X / 100.0f;
+        placed->position = origin;
+        const float angle = angles.Z * 0.01745329238474369f;
+        body->angle = angle;
+        transform->updateAbsolutePosition(false);
+        irr::scene::IMeshBuffer* mesh = static_cast<irr::scene::IMeshSceneNode*>(node)->getMesh()->getMeshBuffer(0);
+        int start = 0;
+        if (jump) {
+            for (; start < 4; ++start) {
+                if (mesh->getPosition(start).X < 0.0f && mesh->getPosition(start).Y < 50.0f)
+                    break;
+            }
+        }
+        vector3d<float> vertices[4];
+        float lower;
+        float upper;
+        if (jump) {
+            for (unsigned int i = start; i < static_cast<unsigned int>(start + 4); ++i)
+                transform->getAbsoluteTransformation().rotateVect(vertices[i - start], mesh->getPosition(i & 3));
+            const float height = transform->getAbsoluteTransformation()[14];
+            b2BodyDef* const target = body;
+            const unsigned char identifier = _ZZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_E2ID++;
+            PhysicsBodyData* const data = static_cast<PhysicsBodyData*>(::operator new(sizeof(PhysicsBodyData)));
+            _ZN15PhysicsBodyDataC1EP11LevelObjectPN3irr5scene10ISceneNodeEffffbb(data, 0, 0, height + vertices[0].Z,
+                height + vertices[1].Z, height + vertices[2].Z, height + vertices[3].Z, true, identifier);
+            target->userData = data;
+        } else {
+            const irr::core::aabbox3d<float>& bounds = transform->getTransformedBoundingBox();
+            lower = bounds.MinEdge.Z;
+            upper = bounds.MaxEdge.Z;
+            b2BodyDef* const target = body;
+            PhysicsBodyData* const data = static_cast<PhysicsBodyData*>(::operator new(sizeof(PhysicsBodyData)));
+            _ZN15PhysicsBodyDataC1EP11LevelObjectPN3irr5scene10ISceneNodeEffffbb(data, 0, 0, lower, upper, 0.0f, 0.0f, false, 0);
+            target->userData = data;
+        }
+        b2PolygonDef* polygon = new b2PolygonDef;
+        if (strstr(owner->getUID(), "palmtree"))
+            static_cast<PhysicsBodyData*>(body->userData)->unknown26 = true;
+        if (jump) {
+            // Both virtual queries are made although their results are unused.
+            transform->getAbsoluteTransformation();
+            transform->getAbsoluteTransformation();
+            const irr::core::quaternion rotation(0.0f, 0.0f, angle);
+            for (unsigned int i = 0; i < 4; ++i) {
+                polygon->vertices[i].x = (rotation * vertices[i]).X / 100.0f;
+                polygon->vertices[i].y = (rotation * vertices[i]).Y / 100.0f;
+            }
+        } else if (!mesh->getIndices()[3] || !mesh->getIndices()[4] || !mesh->getIndices()[5]) {
+            for (unsigned int i = start; i < static_cast<unsigned int>(start + 4); ++i) {
+                const vector3d<float>& vertex = mesh->getPosition(i & 3);
+                const float y = vertex.Y;
+                polygon->vertices[i - start].x = vertex.X / 100.0f;
+                polygon->vertices[i - start].y = y / 100.0f;
+            }
+        } else {
+            for (unsigned int i = start; i < static_cast<unsigned int>(start + 4); ++i) {
+                const unsigned int index = i & 3;
+                vector3d<float> vertex;
+                if (index == 2)
+                    vertex = mesh->getPosition(3);
+                else if (index == 3)
+                    vertex = mesh->getPosition(2);
+                else
+                    vertex = mesh->getPosition(index);
+                polygon->vertices[i - start].x = vertex.X / 100.0f;
+                polygon->vertices[i - start].y = vertex.Y / 100.0f;
+            }
+        }
+        polygon->vertexCount = 4;
+        polygon->density = 1.0f;
+        polygon->restitution = 0.0f;
+        polygon->filter.categoryBits = 1;
+        polygon->filter.maskBits = 0xFFFF;
+        CollisionBodyDef* data = static_cast<CollisionBodyDef*>(owner->getGameData());
+        if (!data) {
+            data = new CollisionBodyDef;
+            owner->setGameData(data);
+        }
+        data->bodyDefinitions->push_back(body);
+        data->polygonDefinitions->push_back(polygon);
+        irr::scene::ISceneNode* parent = node->getParent();
+        node->remove();
+        if (parent)
+            CCustomSceneManager::CleanParents(parent);
+        return;
+    }
+    for (irr::scene::SceneNodeList::Node* child = node->getChildren().begin();
+         child != node->getChildren().end();) {
+        irr::scene::ISceneNode* entry = child->value;
+        child = child->next;
+        _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_(entry, owner, transform, context);
+    }
+}
+#else
 extern "C" void _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_(
     irr::scene::ISceneNode* node, irr::scene::ISceneNode* owner,
     irr::scene::ISceneNode* transform, irr::scene::ISceneNode* context)
@@ -1714,6 +2436,7 @@ extern "C" void _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3
         _ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_(entry, owner, transform, context);
     }
 }
+#endif
 
 // No-code DECL_UID pad (12 enumerators): keeps the following functions' temporaries ordered as in retail.
 enum { WCH_CSB_PAD0, WCH_CSB_PAD1, WCH_CSB_PAD2, WCH_CSB_PAD3, WCH_CSB_PAD4, WCH_CSB_PAD5, WCH_CSB_PAD6, WCH_CSB_PAD7, WCH_CSB_PAD8, WCH_CSB_PAD9, WCH_CSB_PAD10, WCH_CSB_PAD11 };
@@ -1806,6 +2529,75 @@ finish:
     resource.Close();
 }
 
+#if defined(__APPLE__)
+#include "../missions/SideMissionManager.h"
+void GS3DStuff::unload()
+{
+    Application* application = Application::GetInstance();
+    application->GetControlManager()->lock();
+    static_cast<Race*>(ScriptManager::getInstance()->getRace())->reset();
+    AIManager::getInstance()->clean();
+    ScriptManager::getInstance()->unload();
+    GameObjectManager::s_gom->Clear();
+    Character::freeBloodObjects();
+    SceneNodeManager::getInstance()->tearDown();
+
+    if (application->GetHudManager()->minimap)
+        static_cast<MiniMap*>(application->GetHudManager()->minimap)->deregisterAllForMapTracking();
+    application->GetHudManager()->init();
+
+    for (int index = 0; static_cast<unsigned int>(index) < lightsNodes.used; ++index)
+        lightsNodes.data[index]->remove();
+    lightsNodes.clear();
+
+    freeGameData(Application::GetInstance()->GetDevice()->getSceneManager()->getRootSceneNode());
+    if (sunNode)
+        sunNode->drop();
+    sunNode = 0;
+    CameraManager::getInstance()->clean();
+    PhysicAttributes::Clean();
+    PhysicAttributes::s_heightmap = 0;
+    Character::cleanTimelineController();
+    Lock::clean();
+    SideMissionManager::clean();
+    SafeDelete(sceneOcttree);
+    playerTest = 0;
+    SpawnPoint::ClearAllSpawnInstances();
+    PhysicAttributes::CleanWorld();
+    if (s_TrailMgr) {
+        s_TrailMgr->CleanUp();
+        SafeDelete(s_TrailMgr);
+    }
+    LevelObject::freeHighlights();
+    Map::getInstance()->clean();
+
+    SafeDelete(VisibleNodes);
+    SafeDelete(LastVisibleNodes);
+    SafeDelete(VisibleSceneNodes);
+    SafeDelete(LastVisibleSceneNodes);
+    SafeDelete(VisibleSpawnPoint);
+
+    irr::scene::ISceneManager* manager = application->GetDevice()->getSceneManager();
+    manager->removeAll();
+    reinterpret_cast<CCustomSceneManager*>(manager)->clean();
+    Application::GetInstance()->GetWeaponManager()->clean();
+    GSLoading::setGameLoaded(false);
+    Item::resetAchievementCounters();
+    Shop::resetAchievementCounters();
+
+    const float musicVolume = SoundManager::getInstance()->playbackVolume;
+    const float effectsVolume = SoundManager::getInstance()->effectsPlaybackVolume;
+    Vehicle::UnRegisterCarSoundsCallbacks();
+    Application::GetInstance()->UnRegisterForUpdate(SoundManager::getInstance());
+    SoundManager::getInstance()->clear();
+    SoundManager::getInstance()->init();
+    Application::GetInstance()->RegisterForUpdate(SoundManager::getInstance());
+    SoundManager::getInstance()->allocBuffers();
+    SoundManager::getInstance()->setMusicVolume(musicVolume);
+    SoundManager::getInstance()->setSfxVolume(effectsVolume);
+    Vehicle::RegisterCarSoundsCallbacks();
+}
+#else
 void GS3DStuff::unload()
 {
     Application* application = Application::GetInstance();
@@ -1880,6 +2672,7 @@ void GS3DStuff::unload()
     SoundManager::getInstance()->setSfxVolume(effectsVolume);
     Vehicle::RegisterCarSoundsCallbacks();
 }
+#endif
 
 /* basic_string<char>::_M_append follows STLport 5.x _string.c.
  * Copyright (c) 1994 Hewlett-Packard Company
@@ -2020,7 +2813,11 @@ static const char loadingBloodPuddle[] WCH_SECTION(".rodata.gs_load_blood_puddle
 static const char loadingBloodParticle[] WCH_SECTION(".rodata.gs_load_blood_particle") = "./p_blood_00.bdae";
 struct LoadingApplicationFields { unsigned char prefix[88]; int targetFrameRate; };
 struct LoadingObjectFields { unsigned char prefix[16]; irr::scene::ISceneNode* sceneNode; };
+#if defined(__APPLE__)
+struct LoadingType15Fields { unsigned char prefix[108]; int value; };
+#else
 struct LoadingType15Fields { unsigned char prefix[88]; int value; };
+#endif
 struct LoadingRenderableFields { unsigned char prefix[8]; unsigned int count; };
 inline __attribute__((always_inline)) irr::core::quaternion makeLoadingQuaternion(float x, float y, float z)
 {
@@ -2062,6 +2859,60 @@ inline __attribute__((always_inline)) void deletePointerArraySplit(irr::core::ar
 }
 }
 
+#if defined(__APPLE__)
+namespace {
+// iPad deletes the arrays here without clearing the pointers.
+template<class T>
+inline __attribute__((always_inline)) void deleteArray(irr::core::array<T*>* storage)
+{
+    if (storage) {
+        irr::core::arrayDestroy(*storage);
+        ::operator delete(storage);
+    }
+}
+}
+
+void GS3DStuff::tearDown()
+{
+    AIManager::getInstance()->clean();
+    GameObjectManager::s_gom->Clear();
+    SceneNodeManager::getInstance()->tearDown();
+    ScriptManager::getInstance()->tearDown();
+    _ZN11MenuManager8tearDownEv(MenuManager::getInstance());
+
+    for (int index = 0; static_cast<unsigned int>(index) < lightsNodes.used; ++index)
+        lightsNodes.data[index]->remove();
+    lightsNodes.clear();
+
+    freeGameData(Application::GetInstance()->GetDevice()->getSceneManager()->getRootSceneNode());
+    if (sunNode)
+        sunNode->drop();
+    CameraManager::getInstance()->clean();
+    PhysicAttributes::Clean();
+    Character::cleanTimelineController();
+    Lock::clean();
+    SideMissionManager::clean();
+    SafeDelete(sceneOcttree);
+    SpawnPoint::ClearAllSpawnInstances();
+    SafeDelete(playerTest);
+    PhysicAttributes::CleanWorld();
+    if (s_TrailMgr) {
+        s_TrailMgr->CleanUp();
+        delete s_TrailMgr;
+        s_TrailMgr = 0;
+    }
+    LevelObject::freeHighlights();
+    Map::getInstance()->clean();
+    CarSounds::Clean();
+    SoundManager::getInstance()->clear();
+
+    deleteArray(VisibleNodes);
+    deleteArray(LastVisibleNodes);
+    deleteArray(VisibleSceneNodes);
+    deleteArray(LastVisibleSceneNodes);
+    deleteArray(VisibleSpawnPoint);
+}
+#else
 void GS3DStuff::tearDown()
 {
     AIManager::getInstance()->clean();
@@ -2106,7 +2957,7 @@ void GS3DStuff::tearDown()
     deletePointerArraySplit(LastVisibleSceneNodes);
     deletePointerArraySplit(VisibleSpawnPoint);
 }
-
+#endif
 
 extern "C" void _ZNK3irr4core8aabbox3dIfE8getEdgesEPNS0_8vector3dIfEE(const irr::core::aabbox3d<float>*,
     irr::core::vector3d<float>*) __attribute__((weak));
@@ -2139,6 +2990,66 @@ static inline bool octLE(const irr::core::vector3d<float>& a, const irr::core::v
 static inline bool octGE(const irr::core::vector3d<float>& a, const irr::core::vector3d<float>& b)
 { return a.X>=b.X && a.Y>=b.Y && a.Z>=b.Z; }
 
+#if defined(__APPLE__)
+OctTreeAABB::OctTreeAABBNode::OctTreeAABBNode(
+    int& count, int parentDepth, irr::core::array<RootNode*>* incoming,
+    unsigned int limit, irr::core::aabbox3d<float> inputBounds)
+    : bounds(), roots(0)
+{
+    using namespace irr::core;
+    depth = parentDepth + 1;
+    ++count;
+    children[0] = 0;
+    for (unsigned int i = 0; i < 8; ++i)
+        children[i] = 0;
+
+    if (!incoming->used) {
+        SafeDelete(incoming);
+        return;
+    }
+
+    bounds = inputBounds;
+    vector3d<float> center;
+    const vector3d<float> middle = _ZNK3irr4core8aabbox3dIfE9getCenterEv(&bounds);
+    // Copied last component first, which gives the build's load order.
+    center.Z = middle.Z;
+    center.Y = middle.Y;
+    center.X = middle.X;
+    vector3d<float> corners[8];
+    _ZNK3irr4core8aabbox3dIfE8getEdgesEPNS0_8vector3dIfEE(&bounds, corners);
+    aabbox3d<float> childBounds;
+    if (incoming->used > limit && !_ZNK3irr4core8vector3dIfE6equalsERKS2_f(&bounds.MinEdge, bounds.MaxEdge, 0.000001f)) {
+
+    for (unsigned int i = 0; i < 8; ++i) {
+        resetBox(childBounds, center);
+        _ZN3irr4core8aabbox3dIfE16addInternalPointEfff(&childBounds, corners[i].X, corners[i].Y, corners[i].Z);
+        // new array<RootNode*>(incoming->used): argument first, pointer kept after the constructor
+        const unsigned int capacity = incoming->used;
+        array<RootNode*>* const created = static_cast<array<RootNode*>*>(::operator new(sizeof(array<RootNode*>)));
+        _ZN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS0_12irrAllocatorIS4_EEEC1Ej(created, capacity);
+        array<RootNode*>* childRoots = created;
+        unsigned int intersections = 0;
+        for (unsigned int j = 0; j < incoming->used; ++j) {
+            if (_ZNK3irr4core8aabbox3dIfE17intersectsWithBoxERKS2_(&childBounds, incoming->data[j]->bounds)) {
+                childRoots->push_back(incoming->data[j]);
+                ++intersections;
+            }
+        }
+        if (intersections) {
+            childRoots->reallocate(intersections);
+            children[i] = new OctTreeAABBNode(count, depth, childRoots, limit, childBounds);
+        } else {
+            SafeDelete(childRoots);
+        }
+    }
+
+    if (depth != 1)
+        SafeDelete(incoming);
+    } else {
+        roots = incoming;
+    }
+}
+#else
 OctTreeAABB::OctTreeAABBNode::OctTreeAABBNode(
     int& count, int parentDepth, irr::core::array<RootNode*>* incoming,
     unsigned int limit, irr::core::aabbox3d<float> inputBounds)
@@ -2229,8 +3140,44 @@ OctTreeAABB::OctTreeAABBNode::OctTreeAABBNode(
     if (depth != 1)
         SafeDelete(incoming);
 }
+#endif
+#if defined(__APPLE__)
+// No-code DECL_UID pad (58 enumerators): gives every array<T>::reallocate below retail's compare order.
+enum {
+    WCH_OCT_IPAD0, WCH_OCT_IPAD1, WCH_OCT_IPAD2, WCH_OCT_IPAD3, WCH_OCT_IPAD4, WCH_OCT_IPAD5, WCH_OCT_IPAD6, WCH_OCT_IPAD7,
+    WCH_OCT_IPAD8, WCH_OCT_IPAD9, WCH_OCT_IPAD10, WCH_OCT_IPAD11, WCH_OCT_IPAD12, WCH_OCT_IPAD13, WCH_OCT_IPAD14, WCH_OCT_IPAD15,
+    WCH_OCT_IPAD16, WCH_OCT_IPAD17, WCH_OCT_IPAD18, WCH_OCT_IPAD19, WCH_OCT_IPAD20, WCH_OCT_IPAD21, WCH_OCT_IPAD22, WCH_OCT_IPAD23,
+    WCH_OCT_IPAD24, WCH_OCT_IPAD25, WCH_OCT_IPAD26, WCH_OCT_IPAD27, WCH_OCT_IPAD28, WCH_OCT_IPAD29, WCH_OCT_IPAD30, WCH_OCT_IPAD31,
+    WCH_OCT_IPAD32, WCH_OCT_IPAD33, WCH_OCT_IPAD34, WCH_OCT_IPAD35, WCH_OCT_IPAD36, WCH_OCT_IPAD37, WCH_OCT_IPAD38, WCH_OCT_IPAD39,
+    WCH_OCT_IPAD40, WCH_OCT_IPAD41, WCH_OCT_IPAD42, WCH_OCT_IPAD43, WCH_OCT_IPAD44, WCH_OCT_IPAD45, WCH_OCT_IPAD46, WCH_OCT_IPAD47,
+    WCH_OCT_IPAD48, WCH_OCT_IPAD49, WCH_OCT_IPAD50, WCH_OCT_IPAD51, WCH_OCT_IPAD52, WCH_OCT_IPAD53, WCH_OCT_IPAD54, WCH_OCT_IPAD55,
+    WCH_OCT_IPAD56, WCH_OCT_IPAD57
+};
+#endif
 // No-code DECL_UID pad (5 enumerators): keeps later functions' temporaries ordered as in retail.
 enum { WCH_OCT_PAD0, WCH_OCT_PAD1, WCH_OCT_PAD2, WCH_OCT_PAD3, WCH_OCT_PAD4 };
+
+#if defined(__APPLE__)
+#include "../missions/SideMissionManager.h"
+#include "../persistence/SaveGame.h"
+extern "C" {
+void unknown8ee7c(MenuManager* self);                                        // creates the object at +488
+void unknown9ce28(irr::scene::ISceneManager* self, float distance);
+void unknown8d8b0(SaveGame* self, const char* filename);
+}
+irr::video::E_ORTHO_ORIENTATION unknown4ee22c = irr::video::OrthoOrientation3; // screen orientation
+#define WCH_LOAD_TYPE_OFFSET 72
+// The second scene manager, made on first use.
+#define WCH_SECOND_MANAGER(custom) reinterpret_cast<irr::scene::ISceneManager*>(unknown9d458(reinterpret_cast<irr::scene::ISceneManager*>(custom)))
+#define WCH_LOAD_GAME_LOADED false
+#define WCH_LOAD_DRAW_ALL false
+#define WCH_LOAD_ORIENTATION unknown4ee22c
+#else
+#define WCH_LOAD_TYPE_OFFSET 40
+#define WCH_LOAD_GAME_LOADED true
+#define WCH_LOAD_DRAW_ALL true
+#define WCH_LOAD_ORIENTATION irr::video::OrthoOrientation0
+#endif
 
 int GS3DStuff::load(int step, int& percent)
 {
@@ -2248,11 +3195,16 @@ int GS3DStuff::load(int step, int& percent)
     case 1:
         driver->setOption(128, true);
         lastTime = device->getTimer()->getRealTime();
+#if !defined(__APPLE__)
         reinterpret_cast<LoadingApplicationFields*>(application)->targetFrameRate = 100;
+#endif
         return 2;
     case 2:
         GameObjectManager::Setup();
         LevelObject::setup();
+#if defined(__APPLE__)
+        unknown8ee7c(MenuManager::getInstance());
+#endif
         s_cityPartsNum = loadCityDesc(cityPartsFile, s_cityParts);
         s_curCityPart = 0;
         s_curCityStep = 0;
@@ -2289,9 +3241,13 @@ int GS3DStuff::load(int step, int& percent)
         irr::video::IVideoDriver* currentDriver = Application::GetInstance()->GetDevice()->getVideoDriver();
         SetMaterialTypeCondition(city, irr::video::MaterialType15, currentDriver->getTexture(cityPropsAlpha));
         SetMaterialTypeCondition(city, irr::video::MaterialType15, currentDriver->getTexture(cityPropsAlphaAlt));
+#if defined(__APPLE__)
+        sceneOcttree = new OctTreeAABB(city, 20);
+#else
         OctTreeAABB* createdTree = static_cast<OctTreeAABB*>(::operator new(sizeof(OctTreeAABB)));
         _ZN11OctTreeAABBC1EPN3irr5scene10ISceneNodeEj(createdTree, city, 20);
         sceneOcttree = createdTree;
+#endif
         SetVisibility(city, true);
         CCustomSceneManager* custom = reinterpret_cast<CCustomSceneManager*>(manager);
         custom->setBatchRoot(city);
@@ -2301,6 +3257,30 @@ int GS3DStuff::load(int step, int& percent)
         custom->compileBatch();
         custom->toggleCullBatch();
         reinterpret_cast<LoadingRenderableFields*>(custom->getRenderableNodeList())->count = 0;
+#if defined(__APPLE__)
+        // iPad: the far copy of the city lives in a second scene manager.
+        manager->getRootSceneNode()->removeChild(city);
+        SetMaterialTypeCondition(WCH_SECOND_MANAGER(custom)->getRootSceneNode(), irr::video::MaterialType15, currentDriver->getTexture(cityPropsAlpha));
+        SetMaterialTypeCondition(WCH_SECOND_MANAGER(custom)->getRootSceneNode(), irr::video::MaterialType15, currentDriver->getTexture(cityPropsAlphaAlt));
+        WCH_SECOND_MANAGER(custom)->disableCulling();
+        reinterpret_cast<irr::scene::CSceneManager*>(WCH_SECOND_MANAGER(custom))->collectAllNodes();
+        WCH_SECOND_MANAGER(custom)->enableCulling();
+        reinterpret_cast<CCustomSceneManager*>(WCH_SECOND_MANAGER(custom))->compileBatch();
+        reinterpret_cast<CCustomSceneManager*>(WCH_SECOND_MANAGER(custom))->toggleCullBatch();
+        reinterpret_cast<LoadingRenderableFields*>(reinterpret_cast<CCustomSceneManager*>(WCH_SECOND_MANAGER(custom))->getRenderableNodeList())->count = 0;
+        unknown9ce28(WCH_SECOND_MANAGER(custom), static_cast<float>(s_phonePerformanceProfile.unknown4));
+        irr::scene::SceneNodeList::Node* child = WCH_SECOND_MANAGER(custom)->getRootSceneNode()->getChildren().begin();
+        while (child != WCH_SECOND_MANAGER(custom)->getRootSceneNode()->getChildren().end()) {
+            irr::scene::ISceneNode* current = child->value;
+            const unsigned int next = reinterpret_cast<unsigned int>(child->next);
+            child = reinterpret_cast<irr::scene::SceneNodeList::Node*>(next);
+            // The integer copy hides from the loop test that the child is known to exist after this point.
+            if (next == reinterpret_cast<unsigned int>(WCH_SECOND_MANAGER(custom)->getRootSceneNode()->getChildren().end()))
+                break;
+            // The manager's scene node base sits four bytes in.
+            reinterpret_cast<irr::scene::ISceneNode*>(reinterpret_cast<char*>(WCH_SECOND_MANAGER(custom)) + 4)->removeChild(current);
+        }
+#endif
         return 5;
     }
     case 5:
@@ -2313,7 +3293,12 @@ int GS3DStuff::load(int step, int& percent)
         delete[] s_cityParts;
         SpawnPoint::CreateAllSpawnInstances();
         CameraManager::getInstance();
+#if defined(__APPLE__)
+        CameraManager::getInstance()->getCamera()->setFarValue(static_cast<float>(s_phonePerformanceProfile.unknown0));
+        SideMissionManager::init();
+#else
         CameraManager::getInstance()->getCamera()->setFarValue(9000.0f);
+#endif
         return 6;
     case 6: {
         irr::scene::ISceneNode* heightmap = irr::collada::CColladaDatabase::constructScene(loadingHeightmap, &irr::collada::CColladaDatabase::DefaultFactory);
@@ -2361,7 +3346,7 @@ int GS3DStuff::load(int step, int& percent)
     case 9: {
         b2World* const world = PhysicAttributes::s_world;
         playerTest = new PlayerTest(world);
-        const unsigned char type = reinterpret_cast<const unsigned char*>(playerTest)[40];
+        const unsigned char type = reinterpret_cast<const unsigned char*>(playerTest)[WCH_LOAD_TYPE_OFFSET];
         gom->AddGameObjectOfType(LevelObject::s_type[type]);
         application->GetWeaponManager()->init();
         application->GetWeaponManager()->setPlayer(reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(playerTest)));
@@ -2377,6 +3362,9 @@ int GS3DStuff::load(int step, int& percent)
         for (int i = 0; i < 3; ++i) {
             for (LevelObject* object = gom->GetFirst(i); object; object = object->next) {
                 switch (LevelObject::s_type[object->getObjectType()]) {
+#if defined(__APPLE__)
+                case 4: application->GetWeaponManager()->addWeapon(static_cast<Weapon*>(object)); break;
+#endif
                 case 5: object->init(); break;
                 case 15:
                     if (reinterpret_cast<LoadingType15Fields*>(object)->value == 3) {
@@ -2385,14 +3373,16 @@ int GS3DStuff::load(int step, int& percent)
                             map->registerForMapTracking(object, false);
                     }
                     break;
+#if !defined(__APPLE__)
                 case 4: application->GetWeaponManager()->addWeapon(static_cast<Weapon*>(object)); break;
+#endif
                 }
                 CleanNode(reinterpret_cast<LoadingObjectFields*>(object)->sceneNode);
             }
         }
         return 11;
     case 11: {
-        GSLoading::setGameLoaded(true);
+        GSLoading::setGameLoaded(WCH_LOAD_GAME_LOADED);
         ScriptManager* scripts = ScriptManager::getInstance();
         _ZN13ScriptManager7debugOnE = false;
         scripts->loadMissions(loadingMissions);
@@ -2414,14 +3404,14 @@ int GS3DStuff::load(int step, int& percent)
         driver->setFog(irr::video::SColor(255,255,218,160), true,
             static_cast<float>(s_phonePerformanceProfile.unknown4 - 13000),
             static_cast<float>(s_phonePerformanceProfile.unknown4 + 10000), 0.00001f, false, false);
-        driver->setOrientation3D(irr::video::OrthoOrientation0);
-        driver->setOrthoOrientation(irr::video::OrthoOrientation0);
+        driver->setOrientation3D(WCH_LOAD_ORIENTATION);
+        driver->setOrthoOrientation(WCH_LOAD_ORIENTATION);
         WantedLevelManager::getInstance();
         return 13;
     case 13: {
         SoundManager::getInstance()->allocBuffers();
         CameraManager::getInstance()->setTouchScreenInputs(!ScriptManager::getInstance()->isInCinematic());
-        application->SetDrawAll(true);
+        application->SetDrawAll(WCH_LOAD_DRAW_ALL);
         CControlManager* controls = Application::GetInstance()->GetControlManager();
         controls->init();
         if (controls->isLocked())
@@ -2432,6 +3422,10 @@ int GS3DStuff::load(int step, int& percent)
             SoundManager::getInstance()->useIPodRadio();
             SoundManager::getInstance()->setPlaylist(playlist);
         }
+#if defined(__APPLE__)
+        SaveGame save;
+        unknown8d8b0(&save, SaveGame::GetDefaultFilename());
+#endif
         return 14;
     }
     }
@@ -2669,10 +3663,18 @@ struct UpdatePlayerBody {
     float value64;
     float value68;
 };
+#if defined(__APPLE__)
+// iPad offsets +0xd0 and +0x190.
+#define WCH_PLAYER_BODY 208
+#define WCH_PLAYER_BODY_TO_VALUE 188
+#else
+#define WCH_PLAYER_BODY 184
+#define WCH_PLAYER_BODY_TO_VALUE 184
+#endif
 struct UpdatePlayerView {
-    unsigned char unknown0[184];
+    unsigned char unknown0[WCH_PLAYER_BODY];
     UpdatePlayerBody* body;
-    unsigned char unknown188[184];
+    unsigned char unknown188[WCH_PLAYER_BODY_TO_VALUE];
     int value372;
 };
 
@@ -2694,6 +3696,271 @@ template<class T> inline const T clamp(const T& value, const T& low, const T& hi
 
 extern "C" double _ZNK12StateMachine12getTimeStampEv(const StateMachine*);
 
+#if defined(__APPLE__)
+#include "../missions/SideMissionManager.h"
+#include "../scripting/Script.h"
+#include "RenderFX.h"
+extern "C" {
+// iPad data and functions without a recovered name (address in the name).
+extern int* unknown4ee028;      // far value of every performance profile
+bool unknown4ee140 = false;     // set while the city is being (re)loaded
+extern bool unknown4eef45;
+int unknown4ee234 = 0;          // frames until the loading state is left
+bool unknown4ee238 = false;
+void unknown29e0();
+void _ZN13ScriptManager8setStateENS_5StateE(ScriptManager* self, int state);
+void unknown28dec(EventManager* manager);
+StateBase* unknown3109c(StateMachine* machine);
+void unknowna5b08(int elapsed);
+}
+
+// The static vectors' destructor is a weak out-of-line call in retail.
+template<class T> struct UpdateVector : public std::vector<T*> {
+    __attribute__((noinline)) ~UpdateVector() {}
+};
+
+// The step of the restart sequence update() walks through. Not static: retail
+// keeps it in __data.
+int restartStep = 0;
+namespace {
+bool restartReady;
+
+struct MenuFXOwner {
+    void* vtable;
+    RenderFX* menuFX;
+};
+// iPad vtable slot 77 (declared as unknown77) is getFarValue.
+inline float cameraFarValue(irr::scene::ICameraSceneNode* camera)
+{
+    typedef float (*GetFarValue)(irr::scene::ICameraSceneNode*);
+    return (*reinterpret_cast<GetFarValue**>(camera))[77](camera);
+}
+inline RenderFX* menuFX() { return reinterpret_cast<MenuFXOwner*>(MenuManager::getInstance())->menuFX; }
+}
+
+// iPad 0x2f5b8: weak, sets the far values used while playing.
+__attribute__((noinline)) inline void setPlayingFarValues()
+{
+    unknown4ee028[0] = 25000;
+    unknown4ee028[1] = 20000;
+    unknown4ee028[2] = 15000;
+    unknown4ee028[3] = 10000;
+    unknown4ee028[4] = 5000;
+}
+
+void GS3DStuff::unknown2a504()
+{
+    forceDespawn(3);
+    forceDespawn(5);
+    forceDespawn(11);
+    GSLoading::setGameLoaded(true);
+    bool continuing = static_cast<Menus::MainMenu*>(MenuManager::getInstance()->getState("MainMenu"))->GameContinue();
+    ScriptManager::getInstance()->loadGame(!continuing);
+    ScriptManager::getInstance()->findScript(94)->setState(Script::State0, static_cast<PlayerTest::eContext>(-1));
+    ScriptManager::getInstance();
+    ScriptManager::s_playerTest = playerTest;
+    CameraManager::getInstance()->enterMode(0,
+        reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(playerTest)), 0, 0);
+    setPlayingFarValues();
+    unknown4ee140 = false;
+    MenuManager::getInstance()->popAll(true);
+    Application::GetInstance()->GetHudManager()->show();
+    Application::GetInstance()->GetControlManager()->unlock();
+    CameraManager::getInstance()->setTouchScreenInputs(!ScriptManager::getInstance()->isInCinematic());
+}
+
+void GS3DStuff::unknown2a61c()
+{
+    ScriptManager::getInstance()->missionIdle();
+    for (int i = 0; i < ScriptManager::getInstance()->scriptCount; ++i)
+        ScriptManager::getInstance()->findScript(i)->setState(Script::State1, static_cast<PlayerTest::eContext>(-1));
+    ScriptManager::getInstance()->findScript(94)->setState(Script::State2, static_cast<PlayerTest::eContext>(-1));
+    _ZN13ScriptManager8setStateENS_5StateE(ScriptManager::getInstance(), 0);
+}
+
+void GS3DStuff::unknown2a688()
+{
+    GSLoading::setGameLoaded(false);
+    MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(14), -1, 0);
+    MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(13), -1, 0);
+    MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(1), -1, 0);
+    MenuManager::getInstance()->push("MainMenu", true);
+    unknown4ee140 = true;
+    if (MenuManager::getInstance()->areAnimsEnabled())
+        MenuManager::getInstance()->enableAnims(false);
+    unknown29e0();
+}
+
+void GS3DStuff::unknown2a724()
+{
+    Application::GetInstance()->GetTouchScreen()->enable();
+    MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(1), 0x5002, 0);
+    Application* application = Application::GetInstance();
+    if (application->GetDevice()->getTimer()->getRealTime() & 512)
+        MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(13), 0x5001, 0);
+    else
+        MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(13), -1, 0);
+    TouchScreenBase* touchScreen = application->GetTouchScreen();
+    irr::core::rect<float> screen(0, 0, 1024.0f, 768.0f);
+    if (touchScreen->isRegionPressed(screen))
+        restartStep = 3;
+}
+
+// iPad 0x2ab5c: stops the running mission; Menus::Map::Update calls it.
+void GS3DStuff::unknown2ab5c()
+{
+    Application::GetInstance()->GetControlManager()->lock();
+    static_cast<Race*>(ScriptManager::getInstance()->getRace())->reset();
+    AIManager::getInstance()->clean();
+    ScriptManager::getInstance()->missionIdle();
+    for (int i = 0; i < ScriptManager::getInstance()->scriptCount; ++i)
+        ScriptManager::getInstance()->findScript(i)->setState(Script::State0, static_cast<PlayerTest::eContext>(-1));
+}
+
+void GS3DStuff::update(StateMachine* state)
+{
+    Application* application = Application::GetInstance();
+    b2World* world = PhysicAttributes::s_world;
+    if (unknown4ee234 > 0)
+        --unknown4ee234;
+    if (!MenuManager::getInstance()->areAnimsEnabled())
+        MenuManager::getInstance()->enableAnims(true);
+    if (static_cast<int>(cameraFarValue(CameraManager::getInstance()->getCamera())) != unknown4ee028[unknown4f1a2c.level])
+        CameraManager::getInstance()->getCamera()->setFarValue(static_cast<float>(unknown4ee028[unknown4f1a2c.level]));
+
+    switch (restartStep) {
+    case 0:
+        unknown29e0();
+        unknown4ee140 = true;
+        unknown2a61c();
+        restartReady = true;
+        Application::GetInstance()->GetHudManager()->hide();
+        restartStep = 1;
+        break;
+    case 1:
+        unknown2a724();
+        Application::GetInstance()->GetHudManager()->hide();
+        break;
+    case 2:
+        restartReady = false;
+        restartStep = 3;
+        return;
+    case 3:
+        unknown2a688();
+        if (!restartReady) {
+            unknown2a61c();
+            restartReady = true;
+        }
+        restartStep = 4;
+        Application::GetInstance()->GetHudManager()->hide();
+        return;
+    case 4:
+        Application::GetInstance()->GetHudManager()->hide();
+        if (unknown4ee238) {
+            unknown4ee234 = 6;
+            unknown4ee238 = false;
+            unknown2a504();
+            restartStep = 5;
+            restartReady = false;
+            SoundManager::getInstance()->stopLowFpsMusic();
+            return;
+        }
+        break;
+    }
+
+    if (unknown4eef45) {
+        unknown4eef45 = false;
+        unknown3109c(state);
+        unknown28dec(Application::GetInstance()->GetEventManager());
+        return;
+    }
+    if (s_vehicle) {
+        s_vehicle->initializeDriver();
+        s_vehicle = 0;
+    }
+    SceneNodeManager::getInstance()->update(static_cast<int>(_ZNK12StateMachine12getTimeStampEv(state)));
+    unsigned int now = application->GetDevice()->getTimer()->getRealTime();
+    unsigned int elapsed = now - lastTime;
+    CameraManager::getInstance()->getCamera();
+    SpawnPoint::UpdateSpawnCenters();
+
+    for (LevelObject* object = gom->GetFirst(1); object; object = object->next)
+        object->Update(elapsed);
+
+    static UpdateVector<Vehicle> vehicles;
+    static UpdateVector<Item> pickables;
+    vehicles.clear();
+    pickables.clear();
+    LevelObject* object = gom->GetFirst(0);
+    while (object) {
+        LevelObject* checked = checkForDespawn(object);
+        if (!checked) break;
+        if (object != checked) {
+            object = checked;
+            continue;
+        }
+        LevelObject* next = object->next;
+        if (isObjectVisible(object)) {
+            switch (LevelObject::s_type[object->getObjectType()]) {
+            case 3: vehicles.push_back(static_cast<Vehicle*>(object)); break;
+            default: object->Update(elapsed); break;
+            }
+            if (object->unknown4 & 8)
+                pickables.push_back(static_cast<Item*>(object));
+        }
+        object = next;
+    }
+    playerTest->Update();
+    if (static_cast<SavePositionInterface&>(*playerTest).isInVehicle()) {
+        int type = playerTest->getVehicle()->GetMetatype();
+        if (type == 5 || type == 39 || type == 155)
+            unknowna5b08(elapsed);
+    }
+    UpdateApplicationView* app = reinterpret_cast<UpdateApplicationView*>(application);
+    int frameDelta = UpdateMath::clamp(static_cast<int>(elapsed), 0, 250);
+    app->accumulatedTime += frameDelta / 1000.0f;
+    app->stepCount = 0;
+    for (int i = 0; i < vehicles.size(); i++)
+        vehicles[i]->Update(elapsed);
+    while (app->accumulatedTime >= 1.0f / 60.0f) {
+        for (int i = 0; i < vehicles.size(); i++)
+            vehicles[i]->UpdatePhysic(1.0f / 60.0f);
+        world->Step(1.0f / 60.0f, 7);
+        // The unsigned counter gives this loop retail's compare order.
+        for (unsigned int i = 0; i < vehicles.size(); i++)
+            vehicles[i]->stepPhysic();
+        app->accumulatedTime -= 1.0f / 60.0f;
+        app->stepCount += 1.0f;
+    }
+    UpdatePlayerView* player = reinterpret_cast<UpdatePlayerView*>(playerTest);
+    player->body->value64 = player->body->value68 = 0;
+    if (!static_cast<SavePositionInterface&>(*playerTest).isInVehicle()) playerTest->UpdateSceneNode();
+    for (int i = 0; i < vehicles.size(); i++)
+        vehicles[i]->step();
+    if (!static_cast<SavePositionInterface&>(*playerTest).isInVehicle()) {
+        if (!reinterpret_cast<UpdatePlayerView*>(playerTest)->value372)
+            checkVehicleProximity(vehicles);
+    }
+    checkPickableProximity(pickables);
+    ScriptManager::getInstance()->update(elapsed);
+    CameraManager::getInstance()->update(static_cast<float>(static_cast<unsigned int>(elapsed)));
+    WantedLevelManager::getInstance()->update(static_cast<double>(static_cast<unsigned int>(elapsed)));
+    s_TrailMgr->Update();
+    lastTime = now;
+    updateVisibility(elapsed);
+    menuFX()->SetPosition("texts1", 0, 0);
+    menuFX()->SetText("texts1.txt0", "Hello, world!", false);
+    menuFX()->SetPosition("texts1.txt0", 512, 384);
+    menuFX()->SetWireFrame(false);
+    if (!drawable) {
+        if (unknown24 > 0) {
+            drawable = true;
+            Application::GetInstance()->GetEventManager()->attach(4, this);
+        }
+        ++unknown24;
+    }
+}
+#else
 void GS3DStuff::update(StateMachine* state)
 {
     Application* application = Application::GetInstance();
@@ -2776,6 +4043,7 @@ void GS3DStuff::update(StateMachine* state)
         ++unknown24;
     }
 }
+#endif
 
 
 #include "../core/Physics.h"
@@ -2865,10 +4133,21 @@ extern "C" void _ZN9GS3DStuff8DrawBodyEP6b2BodyN3irr5video6SColorE(GS3DStuff* se
 extern "C" float fabsf(float);
 extern "C" bool _ZNK7Vehicle11isDoorClearEbP6b2Body(const Vehicle* self, bool left, b2Body* body);
 
+#if defined(__APPLE__)
+struct ProximityVehicleView {
+    unsigned char unknown0[328];
+    bool usable;
+    unsigned char unknown329[623];
+    int proximityRange;
+};
+#define WCH_PROXIMITY_USABLE(vehicle) && reinterpret_cast<ProximityVehicleView*>(vehicle)->usable
+#else
 struct ProximityVehicleView {
     unsigned char unknown0[928];
     int proximityRange;
 };
+#define WCH_PROXIMITY_USABLE(vehicle)
+#endif
 
 #if defined(__APPLE__)
 extern "C" int abs(int);
@@ -2917,10 +4196,19 @@ void GS3DStuff::checkPickableProximity(std::vector<Item*>& items)
     // target); it keeps the counter out of scalar evolution, as in retail.
     for (int i = 0; i < items.size(); i = reinterpret_cast<int>(reinterpret_cast<char*>(i) + 1)) {
         irr::core::vector3d<float> d = items[i]->GetPosition() - center;
+#if defined(__APPLE__)
+        // Nested tests keep retail's signalling compares.
+        if (inRange(d.X, range))
+            if (inRange(d.Y, range))
+                if (inRange(d.Z, range))
+                    if (LevelObject::s_type[items[i]->getObjectType()] == 15)
+                        items[i]->pickup();
+#else
         if (!isNear(d, range))
             continue;
         if (LevelObject::s_type[items[i]->getObjectType()] == 15)
             items[i]->pickup();
+#endif
     }
 }
 
@@ -3209,15 +4497,38 @@ extern "C" bool _ZN9GS3DStuff21checkVehicleProximityERSt6vectorIP7VehicleSaIS2_E
         irr::core::vector3d<float> d = vehicles[i]->GetPosition() - center;
         Vehicle* vehicle = vehicles[i];
         float range = reinterpret_cast<ProximityVehicleView*>(vehicle)->proximityRange;
+#if defined(__APPLE__)
+        if (inRange(d.X, range))
+            if (inRange(d.Y, range))
+                if (inRange(d.Z, range))
+        if ((!nearest || d.getLengthSQ() < best.getLengthSQ())
+#else
         if (inRange(d.X, range) && inRange(d.Y, range) && inRange(d.Z, range)
             && (!nearest || d.getLengthSQ() < best.getLengthSQ())
+#endif
             && (_ZNK7Vehicle11isDoorClearEbP6b2Body(vehicle, true, playerTest->collisionBody)
                 || _ZNK7Vehicle11isDoorClearEbP6b2Body(vehicles[i], false, playerTest->collisionBody))) {
             nearest = vehicles[i];
             best = d;
         }
     }
-    if (nearest && !nearest->isDead()) {
+#if defined(__APPLE__)
+    if (nearest WCH_PROXIMITY_USABLE(nearest) && !nearest->isDead() &&
+        !Application::GetInstance()->GetHudManager()->isNearShop()) {
+        Application::GetInstance()->GetHudManager()->nearCar();
+        playerTest->unknown312 = nearest;
+        return true;
+    }
+    playerTest->unknown312 = 0;
+    LevelObject* car = playerTest->unknown312;
+    if (!car)
+        car = playerTest->unknown368;
+    if (car && !car->isDead() && !ScriptManager::getInstance()->isInCinematic())
+        Application::GetInstance()->GetHudManager()->nearCar();
+    else
+        Application::GetInstance()->GetHudManager()->notNearCar();
+#else
+    if (nearest WCH_PROXIMITY_USABLE(nearest) && !nearest->isDead()) {
         if (!Application::GetInstance()->GetHudManager()->isNearShop()) {
             Application::GetInstance()->GetHudManager()->nearCar();
             playerTest->unknown312 = nearest;
@@ -3226,12 +4537,42 @@ extern "C" bool _ZN9GS3DStuff21checkVehicleProximityERSt6vectorIP7VehicleSaIS2_E
     }
     playerTest->unknown312 = 0;
     nearest = refreshNearCar(playerTest);
+#endif
     return false;
 }
 
 extern "C" void _ZN3irr4core8aabbox3dIfE14addInternalBoxERKS2_(irr::core::aabbox3d<float>*,
     const irr::core::aabbox3d<float>&) __attribute__((weak));
 
+#if defined(__APPLE__)
+OctTreeAABB::OctTreeAABB(irr::scene::ISceneNode* node, unsigned int maxDepth)
+    : nodeId(0), nodeCount(0)
+{
+    roots = newPointerArray<RootNode>();
+    int count = CountRenderableNodes(node);
+    roots->reallocate(count);
+    BuildRootNodes(node, roots);
+    BuildSpawnPointNodes(roots);
+    irr::core::aabbox3d<float> box;
+    // Reading the count through a byte offset keeps the later null test.
+    if (*reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(roots) + 8) != 0) {
+        resetBox(box, _ZNK3irr4core8aabbox3dIfE9getCenterEv(&roots->data[0]->bounds));
+        for (unsigned int i = 0; i < roots->used; ++i) {
+            RootNode* entry = roots->data[i];
+            _ZN3irr4core8aabbox3dIfE16addInternalPointEfff(&box, entry->bounds.MaxEdge.X, entry->bounds.MaxEdge.Y, entry->bounds.MaxEdge.Z);
+            _ZN3irr4core8aabbox3dIfE16addInternalPointEfff(&box, entry->bounds.MinEdge.X, entry->bounds.MinEdge.Y, entry->bounds.MinEdge.Z);
+        }
+        nodeCount = count;
+        root = new OctTreeAABBNode(nodeId, 0, roots, maxDepth, box);
+    } else {
+        irr::core::array<RootNode*>* storage = roots;
+        if (__builtin_expect(storage != 0, 0)) {
+            irr::core::arrayDestroy(*storage);
+            ::operator delete(storage);
+        }
+    }
+}
+#else
 OctTreeAABB::OctTreeAABB(irr::scene::ISceneNode* node, unsigned int maxDepth)
     : nodeId(0), nodeCount(0)
 {
@@ -3259,3 +4600,4 @@ OctTreeAABB::OctTreeAABB(irr::scene::ISceneNode* node, unsigned int maxDepth)
         ::operator delete(storage);
     }
 }
+#endif

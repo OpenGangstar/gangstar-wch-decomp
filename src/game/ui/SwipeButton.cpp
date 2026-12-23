@@ -10,18 +10,72 @@
 
 #include "../core/Sections.h"
 #include "SwipeButton.h"
+#if defined(__APPLE__)
+#include "VirtualButton.h" // the packed sprite records
+#endif
 #include "../app/Application.h"
 #include "../core/ASprite.h"
 #include "../input/TouchScreenBase.h"
 
 void SwipeButton::processTouchRelease() {}
 
+#if defined(__APPLE__)
+void SwipeButton::draw2d() const
+{
+    if (flags & 1)
+        sprite->PaintFrame(frame, static_cast<int>(unknown32), static_cast<int>(unknown36 + ipadUnknown84), 0);
+}
+#else
 void SwipeButton::draw2d() const
 {
     if (flags & 1)
         sprite->PaintFrame(frame, 0, 0, 0);
 }
+#endif
 
+#if defined(__APPLE__)
+void SwipeButton::processTouch(long touch)
+{
+    if (flags & 1) {
+        TouchScreenBase* screen = Application::GetInstance()->GetTouchScreen();
+        screen->getTouchPoint(touch); // retail ignores the result
+        int direction = screen->getSwipeDirection(touch);
+        if (direction != 0 && !ipadUnknown105) {
+            swipeDirection = direction;
+            screen->clearTouchPoint(touch);
+        } else {
+            swipeDirection = 0;
+        }
+    }
+}
+
+void SwipeButton::unknown56820()
+{
+    if (ipadUnknown105) {
+        const float dx = ipadUnknown108, dy = ipadUnknown112;
+        touchRegion.coordinates[0] += dx;
+        touchRegion.coordinates[1] += dy;
+        touchRegion.coordinates[2] += dx;
+        touchRegion.coordinates[3] += dy;
+        ipadUnknown108 = 0.0f;
+        ipadUnknown112 = 0.0f;
+    }
+}
+
+void SwipeButton::unknown56554(float dx, float dy)
+{
+    if (ipadUnknown105) {
+        ipadUnknown64 += dx;
+        ipadUnknown68 += dy;
+        const float y = unknown36 + dy;
+        unknown32 += dx;
+        unknown36 = y;
+        ipadUnknown108 += dx;
+        ipadUnknown112 += dy;
+        unknown564b4();
+    }
+}
+#else
 void SwipeButton::processTouch(long touch)
 {
     if (flags & 1) {
@@ -35,6 +89,7 @@ void SwipeButton::processTouch(long touch)
         }
     }
 }
+#endif
 
 void SwipeButton::update(double)
 {
@@ -46,6 +101,32 @@ void SwipeButton::update(double)
     }
 }
 
+#if defined(__APPLE__)
+SwipeButton::SwipeButton(ASprite* image, int firstFrame)
+    : HudElement(image, firstFrame, false), swipeDirection(0)
+{
+    const PackedSpriteFrame* entry = reinterpret_cast<const PackedSpriteFrame*>(sprite->GetFrame(firstFrame));
+    const PackedSpriteFrameModule* part =
+        reinterpret_cast<const PackedSpriteFrameModule*>(sprite->GetFModule(entry->firstModule));
+    const PackedSpriteModule* module = reinterpret_cast<const PackedSpriteModule*>(sprite->GetModule(part->module));
+    const float x = part->x;
+    const float y = part->y;
+    const float width = module->width;
+    const float right = x + width;
+    const float height = module->height;
+    const float bottom = y + height;
+    touchRegion.coordinates[0] = x;
+    touchRegion.coordinates[1] = y;
+    touchRegion.coordinates[2] = right;
+    touchRegion.coordinates[3] = bottom;
+    ipadUnknown68 = (bottom + y) * 0.5f;
+    ipadUnknown64 = (x + right) * 0.5f;
+    unknown32 = 0.0f;
+    unknown36 = 0.0f;
+    ipadUnknown72 = ipadUnknown64;
+    ipadUnknown76 = ipadUnknown68;
+}
+#else
 SwipeButton::SwipeButton(ASprite* image, int firstFrame)
     : HudElement(image, firstFrame, false), swipeDirection(0)
 {
@@ -63,6 +144,7 @@ SwipeButton::SwipeButton(ASprite* image, int firstFrame)
     const float heightFloat = height;
     touchRegion.coordinates[3] = y + heightFloat;
 }
+#endif
 
 // Recovered translation-unit SDK startup callbacks.
 #include "../core/LocalSdkStartupStorage.h"

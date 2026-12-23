@@ -16,7 +16,9 @@ public:
     virtual void onEvent(const IEvent*, const EventManager*);
     virtual void activate();
     virtual void deactivate() __attribute__((noinline));
+#if !defined(__APPLE__)
     virtual void releaseKeyboardKeys();
+#endif
 
 private:
     void onKeyboardEvent(const IEvent* event);

@@ -112,9 +112,11 @@ void SniperControlHandler::activate()
 }
 #endif
 
+#if !defined(__APPLE__)
 void SniperControlHandler::releaseKeyboardKeys()
 {
 }
+#endif
 
 void SniperControlHandler::handleStickMove(EvStickMove*) {}
 

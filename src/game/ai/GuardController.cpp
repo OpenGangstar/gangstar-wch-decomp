@@ -94,6 +94,42 @@ GuardController::GuardController(NPC* value, gameloft::ai::StateID initial)
 #include "../characters/PlayerTest.h"
 #include "../combat/Weapon.h"
 #include "../vehicles/Vehicle.h"
+#if defined(__APPLE__)
+// iPad 1.0.0: retail's case order and out-of-line inline helpers.
+void GuardController::switchState(gameloft::ai::StateID next, gameloft::ai::TransitionCondition)
+{
+    switch (next) {
+    case 1:
+        npc->runToLocation(npc->searchOrigin);
+        npc->flags356 |= 0x80000u;
+        break;
+    case 10:
+        npc->flags356 &= ~0x40u;
+        if (npc->getWeapon()->getWeaponType() != 8) {
+            if (reinterpret_cast<const Character&>(static_cast<const SavePositionInterface&>(*PlayerTest::GetPlayer())).isInVehicle())
+                npc->runToLocation(PlayerTest::GetPlayer()->getVehicle()->GetPosition());
+            else
+                npc->runToLocation(static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).GetPosition());
+        }
+        break;
+    case 8:
+        npc->attackTarget(npc->target);
+        break;
+    case 2:
+        npc->wait(5);
+        break;
+    case 3:
+        npc->clearOnAlert();
+        npc->goToIdle();
+        if (reinterpret_cast<const Character&>(static_cast<const SavePositionInterface&>(*PlayerTest::GetPlayer())).isInVehicle())
+            npc->lockTarget(PlayerTest::GetPlayer()->getVehicle(), false);
+        else
+            npc->lockTarget(reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())), false);
+        break;
+    }
+    state = next;
+}
+#else
 void GuardController::switchState(gameloft::ai::StateID next, gameloft::ai::TransitionCondition)
 {
     switch (next) {
@@ -138,12 +174,67 @@ void GuardController::switchState(gameloft::ai::StateID next, gameloft::ai::Tran
     }
     state = next;
 }
+#endif
 
 #include "../characters/PlayerTest.h"
 #include "../characters/PlayerEvent.h"
 #include "../characters/NPCEvent.h"
 #include "../vehicles/Vehicle.h"
 #include "../core/Quaternion.h"
+#if defined(__APPLE__)
+void GuardController::onEvent(const IEvent* event, const EventManager* manager)
+{
+    NPCController::onEvent(event, manager);
+    switch (event->getEventID()) {
+    case 22: {
+        const EvPlayer* playerEvent = static_cast<const EvPlayer*>(event);
+        switch (playerEvent->getState()) {
+        case 9: {
+            irr::core::vector3d<float> point(0,0,0);
+            if (npc->canSeeLevelObject(PlayerTest::GetPlayer()->getVehicle(), point)) {
+                npc->lockTarget(PlayerTest::GetPlayer()->getVehicle(), false);
+            } else {
+                npc->lockTarget(PlayerTest::GetPlayer()->getVehicle(), true);
+                switchState(static_cast<gameloft::ai::StateID>(3),static_cast<gameloft::ai::TransitionCondition>(19));
+            }
+            break;
+        }
+        case 10: {
+            irr::core::vector3d<float> point(0,0,0);
+            if (npc->canSeeLevelObject(PlayerTest::GetPlayer()->getVehicle(), point)) {
+                npc->lockTarget(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())), false);
+            } else {
+                npc->lockTarget(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())), true);
+                switchState(static_cast<gameloft::ai::StateID>(3),static_cast<gameloft::ai::TransitionCondition>(19));
+            }
+            break;
+        }
+        }
+        break;
+    }
+    }
+    const EvNPC* npcEvent = static_cast<const EvNPC*>(event);
+    if (npcEvent->getNPC() == npc) {
+        switch(npcEvent->getState()) {
+        case 1:
+            if (state == 1) {
+                const_cast<NPC*>(npcEvent->getNPC())->SetRotation(reinterpret_cast<const irr::core::quaternion&>(npc->unknown372));
+                npc->flags356 &= ~0x80000u;
+            }
+            break;
+        case 21:
+            if (reinterpret_cast<const Character&>(static_cast<const SavePositionInterface&>(*PlayerTest::GetPlayer())).isInVehicle())
+                npc->SetTarget(PlayerTest::GetPlayer()->getVehicle());
+            else
+                npc->SetTarget(reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())));
+            break;
+        case 5:
+            if (state == 1) npc->flags356 &= ~0x10000u;
+            break;
+        }
+    }
+}
+#else
 void GuardController::onEvent(const IEvent* event, const EventManager* manager)
 {
     NPCController::onEvent(event, manager);
@@ -210,3 +301,4 @@ void GuardController::onEvent(const IEvent* event, const EventManager* manager)
         }
     }
 }
+#endif

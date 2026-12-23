@@ -1011,31 +1011,205 @@ void PlayerTest::switchAnim()
 #include "../rendering/GS3DStuff.h"
 extern "C" bool _ZN9Character18isCurrentAnimationEi(Character*, int);
 extern "C" int _ZN9Character20getSpecificAnimationEi(Character*, int);
+#if defined(__APPLE__)
+#define WCH_IPAD_OR(ipad, android) ipad
+#else
+#define WCH_IPAD_OR(ipad, android) android
+#endif
 // Vehicle::entryAnimationScale/doorAnimationScale/leftDoor/immobilized are private;
 // read them through a layout view.
 struct PlayerCarInteractionVehicleView {
-    unsigned char pad0[308];
+    unsigned char pad0[WCH_IPAD_OR(332, 308)];
     float entryAnimationScale;
     float doorAnimationScale;
     irr::scene::ISceneNode* leftDoor;
-    unsigned char pad320[686];
+    unsigned char pad320[WCH_IPAD_OR(678, 686)];
     bool immobilized;
 };
 // Character::animationSpeed is private; write it through a PlayerTest layout view
 // (Character subobject at +4).
 struct PlayerCarInteractionAnimationView {
-    unsigned char pad0[148];
+    unsigned char pad0[WCH_IPAD_OR(172, 148)];
     float animationSpeed;
 };
 extern "C" void _ZN9Character16removeCollisionsEv(Character*);
 // Character::facing is stored as a SaveVector3; assign it as a vector3d through a
 // PlayerTest layout view (Character subobject at +4).
 struct PlayerCarInteractionFacingView {
-    unsigned char pad0[60];
+    unsigned char pad0[WCH_IPAD_OR(84, 60)];
     irr::core::vector3d<float> facing;
     unsigned char pad72[120];
     Vehicle* vehicle;
 };
+#if defined(__APPLE__)
+// iPad only, name unknown (0x33090, called by the vehicle code): false while the player
+// is in a vehicle or taking part in an enter or leave sequence that blocks it.
+bool unknown33090(PlayerTest& player)
+{
+    Character* character;
+    if (player.getVehicle())
+        goto check;
+    if (!player.unknown372)
+        goto allowed;
+check:
+    if (player.unknown372 != 5)
+        return false;
+    character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(&player));
+    if (!_ZN9Character18isCurrentAnimationEi(character, 15))
+        goto allowed;
+    if (!(_ZN9Character18isCurrentAnimationEi(character, 13) ||
+        _ZN9Character18isCurrentAnimationEi(character, 16) ||
+        _ZN9Character18isCurrentAnimationEi(character, 14) ||
+        _ZN9Character18isCurrentAnimationEi(character, 30) ||
+        _ZN9Character18isCurrentAnimationEi(character, 31) ||
+        _ZN9Character18isCurrentAnimationEi(character, 32) ||
+        _ZN9Character18isCurrentAnimationEi(character, 33) ||
+        _ZN9Character18isCurrentAnimationEi(character, 7) ||
+        _ZN9Character18isCurrentAnimationEi(character, 8) ||
+        _ZN9Character18isCurrentAnimationEi(character, 164)))
+        return !player.vehicleVisibleInCinematic;
+allowed:
+    return true;
+}
+#endif
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x34f2c): sounds use the flagged play helper, entering a car skips to
+// a weapon usable from the vehicle, and the finished states share one case body.
+extern "C" void _ZN10PlayerTest20updateCarInteractionEv(PlayerTest* self)
+{
+    CControlManager* controls = Application::GetInstance()->GetControlManager();
+    switch (self->unknown372) {
+    case 1: {
+        Application::GetInstance()->GetControlManager()->lock();
+        Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(self));
+        _ZN9Character16removeCollisionsEv(character);
+        static_cast<Vehicle*>(self->unknown312)->immobilize();
+        bool left = static_cast<Vehicle*>(self->unknown312)->isLeftDoor(reinterpret_cast<irr::scene::ISceneNode*>(self->unknown324));
+        if (static_cast<Vehicle*>(self->unknown312)->isDoorOpened(left)) {
+            self->unknown372 = 3;
+        } else {
+            static_cast<SavePositionInterface*>(self)->SetPosition(reinterpret_cast<irr::scene::ISceneNode*>(self->unknown324)->getAbsolutePosition());
+            self->setAnim(self->getCarAnimName(carOpenDoor, left), false, false, false, 1.0f);
+            reinterpret_cast<PlayerCarInteractionAnimationView*>(self)->animationSpeed = reinterpret_cast<PlayerCarInteractionVehicleView*>(self->unknown312)->entryAnimationScale;
+            GS3DStuff::s_vehicle = static_cast<Vehicle*>(self->unknown312);
+            static_cast<Vehicle*>(self->unknown312)->openDoor(left);
+            self->unknown372 = 2;
+        }
+        break;
+    }
+    case 3:
+        self->setAnim(self->getCarAnimName(static_cast<Vehicle*>(self->unknown312)->getEnterAnim(), static_cast<Vehicle*>(self->unknown312)->isLeftDoor(reinterpret_cast<irr::scene::ISceneNode*>(self->unknown324))), false, true, false, 1.0f);
+        reinterpret_cast<PlayerCarInteractionAnimationView*>(self)->animationSpeed = reinterpret_cast<PlayerCarInteractionVehicleView*>(self->unknown312)->entryAnimationScale;
+        self->unknown372 = 4;
+        break;
+    case 12: {
+        Vehicle* car = static_cast<Vehicle*>(self->unknown312);
+        if (car->getDriver()->GetMetatype() == 49)
+            Application::GetInstance()->GetEventManager()->raise(EvPlayer(8));
+        bool left = static_cast<Vehicle*>(self->unknown312)->isLeftDoor(reinterpret_cast<irr::scene::ISceneNode*>(self->unknown324));
+        if (left) {
+            self->setAnimation(static_cast<Vehicle*>(self->unknown312)->getLeftThrowAnimation(), 1.0f, false, true, false);
+            static_cast<Vehicle*>(self->unknown312)->getDriver()->setAnimation(static_cast<Vehicle*>(self->unknown312)->getLeftThrownAnimation(), 1.0f, false, true, false);
+            switch (lrand48() % 3) {
+            case 0: SoundManager::getInstance()->unknown316fc(89, false, 0, true); break;
+            case 1: SoundManager::getInstance()->unknown316fc(81, false, 0, true); break;
+            case 2: SoundManager::getInstance()->unknown316fc(70, false, 0, true); break;
+            }
+            self->unknown372 = 13;
+        } else {
+            self->setAnimation(_ZN9Character20getSpecificAnimationEi(reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(self)), 165), 1.0f, true, false, false);
+            self->flags240 |= 0x80000u;
+            self->unknown372 = 3;
+        }
+        break;
+    }
+    case 5: {
+        controls->enterCar(!ScriptManager::getInstance()->isInCinematic());
+        controls->unlock();
+        static_cast<SavePositionInterface*>(self)->setAnimation(-1, 1.0f, false, false, false);
+        self->unknown372 = 0;
+        self->flags240 |= 0x400u;
+        self->setVehicle(self->vehicle);
+        Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(self));
+        self->vehicle->setDriver(character);
+        _ZN9Character16removeCollisionsEv(character);
+        if (reinterpret_cast<PlayerCarInteractionVehicleView*>(self->vehicle)->immobilized)
+            self->vehicle->mobilize();
+        // iPad: skips to the next weapon until one works from the vehicle.
+        for (int tries = 0; !Application::GetInstance()->GetWeaponManager()->isWeaponUsableFromVehicle(self->getWeapon()->getWeaponType()); ++tries) {
+            Application::GetInstance()->GetHudManager()->switchWeapon();
+            if (tries > 10 && (self->getWeapon()->getWeaponType() == 0 || tries > 21))
+                break;
+        }
+        controls->unknown4ccfc(true);
+        break;
+    }
+    case 6: {
+        self->vehicle->immobilize();
+        Vehicle* car = self->vehicle;
+        bool left = car->isLeftDoor(car->getNearestDoorDummy(static_cast<SavePositionInterface*>(self)->GetPosition()));
+        if (!ScriptManager::getInstance()->isInCinematic()) {
+            CameraManager::getInstance()->goToSide(left);
+            CameraManager::getInstance()->setTouchScreenInputs(false);
+        }
+        self->vehicle->openDoorFromInside(left);
+        static_cast<SavePositionInterface*>(self)->setAnimation(self->getCarAnimName(self->vehicle->getExitAnim(), left), reinterpret_cast<PlayerCarInteractionVehicleView*>(self->vehicle)->doorAnimationScale, false, true, false);
+        self->_SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
+        self->unknown372 = 8;
+        break;
+    }
+    case 8: {
+        Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(self));
+        if (!_ZN9Character18isCurrentAnimationEi(character, 15) && !_ZN9Character18isCurrentAnimationEi(character, 13)
+            && !_ZN9Character18isCurrentAnimationEi(character, 16) && !_ZN9Character18isCurrentAnimationEi(character, 14))
+            self->unknown372 = 7;
+        break;
+    }
+    case 9: {
+        self->SetPosition(reinterpret_cast<PlayerCarInteractionVehicleView*>(self->vehicle)->leftDoor->getAbsolutePosition());
+        Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(self));
+        self->collisionBody->SetXForm(b2Vec2(character->GetPosition().X / 100.0f, character->GetPosition().Y / 100.0f), 0.0f);
+        if (!ScriptManager::getInstance()->isInCinematic()) {
+            CameraManager::getInstance()->enterMode(0, character, 0.0f, 1);
+            CameraManager::getInstance()->setTouchScreenInputs(false);
+        }
+        self->vehicle->openDoorFromInside(true);
+        reinterpret_cast<PlayerCarInteractionFacingView*>(self)->facing = -self->vehicle->GetRight();
+        character->setAnimation(7, reinterpret_cast<PlayerCarInteractionVehicleView*>(self->vehicle)->doorAnimationScale, false, true, false);
+        self->_SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
+        Application::GetInstance()->GetControlManager()->exitCar(true);
+        self->unknown372 = 10;
+        break;
+    }
+    case 10: {
+        Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(self));
+        if (!_ZN9Character18isCurrentAnimationEi(character, 7) && !_ZN9Character18isCurrentAnimationEi(character, 8))
+            self->unknown372 = 11;
+        break;
+    }
+    case 14: {
+        CameraManager::getInstance()->setTouchScreenInputs(false);
+        Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(self));
+        self->collisionBody->SetXForm(b2Vec2(character->GetPosition().X / 100.0f, character->GetPosition().Y / 100.0f), 0.0f);
+        reinterpret_cast<PlayerCarInteractionFacingView*>(self)->facing = -self->vehicle->GetRight();
+        character->setAnimation(32, reinterpret_cast<PlayerCarInteractionVehicleView*>(reinterpret_cast<PlayerCarInteractionFacingView*>(self)->vehicle)->doorAnimationScale, false, true, false);
+        self->_SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
+        self->unknown372 = 15;
+        break;
+    }
+    case 15: {
+        Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(self));
+        if (!_ZN9Character18isCurrentAnimationEi(character, 30) && !_ZN9Character18isCurrentAnimationEi(character, 31)
+            && !_ZN9Character18isCurrentAnimationEi(character, 32) && !_ZN9Character18isCurrentAnimationEi(character, 33))
+            self->unknown372 = 16;
+        break;
+    }
+    case 7: case 11: case 16:
+        self->finishedStopDriving();
+        break;
+    }
+}
+#else
 extern "C" void _ZN10PlayerTest20updateCarInteractionEv(PlayerTest* self)
 {
     CControlManager* controls = Application::GetInstance()->GetControlManager();
@@ -1194,6 +1368,7 @@ extern "C" void _ZN10PlayerTest20updateCarInteractionEv(PlayerTest* self)
     }
     }
 }
+#endif
 
 
 #include "../characters/PlayerEvent.h"
@@ -1737,6 +1912,178 @@ extern "C" int abs(int);
 extern "C" float fabsf(float);
 extern "C" float cosf(float);
 extern "C" float sinf(float);
+#if defined(__APPLE__)
+// iPad 1.0.0 (0x36ae4). The flag bits are tested by sign and the state byte is
+// cleared in its own statement, which gives the retail tst and bic forms.
+void PlayerTest::move(float direction, float magnitude)
+{
+    using irr::core::vector3d;
+    Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(this));
+    if (!character->canAnimationBeInterrupted(currentAnimation))
+        return;
+    if (unknown372 == 14 || unknown372 == 15)
+        return;
+    unknown357 = false;
+    const float multiplier = static_cast<float>(animationSpeedMultiplier);
+    const float walkLimit = multiplier * 0.5f;
+    if (physicAttributes->info->unknown0 == PhysicAttributes::MATERIAL_TYPE_WATER)
+        magnitude = irr::core::clamp(magnitude, 0.0f, walkLimit);
+    if (magnitude <= walkLimit) {
+        const float low = multiplier * 0.3f;
+        const float high = multiplier * 2.5f;
+        animationSpeed = magnitude * (high - low) + low;
+    } else {
+        const float low = multiplier * 0.75000006f;
+        const float high = multiplier * 1.25f;
+        animationSpeed = magnitude * (high - low) + low;
+    }
+    if (targetLocked && target) {
+        const vector3d<float>& aim = (target->GetPosition() - character->GetPosition()).normalize();
+        const float aimX = aim.X, aimY = aim.Y;
+        vector3d<float> front = character->GetFront();
+        vector3d<float> right = character->GetRight();
+        const float difference = atan2(front.Y, front.X) - atan2(aimY, aimX);
+        sceneNode->setRotation(sceneNode->getRotation() * irr::core::quaternion(0.0f, 0.0f, difference));
+        front = character->GetFront();
+        right = character->GetRight();
+        // The iPad resolves abs() to the int overload.
+        const bool forward = abs(static_cast<int>(direction)) < 1.5707964f;
+        if (magnitude <= walkLimit) {
+            if (!(static_cast<int>(flags240 << 30) < 0)) {
+                if (static_cast<int>(flags240 << 29) < 0) {
+                    if (forward)
+                        setAnim(character->getSpecificAnimation(200), false, true, true, 1.0f);
+                    else
+                        setAnim(150, false, true, true, 1.0f);
+                } else {
+                    if (forward)
+                        setAnim(character->getSpecificAnimation(180), false, true, true, 1.0f);
+                    else
+                        setAnim(150, false, true, true, 1.0f);
+                }
+                flags240 &= ~0xffu;
+            flags240 |= 0x202u;
+                character->resetAnimation();
+            } else if (!(static_cast<int>(flags240 << 22) < 0)) {
+                if (forward)
+                    setAnim(character->getSpecificAnimation(202), true, true, true, 1.0f);
+                else if (static_cast<SavePrimaryInterface*>(this)->getWeapon()
+                               && static_cast<SavePrimaryInterface*>(this)->getWeapon()->getWeaponType() == 7)
+                    setAnim(155, true, true, true, 1.0f);
+                else
+                    setAnim(154, true, true, true, 1.0f);
+            }
+            if (unknown308 < 200.0f)
+                unknown308 += 100.0f;
+            else if (unknown308 > 200.0f)
+                unknown308 = 200.0f;
+        } else {
+            if (!(static_cast<int>(flags240 << 29) < 0)) {
+                if (static_cast<int>(flags240 << 30) < 0) {
+                    if (forward)
+                        setAnim(character->getSpecificAnimation(0), false, true, true, 1.0f);
+                    else
+                        setAnim(156, false, true, true, 1.0f);
+                } else {
+                    if (forward)
+                        setAnim(character->getSpecificAnimation(179), false, true, true, 1.0f);
+                    else
+                        setAnim(173, false, true, true, 1.0f);
+                }
+                flags240 &= ~0xffu;
+            flags240 |= 0x204u;
+                character->resetAnimation();
+            } else if (!(static_cast<int>(flags240 << 22) < 0)) {
+                if (forward)
+                    setAnim(character->getSpecificAnimation(188), true, true, true, 1.0f);
+                else if (static_cast<SavePrimaryInterface*>(this)->getWeapon()
+                               && static_cast<SavePrimaryInterface*>(this)->getWeapon()->getWeaponType() == 7)
+                    setAnim(149, true, true, true, 1.0f);
+                else
+                    setAnim(148, true, true, true, 1.0f);
+            }
+            if (unknown308 < 625.0f)
+                unknown308 += 100.0f;
+            else if (unknown308 > 625.0f)
+                unknown308 = 625.0f;
+        }
+        const float angle = -direction;
+        if (character->GetPosition().getDistanceFrom(target->GetPosition()) >= 100.0f || cos(static_cast<double>(angle)) < 0.0) {
+            const vector3d<float> along = front * cosf(angle);
+            facing.x = along.X;
+            facing.y = along.Y;
+            facing.z = along.Z;
+            const vector3d<float> strafe = right * sinf(angle);
+            facing.x += strafe.X;
+            facing.y += strafe.Y;
+            facing.z += strafe.Z;
+        } else {
+            // Close in front of the target: strafe only.
+            const vector3d<float> strafe = right * sinf(angle);
+            facing.x = strafe.X;
+            facing.y = strafe.Y;
+            facing.z = strafe.Z;
+        }
+    } else {
+    vector3d<float> toCamera = character->GetPosition() - CameraManager::getInstance()->getPosition();
+    if (target)
+        toCamera = target->GetPosition() - character->GetPosition();
+    toCamera = toCamera.normalize();
+    vector3d<float> side = vector3d<float>(0.0f, 0.0f, 1.0f).crossProduct(toCamera);
+    side = side.normalize();
+    irr::core::quaternion rotation(0.0f, 0.0f, direction);
+    const vector3d<float> heading = rotation * character->LevelObject::GetFront();
+    const float dot = side.dotProduct(heading);
+    float turn;
+    if (dot > 0.1f)
+        turn = (dot - 0.1f) * -90.0f * magnitude;
+    else if (dot < -0.1f)
+        turn = (dot + 0.1f) * -90.0f * magnitude;
+    else
+        turn = dot * (-700.0f * magnitude * unknown336);
+    sceneNode->setRotation(sceneNode->getRotation() * irr::core::quaternion(0.0f, 0.0f, turn * -0.017453292519943295f));
+    if (magnitude <= walkLimit) {
+        if (!(static_cast<int>(flags240 << 30) < 0)) {
+            if (static_cast<int>(flags240 << 29) < 0)
+                setAnim(character->getSpecificAnimation(200), false, true, false, 1.0f);
+            else
+                setAnim(character->getSpecificAnimation(180), false, true, false, 1.0f);
+            flags240 &= ~0xffu;
+            flags240 |= 0x202u;
+            character->resetAnimation();
+        } else if (!(static_cast<int>(flags240 << 22) < 0)) {
+            setAnim(character->getSpecificAnimation(202), true, true, false, 1.0f);
+        }
+        if (unknown308 < 200.0f)
+            unknown308 += 100.0f;
+        else if (unknown308 > 200.0f)
+            unknown308 = 200.0f;
+    } else {
+        if (!(static_cast<int>(flags240 << 29) < 0)) {
+            if (static_cast<int>(flags240 << 30) < 0)
+                setAnim(character->getSpecificAnimation(0), false, true, false, 1.0f);
+            else
+                setAnim(character->getSpecificAnimation(179), false, true, false, 1.0f);
+            flags240 &= ~0xffu;
+            flags240 |= 0x204u;
+            character->resetAnimation();
+        } else if (!(static_cast<int>(flags240 << 22) < 0)) {
+            setAnim(character->getSpecificAnimation(188), true, true, false, 1.0f);
+        }
+        if (unknown308 < 625.0f)
+            unknown308 += 100.0f;
+        else if (unknown308 > 625.0f)
+            unknown308 = 625.0f;
+    }
+    const vector3d<float> front = character->GetFront();
+    cameraOffset += -front * (unknown308 / 600.0f) * unknown336;
+    cameraOffset.normalize();
+    facing.x = front.X;
+    facing.y = front.Y;
+    facing.z = front.Z;
+    }
+}
+#else
 void PlayerTest::move(float direction, float magnitude)
 {
     Character* character = reinterpret_cast<Character*>(static_cast<SavePositionInterface*>(this));
@@ -1770,24 +2117,12 @@ void PlayerTest::move(float direction, float magnitude)
         irr::core::vector3d<float> aim = (target->GetPosition() - character->GetPosition()).normalize();
         irr::core::vector3d<float> front = character->GetFront();
         irr::core::vector3d<float> right = character->GetRight();
-#if defined(__APPLE__)
-        // The iPad takes the double atan2 and subtracts in double.
-        const double frontAngle = atan2(front.Y, front.X);
-        const double aimAngle = atan2(aim.Y, aim.X);
-        sceneNode->setRotation(sceneNode->getRotation() * irr::core::quaternion(0.0f, 0.0f, frontAngle - aimAngle));
-#else
         float frontAngle = atan2f(front.Y, front.X);
         float aimAngle = atan2f(aim.Y, aim.X);
         sceneNode->setRotation(sceneNode->getRotation() * irr::core::quaternion(0.0f, 0.0f, frontAngle - aimAngle));
-#endif
         front = character->GetFront();
         right = character->GetRight();
-#if defined(__APPLE__)
-        // The iPad resolves abs() to the int overload.
-        const bool forward = abs(static_cast<int>(direction)) < 1.5707964f;
-#else
         const bool forward = fabsf(direction) < 1.5707964f;
-#endif
         if (magnitude <= walkLimit) {
             const unsigned int flags = flags240;
             // No-code frequency hint (canInterrupt is true, folded by DOM).
@@ -2088,6 +2423,7 @@ void PlayerTest::move(float direction, float magnitude)
     }
   moveDone:;
 }
+#endif
 void PlayerTest::updateAnim(float elapsed)
 {
     if (currentAnimation != -1 && unknown164Pointer) {
@@ -2123,6 +2459,218 @@ extern "C" void _ZN10PlayerTest20updateCarInteractionEv(PlayerTest*);
 extern "C" bool _ZN10PlayerTest6moveToERK7Vehicle(PlayerTest*, const Vehicle&);
 extern "C" void _ZN10PlayerTest15onTargetReachedEv(PlayerTest*);
 
+#if defined(__APPLE__)
+// iPad 1.0.0: helpers that -Os keeps out of line; the retail names are unknown.
+// 0x32a90: maps a value from one range onto another.
+float __attribute__((noinline)) unknown32a90(float value, float inMin, float inMax, float outMin, float outMax)
+{
+    if (inMax - inMin == 0.0f)
+        return (outMin + outMax) * 0.5f;
+    return (value - inMin) / (inMax - inMin) * (outMax - outMin) + outMin;
+}
+// 0x38530: the 0x4000 state bit is set and the 0x2000 one is not.
+struct CharacterStateView { unsigned char pad0[0x104]; unsigned int flags; };
+bool __attribute__((noinline)) unknown38530(const CharacterStateView& character)
+{
+    if (static_cast<int>(character.flags << 17) < 0) // tested by sign: keeps tst
+        return !(character.flags & 0x2000u);
+    return false;
+}
+
+// iPad 1.0.0 (0x375a0): the gotos keep the retail block order. Two instructions
+// still differ, at +0x16c (the flag is loaded in r0 instead of r1).
+void PlayerTest::Update()
+{
+    using irr::core::vector3d;
+    Application* application = Application::GetInstance();
+    irr::IrrlichtDevice* device = application->GetDevice();
+    if (turning && turnToward(turnDirection, turnSpeed)) {
+        setAnimation(getSpecificAnimation(165), 1.0f, false, false, false);
+        turning = false;
+        turnDirection = vector3d<float>(0.0f, 0.0f, 0.0f);
+    }
+    int now;
+    int previousTime;
+    CHudManager* hud;
+    int storage[(sizeof(EvNPCVehicle) + 3) / 4];
+    now = device->getTimer()->getRealTime();
+    previousTime = unknown388;
+    if (!ScriptManager::getInstance()->isInCinematic())
+        goto checkDestination;
+    if (!(flags240 & 0x1000u))
+        goto keepDestination;
+checkDestination:
+    CheckDestination();
+destinationDone:
+    if (physicAttributes->info->unknown0 == PhysicAttributes::MATERIAL_TYPE_DEATH_WATER)
+        health = 0;
+    if (static_cast<int>(flags240 << 17) < 0)
+        goto checkWanted;
+    if (static_cast<int>(flags240 << 18) < 0)
+        goto checkWanted;
+    if (health > 0)
+        goto checkWanted;
+    if (isInHitByCarAnimation())
+        goto checkWanted;
+    die(static_cast<Character*>(this)->isInVehicle() ? false : !reinterpret_cast<const bool&>(unknown384[0]));
+    {
+        const int soundChoice = lrand48() % 2;
+        if (soundChoice == 0)
+            SoundManager::getInstance()->unknown316fc(138, false, 0, true);
+        else if (soundChoice == 1)
+            SoundManager::getInstance()->unknown316fc(127, false, 0, true);
+    }
+    goto afterWanted;
+wanted: {
+        WantedLevelManager* wanted = WantedLevelManager::getInstance();
+        wanted->unknown8 = 0;
+        wanted->_processWantedLevel();
+    }
+afterWanted:
+    collisionBody->angularVelocity = 0.0f;
+    if (!(flags240 & 0x800u)) {
+        checkForWeaponReload();
+        if (flags240 & 0x8000u) {
+            turnToward(vector3d<float>(adjustedDestination));
+            animationFlag149 = true;
+            vector3d<float> position = GetPosition();
+            position.Z = destination.Z;
+            const float dx = destination.X - position.X, dy = destination.Y - position.Y, dz = destination.Z - position.Z;
+            if (dx * dx + dy * dy + dz * dz < destinationLimitSquared) {
+                flags240 &= ~0x8000u;
+                Stop();
+                startTurn(8.0f);
+            }
+        }
+        unknown336 = unknown32a90((device->getTimer()->getRealTime() - unknown332) / 1000.0f, 0.0f, 0.4f, 0.075f, 0.05f);
+        if (movementKeys[0] && unknown336 >= -0.001f)
+            move(0.0f, 1.0f);
+        if (movementKeys[1])
+            move(1.5707964f, 1.0f);
+        if (movementKeys[2])
+            move(3.1415927f, 1.0f);
+        if (movementKeys[3])
+            move(-1.5707964f, 1.0f);
+        if (targetLocked && target) {
+            if (target->isDead()) {
+                onObjectKilled(target);
+                _SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
+            } else if (!GS3DStuff::isObjectVisible(target)) {
+                _SetTarget(0, !ScriptManager::getInstance()->isInCinematic());
+            } else if (!(flags240 & 0xfeu)) {
+                lockUpdatePending = orientTowards(GetPosition() - target->GetPosition());
+            }
+            if (target) {
+                const vector3d<float>& normal = (target->GetPosition() - GetPosition()).normalize();
+                const float dot = normal.X * 0.0f + normal.Y * 0.0f + normal.Z * 1.0f;
+                if (!(abs(static_cast<int>(dot)) > cos(0.2617994f)))
+                    goto targetDone;
+                _SetTarget(0, true);
+            }
+        }
+targetDone:
+        if (unknown368) {
+            if (!ScriptManager::getInstance()->isInCinematic())
+                goto checkRaised;
+            if (!unknown377)
+                goto checkRaised;
+            unknown368 = 0;
+            goto carDone;
+raise:
+            {
+                // Raw storage: the retail code does not run the event's empty destructor.
+                application->GetEventManager()->raise(*new (storage) EvNPCVehicle(10, static_cast<Vehicle*>(unknown312)));
+            }
+            flags240 |= 0x1000u;
+raised:
+            if (!unknown312)
+                goto cancelled;
+            if (!unknown368->isDead())
+                goto moveToCar;
+cancelled:
+            onTargetCancelled();
+            goto carDone;
+reached:
+            _ZN10PlayerTest15onTargetReachedEv(this);
+        }
+carDone:
+        if (unknown372)
+            _ZN10PlayerTest20updateCarInteractionEv(this);
+        else if (!vehicleVisibleInCinematic)
+            finishedStopDriving();
+        if (!sceneNode->isVisible())
+            sceneNode->setVisible(true);
+        if (!shadowNode->isVisible())
+            shadowNode->setVisible(true);
+        updateAnim(static_cast<float>(now - previousTime));
+        vector3d<float> position = GetPosition();
+        shadowBaseHeight = physicAttributes->GetHeight(GetPosition(), 0, false);
+        sceneNode->setPosition(vector3d<float>(position.X, position.Y,
+            shadowBaseHeight + unknown156));
+        sceneNode->updateAbsolutePosition(false);
+        if (isCurrentAnimation(-1) && health > 0)
+            setAnimation(164, 1.0f, false, false, false);
+        if (unknown260 && !isCurrentAnimation(15) &&
+            !isCurrentAnimation(13) && !isCurrentAnimation(16) &&
+            !isCurrentAnimation(14) && !isCurrentAnimation(30) &&
+            !isCurrentAnimation(31) && !isCurrentAnimation(32) &&
+            !isCurrentAnimation(33) && !isCurrentAnimation(7) &&
+            !isCurrentAnimation(8)) {
+            resetCollisions();
+            unknown260 = false;
+        }
+        unknown332 = device->getTimer()->getRealTime();
+    } else if (vehicle) {
+        checkForWeaponReload();
+        if (sceneNode->isVisible())
+            sceneNode->setVisible(false);
+        if (shadowNode->isVisible())
+            shadowNode->setVisible(false);
+    }
+    _ZN15CControlManager6updateEv(application->GetControlManager());
+    if (unknown4 & 16u)
+        vehicle->GetSpeed();
+    else
+        SetSpeed();
+    hud = application->GetHudManager();
+    if (closestShop && !unknown312) {
+        int radius = closestShop->getRadius();
+        float radiusSquared = radius * radius;
+        float distance = closestShop->GetPosition().getDistanceFromSQ(GetPosition());
+        if (!(radiusSquared > distance))
+            goto awayFromShop;
+        if (!hud->isNearShop())
+            hud->nearShop();
+        goto shopDone;
+awayFromShop:
+        if (hud->isNearShop()) {
+            hud->notNearShop();
+            closestShop = 0;
+        }
+    } else if (hud->isNearShop()) {
+        hud->notNearShop();
+        closestShop = 0;
+    }
+shopDone:
+    unknown388 = now;
+    return;
+keepDestination:
+    adjustedDestination = destination;
+    goto destinationDone;
+checkWanted:
+    if (unknown38530(reinterpret_cast<const CharacterStateView&>(static_cast<SavePositionInterface&>(*this))))
+        goto wanted;
+    goto afterWanted;
+checkRaised:
+    if (flags240 & 0x1000u)
+        goto raised;
+    goto raise;
+moveToCar:
+    if (_ZN10PlayerTest6moveToERK7Vehicle(this, *static_cast<Vehicle*>(unknown368)))
+        goto reached;
+    goto carDone;
+}
+#else
 void PlayerTest::Update()
 {
     using irr::core::vector3d;
@@ -2284,6 +2832,7 @@ afterWanted:
     }
     unknown388 = now;
 }
+#endif
 
 void PlayerTest::setAnim(int animation, bool loop, bool force, bool mirror, float speed)
 {
@@ -2420,7 +2969,11 @@ void PlayerTest::switchContext(eContext next,bool save)
         inactiveContextNodes[nodeIndex]=sceneNode;
         Character* const self=reinterpret_cast<Character*>(reinterpret_cast<char*>(this)+4);
         Character::AnimationInfo& animation=*reinterpret_cast<Character::AnimationInfo*>(&self->unknown164Pointer);
+#if defined(__APPLE__)
+        self->bindAnimation("Bip01-node",animation,0); // iPad: addresses the literal directly
+#else
         self->bindAnimation(retail_player_context_text::bip,animation,0);
+#endif
         contextAnimations[contextWord]=*reinterpret_cast<ContextAnimation*>(&animation);
         GS3DStuff::SetMaterialFlag(sceneNode,irr::video::MaterialFlag16,true);
         GS3DStuff::SetMaterialFlag(sceneNode,irr::video::MaterialFlag2,true);
@@ -2442,7 +2995,12 @@ void PlayerTest::switchContext(eContext next,bool save)
     sceneNode->setRotation(rotation);
     sceneNode->setPosition(position);
     if(collisionBody->data) ::operator delete(collisionBody->data);
+#if defined(__APPLE__)
+    // iPad: the shared class, whose constructor is called out of line (0x2f550).
+    collisionBody->data=new PhysicsBodyData(this,GS3DStuff::FindAMesh(sceneNode));
+#else
     collisionBody->data=new Box2DUserInfo(this,GS3DStuff::FindAMesh(sceneNode));
+#endif
     irr::core::vector3d<float> direction=GetFront();
     facing.x=direction.X;facing.y=direction.Y;facing.z=direction.Z;
     setAnimation(165,1.0f,false,false,false);

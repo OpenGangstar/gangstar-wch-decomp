@@ -8,6 +8,9 @@
  * functions of AIManager.cpp here, in the order they appear in the library.
  */
 
+#if defined(__APPLE__)
+#define WCH_AI_MANAGER_CONTAINERS 1
+#endif
 #include "../core/Sections.h"
 #include "../vehicles/Vehicle.h"
 #include "AIManager.h"
@@ -16,6 +19,7 @@
 #include "../core/GameEventMethods.h"
 #include "../missions/WantedLevelEvents.h"
 
+#if !defined(__APPLE__)
 extern "C" void clearReceivers(void*)
     __asm__("_ZN9stlp_priv10_List_baseIP14IEventReceiverSaIS2_EE5clearEv")
     __attribute__((weak));
@@ -24,6 +28,7 @@ inline AIManager::ReceiverList::~ReceiverList()
 {
     clearReceivers(this);
 }
+#endif
 
 AIManager::AIManager() : unknown20(0)
 {
@@ -44,11 +49,11 @@ struct AIControllerPrefix : IEventReceiver {
     void* target;
 };
 
+#if !defined(__APPLE__)
 struct AIManager::ReceiverNode : ReceiverList {
     IEventReceiver* receiver;
 };
 
-#if !defined(__APPLE__)
 inline __attribute__((always_inline)) void AIManager::ReceiverList::removeForTarget(const void* target)
 {
     ReceiverList* link = next;
@@ -70,32 +75,30 @@ inline __attribute__((always_inline)) void AIManager::ReceiverList::removeForTar
 #endif
 
 #if defined(__APPLE__)
-// iPad 1.0.0: libstdc++ lists. The node erase is the weak
-// std::list<IEventReceiver*>::erase at 0x294e4; the receiver release is an
-// out-of-line template (0x7ee04).
-extern "C" void* eraseReceiverNode(void* list, void* node)
-    __asm__("_ZNSt4listIP14IEventReceiverSaIS1_EE5eraseESt14_List_iteratorIS1_E")
-    __attribute__((weak));
-
-template<class T> void deleteAndClear(T*& pointer)
-{
-    if (pointer) delete pointer;
-    pointer = 0;
-}
-
-inline __attribute__((always_inline)) void AIManager::ReceiverList::removeForTarget(const void* target)
-{
-    for (ReceiverList* link = next; link != this; link = link->next) {
-        ReceiverNode* node = static_cast<ReceiverNode*>(link);
-        if (static_cast<AIControllerPrefix*>(node->receiver)->target == target) {
-            deleteAndClear(node->receiver);
-            eraseReceiverNode(this, node);
-            return;
-        }
+// iPad 1.0.0: std::list members; SafeDelete is the out-of-line template 0x7ee04.
+#include "../core/SafeDelete.h"
+#define WCH_REMOVE_LOOP(receivers, object, condition) \
+    for (i = receivers.begin(); condition; ++i) { \
+        if (static_cast<AIControllerPrefix*>(*i)->target == object) { \
+            SafeDelete(*i); \
+            receivers.erase(i); \
+            break; \
+        } \
     }
-}
-#endif
+#define WCH_REMOVE_FOR_TARGET(receivers, object) \
+    std::list<IEventReceiver*>::iterator i; \
+    WCH_REMOVE_LOOP(receivers, object, i != receivers.end())
 
+void AIManager::removeAI(Vehicle* vehicle)
+{
+    WCH_REMOVE_FOR_TARGET(secondList, vehicle)
+}
+
+void AIManager::removeAI(NPC* npc)
+{
+    WCH_REMOVE_FOR_TARGET(firstList, npc)
+}
+#else
 void AIManager::removeAI(Vehicle* vehicle)
 {
     secondList.removeForTarget(vehicle);
@@ -105,6 +108,7 @@ void AIManager::removeAI(NPC* npc)
 {
     firstList.removeForTarget(npc);
 }
+#endif
 
 // Recovered translation-unit SDK and AI startup callbacks.
 #include "../core/LocalStartupStorage.h"
@@ -168,6 +172,56 @@ static void _GLOBAL__I__ZN9AIManagerC2Ev()
 }
 }
 
+#if defined(__APPLE__)
+// The condition is an argument: retail's compares have the end first in some
+// loops and last in others, and these spellings give that operand order.
+#define WCH_CLEAR_OWNED(receivers, condition) \
+    for (std::list<IEventReceiver*>::iterator i = receivers.begin(); condition;) { \
+        std::list<IEventReceiver*>::iterator next = i; \
+        ++next; \
+        SafeDelete(*i); \
+        receivers.erase(i); \
+        i = next; \
+    }
+
+void AIManager::clean()
+{
+    typedef std::list<IEventReceiver*>::const_iterator ConstIterator;
+    WCH_CLEAR_OWNED(firstList, ConstIterator(firstList.end()) != ConstIterator(i))
+    WCH_CLEAR_OWNED(secondList, i != secondList.end())
+    EventManager* events = Application::GetInstance()->GetEventManager();
+    events->detach(17, this);
+    events->detach(18, this);
+    events->detach(20, this);
+    events->detach(21, this);
+}
+
+#include "../characters/NPCEvent.h"
+#include "../characters/NPCDespawnEvent.h"
+#include "../vehicles/VehicleEvents.h"
+void AIManager::onEvent(const IEvent* event, const EventManager*)
+{
+    std::list<IEventReceiver*>::iterator i; // shared by the loops, as retail's compares need
+    switch (event->getEventID()) {
+    case 17: {
+        WCH_REMOVE_LOOP(firstList, static_cast<const EvNPCDeath*>(event)->getTarget(), i != firstList.end())
+        break;
+    }
+    case 18: {
+        WCH_REMOVE_LOOP(firstList, static_cast<const EvNPCDespawn*>(event)->getTarget(), i != firstList.end())
+        break;
+    }
+    case 21: {
+        WCH_REMOVE_LOOP(secondList, static_cast<const EvVehicleDeactivated*>(event)->getTarget(), i._M_node != reinterpret_cast<std::_List_node_base*>(&secondList))
+        break;
+    }
+    case 20: {
+        WCH_REMOVE_LOOP(secondList, static_cast<const EvVehicleDestroyed*>(event)->getTarget(), i != secondList.end())
+        break;
+    }
+    }
+}
+#else
 inline __attribute__((always_inline)) void AIManager::ReceiverList::clearOwnedReceivers()
 {
     ReceiverList* link = next;
@@ -276,14 +330,18 @@ void AIManager::onEvent(const IEvent* event, const EventManager*)
     }
 }
 
+#endif
+
 #include "NPC.h"
 #include "NPCController.h"
-#include "../core/NativeAllocator.h"
 #include "../core/NativeStdio.h"
+#if !defined(__APPLE__)
+#include "../core/NativeAllocator.h"
 namespace stlp_priv { template<class T> struct _List_node; }
 namespace std {
 template<> stlp_priv::_List_node<IEventReceiver*>* allocator<stlp_priv::_List_node<IEventReceiver*> >::allocate(unsigned int, const void*) __attribute__((weak));
 }
+#endif
 #include "CivPassiveController.h"
 #include "CivAgressiveController.h"
 #include "CopController.h"
@@ -300,6 +358,85 @@ public:
 private:
     int unknown28;
 };
+static const char aiInvalidType[] = "AIManager was asked to addAI on an invalid AI Type: %i\n";
+#if defined(__APPLE__)
+// iPad 1.0.0: retail's case order, which Apple GCC keeps.
+void AIManager::addAI(Vehicle* vehicle, gameloft::ai::StateID initial)
+{
+    switch (vehicle->unknown240) {
+    case 0:
+        if (initial == 0)
+            secondList.push_back(new VehicleController(vehicle, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::civ_vehicle), static_cast<gameloft::ai::StateID>(1)));
+        else
+            secondList.push_back(new VehicleController(vehicle, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::civ_vehicle), initial));
+        break;
+    case 6:
+        secondList.push_back(new VehicleController(vehicle, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::scripted_vehicle), initial));
+        break;
+    case 3: {
+        CopVehicleController* cop;
+        if (initial == 0)
+            cop = new CopVehicleController(vehicle, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::cop_vehicle), static_cast<gameloft::ai::StateID>(1));
+        else
+            cop = new CopVehicleController(vehicle, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::cop_vehicle), initial);
+        EvWantedLevelChanged event;
+        cop->onEvent(&event, Application::GetInstance()->GetEventManager());
+        secondList.push_back(cop);
+        break;
+    }
+    }
+}
+
+void AIManager::addAI(NPC* npc,gameloft::ai::StateID initial)
+{
+    NPCController* controller;
+    switch(npc->category428) {
+    case 6: {
+        if (initial == 0)
+            controller = new CivPassiveController(npc, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::npc_scripted), static_cast<gameloft::ai::StateID>(1));
+        else
+            controller = new CivPassiveController(npc, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::npc_scripted), initial);
+        break;
+    }
+    case 0: {
+        if (initial == 0)
+            controller = new CivPassiveController(npc, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::civ_passive), static_cast<gameloft::ai::StateID>(1));
+        else
+            controller = new CivPassiveController(npc, reinterpret_cast<const gameloft::ai::Transition&>(gameloft::ai::civ_passive), initial);
+        break;
+    }
+    case 1: case 2: {
+        if (initial == 0)
+            controller = new CivAgressiveController(npc, static_cast<gameloft::ai::StateID>(1));
+        else
+            controller = new CivAgressiveController(npc, initial);
+        break;
+    }
+    case 3: {
+        CopController* cop;
+        if (initial == 0)
+            cop = new CopController(npc, static_cast<gameloft::ai::StateID>(1));
+        else
+            cop = new CopController(npc, initial);
+        EvWantedLevelChanged event;
+        cop->onEvent(&event,Application::GetInstance()->GetEventManager());
+        controller = cop;
+        break;
+    }
+    case 5: {
+        if (initial == 0)
+            controller = new GuardController(npc, static_cast<gameloft::ai::StateID>(3));
+        else
+            controller = new GuardController(npc, initial);
+        break;
+    }
+    default:
+        printf(aiInvalidType,npc->category428);
+        return;
+    }
+    firstList.push_back(controller);
+}
+#else
 inline void AIManager::ReceiverList::append(IEventReceiver* receiver)
 {
     typedef std::allocator<stlp_priv::_List_node<IEventReceiver*> > Allocator;
@@ -336,7 +473,6 @@ void AIManager::addAI(Vehicle* vehicle, gameloft::ai::StateID initial)
         break;
     }
 }
-static const char aiInvalidType[] = "AIManager was asked to addAI on an invalid AI Type: %i\n";
 void AIManager::addAI(NPC* npc,gameloft::ai::StateID initial)
 {
     NPCController* controller;
@@ -393,3 +529,4 @@ void AIManager::addAI(NPC* npc,gameloft::ai::StateID initial)
     previous->next = node;
     firstList.previous = node;
 }
+#endif
