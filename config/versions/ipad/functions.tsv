@@ -1572,8 +1572,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004b98c	0x60	game	audio	SoundManager.cpp	matched	0x00353389	compile	pair	_ZN12SoundManager9stopRadioEv	SoundManager::stopRadio()
 0x0004b9ec	0xa4	irrlicht	-	CCameraMayaSceneNode.cpp	matched	0x00254f81	compile	pair	_ZN3irr4core8vector3dIfE10rotateXYByEdRKS2_	irr::core::vector3d<float>::rotateXYBy(double, irr::core::vector3d<float> const&)
 0x0004ba90	0xd8	game	vehicles	Vehicle.cpp	matched	0x00309231	compile	pair	_ZN26CustomSkinnedMeshSceneNodeC1EPN3irr5scene12IColladaMeshEPNS0_7collada14IRootSceneNodeEPNS4_5SNodeEiRKNS0_4core8vector3dIfEERKNS9_10quaternionESD_	CustomSkinnedMeshSceneNode::CustomSkinnedMeshSceneNode(irr::scene::IColladaMesh*, irr::collada::IRootSceneNode*, irr::collada::SNode*, int, irr::core::vector3d<float> const&, irr::core::quaternion const&, irr::core::vector3d<float> const&)
-0x0004bb68	0x10	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004bb68	func_I_0004bb68
-0x0004bb78	0x10	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004bb78	func_I_0004bb78
+0x0004bb68	0x10	irrlicht	-	CColladaModularSkinnedMeshSceneNode.cpp	matched	0x002a4c09	compile	pair	_ZNK3irr7collada21CSkinnedMeshSceneNode19serializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	irr::collada::CSkinnedMeshSceneNode::serializeAttributes(irr::io::IAttributes*, irr::io::SAttributeReadWriteOptions*) const
+0x0004bb78	0x10	irrlicht	-	CColladaModularSkinnedMeshSceneNode.cpp	matched	0x002a4c29	compile	pair	_ZN3irr7collada21CSkinnedMeshSceneNode21deserializeAttributesEPNS_2io11IAttributesEPNS2_26SAttributeReadWriteOptionsE	irr::collada::CSkinnedMeshSceneNode::deserializeAttributes(irr::io::IAttributes*, irr::io::SAttributeReadWriteOptions*)
 0x0004bb88	0x9c	game	vehicles	Vehicle.cpp	matched	-	-	compile	_ZN16CCarMorphingMeshC1ERKN3irr7collada16CColladaDatabaseERNS1_11SControllerEbPNS0_5video12IVideoDriverE	_ZN16CCarMorphingMeshC1ERKN3irr7collada16CColladaDatabaseERNS1_11SControllerEbPNS0_5video12IVideoDriverE
 0x0004bc24	0x64	game	vehicles	Vehicle.cpp	matched	0x003092b5	compile	pair	_ZN11CCarFactory11createMorphERKN3irr7collada16CColladaDatabaseEPNS1_11SControllerE	CCarFactory::createMorph(irr::collada::CColladaDatabase const&, irr::collada::SController*)
 0x0004bc88	0x2c	game	vehicles	Vehicle.cpp	matched	0x00309339	compile	pair	_ZN16CCarMorphingMesh27onPrepareBufferForRenderingEN3irr5scene12IColladaMesh21E_PREPARE_BUFFER_STEPEPNS0_5video12IVideoDriverEj	CCarMorphingMesh::onPrepareBufferForRendering(irr::scene::IColladaMesh::E_PREPARE_BUFFER_STEP, irr::video::IVideoDriver*, unsigned int)
@@ -1630,7 +1630,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004cbb8	0x144	game	input	CControlManager.cpp	matched	0x0032d299	compile	pair	_ZN15CControlManager12enterSnipingEb	CControlManager::enterSniping(bool)
 0x0004ccfc	0x34	game	input	CControlManager.cpp	matched	-	-	compile	_ZN15CControlManager12unknown4ccfcEb	_ZN15CControlManager12unknown4ccfcEb
 0x0004cd30	0x9c	game	input	CControlManager.cpp	matched	0x0032d501	compile	pair	_ZN15CControlManager7exitCarEb	CControlManager::exitCar(bool)
-0x0004cdcc	0x2bc	game	input	CControlManager.cpp	pending	0x0032d72d	compile	pair	_ZN15CControlManager6updateEv	CControlManager::update()
+0x0004cdcc	0x2bc	game	input	CControlManager.cpp	matched	0x0032d72d	compile	pair	_ZN15CControlManager6updateEv	CControlManager::update()
 0x0004d088	0x2c	game	input	CControlManager.cpp	matched	-	-	compile	_Z10SafeDeleteI21COnFootControlHandlerEvRPT_	_Z10SafeDeleteI21COnFootControlHandlerEvRPT_
 0x0004d0b4	0x2c	game	input	CControlManager.cpp	matched	-	-	compile	_Z10SafeDeleteI22CDrivingControlHandlerEvRPT_	_Z10SafeDeleteI22CDrivingControlHandlerEvRPT_
 0x0004d0e0	0x2c	game	input	CControlManager.cpp	matched	-	-	compile	_Z10SafeDeleteI20SniperControlHandlerEvRPT_	_Z10SafeDeleteI20SniperControlHandlerEvRPT_
@@ -5059,11 +5059,11 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000d5eb8	0x40	game	missions	MissionConditionPhotographQuickly.cpp	matched	0x003374b5	compile	pair	_ZN33MissionConditionPhotographQuicklyC2EP11LevelObjecti	MissionConditionPhotographQuickly::MissionConditionPhotographQuickly(LevelObject*, int)
 0x000d5ef8	0x4	game	missions	MissionConditionPhotographQuickly.cpp	matched	0x003374b5	compile	pair	_ZN33MissionConditionPhotographQuicklyC1EP11LevelObjecti	MissionConditionPhotographQuickly::MissionConditionPhotographQuickly(LevelObject*, int)
 0x000d5efc	0x114	game	core	CCustomFileSystem.cpp	matched	0x002d6885	compile	pair	_ZNK17CCustomFileSystem15getAbsolutePathERKN3irr4core6stringIcNS1_12irrAllocatorIcEEEE	CCustomFileSystem::getAbsolutePath(irr::core::string<char, irr::core::irrAllocator<char> > const&) const
-0x000d6010	0x1c	game	core	CCustomFileSystem.cpp	pending	-	-	neighbours	func_I_000d6010	func_I_000d6010
-0x000d602c	0x1c	game	core	CCustomFileSystem.cpp	pending	-	-	neighbours	func_I_000d602c	func_I_000d602c
-0x000d6048	0x38	game	core	CCustomFileSystem.cpp	pending	-	-	neighbours	func_I_000d6048	func_I_000d6048
-0x000d6080	0x1c	game	core	CCustomFileSystem.cpp	pending	-	-	neighbours	func_I_000d6080	func_I_000d6080
-0x000d609c	0x2c	game	core	CCustomFileSystem.cpp	pending	-	-	neighbours	func_I_000d609c	func_I_000d609c
+0x000d6010	0x1c	irrlicht	-	CFileSystem.cpp	matched	0x001d30e5	compile	pair	_ZNK3irr2io11CFileSystem9existFileERKNS_4core6stringIcNS2_12irrAllocatorIcEEEE	irr::io::CFileSystem::existFile(irr::core::string<char, irr::core::irrAllocator<char> > const&) const
+0x000d602c	0x1c	irrlicht	-	CFileSystem.cpp	matched	0x001d3ce5	compile	pair	_ZTv0_n12_N3irr2io11IFileSystemD0Ev	virtual thunk to irr::io::IFileSystem::~IFileSystem()
+0x000d6048	0x38	irrlicht	-	CFileSystem.cpp	matched	0x001d3cf9	compile	pair	_ZN3irr2io11IFileSystemD0Ev	irr::io::IFileSystem::~IFileSystem()
+0x000d6080	0x1c	irrlicht	-	CFileSystem.cpp	matched	0x001d3d2d	compile	pair	_ZTv0_n12_N3irr2io11IFileSystemD1Ev	virtual thunk to irr::io::IFileSystem::~IFileSystem()
+0x000d609c	0x2c	irrlicht	-	CFileSystem.cpp	matched	0x001d3d41	compile	pair	_ZN3irr2io11IFileSystemD1Ev	irr::io::IFileSystem::~IFileSystem()
 0x000d60c8	0x1c	game	core	CCustomFileSystem.cpp	matched	0x002d68b1	compile	pair	_ZTv0_n12_N17CCustomFileSystemD0Ev	virtual thunk to CCustomFileSystem::~CCustomFileSystem()
 0x000d60e4	0x68	game	core	CCustomFileSystem.cpp	matched	0x002d68c5	compile	pair	_ZN17CCustomFileSystemD0Ev	CCustomFileSystem::~CCustomFileSystem()
 0x000d614c	0x1c	game	core	CCustomFileSystem.cpp	matched	0x002d690d	compile	pair	_ZTv0_n12_N17CCustomFileSystemD1Ev	virtual thunk to CCustomFileSystem::~CCustomFileSystem()

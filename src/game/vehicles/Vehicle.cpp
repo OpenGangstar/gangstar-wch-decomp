@@ -134,8 +134,14 @@ public:
     CSkinnedMeshSceneNode(scene::IColladaMesh*, IRootSceneNode*, SNode*, int,
         const core::vector3d<float>&, const core::quaternion&, const core::vector3d<float>&);
     virtual ~CSkinnedMeshSceneNode() {}
+#if defined(__APPLE__)
+    // iPad 0x4bb68 and 0x4bb78: emitted here, forwarding to the scene node.
+    virtual void serializeAttributes(io::IAttributes* out, io::SAttributeReadWriteOptions* options) const { scene::ISceneNode::serializeAttributes(out, options); }
+    virtual void deserializeAttributes(io::IAttributes* in, io::SAttributeReadWriteOptions* options) { scene::ISceneNode::deserializeAttributes(in, options); }
+#else
     virtual void serializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*) const;
     virtual void deserializeAttributes(io::IAttributes*, io::SAttributeReadWriteOptions*);
+#endif
     virtual void OnAnimate(unsigned int);
     virtual void render(void*);
     virtual const core::aabbox3d<float>& getTransformedBoundingBox() const;

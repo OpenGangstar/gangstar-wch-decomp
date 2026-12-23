@@ -25552,7 +25552,7 @@ address	size	section	kind	align	source_file	origin	area	relocs	status	link	evide
 0x004b9e08	0x18	__DATA,__const	object	8	CCustomFileSystem.cpp	game	core	-	matched	linked	CCustomFileSystem.cpp	-	-	-
 0x004b9e20	0x6c	__DATA,__const	object	8	CCustomFileSystem.cpp	game	core	-	matched	linked	CCustomFileSystem.cpp	-	-	-
 0x004b9e8c	0xc	__DATA,__const	object	4	CCustomFileSystem.cpp	game	core	-	matched	linked	CCustomFileSystem.cpp	-	-	-
-0x004b9e98	0x84	__DATA,__const	object	8	CCustomFileSystem.cpp	game	core	-	pending	unlinked	-	-	-	-
+0x004b9e98	0x84	__DATA,__const	object	8	CFileSystem.cpp	irrlicht	-	-	excluded	excluded	-	-	-	-
 0x004b9f1c	0xa8	__DATA,__const	object	4	DestTargetMarker.cpp	game	core	-	matched	linked	DestTargetMarker.cpp	-	-	-
 0x004b9fc4	0x54	__DATA,__const	object	4	GSIGControlsMenu.cpp	game	ui	-	matched	linked	GSIGControlsMenu.cpp	-	-	-
 0x004ba018	0x1f4	__DATA,__const	object	8	jerror.c	libjpeg	-	-	excluded	excluded	-	-	-	-
