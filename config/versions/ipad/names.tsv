@@ -86,3 +86,224 @@ address	symbol	evidence
 0x0007e738	_ZN9AIManagerC2Ev	wave 8 C: AIManager constructor body building both receiver lists
 0x0007e7e0	_ZN9AIManagerC1Ev	wave 8 C: AIManager constructor thunk
 0x000777f8	_ZN9Character10initPhysicEv	wave 8 C: called by NPC::init; creates the circle body (catalogue had Character::debug)
+0x000a63e8	_ZN5TrailD2Ev	wave 9 A: vtable store then tail call to CleanUp (row 0xa635c held CleanUp and this); equal apart from references
+0x000a6400	_ZN5TrailD1Ev	wave 9 A: branches to the Trail D2
+0x000a65b0	_ZN5TrailD0Ev	wave 9 A: Trail deleting destructor; compiled bytes identical
+0x000a7e28	_ZN8TrailMgr4InitEiiiiff	wave 9 A: compiled bytes identical apart from references
+0x0004b4bc	_ZNK3irr4core8CMatrix4IfE14transformBoxExERNS0_8aabbox3dIfEE	wave 9 A: called by getTransformedBoundingBox; Irrlicht 1.4.2 body compiles byte-identical
+0x0004b7d8	_ZN18EvVehicleDestroyedD1Ev	wave 9 A: stores vtable 0x4b20f0
+0x000442f8	_ZN7Vehicle15_processAIFlagsEv	wave 9 A: same size and structure as the Android body
+0x0004263c	_ZNK7Vehicle11isDoorClearEbP6b2Body	wave 9 A: same tests, 128 against 127 words
+0x0004328c	_ZN7Vehicle8setSpeedEv	wave 9 A: same structure, 287 against 291 words
+0x00043a90	_ZN7Vehicle16getCollisionRectEPN3irr4core8vector3dIfEEf	wave 9 A: same calls; loop shape differs
+0x00098068	_ZN9CarSounds20UpdateOnEngineSoundsEv	wave 9 A: uses the on-engine fields at +0x64; same size
+0x00097d60	_ZN9CarSounds21UpdateOffEngineSoundsEv	wave 9 A: uses the off-engine fields at +0x88; same size
+0x0006a7e0	_ZN16PhysicAttributes10LoadArraysEPc	wave 9 A: same structure as the Android body
+0x0006b144	_ZN16PhysicAttributes5CleanEv	wave 9 A: same structure, 138 against 137 words
+0x0006ce18	_ZN16PhysicAttributes29IntersectSegmentWithHeightMapER10PhysicInfoRKN3irr4core7plane3dIfEERKNS3_8vector3dIfEESB_RS9_SC_	wave 9 A: same structure as the Android body
+0x0006e46c	_ZN16PhysicAttributes18AddCollisionShapesEit	wave 9 A: same structure as the Android body
+0x0006fe60	_ZN16PhysicAttributes9GetHeightEiRKN3irr4core8vector3dIfEEbb	wave 9 A: same structure as the Android body
+0x000719b0	_Z10SafeDeleteI17b2ContactListenerEvRPT_	wave 9 A: compiled bytes identical
+0x000719dc	_Z10SafeDeleteI15b2ContactFilterEvRPT_	wave 9 A: compiled bytes identical
+0x00071a84	_ZN16PhysicAttributes9PathArrayD2Ev	wave 9 A: called by the PhysicAttributes D2 at 0x6a45c (0x1cc51c was a system-delete caller); compiled bytes identical
+0x00071aa4	_ZN3irr4core5arrayItNS0_12irrAllocatorItEEED2Ev	wave 9 A: called by SafeDeleteArray; compiled bytes identical
+0x00071b24	_ZN3irr4core5arrayItNS0_12irrAllocatorItEEE10reallocateEj	wave 9 A: same structure
+0x0003e8ac	_ZNK3irr5scene12SViewFrustum10intersectsERKNS_4core8aabbox3dIfEE	wave 9 A: called by isVisibleOnScreen; box test then the plane loop at 0x3e86c
+0x000698e4	_ZN12LODSceneNode15computeLODLevelEv	wave 9 A: compiled bytes identical
+0x0009b928	_ZNK16SceneNodeManager9getPoolIDEi	wave 9 A: same structure as the Android body
+0x0009b960	_ZN16SceneNodeManagerC2Ev	wave 9 A: called by the static-instance getter at 0x9c19c
+0x0009bf5c	_ZN16SceneNodeManager4PoolD2Ev	wave 9 A: same structure as the Android body
+0x0009bfc4	_ZN16SceneNodeManager8tearDownEv	wave 9 A: same structure as the Android body
+0x0009c038	_ZN16SceneNodeManagerD2Ev	wave 9 A: same structure as the Android body
+0x0009c060	_ZN16SceneNodeManager4Pool6extendEi	wave 9 A: calls vector size 0x9c370 and resize 0x9cb80
+0x000664a0	_ZN21CustomSkyBoxSceneNode16getMaterialCountEv	wave 9 A: 8-byte accessor; compiled bytes identical
+0x0009ab70	_ZThn4_N10BackgroundD0Ev	wave 9 B: this-4 thunk branching to the Background D0
+0x0009ab78	_ZN10BackgroundD0Ev	wave 9 B: Background deleting destructor; compiled bytes identical apart from references
+0x0009abd0	_ZN10BackgroundD2Ev	wave 9 B: Background destructor body; compiled bytes identical apart from references
+0x0009ac1c	_ZThn4_N10BackgroundD1Ev	wave 9 B: this-4 thunk to the Background D1
+0x0009ac24	_ZN10BackgroundD1Ev	wave 9 B: branches to the Background D2
+0x000246a4	_ZThn8_N12StateMachineD1Ev	wave 9 B: this-8 thunk to the StateMachine D1
+0x000246ac	_ZThn4_N12StateMachineD1Ev	wave 9 B: this-4 thunk to the StateMachine D1
+0x000246b4	_ZN12StateMachineD1Ev	wave 9 B: branches to the D2 at 0x245e8
+0x000245e8	_ZN12StateMachineD2Ev	wave 9 B: StateMachine vtable store and element loop
+0x00026bac	_ZN17AccelerometerBase5clearEv	wave 9 B: copies the angle fields (row 0x26b8c held AnimObject D1 and this); compiled bytes identical
+0x00026bd4	_ZN17AccelerometerBaseD2Ev	wave 9 B: stores AccelerometerBase vtable 0x4b1a04
+0x00026bec	_ZN17AccelerometerBaseD1Ev	wave 9 B: branches to the AccelerometerBase D2
+0x00026bf0	_ZN17AccelerometerBase11_calcAnglesEv	wave 9 B: three atan2 calls; compiled bytes identical apart from references
+0x00026dd8	_ZN17AccelerometerBase5movedEfff	wave 9 B: builds the EvAcceleration event
+0x00026f04	_ZN17AccelerometerBaseD0Ev	wave 9 B: AccelerometerBase deleting destructor; compiled bytes identical apart from references
+0x00026f28	_ZN10IUpdatableD1Ev	wave 9 B: stores IUpdatable vtable 0x4b1a1c (pure slot)
+0x00026f40	_ZN10IUpdatableD0Ev	wave 9 B: IUpdatable deleting destructor; compiled bytes identical apart from references
+0x000285a0	_ZN15TouchScreenBase15_TouchPointInfoC2Ev	wave 9 B: stores Point2D vtable 0x4b1b64
+0x000286a8	_ZN20touch_id_list_detail8ListBase8_M_clearEv	wave 9 B: TouchIDList clear; compiled bytes identical apart from references
+0x000286d4	_ZN3RctIsED1Ev	wave 9 B: vtable 0x4b1b74 used by getDimension
+0x000286ec	_ZN20touch_id_list_detail9Allocator8allocateEmPKv	wave 9 B: TouchIDList node allocation; compiled bytes identical apart from references
+0x0002871c	_ZN11TouchIDList9push_backERKl	wave 9 B: TouchIDList push_back; compiled bytes identical apart from references
+0x000287d4	_ZN11TouchIDList6spliceEN20touch_id_list_detail8IteratorERS_S1_	wave 9 B: TouchIDList splice; compiled bytes identical apart from references
+0x00028940	_ZN3RctIsED0Ev	wave 9 B: Rct<short> deleting destructor, vtable 0x4b1b74
+0x00028964	_ZN7Point2DIsED0Ev	wave 9 B: Point2D<short> deleting destructor, vtable 0x4b1b64
+0x00028988	_ZN7Point2DIsED1Ev	wave 9 B: Point2D<short> destructor, vtable 0x4b1b64
+0x00055090	_ZN11AnalogStick6updateEd	wave 9 B: AnalogStick vtable update slot; compiled bytes identical apart from references
+0x000554d8	_ZN11AnalogStick12unknown56554Eff	wave 9 B: AnalogStick source order; compiled bytes identical apart from references
+0x0009b1a4	_ZN9GSFailureD2Ev	wave 9 B: stores GSFailure vtable 0x4b5e20
+0x0009b1bc	_ZN9GSFailureD1Ev	wave 9 B: branches to the GSFailure D2
+0x000a3a94	_ZN18AchievementManager5clearEv	wave 9 B: AchievementManager source order; compiled bytes identical
+0x000a3e60	_ZNK23achievement_list_detail4List4sizeEv	wave 9 B: achievement list size; compiled bytes identical
+0x000a3e78	_ZN23achievement_list_detail4List8_M_clearEv	wave 9 B: achievement list clear; compiled bytes identical
+0x000a3ea4	_ZN3irr4core5arrayIiNS0_12irrAllocatorIiEEE10reallocateEj	wave 9 B: called by array<int>::push_back at 0xa3f60
+0x000a3f60	_ZN3irr4core5arrayIiNS0_12irrAllocatorIiEEE9push_backERKi	wave 9 B: called by the achievement code; compiled bytes identical apart from references
+0x000a3fe0	_ZN18AchievementManager7IDLinks5clearEv	wave 9 B: called by the IDLinks D2 at 0xa4010; compiled bytes identical
+0x000a4030	_ZN23achievement_list_detail4List9pop_frontEv	wave 9 B: called by popCompletedAchievement; compiled bytes identical
+0x000a4050	_ZN23achievement_list_detail9Allocator8allocateEmPKv	wave 9 B: called by push_back at 0xa4080; compiled bytes identical
+0x000a4080	_ZN23achievement_list_detail4List9push_backERKPKN18AchievementManager11AchievementE	wave 9 B: called by addCompletedAchievement; compiled bytes identical
+0x000cee00	_ZN7Widgets18BackgroundMainMenuC2Ev	wave 9 B: loads "widgetSplash" (catalogue had the C1 here)
+0x000cee34	_ZN7Widgets18BackgroundMainMenuC1Ev	wave 9 B: branches to the C2; called by MenuManager::setup
+0x000cee38	_ZN7Widgets15ControlsButtonsC2Ev	wave 9 B: loads "widgetControlsBtns"
+0x000cee74	_ZN7Widgets15ControlsButtonsC1Ev	wave 9 B: branches to the C2; compiled bytes identical
+0x000cf634	_ZN7Widgets16BackgroundInGame12unknownSlot7Ev	wave 9 B: vtable 0x4b9ba4 extra slot, Hide(true)
+0x000cf63c	_ZN7Widgets16BackgroundInGameC2Ev	wave 9 B: loads "widgetBGIngame"
+0x000cf67c	_ZN7Widgets16BackgroundInGameC1Ev	wave 9 B: branches to the C2; compiled bytes identical
+0x000cf680	_ZN7Widgets15ControlsButtons12unknownSlot7Ev	wave 9 B: vtable 0x4b9bcc extra slot, Hide(true)
+0x000cfa9c	_ZN7Widgets15ControlsButtons4ShowEv	wave 9 B: vtable 0x4b9bcc Show slot; compiled bytes identical
+0x000d1054	_ZN7Widgets15ControlsButtons18UpdateLocalizationEv	wave 9 B: text ids 0x1084/0x1085; compiled bytes identical
+0x000d1b98	_ZN7Widgets15ControlsButtons7OnEventERN8RenderFX5EventE	wave 9 B: compares btnControlsReset/btnControlsOk; compiled bytes identical apart from references
+0x000cdfa4	_ZN7Widgets16BackgroundInGame4ShowEv	wave 9 B: vtable 0x4b9ba4 Show slot (bx lr)
+0x000cdfa8	_ZN7Widgets18BackgroundMainMenu4ShowEv	wave 9 B: vtable 0x4b9b7c Show slot (bx lr)
+0x000cdfac	_ZN7Widgets18BackgroundMainMenu12unknownSlot7Ev	wave 9 B: vtable 0x4b9b7c extra slot (bx lr)
+0x000ce8f4	_ZN7Widgets17BackgroundDemoBuyC2Ev	wave 9 B: loads its widget name; compiled bytes identical apart from references
+0x0008eee0	_Z16SwfTextureLoaderPKcii	wave 9 B: texture loader callback registered by MenuManager::setup
+0x0008f394	_ZN11MenuManager11freeTextureEPKc	wave 9 B: searches the menu texture vector; compiled bytes identical apart from references
+0x00090f2c	_ZNK17MenuTextureVector4sizeEv	wave 9 B: menu texture vector size; compiled bytes identical
+0x000910fc	_ZN19menu_texture_detail9Allocator8allocateEmPKv	wave 9 B: called by _M_insert_aux; compiled bytes identical
+0x00091444	_ZN19menu_texture_detail4copyEPPN3irr5video8ITextureES4_S4_	wave 9 B: called by _M_insert_aux; compiled bytes identical
+0x00091470	_ZN19menu_texture_detail18uninitialized_copyEPPN3irr5video8ITextureES4_S4_	wave 9 B: called by _M_insert_aux; compiled bytes identical
+0x00091480	_ZN19menu_texture_detail13copy_backwardEPPN3irr5video8ITextureES4_S4_	wave 9 B: called by _M_insert_aux; compiled bytes identical
+0x000914b0	_ZN17MenuTextureVector13_M_insert_auxEPPN3irr5video8ITextureERKS3_	wave 9 B: called by push_back at 0x915b0
+0x000915b0	_ZN17MenuTextureVector9push_backERKPN3irr5video8ITextureE	wave 9 B: called by SwfTextureLoader
+0x000838c4	_ZN4Ammo6updateEd	wave 9 C: Ammo vtable neighbour; compiled bytes identical
+0x000838c8	_ZNK4Ammo10drawNumberEiPKiRiii	wave 9 C: sprintf then GetFrameWidth/PaintFrame loop; called twice by draw2d
+0x0008399c	_ZThn4_NK4Ammo6draw2dEv	wave 9 C: this-4 thunk to draw2d at 0x839a4
+0x000839a4	_ZNK4Ammo6draw2dEv	wave 9 C: calls drawNumber twice (iPad coordinates 980/115)
+0x00083aec	_ZThn4_N4AmmoD0Ev	wave 9 C: thunk branching to the D0 at 0x83af4
+0x00083af4	_ZN4AmmoD0Ev	wave 9 C: Ammo deleting destructor
+0x00083b4c	_ZN4AmmoD2Ev	wave 9 C: Ammo destructor body
+0x00083b98	_ZThn4_N4AmmoD1Ev	wave 9 C: thunk branching to the D1 at 0x83ba0
+0x00083ba0	_ZN4AmmoD1Ev	wave 9 C: Ammo destructor; compiled bytes identical
+0x000873f4	_ZN23MissionConditionBeQuick4drawEv	wave 9 C: MissionConditionBeQuick vtable slot; compiled bytes identical
+0x000873f8	_ZN23MissionConditionBeQuickD0Ev	wave 9 C: MissionConditionBeQuick deleting destructor
+0x00087438	_ZN23MissionConditionBeQuickD2Ev	wave 9 C: MissionConditionBeQuick destructor body
+0x0008746c	_ZN23MissionConditionBeQuickD1Ev	wave 9 C: MissionConditionBeQuick destructor; compiled bytes identical
+0x00087470	_ZN23MissionConditionBeQuick8evaluateEi	wave 9 C: MissionConditionBeQuick vtable evaluate slot; compiled bytes identical
+0x000a8a84	_ZNK4Race8getStateEv	wave 9 C: Race accessor; compiled bytes identical
+0x000a8aa4	_ZN4RaceD2Ev	wave 9 C: Race destructor body
+0x000a8abc	_ZN4RaceD1Ev	wave 9 C: Race destructor; compiled bytes identical
+0x000a8ac0	_ZN4RaceD0Ev	wave 9 C: Race deleting destructor
+0x000a8ae4	_ZN4Race5resetEv	wave 9 C: Race vtable reset slot; compiled bytes identical
+0x000a8c38	_ZN4RaceC2Ev	wave 9 C: target of the Race C1 at 0xa8c7c (row 0xa8b94 held both)
+0x000a8c7c	_ZN4RaceC1Ev	wave 9 C: thunk to the Race C2; compiled bytes identical
+0x000a8c80	_ZN4Race8evaluateEv	wave 9 C: Race vtable evaluate slot; compiled bytes identical
+0x000c7e18	_ZN6ReviveC2Eb	wave 9 C: called by the Revive C1 at 0xc7f38; bytes equal except new Cash(192)
+0x00026ac8	_ZN10AnimObject11UpdateFrameEf	wave 9 C: called by AnimObject::Update(int) at 0x26b7c
+0x00026b7c	_ZN10AnimObject6UpdateEi	wave 9 C: AnimObject update; compiled bytes identical
+0x0002693c	_ZN10AnimObject10IsAnimOverEf	wave 9 C: takes a float (Mission::update passes elapsed as float); differs only vcmp/vcmpe
+0x00038590	_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE10reallocateEj	wave 9 C: called by push_back at 0x3864c
+0x0003864c	_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE9push_backERKS3_	wave 9 C: called by PlayerTest::addPhotoTarget; compiled bytes identical
+0x00038808	_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE5clearEv	wave 9 C: PlayerTest weak run; compiled bytes identical
+0x00038838	_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev	wave 9 C: called by the PlayerTest destructors; compiled bytes identical
+0x000386cc	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE10reallocateEj	wave 9 C: called by push_back at 0x38788
+0x00038788	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE9push_backERKS3_	wave 9 C: called by PlayerTest::getAttackableTarget; compiled bytes identical
+0x00038858	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEE5clearEv	wave 9 C: PlayerTest weak run; compiled bytes identical
+0x00038888	_ZN3irr4core5arrayIP3NPCNS0_12irrAllocatorIS3_EEED2Ev	wave 9 C: array<NPC*> destructor (0x1cc51c was a system-delete caller); compiled bytes identical
+0x0003b1f0	_ZN12EvNPCDespawnD1Ev	wave 9 C: vtable 0x4b1f54 used by GameObjectManager::despawn
+0x000a4ac0	_ZN11SideMission8getTimerEv	wave 9 C: SideMission accessor; compiled bytes identical
+0x00099bdc	_ZN20SniperControlHandlerC2EP15CControlManager	wave 9 C: stores the vtable and manager at +8 (12-byte iPad layout)
+0x00099bf8	_ZN20SniperControlHandlerC1EP15CControlManager	wave 9 C: called by CControlManager C2; compiled bytes identical
+0x00099bfc	_ZN20SniperControlHandler4initEv	wave 9 C: empty on the iPad; compiled bytes identical
+0x00099c18	_ZN20SniperControlHandler20handleAttackReleasedEv	wave 9 C: onEvent tail target; compiled bytes identical
+0x00099c4c	_ZN20SniperControlHandler16handleAttackHeldEv	wave 9 C: onEvent tail target; compiled bytes identical
+0x00099c8c	_ZN20SniperControlHandler19handleAttackPressedEv	wave 9 C: onEvent tail target; compiled bytes identical
+0x00099cd8	_ZN20SniperControlHandler10deactivateEv	wave 9 C: called by both destructors; compiled bytes identical
+0x00099d20	_ZN20SniperControlHandlerD2Ev	wave 9 C: vtable store, bl deactivate 0x99cd8, base vtable
+0x00099d5c	_ZN20SniperControlHandlerD1Ev	wave 9 C: SniperControlHandler destructor thunk; compiled bytes identical
+0x00099d60	_ZN20SniperControlHandler8activateEv	wave 9 C: SniperControlHandler vtable slot; compiled bytes identical
+0x00099da8	_ZN20SniperControlHandler7onEventEPK6IEventPK12EventManager	wave 9 C: tail-branches to the three attack handlers
+0x00099e50	_ZN20SniperControlHandlerD0Ev	wave 9 C: vtable, deactivate, base vtable, operator delete
+0x0004d1e0	_ZN22CDrivingControlHandler10deactivateEv	wave 9 C: detaches events 9,11,14,13,6; compiled bytes identical
+0x0004d248	_ZN22CDrivingControlHandler8activateEv	wave 9 C: attaches the same events; compiled bytes identical
+0x0004d148	_ZN22CDrivingControlHandlerC2EP15CControlManager	wave 9 C: 44-byte iPad layout, six floats at 0x14..0x28
+0x0004d194	_ZN22CDrivingControlHandlerC1EP15CControlManager	wave 9 C: branches to the C2 at 0x4d148
+0x0004d948	_ZN22CDrivingControlHandlerD0Ev	wave 9 C: vtable, bl deactivate 0x4d1e0, base vtable, delete
+0x0004d98c	_ZN22CDrivingControlHandlerD2Ev	wave 9 C: vtable, bl deactivate 0x4d1e0, base vtable
+0x0004d9c8	_ZN22CDrivingControlHandlerD1Ev	wave 9 C: CDrivingControlHandler destructor thunk; compiled bytes identical
+0x0004d9cc	_ZN15IControlHandlerD2Ev	wave 9 C: stores vtable 0x4b2d50
+0x0004d9e4	_ZN15IControlHandlerD0Ev	wave 9 C: vtable 0x4b2d50 and operator delete
+0x0004da08	_ZN21COnFootControlHandlerC2EP15CControlManager	wave 9 C: target of the C1 at 0x4da38 (row 0x4d9e4 held both)
+0x0004da38	_ZN21COnFootControlHandlerC1EP15CControlManager	wave 9 C: called by CControlManager C2; compiled bytes identical
+0x0004dad4	_ZN21COnFootControlHandler20handleAttackReleasedEv	wave 9 C: prints "released"; compiled bytes identical
+0x0004dbc0	_ZN21COnFootControlHandler16handleAttackHeldEv	wave 9 C: prints "held"; compiled bytes identical
+0x0004dc84	_ZN21COnFootControlHandler19handleAttackPressedEv	wave 9 C: prints "pressed"; compiled bytes identical
+0x00028f74	_ZN12EventManagerD2Ev	wave 9 C: vtable store, list destructors at +28/+36/+44, map erase at +0xc
+0x00028fd0	_ZN12EventManagerD1Ev	wave 9 C: branches to the D2 at 0x28f74
+0x00029008	_ZN12EventManager7_detachEiP14IEventReceiver	wave 9 C: map find, list scan and erase, erases the key when empty
+0x000290a0	_ZN12EventManager7_attachEiP14IEventReceiver	wave 9 C: map find/insert, duplicate scan, push_back
+0x0007bd68	_ZNK10SpawnPoint17hasCloseNeighborsEv	wave 9 D: iPad 400000.0f XY distance test; equal apart from references
+0x0007c8d0	_ZNK10SpawnPoint20GetOutterSpawnCenterEv	wave 9 D: same data order as Android; equal apart from references
+0x0007c928	_ZNK10SpawnPoint19GetInnerSpawnCenterEv	wave 9 D: follows GetOutterSpawnCenter; equal apart from references
+0x0007d050	_ZN3irr4core4listIP10SpawnPointE9push_backERKS3_	wave 9 D: called by SpawnPoint::add; compiled bytes identical
+0x0007d024	_Z10SafeDeleteI11LevelObjectEvRPT_	wave 9 D: called by ClearAllSpawnInstances; compiled bytes identical
+0x0007c0a4	_ZN10SpawnPoint22ClearAllSpawnInstancesEv	wave 9 D: SafeDelete loop over the pool; equal apart from references
+0x0007c980	_ZN10SpawnPoint5spawnEv	wave 9 D: SpawnPoint source order; equal apart from references
+0x0007bbfc	_ZN10SpawnPoint3addEPS_	wave 9 D: calls list push_back 0x7d050
+0x0007bc28	_ZN10SpawnPointD2Ev	wave 9 D: SpawnPoint destructor body
+0x0007bc40	_ZN10SpawnPointD1Ev	wave 9 D: branches to the D2; compiled bytes identical
+0x0007bc44	_ZN10SpawnPointD0Ev	wave 9 D: SpawnPoint deleting destructor
+0x0007c610	_ZN10SpawnPoint4LoadERKN7Structs10SpawnPointE	wave 9 D: reads the spawn record; differs only in switch block layout
+0x0007cc44	_ZNK10SpawnPoint8canSpawnEv	wave 9 D: iPad rewrite (cap 20), identified by its callers and position
+0x0007c194	_ZN10SpawnPoint18UpdateSpawnCentersEv	wave 9 D: iPad rewrite, identified by position and calls
+0x0002aa24	_ZN9GS3DStuffD2Ev	wave 9 D: GS3DStuff destructor body; equal apart from references
+0x0002b178	_ZN9GS3DStuffD0Ev	wave 9 D: GS3DStuff deleting destructor
+0x0002aad4	_ZN9GS3DStuff6wakeupEPK12StateMachine	wave 9 D: GS3DStuff state vtable slot; equal apart from references
+0x0002ab18	_ZN9GS3DStuff6resumeEPK12StateMachine	wave 9 D: GS3DStuff state vtable slot; equal apart from references
+0x00029eb0	_ZN9GS3DStuff12freeGameDataEPN3irr5scene10ISceneNodeE	wave 9 D: equal apart from references
+0x0002b1d0	_ZN9GS3DStuff20parseSceneNodeForLODEPN3irr5scene10ISceneNodeEP12LODSceneNode	wave 9 D: equal apart from references
+0x0002de2c	_ZN9GS3DStuff15checkForDespawnEP11LevelObject	wave 9 D: equal apart from references (iPad offsets and distances)
+0x00029bc4	_ZN9GS3DStuff22loadPerformanceProfileEPKc	wave 9 D: equal apart from references
+0x00029d50	_ZN9GS3DStuff12forceDespawnEi	wave 9 D: same structure; differs in loop test duplication
+0x0002b40c	_ZN9GS3DStuff18CreateStaticBodiesEPN3irr5scene10ISceneNodeES3_S3_S3_	wave 9 D: same calls in the same order
+0x0002af60	_ZN9GS3DStuff8tearDownEv	wave 9 D: same call sequence
+0x0002abc4	_ZN9GS3DStuff6unloadEv	wave 9 D: same call sequence
+0x0002c338	_ZN9GS3DStuff16updateVisibilityEj	wave 9 D: same structure
+0x0002e0d0	_ZN9GS3DStuff22checkPickableProximityERSt6vectorIP4ItemSaIS2_EE	wave 9 D: differs only vcmp against vcmpe
+0x0002e25c	_ZN9GS3DStuff21checkVehicleProximityERSt6vectorIP7VehicleSaIS2_EE	wave 9 D: vehicle form of checkPickableProximity
+0x000309b0	_Z10SafeDeleteI16CollisionBodyDefEvRPT_	wave 9 D: calls the CollisionBodyDef D2 at 0x308ec
+0x00030b7c	_ZN7Structs23PhonePerformanceProfile4ReadER10DataStream	wave 9 D: called by loadPerformanceProfile; compiled bytes identical
+0x0001f2ac	_ZN11Application25UnRegisterForDrawingOnHUDEP9IDrawable	wave 9 D: compiled bytes identical
+0x0001f2d8	_ZN11Application19UnRegisterForUpdateEP10IUpdatable	wave 9 D: compiled bytes identical (catalogue had UnRegisterForDrawingInScene)
+0x0001f304	_ZN11Application25RegisterForDrawingInSceneEP9IDrawable	wave 9 D: compiled bytes identical
+0x0001f330	_ZN11Application17RegisterForUpdateEP10IUpdatable	wave 9 D: compiled bytes identical
+0x0001f3c0	_ZN11Application23RegisterForDrawingOnHUDEP9IDrawable	wave 9 D: push_back then sort by drawing layer
+0x0001f274	_ZN11Application15stopSoundThreadEv	wave 9 D: iPad adds usleep(1000000); equal apart from references
+0x0001f35c	_ZN11Application16startSoundThreadEv	wave 9 D: iPad plays music 30; equal apart from references
+0x00020a84	_ZN9__gnu_cxx13new_allocatorISt10_List_nodeIP9IDrawableEE8allocateEmPKv	wave 9 D: called by the IDrawable list push_back; compiled bytes identical
+0x00020ab4	_ZN9__gnu_cxx13new_allocatorISt10_List_nodeIP10IUpdatableEE8allocateEmPKv	wave 9 D: called by the IUpdatable list push_back; compiled bytes identical
+0x00020ae4	_ZNSt4listIP9IDrawableSaIS1_EE6removeERKS1_	wave 9 D: called by the drawing unregister functions; compiled bytes identical
+0x00020b38	_ZNSt4listIP10IUpdatableSaIS1_EE6removeERKS1_	wave 9 D: called by UnRegisterForUpdate; compiled bytes identical
+0x00020b8c	_ZNSt4listIP9IDrawableSaIS1_EE9push_backERKS1_	wave 9 D: called by the drawing register functions; compiled bytes identical
+0x00020bc0	_ZNSt4listIP10IUpdatableSaIS1_EE9push_backERKS1_	wave 9 D: called by RegisterForUpdate; compiled bytes identical
+0x00020bf4	_ZNSt4listIP9IDrawableSaIS1_EE5mergeIPFbS1_S1_EEEvRS3_T_	wave 9 D: called by sort; differs in one cmp operand order
+0x00020c88	_ZNSt4listIP9IDrawableSaIS1_EE6spliceESt14_List_iteratorIS1_ERS3_S5_	wave 9 D: called by sort; compiled bytes identical
+0x00020cb4	_ZNSt4listIP9IDrawableSaIS1_EE4sortIPFbS1_S1_EEEvT_	wave 9 D: called by RegisterForDrawingOnHUD; differs in register allocation only
+0x00020924	_ZNSt10_List_baseIP9IDrawableSaIS1_EE8_M_clearEv	wave 9 D: called by sort for its temporaries; compiled bytes identical
+0x000737f4	_ZN12SoundManagerC1Ev	wave 9 D: compiled bytes identical
+0x00073f34	_ZN12SoundManagerD1Ev	wave 9 D: compiled bytes identical
+0x00073474	_ZN12SoundManagerC2Ev	wave 9 D: same size, differs at +0x1f0
+0x00073eac	_ZN12SoundManagerD2Ev	wave 9 D: calls unInit first; equal apart from references
+0x000740a0	_ZN12SoundManagerD0Ev	wave 9 D: calls unInit first; equal apart from references
+0x00073c28	_ZN12SoundManager6unInitEv	wave 9 D: called first by both destructors; OpenAL teardown (alcGetCurrentContext to alcCloseDevice)
+0x00073330	_ZN12SoundManager4initEv	wave 9 D: AudioSessionInitialize, alcOpenDevice, alcCreateContext; called by startSoundThread
+0x00072794	_ZN12SoundManager11endCutsceneEv	wave 9 D: equal apart from references
+0x00072934	_ZN12SoundManager13beginCutsceneEv	wave 9 D: equal apart from references
+0x00073f70	_ZN12SoundManager15resumeAllSoundsEv	wave 9 D: equal apart from references
+0x00072f14	_ZN12SoundManager14_getReadySoundEi	wave 9 D: differs in register allocation only
+0x00073b8c	_ZN12SoundManager15stopLowFpsMusicEv	wave 9 D: compiled bytes identical
+0x00073f38	_ZN12SoundManager15playLowFpsMusicEib	wave 9 D: compiled bytes identical

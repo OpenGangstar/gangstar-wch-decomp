@@ -111,6 +111,14 @@ private:
     unsigned char unknown107;
     int resumeElapsed;
     int resumeFrame;
+#if defined(__APPLE__)
+    // iPad: a 16-byte sound thread object (constructor 0xa2d40), then the
+    // sound flag and the monitored pointers; the Android-only members follow.
+    unsigned char soundThread[16];
+    bool soundThreadPlaying;
+    unsigned char unknown133[3];
+    ApplicationMonitoredPointerStorage monitoredPointers;
+#endif
     unsigned int resumeInitialTextureCount;
     int resumeTextureCount;
     int logoFrame;
@@ -120,9 +128,11 @@ private:
     ASprite* logoSprite;
     unsigned char unknown144[4];
     int lastPressedKey;
+#if !defined(__APPLE__)
     bool soundThreadPlaying;
     unsigned char unknown153[3];
     ApplicationMonitoredPointerStorage monitoredPointers;
+#endif
 public:
     // Return type inferred from platform API; original declaration is unproven.
     void InitIPhone(irr::IrrlichtDevice*, float, float, float, float);

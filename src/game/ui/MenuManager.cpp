@@ -781,6 +781,110 @@ extern "C" void _ZNSt6vectorIPN3irr5video8ITextureESaIS3_EE18_M_insert_overflowE
     irr::video::ITexture* const& texture, const TexturePointerCopyTag&,
     unsigned int count, bool atEnd) __attribute__((long_call));
 
+#if defined(__APPLE__)
+// iPad 1.0.0 links Apple's libstdc++ (GCC 4.2): s_textures is its
+// std::vector<irr::video::ITexture*>, adapted from stl_vector.h/vector.tcc
+// (Copyright (C) 2001-2006 Free Software Foundation, Inc., GPL with the
+// runtime exception). The members retail keeps out of line are noinline.
+namespace std {
+void __throw_bad_alloc() __attribute__((noreturn));
+void __throw_length_error(const char*) __attribute__((noreturn));
+}
+extern "C" void* memmove(void* destination, const void* source, unsigned int size);
+namespace menu_texture_detail {
+typedef irr::video::ITexture* Pointer;
+// std::__copy<true, random_access_iterator_tag>::copy, for pointers (0x91444).
+__attribute__((noinline)) inline Pointer* copy(Pointer* first, Pointer* last, Pointer* result)
+{
+    memmove(result, first, sizeof(Pointer) * (last - first));
+    return result + (last - first);
+}
+// std::uninitialized_copy over trivial pointers (0x91470).
+__attribute__((noinline)) inline Pointer* uninitialized_copy(Pointer* first, Pointer* last, Pointer* result)
+{
+    return copy(first, last, result);
+}
+// std::__copy_backward<true, random_access_iterator_tag>::copy_b (0x91480).
+__attribute__((noinline)) inline Pointer* copy_backward(Pointer* first, Pointer* last, Pointer* result)
+{
+    const long count = last - first;
+    memmove(result - count, first, sizeof(Pointer) * count);
+    return result - count;
+}
+// new_allocator<irr::video::ITexture*>::allocate (0x910fc).
+struct Allocator {
+    __attribute__((noinline)) Pointer* allocate(unsigned long count, const void* = 0)
+    {
+        if (count > max_size())
+            std::__throw_bad_alloc();
+        return static_cast<Pointer*>(::operator new(count * sizeof(Pointer)));
+    }
+    unsigned long max_size() const { return static_cast<unsigned long>(-1) / sizeof(Pointer); }
+};
+// _Vector_base<irr::video::ITexture*>: owns the storage (0x90f3c).
+struct VectorBase : Allocator {
+    Pointer* first;
+    Pointer* last;
+    Pointer* limit;
+    __attribute__((noinline)) ~VectorBase()
+    {
+        if (first)
+            ::operator delete(first);
+    }
+};
+}
+struct MenuTextureVector : menu_texture_detail::VectorBase {
+    typedef menu_texture_detail::Pointer Pointer;
+    __attribute__((noinline)) unsigned long size() const { return last - first; } // 0x90f2c
+    __attribute__((noinline)) void push_back(Pointer const& value) // 0x915b0
+    {
+        if (last != limit) {
+            // The library's placement new is throw(): it tests the address.
+            if (last != 0)
+                *last = value;
+            ++last;
+        } else
+            _M_insert_aux(last, value);
+    }
+    __attribute__((noinline)) void _M_insert_aux(Pointer* position, Pointer const& value) // 0x914b0
+    {
+        if (last != limit) {
+            if (last != 0)
+                *last = *(last - 1);
+            ++last;
+            Pointer copy = value;
+            menu_texture_detail::copy_backward(position, last - 2, last - 1);
+            *position = copy;
+        } else {
+            const unsigned int oldSize = size();
+            if (oldSize == max_size())
+                std::__throw_length_error("vector::_M_insert_aux");
+            unsigned int length = oldSize != 0 ? 2 * oldSize : 1;
+            if (length < oldSize)
+                length = max_size();
+            Pointer* newFirst = allocate(length);
+            Pointer* newLast = menu_texture_detail::uninitialized_copy(first, position, newFirst);
+            if (newLast != 0)
+                *newLast = value;
+            ++newLast;
+            newLast = menu_texture_detail::uninitialized_copy(position, last, newLast);
+            if (first)
+                ::operator delete(first);
+            first = newFirst;
+            last = newLast;
+            limit = newFirst + length;
+        }
+    }
+};
+
+irr::video::ITexture* SwfTextureLoader(const char* name, int, int)
+{
+    irr::video::ITexture* texture = Application::GetInstance()->GetDevice()->getVideoDriver()->getTexture(name);
+    if (texture)
+        reinterpret_cast<MenuTextureVector&>(s_textures).push_back(texture);
+    return texture;
+}
+#else
 irr::video::ITexture* SwfTextureLoader(const char* name, int, int)
 {
     irr::video::ITexture* texture = Application::GetInstance()->GetDevice()->getVideoDriver()->getTexture(name);
@@ -795,10 +899,16 @@ irr::video::ITexture* SwfTextureLoader(const char* name, int, int)
     }
     return texture;
 }
+#endif
 
 extern "C" void _ZN11MenuManager11freeTextureEPKc(const char* name)
 {
+#if defined(__APPLE__)
+    // The iPad asks the libstdc++ vector for its size (out of line).
+    int count = reinterpret_cast<MenuTextureVector&>(s_textures).size();
+#else
     int count = s_textures.end - s_textures.begin;
+#endif
     for (int index = 0; index < count; ++index) {
         const NamedMenuTexture* texture =
             reinterpret_cast<const NamedMenuTexture*>(s_textures.begin[index]);
@@ -922,12 +1032,19 @@ struct RenderFX::InitializationParameters {
     bool unknown24;
 };
 
+// Widget and state sizes the iPad's setup allocates (operator new sizes).
+#if defined(__APPLE__)
+#define SETUP_SIZE(android, ipad) (ipad)
+#else
+#define SETUP_SIZE(android, ipad) (android)
+#endif
+
 namespace Widgets {
 class MainMenu : public MenuWidget { public: MainMenu(); private: unsigned char unknown20[36]; };
-class IGMenu : public MenuWidget { public: IGMenu(); private: unsigned char unknown20[56]; };
+class IGMenu : public MenuWidget { public: IGMenu(); private: unsigned char unknown20[SETUP_SIZE(56, 100)]; };
 class Objective : public MenuWidget { public: Objective(); private: unsigned char unknown20[8]; };
-class Shop : public MenuWidget { public: Shop(); private: unsigned char unknown20[56]; };
-class MapLegend : public MenuWidget { public: MapLegend(); private: unsigned char unknown20[36]; };
+class Shop : public MenuWidget { public: Shop(); private: unsigned char unknown20[SETUP_SIZE(56, 136)]; };
+class MapLegend : public MenuWidget { public: MapLegend(); private: unsigned char unknown20[SETUP_SIZE(36, 40)]; };
 class Corruption : public MenuWidget { public: Corruption(); private: unsigned char unknown20[4]; };
 class Mission : public MenuWidget { public: Mission(); private: unsigned char unknown20[4]; };
 class Volumes : public MenuWidget { public: Volumes(); private: unsigned char unknown20[4]; };
@@ -944,12 +1061,15 @@ class ContentBox : public MenuWidget { public: ContentBox(); };
 class Arrows : public MenuWidget { public: Arrows(); private: unsigned char unknown20[8]; };
 class BackgroundInGame : public MenuWidget { public: BackgroundInGame(); };
 class BackgroundMainMenu : public MenuWidget { public: BackgroundMainMenu(); };
-class Tutorial : public MenuWidget { public: explicit Tutorial(const char* name); private: unsigned char unknown20[20]; };
-class BlockingTutorial : public MenuWidget { public: BlockingTutorial(); private: unsigned char unknown20[20]; };
+class Tutorial : public MenuWidget { public: explicit Tutorial(const char* name); private: unsigned char unknown20[SETUP_SIZE(20, 36)]; };
+class BlockingTutorial : public MenuWidget { public: BlockingTutorial(); private: unsigned char unknown20[SETUP_SIZE(20, 36)]; };
 class GameSetting : public MenuWidget { public: GameSetting(); private: unsigned char unknown20[8]; };
 class BlackBox : public MenuWidget { public: BlackBox(); private: unsigned char unknown20[4]; };
 class DemoBuy : public MenuWidget { public: DemoBuy(); };
 class BackgroundDemoBuy : public MenuWidget { public: BackgroundDemoBuy(); };
+#if defined(__APPLE__)
+class ControlsButtons : public MenuWidget { public: ControlsButtons(); private: unsigned char unknown20[12]; };
+#endif
 }
 
 namespace Menus {
@@ -960,9 +1080,13 @@ class ServiceWeaponShop : public MenuState { public: explicit ServiceWeaponShop(
 class ServiceCarRental : public MenuState { public: explicit ServiceCarRental(const char* name); private: unsigned char unknown104[8]; };
 class ServiceCorruption : public MenuState { public: ServiceCorruption(); };
 class OptionVolumes : public MenuState { public: OptionVolumes(); private: unsigned char unknown104[4]; };
+#if defined(__APPLE__)
+class OptionControls : public MenuState { public: OptionControls(); private: unsigned char unknown104[4]; };
+#else
 class OptionControls : public MenuState { public: OptionControls(); };
+#endif
 class OptionLanguage : public MenuState { public: OptionLanguage(); };
-class OptionGameSettings : public MenuState { public: OptionGameSettings(); private: unsigned char unknown104[56]; };
+class OptionGameSettings : public MenuState { public: OptionGameSettings(); private: unsigned char unknown104[SETUP_SIZE(56, 60)]; };
 class InfoHelp : public MenuState { public: InfoHelp(); private: unsigned char unknown104[4]; };
 class InfoAbout : public MenuState { public: InfoAbout(); private: unsigned char unknown104[4]; };
 class InfoAchievements : public MenuState { public: InfoAchievements(); private: unsigned char unknown104[4]; };
@@ -976,18 +1100,31 @@ class InGameCarRental : public MenuState { public: InGameCarRental(); private: u
 class CarRepair : public MenuState { public: CarRepair(); private: unsigned char unknown104[8]; };
 class CopBribe : public MenuState { public: CopBribe(); private: unsigned char unknown104[8]; };
 class Splash : public MenuState { public: Splash(); };
+#if defined(__APPLE__)
+class IGControlsMenu : public MenuState { public: IGControlsMenu(); };
+#endif
 }
 
+// The iPad calls these helpers directly (bl); Android reaches them through long calls.
+#if defined(__APPLE__)
+#define SETUP_HELPER_CALL
+#else
+#define SETUP_HELPER_CALL __attribute__((long_call))
+#endif
 extern "C" {
 extern int _ZN11MenuManager20s_CarRentalDataCountE;
 extern Structs::CarRental** _ZN11MenuManager15s_CarRentalDataE;
 void _ZN7Structs9CarRental4ReadER10DataStream(Structs::CarRental* rental, DataStream& stream)
-    __attribute__((long_call));
-void _ZN7gameswf5arrayIP10MenuWidgetE6resizeEi(void* array, int size) __attribute__((long_call));
+    SETUP_HELPER_CALL;
+void _ZN7gameswf5arrayIP10MenuWidgetE6resizeEi(void* array, int size) SETUP_HELPER_CALL;
 }
 
 static const char setupCarRentals[] = "./CarRentals.gmap";
+#if defined(__APPLE__)
+static const char setupMenuFile[] = "./newmenu.dat";
+#else
 static const char setupMenuFile[] = "./newmenu.swf";
+#endif
 static const char setupWidgetConfirm[] = "widgetConfirm";
 static const char setupWidgetCarRepair[] = "widgetCarRepair";
 static const char setupWidgetTutorial[] = "widgetTutorial";
@@ -1000,10 +1137,144 @@ static const char setupConfirm[] = "Confirm";
 static const char setupTutorial[] = "Tutorial";
 
 struct SetupMiniMapView {
+#if defined(__APPLE__)
+    // The iPad's minimap keeps this word at +0x5c.
+    unsigned char unknown0[92];
+#else
     unsigned char unknown0[44];
+#endif
     int unknown44;
 };
 
+#if defined(__APPLE__)
+static const char setupWidgetIGMenu[] = "widgetIGMenu";
+static const char setupTexts[] = "texts1";
+static const char setupTextFormat[] = "texts1.txt%d";
+
+void MenuManager::setup(bool)
+{
+    memset(unknown336, 0, sizeof(unknown336));
+    memset(textIds, -2, sizeof(textIds));
+    memset(texts, 0, sizeof(texts));
+    memset(unknown168, -1, sizeof(unknown168));
+    ResStream resource(setupCarRentals, 1);
+    DataStream stream(resource, DataStream::BigEndian);
+    _ZN11MenuManager20s_CarRentalDataCountE = stream.ReadInt();
+    if (_ZN11MenuManager20s_CarRentalDataCountE > 0) {
+        _ZN11MenuManager15s_CarRentalDataE = new Structs::CarRental*[_ZN11MenuManager20s_CarRentalDataCountE + 1];
+        memset(_ZN11MenuManager15s_CarRentalDataE, 0,
+               (_ZN11MenuManager20s_CarRentalDataCountE + 1) * sizeof(Structs::CarRental*));
+        for (int i = 0; i < _ZN11MenuManager20s_CarRentalDataCountE; ++i) {
+            const int length = stream.ReadInt();
+            const int next = stream.Tell() + length;
+            Structs::CarRental* record = new Structs::CarRental();
+            _ZN7Structs9CarRental4ReadER10DataStream(record, stream);
+            if (stream.Tell() != next)
+                stream.Seek(next, 0);
+            _ZN11MenuManager15s_CarRentalDataE[i] = record;
+        }
+    }
+
+    unknown44 = reinterpret_cast<const SetupMiniMapView*>(
+        Application::GetInstance()->GetHudManager()->minimap)->unknown44;
+    for (int i = 0; i < 4; ++i) {
+        entries[i].unknown4 = -1.0f;
+        entries[i].unknown0 = -1.0f;
+        entries[i].unknown12 = 0;
+    }
+
+    RenderFX::InitializationParameters parameters;
+    irr::video::IVideoDriver* driver = Application::GetInstance()->GetDevice()->getVideoDriver();
+    parameters.glyphCacheWidth = 2048;
+    parameters.glyphCacheHeight = 512;
+    parameters.unknown24 = true;
+    parameters.driver = driver;
+    parameters.textureLoader = SwfTextureLoader;
+    RenderFX::Initialize(parameters);
+
+    MyMenuFX* fx = new MyMenuFX();
+    menuFX = reinterpret_cast<MenuFXPrefix*>(fx);
+    fx->Load(setupMenuFile, 0);
+    reinterpret_cast<MyMenuFX*>(menuFX)->SetInputBehavior(4);
+
+    _ZN7gameswf5arrayIP10MenuWidgetE6resizeEi(&widgets, MENU_WIDGET_SLOTS);
+    gameswf::character* igMenu =
+        reinterpret_cast<MyMenuFX*>(MenuManager::getInstance()->menuFX)->Find(setupWidgetIGMenu);
+    if (igMenu)
+        setCharacterVisible(igMenu, false);
+    widgets.elements[0] = new Widgets::MainMenu();
+    widgets.elements[1] = new Widgets::IGMenu();
+    widgets.elements[2] = new Widgets::Objective();
+    widgets.elements[3] = new Widgets::Shop();
+    widgets.elements[4] = new Widgets::MapLegend();
+    widgets.elements[5] = new Widgets::Corruption();
+    widgets.elements[6] = new Widgets::Mission();
+    widgets.elements[7] = new Widgets::Volumes();
+    widgets.elements[8] = new Widgets::Controls();
+    widgets.elements[9] = new Widgets::Language();
+    widgets.elements[10] = new Widgets::Achievement();
+    widgets.elements[11] = new Widgets::Achievements();
+    widgets.elements[12] = new Widgets::Statistics();
+    widgets.elements[13] = new Widgets::Help();
+    widgets.elements[14] = new Widgets::About();
+    widgets.elements[15] = new Widgets::Title();
+    widgets.elements[16] = new Widgets::Money();
+    widgets.elements[17] = new Widgets::ContentBox();
+    widgets.elements[18] = new Widgets::Arrows();
+    widgets.elements[19] = new Widgets::BackgroundInGame();
+    widgets.elements[20] = new Widgets::BackgroundMainMenu();
+    widgets.elements[21] = new Widgets::Confirm(setupWidgetConfirm);
+    widgets.elements[22] = new MenuWidget(setupWidgetCarRepair);
+    widgets.elements[23] = new Widgets::Tutorial(setupWidgetTutorial);
+    widgets.elements[24] = new Widgets::BlockingTutorial();
+    widgets.elements[25] = new MenuWidget(setupWidgetSplash);
+    widgets.elements[29] = new MenuWidget(setupWidgetRetroEffect);
+    widgets.elements[26] = new Widgets::GameSetting();
+    widgets.elements[27] = new Widgets::BlackBox();
+    widgets.elements[28] = new Widgets::ConfirmPayment();
+    widgets.elements[30] = new Widgets::DemoBuy();
+    widgets.elements[31] = new Widgets::BackgroundDemoBuy();
+    widgets.elements[32] = new Widgets::ControlsButtons();
+
+    reinterpret_cast<MyMenuFX*>(menuFX)->SetPosition(setupTexts, 0, 0);
+    for (int i = 0; i < 10; ++i) {
+        char name[128];
+        sprintf(name, setupTextFormat, i);
+        gameswf::character* text = reinterpret_cast<MyMenuFX*>(menuFX)->Find(name);
+        textCharacters[i] = text;
+        setCharacterVisible(text, false);
+    }
+
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::MainMenu(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::Map(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::ServiceMissions(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::ServiceWeaponShop(setupServiceWeaponShop), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::ServiceCarRental(setupServiceCarRental), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::ServiceCorruption(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::OptionVolumes(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::OptionControls(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::OptionLanguage(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::OptionGameSettings(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::InfoHelp(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::InfoAbout(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::InfoAchievements(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::InfoStatistics(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::Confirm(setupConfirm), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::Achievement(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::BlockingTutorial(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::Tutorial(setupTutorial), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::InGameWeaponShop(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::InGameCarRental(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::CarRepair(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::CopBribe(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::Splash(), setupStateCharacter);
+    reinterpret_cast<MyMenuFX*>(menuFX)->RegisterState(new Menus::IGControlsMenu(), setupStateCharacter);
+
+    for (int i = 0; i < 17; ++i)
+        _ZN11MenuManager7setTextENS_5eTextEiPi(this, static_cast<eText>(i), -1, 0);
+    _ZN11MenuManager15hideDialogArrowEv(this);
+}
+#else
 void MenuManager::setup(bool)
 {
     ResStream resource(setupCarRentals, 1);
@@ -1108,6 +1379,7 @@ void MenuManager::setup(bool)
         _ZN11MenuManager7setTextENS_5eTextEiPi(this, static_cast<eText>(i), -1, 0);
     _ZN11MenuManager15hideDialogArrowEv(this);
 }
+#endif
 
 extern "C" {
 void _ZNK3Map4drawEv(const Map*);

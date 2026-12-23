@@ -36,12 +36,18 @@ void* _ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_(void*, const ch
 #include "../characters/PhysicAttributes.h"
 #include "../characters/PlayerTest.h"
 #include "../core/MemHint.h"
+#include "../core/SafeDelete.h"
 #include "../core/Randomizer.h"
 #include "../vehicles/Vehicle.h"
 
 // The vehicle's spawn node is observed at offset 672 in the retail layout.
 struct VehicleSpawnNodeView {
+#if defined(__APPLE__)
+    // The iPad Vehicle keeps it at offset 696.
+    unsigned char prefix[696];
+#else
     unsigned char prefix[672];
+#endif
     irr::scene::ISceneNode* node;
 };
 
@@ -70,6 +76,9 @@ const SpawnPoint::SpawnConstants** SpawnPoint::s_metatypesSpawnCst;
 
 void SpawnPoint::add(SpawnPoint* point)
 {
+#if defined(__APPLE__)
+    s_spawnPoints.push_back(point);
+#else
     SpawnPointList::Node* node = new (irr::DefaultMemHint) SpawnPointList::Node;
     node->next = 0;
     node->previous = 0;
@@ -81,6 +90,7 @@ void SpawnPoint::add(SpawnPoint* point)
     if (s_spawnPoints.tail)
         s_spawnPoints.tail->next = node;
     s_spawnPoints.tail = node;
+#endif
 }
 
 SpawnPoint::~SpawnPoint() {}
@@ -261,8 +271,16 @@ void SpawnPoint::spawn()
     if (type == 3) {
         Vehicle* vehicle = static_cast<Vehicle*>(object);
         VehicleSpawnNodeView* visual = reinterpret_cast<VehicleSpawnNodeView*>(vehicle);
+#if defined(__APPLE__)
+        // iPad tests the spawn node first.
+        if (visual->node) {
+            visual->node->setRotation(orientation);
+            visual->node->setPosition(vehicle->GetPosition());
+        }
+#else
         visual->node->setRotation(orientation);
         visual->node->setPosition(vehicle->GetPosition());
+#endif
         if (s_metatypesSpawnCst[spawnGroup]->type != 11) {
             vehicle->setSpeed();
             AIManager::getInstance()->addAI(vehicle, static_cast<gameloft::ai::StateID>(0));
@@ -303,10 +321,16 @@ LevelObject* SpawnPoint::spawn(int metatype)
 
 void SpawnPoint::ClearAllSpawnInstances()
 {
+#if defined(__APPLE__)
+    // iPad releases the pool through the out-of-line SafeDelete<LevelObject> (0x7d024).
+    for (int i = 0; i < SpawnPoolSize; ++i)
+        SafeDelete(s_spawnPool[i]);
+#else
     for (LevelObject** slot = s_spawnPool; slot != s_spawnPool + SpawnPoolSize; ++slot) {
         delete *slot;
         *slot = 0;
     }
+#endif
     if (s_spawnMetatypes) {
         for (int i = 0; i < SpawnPoolSize; ++i) {
             unsigned char*& entry = s_spawnMetatypes[i];
@@ -322,7 +346,12 @@ void SpawnPoint::ClearAllSpawnInstances()
     s_metatypesSpawnCst = 0;
 }
 
+#if defined(__APPLE__)
+// iPad's constructor leaves materialId unset.
+SpawnPoint::SpawnPoint(int) {}
+#else
 SpawnPoint::SpawnPoint(int) : materialId(0) {}
+#endif
 
 #include "../core/CameraManager.h"
 void SpawnPoint::UpdateSpawnCenters()
@@ -373,6 +402,19 @@ void SpawnPoint::Update(int elapsed)
 
     int minimum;
     int maximum;
+#if defined(__APPLE__)
+    // iPad lays the spawn branch first.
+    if (canSpawn()) {
+        spawn();
+        const SpawnConstants& constants = *s_metatypesSpawnCst[spawnGroup];
+        minimum = constants.respawnMin;
+        maximum = constants.respawnMax;
+    } else {
+        const SpawnConstants& constants = *s_metatypesSpawnCst[spawnGroup];
+        minimum = constants.retryMin;
+        maximum = constants.retryMax;
+    }
+#else
     if (!canSpawn()) {
         const SpawnConstants& constants = *s_metatypesSpawnCst[spawnGroup];
         minimum = constants.retryMin;
@@ -383,6 +425,7 @@ void SpawnPoint::Update(int elapsed)
         minimum = constants.respawnMin;
         maximum = constants.respawnMax;
     }
+#endif
     resetSpawnTime(minimum, maximum);
 }
 
@@ -477,12 +520,22 @@ bool SpawnPoint::hasCloseNeighbors() const
             continue;
         if (!(object->unknown4&1))
             continue;
+#if defined(__APPLE__)
+        // iPad: flattened positions through the out-of-line getDistanceFromSQ, 400000 threshold.
+        irr::core::vector3d<float> location=object->GetPosition();
+        irr::core::vector3d<float> origin(position);
+        origin.Z=0.0f;
+        location.Z=0.0f;
+        if (location.getDistanceFromSQ(origin)<400000.0f)
+            return true;
+#else
         irr::core::vector3d<float> location=object->GetPosition();
         irr::core::vector3d<float> origin(position);
         irr::core::vector3d<float> difference=location-origin;
         difference.Z=0.0f;
         if (difference.getLengthSQ()<1000000.0f)
             return true;
+#endif
     }
     return false;
 }
@@ -493,7 +546,10 @@ void SpawnPoint::Load(const Structs::SpawnPoint& data)
     SetRotation(irr::core::vector3d<float>(data.rotation.X,data.rotation.Y,data.rotation.Z));
     materialId=data.unknown72;
     triangleId=data.unknown88;
+#if !defined(__APPLE__)
+    // iPad has no material id range check.
     if (materialId>59999) triangleId=materialId=0;
+#endif
     if (!s_metatypesCount) {
         s_metatypesCount=new unsigned char[256];
         s_spawnMetatypes=new unsigned char*[256];
@@ -504,12 +560,22 @@ void SpawnPoint::Load(const Structs::SpawnPoint& data)
         }
     }
     const SpawnConstants* constants;
+#if defined(__APPLE__)
+    // iPad block order: prisoner, civilian, car, parked car.
+    switch (data.unknown84) {
+    case 16: constants=&s_prisonerSpawnCst;break;
+    default: constants=&s_civSpawnCst;break;
+    case 3: constants=&s_carSpawnCst;break;
+    case 11: constants=&s_parkedCarSpawnCst;break;
+    }
+#else
     switch (data.unknown84) {
     case 11: constants=&s_parkedCarSpawnCst;break;
     case 16: constants=&s_prisonerSpawnCst;break;
     case 3: constants=&s_carSpawnCst;break;
     default: constants=&s_civSpawnCst;break;
     }
+#endif
     spawnGroup=GameObjectManager::s_gom->GetMetatypeFromName(data.name);
     if (!s_metatypesCount[spawnGroup]) {
         s_metatypesCount[spawnGroup]=data.count;

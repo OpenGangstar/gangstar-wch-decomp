@@ -10,7 +10,7 @@ executable instead of PlayStation 2 discs.
 | Key | Report id | Release | Binary (`baselib/`, yours, never committed) | Format | Status |
 | --- | --- | --- | --- | --- | --- |
 | `android` | `android-arm` | Android, the **primary** | `libsanangeles.so` | ELF, ARM EABI, Thumb | Code and data 100% byte-matched |
-| `ipad` | `ipad-hd-1.0.0` | iPad HD 1.0.0 (iOS 3.2) | `ipad/GangstariPadUS` | Mach-O, armv7, ARM mode | Code 1,932 of 3,004 functions matched (34.19%); data 12,218 of 39,304 bytes matched ([IPAD.md](IPAD.md)) |
+| `ipad` | `ipad-hd-1.0.0` | iPad HD 1.0.0 (iOS 3.2) | `ipad/GangstariPadUS` | Mach-O, armv7, ARM mode | Code 2,087 of 3,038 functions matched (37.21%); data 12,760 of 39,404 bytes matched ([IPAD.md](IPAD.md)) |
 
 `tools/versions.py` is the table of versions. A new release slots in with one
 more `Version` row there: its key, report id, binary path, SHA-256, format and

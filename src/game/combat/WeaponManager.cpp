@@ -507,6 +507,39 @@ void WeaponManager::init()
 #define SHOP_CATEGORY_ARMOR 73
 #endif
 
+#if defined(__APPLE__)
+// iPad: one load of the code word (category is its low half); 24-byte rows
+// (MenuManager::WeaponShopData unknown8[16] on Apple); quantity 1 is the else arm.
+int WeaponManager::getKeepWeaponsWhenBustedCost()
+{
+    PlayerTest* value = PlayerTest::GetPlayer();
+    PlayerTest::eContext context = value->context;
+    int count = MenuManager::s_WeaponShopDataCount;
+    int total = 0;
+    int i = 0;
+    for (; i < count; ++i) {
+        int code = MenuManager::s_WeaponShopData[i].code;
+        unsigned short category = code;
+        int index = code >> 16;
+        if (category == SHOP_CATEGORY_WEAPON) {
+            if (!weapons[context][index]->isLocked()) {
+                int quantity;
+                if ((index == 1 && !weapons[context][2]->isLocked())
+                    || (index == 5 && !weapons[context][6]->isLocked()))
+                    quantity = 2;
+                else
+                    quantity = 1;
+                total += MenuManager::s_WeaponShopData[i].price * 10 * quantity / 100;
+            }
+        } else if (category == SHOP_CATEGORY_ARMOR && index == 1) {
+            int quantity = value->contextValues[value->context];
+            if (quantity > 0)
+                total += MenuManager::s_WeaponShopData[i].price * 10 * quantity / 20000;
+        }
+    }
+    return total;
+}
+#else
 int WeaponManager::getKeepWeaponsWhenBustedCost()
 {
     PlayerTest* value = PlayerTest::GetPlayer();
@@ -535,6 +568,7 @@ int WeaponManager::getKeepWeaponsWhenBustedCost()
     }
     return total;
 }
+#endif
 
 #include "../ai/AITransitionTables.h"
 

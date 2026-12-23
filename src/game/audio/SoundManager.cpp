@@ -63,7 +63,11 @@ void SoundManager::init()
         flags |= 2;
 }
 
+#if !defined(__APPLE__)
+// iPad's unInit is a large OpenAL teardown (0x73c28) whose body is not
+// recovered yet: on Apple it stays an external call.
 void SoundManager::unInit() {}
+#endif
 void SoundManager::useIPodRadio() {}
 void SoundManager::useBuiltInRadio() { flags &= ~32u; }
 bool SoundManager::canUseIPod() const { return false; }
@@ -93,11 +97,19 @@ void nativeResumeSoundBig(int id);
 void nativePauseSoundBig(int id);
 }
 
+#if defined(__APPLE__)
+// iPad plays the low-fps music as an ordinary sound through the singleton.
+void SoundManager::playLowFpsMusic(int id, bool loop)
+{
+    getInstance()->unknown316fc(id, loop, 0, true);
+}
+#else
 void SoundManager::playLowFpsMusic(int id, bool loop)
 {
     if (flags & 2)
         nativePlaySoundBig(id, playbackVolume, loop);
 }
+#endif
 
 void SoundManager::pauseLowFpsMusic()
 {
@@ -181,11 +193,19 @@ void SoundManager::pauseAllSounds()
     }
 }
 
+#if defined(__APPLE__)
+// iPad stops the low-fps music (sound 30) on every channel through the singleton.
+void SoundManager::stopLowFpsMusic()
+{
+    getInstance()->stop(30, -1, 0);
+}
+#else
 void SoundManager::stopLowFpsMusic()
 {
     if (flags & 2)
         nativeStopAllSounds();
 }
+#endif
 
 #if defined(__APPLE__)
 void SoundManager::stop(int id, int channel, int fade)
@@ -698,6 +718,27 @@ bool SoundManager::isRestrictedSfx(int id) const
 
 extern bool bIsInCutscene;
 
+#if defined(__APPLE__)
+// iPad 0xd49c0: the pause counterpart of unknownd49dc on the object at +0x48.
+extern "C" void unknownd49c0(void* object);
+
+void SoundManager::beginCutscene()
+{
+    ++s_soundsPlaying;
+    if (!(flags & 16)) {
+        flags |= 16;
+        for (int id = 0; id < soundCount; ++id) {
+            if ((soundEntries[id].type & 0x400000) || isRestrictedSfx(id)) {
+                for (int channel = 0; channel < 4; ++channel)
+                    if (soundSlots[id][channel])
+                        soundSlots[id][channel]->SetVolume(0.0f);
+            }
+        }
+        if ((flags & 1) && (flags & 32))
+            unknownd49c0(ipadUnknown72);
+    }
+}
+#else
 void SoundManager::beginCutscene()
 {
     stop(radioTrack, -1, 0);
@@ -715,6 +756,7 @@ void SoundManager::beginCutscene()
     }
     stop(radioTrack, -1, 0);
 }
+#endif
 
 void SoundManager::endCutscene()
 {
@@ -724,6 +766,15 @@ void SoundManager::endCutscene()
             for (int id = 0; id < soundCount; ++id) {
                 if ((soundEntries[id].type & 0x400000) && !(flags & 256)) {
                     if (id == radioTrack) {
+#if defined(__APPLE__)
+                        // iPad: a missing slot falls through to the volume test.
+                        if (!(flags & 1) && soundEntries[id].channel >= 0 &&
+                            soundSlots[id][soundEntries[id].channel])
+                            soundSlots[id][soundEntries[id].channel]->Stop(0);
+                        else if (soundEntries[id].channel != -1 &&
+                                 soundSlots[id][soundEntries[id].channel])
+                            soundSlots[id][soundEntries[id].channel]->SetVolume(playbackVolume);
+#else
                         if (!(flags & 1) && soundEntries[id].channel >= 0) {
                             if (soundSlots[id][soundEntries[id].channel])
                                 soundSlots[id][soundEntries[id].channel]->Stop(0);
@@ -731,6 +782,7 @@ void SoundManager::endCutscene()
                             if (soundSlots[id][soundEntries[id].channel])
                                 soundSlots[id][soundEntries[id].channel]->SetVolume(playbackVolume);
                         }
+#endif
                     } else {
                         for (int channel = 0; channel < 4; ++channel)
                             if (soundSlots[id][channel])
@@ -742,6 +794,11 @@ void SoundManager::endCutscene()
                             soundSlots[id][channel]->SetVolume(effectsPlaybackVolume);
                 }
             }
+#if defined(__APPLE__)
+            // iPad resumes the iPod radio.
+            if ((flags & 1) && (flags & 32))
+                unknownd49dc(ipadUnknown72);
+#endif
         }
     }
 }
@@ -750,7 +807,9 @@ void SoundManager::resumeAllSounds()
 {
     if (flags & 2) {
         flags &= ~128u;
+#if !defined(__APPLE__)
         resumeLowFpsMusic();
+#endif
         for (int id = 0; id < soundCount; ++id) {
             if (id != radioTrack) {
                 for (int channel = 0; channel < 4; ++channel) {
@@ -765,8 +824,20 @@ void SoundManager::resumeAllSounds()
             }
         }
         if ((flags & 1) && !(flags & 256)) {
+#if defined(__APPLE__)
+            // iPad resumes the iPod radio, restarting it after a stop.
+            if (flags & 32) {
+                if (flags & 64) {
+                    stop(radioTrack, -1, 0);
+                    flags &= ~64u;
+                }
+                unknownd49dc(ipadUnknown72);
+            } else if (flags & 64)
+                flags &= ~64u;
+#else
             if (flags & 64)
                 flags &= ~64u;
+#endif
         } else {
             flags &= ~64u;
         }

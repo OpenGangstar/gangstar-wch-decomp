@@ -1754,8 +1754,13 @@ extern "C" void _ZN10DataStreamD1Ev(void*) __attribute__((weak));
 void GS3DStuff::loadPerformanceProfile(const char* name)
 {
     ResStream resource(name, 1);
+#if defined(__APPLE__)
+    // iPad: a plain local whose inline destructor leaves no code.
+    DataStream stream(resource, DataStream::BigEndian);
+#else
     unsigned int streamStorage[sizeof(DataStream) / sizeof(unsigned int)];
     DataStream& stream = *new (streamStorage) DataStream(resource, DataStream::BigEndian);
+#endif
     stream.ReadInt();
     for (int index = 0; index < s_perfConfig; ++index) {
         stream.Skip(stream.ReadInt());
@@ -1768,7 +1773,10 @@ void GS3DStuff::loadPerformanceProfile(const char* name)
     }
     stream.Stream::Close();
     resource.BufferStream::Close();
+#if !defined(__APPLE__)
+    // iPad does not call the DataStream destructor here.
     _ZN10DataStreamD1Ev(&stream);
+#endif
 }
 
 namespace {
@@ -2583,6 +2591,22 @@ inline unsigned int despawnWord(const LevelObject* object)
 }
 }
 
+#if defined(__APPLE__)
+// iPad NPC/Vehicle layouts and despawn radii.
+#define WCH_DESPAWN_NPC_STATE 452
+#define WCH_DESPAWN_NPC_FLAGS 380
+#define WCH_DESPAWN_VEHICLE_STATE 260
+#define WCH_DESPAWN_VEHICLE_FLAGS 368
+#define WCH_DESPAWN_CIV_DISTANCE_SQ 36000000
+#define WCH_DESPAWN_CAR_DISTANCE_SQ 100000000
+#else
+#define WCH_DESPAWN_NPC_STATE 428
+#define WCH_DESPAWN_NPC_FLAGS 356
+#define WCH_DESPAWN_VEHICLE_STATE 240
+#define WCH_DESPAWN_VEHICLE_FLAGS 344
+#define WCH_DESPAWN_CIV_DISTANCE_SQ 9000000
+#define WCH_DESPAWN_CAR_DISTANCE_SQ 32397042
+#endif
 LevelObject* GS3DStuff::checkForDespawn(LevelObject* object)
 {
     using irr::core::vector3d;
@@ -2590,23 +2614,23 @@ LevelObject* GS3DStuff::checkForDespawn(LevelObject* object)
         PlayerTest* player = PlayerTest::GetPlayer();
         if (LevelObject::s_type[object->objectType] == 5 && !object->isDead()) {
             const vector3d<float> difference = static_cast<SavePositionInterface&>(*player).GetPosition() - object->GetPosition();
-            if (despawnWord<428>(object) == 3 && (despawnWord<356>(object) & 0x200u) &&
+            if (despawnWord<WCH_DESPAWN_NPC_STATE>(object) == 3 && (despawnWord<WCH_DESPAWN_NPC_FLAGS>(object) & 0x200u) &&
                 static_cast<float>(sqrt(difference.getLengthSQ())) < 15000.0f)
                 return object;
         } else if (LevelObject::s_type[object->objectType] == 3 && !object->isDead()) {
             const vector3d<float> difference = static_cast<SavePositionInterface&>(*player).GetPosition() - object->GetPosition();
-            if (despawnWord<240>(object) == 3 && (despawnWord<344>(object) & 0x1000u) &&
+            if (despawnWord<WCH_DESPAWN_VEHICLE_STATE>(object) == 3 && (despawnWord<WCH_DESPAWN_VEHICLE_FLAGS>(object) & 0x1000u) &&
                 static_cast<float>(sqrt(difference.getLengthSQ())) < 15000.0f)
                 return object;
             if (object == player->unknown368 || object == player->unknown312 || object == player->unknown316)
                 return object;
         }
 
-        int distanceSquared = 9000000;
+        int distanceSquared = WCH_DESPAWN_CIV_DISTANCE_SQ;
         const SpawnPoint::Center* center = &SpawnPoint::s_outterCenterCiv;
         if (LevelObject::s_type[object->objectType] == 3) {
             center = &SpawnPoint::s_outterCenterCar;
-            distanceSquared = 32397042;
+            distanceSquared = WCH_DESPAWN_CAR_DISTANCE_SQ;
         }
         if ((object->unknown4 & 0x800u) ||
             object->GetPosition().getDistanceFromSQ(reinterpret_cast<const vector3d<float>&>(*center)) >= static_cast<float>(distanceSquared) ||
@@ -2846,16 +2870,30 @@ struct ProximityVehicleView {
     int proximityRange;
 };
 
+#if defined(__APPLE__)
+extern "C" int abs(int);
+// iPad compares the truncated integer distance.
+static inline bool inRange(float delta, float range)
+{
+    return static_cast<float>(abs(static_cast<int>(delta))) < range;
+}
+#else
 static inline bool inRange(float delta, float range)
 {
     return fabsf(delta) < range;
 }
+#endif
 
 
 
 static inline bool playerInVehicle(PlayerTest* player)
 {
+#if defined(__APPLE__)
+    // iPad calls the weak Character::isInVehicle.
+    return static_cast<SavePositionInterface&>(*player).isInVehicle();
+#else
     return (player->flags240 & 0x400) && static_cast<SavePositionInterface*>(player)->getVehicle();
+#endif
 }
 
 

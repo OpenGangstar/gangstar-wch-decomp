@@ -472,12 +472,6 @@ void Item::animate(bool start, bool loop, bool)
     }
 }
 
-#if defined(__APPLE__)
-// CHudManager iPad helper at 0x4ea0c (not named yet): with true it calls slot
-// 0x10 of the element at +0x94, otherwise slot 0xc (show/hide of the armor gauge).
-extern "C" void unknown4ea0c(CHudManager* hud, bool visible);
-#endif
-
 void Item::add()
 {
     switch (itemType) {
@@ -490,7 +484,8 @@ void Item::add()
         player->addContextArmor(unknown104);
         AchievementManager::s_achievementManager->recordArmor(*this);
 #if defined(__APPLE__)
-        unknown4ea0c(Application::GetInstance()->GetHudManager(), true);
+        // CHudManager iPad helper 0x4ea0c: shows the armor gauge
+        Application::GetInstance()->GetHudManager()->unknown4ea0c(true);
 #endif
         break;
     }

@@ -62,8 +62,13 @@ void Race::reset()
 {
     state = Waiting;
     playerPath = 0;
+#if defined(__APPLE__)
+    currentWaypoint = -1; // iPad store order
+    rank = 0;
+#else
     rank = 0;
     currentWaypoint = -1;
+#endif
     for (int i = 0; i < opponentCount; ++i) {
         ScriptManager::displayOnMinimap(opponents[i], false, true);
         opponents[i]->showHighlight(-1);
@@ -128,6 +133,48 @@ bool Race::addOpponent(Vehicle* vehicle, const Path* path, float speed)
 
 bool Race::evaluate()
 {
+#if defined(__APPLE__)
+    // iPad places the finish block right after the vehicle test (goto form)
+    int radius;
+    Vehicle* vehicle;
+    if (!playerPath || !playerCheckpoint)
+        goto finish;
+    if (currentWaypoint == playerPath->getSize()) {
+        ++rank;
+        state = Finished;
+        return false;
+    }
+    {
+        radius = playerCheckpoint->getRadius();
+        vehicle = static_cast<const SavePrimaryInterface*>(PlayerTest::GetPlayer())->getVehicle();
+        if (!vehicle || rank > 0) {
+finish:
+            rank = 0;
+            state = Finished;
+            return false;
+        }
+        irr::core::vector3d<float> playerPosition = vehicle->GetPosition();
+        playerPosition.Z = 0;
+        irr::core::vector3d<float> checkpointPosition = playerCheckpoint->GetPosition();
+        checkpointPosition.Z = 0;
+        if (static_cast<float>(radius * radius) > playerPosition.getDistanceFromSQ(checkpointPosition)) {
+            ++currentWaypoint;
+            if (currentWaypoint < playerPath->getSize()) {
+                irr::core::vector3d<float> position(0, 0, 0);
+                if (playerPath->getWaypoint(currentWaypoint, position))
+                    playerCheckpoint->SetPosition(position);
+            }
+            SoundManager::getInstance()->unknown316fc(211, false, 0, true);
+        }
+        for (int i = 0; i < opponentCount; ++i) {
+            const Path* path = opponents[i]->getPathToFollow();
+            if (path && path->getSize() == opponents[i]->getCurrentWaypoint())
+                ++rank;
+        }
+        return true;
+    }
+}
+#else
     if (playerPath && playerCheckpoint) {
         if (currentWaypoint == playerPath->getSize()) {
             ++rank;
@@ -165,6 +212,7 @@ bool Race::evaluate()
     state = Finished;
     return false;
 }
+#endif
 
 #include "../ai/AITransitionTables.h"
 

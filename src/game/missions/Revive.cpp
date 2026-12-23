@@ -117,7 +117,11 @@ Revive::Revive(bool busted)
     cashRemaining = new AnimObject;
     cashRemaining->sprite = sprite;
     unknown12 = 0;
+#if defined(__APPLE__)
+    cash = new Cash(sprite, 78, 77, 88, 88, 76); // iPad sprite frames +3
+#else
     cash = new Cash(sprite, 75, 74, 85, 85, 73);
+#endif
 
     int penalty = 200;
     if (this->busted)

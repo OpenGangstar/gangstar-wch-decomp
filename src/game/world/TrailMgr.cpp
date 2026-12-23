@@ -89,8 +89,16 @@ bool TrailMgr::Init(int count, int pointCount, int mode, int lifetime, float wid
     trailScale = scale;
     for (int i = 0; i < trailCount; ++i) {
         trails[i] = new Trail();
+#if defined(__APPLE__)
+        // iPad: two tests keep the increment on the success fall-through.
+        if (!trails[i])
+            return false;
+        if (!trails[i]->Init(pointCount, mode, lifetime, width, scale))
+            return false;
+#else
         if (!trails[i] || !trails[i]->Init(pointCount, mode, lifetime, width, scale))
             return false;
+#endif
     }
     return true;
 }

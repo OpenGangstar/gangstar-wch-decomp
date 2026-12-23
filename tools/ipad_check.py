@@ -86,6 +86,12 @@ class Retail:
                 if before is not None and before + self.sizes[before] > address:
                     self.sizes[address] = before + self.sizes[before] - address
                     self.sizes[before] = address - before
+        # size_t mangles as unsigned long ('m') on the iPad and unsigned int
+        # ('j') on Android: the catalogue's Android name for operator new and
+        # new[] is also the iPad's under its own spelling.
+        for name, address in list(self.by_name.items()):
+            if name.startswith(("_Znwj", "_Znaj")):
+                self.by_name.setdefault(name[:4] + "m" + name[5:], address)
         self.stubs = {plain(n): a for a, n in self.image.stubs().items()}
         self.names = {address: name for name, address in self.by_name.items()}
         #: Callee name -> retail addresses that verified callers reach it at.

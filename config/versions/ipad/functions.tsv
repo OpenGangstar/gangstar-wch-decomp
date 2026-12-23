@@ -6,7 +6,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00002a20	0x78	-	-	-	pending	-	-	-	func_I_00002a20	func_I_00002a20
 0x00002a98	0x2c	-	-	-	pending	-	-	-	func_I_00002a98	func_I_00002a98
 0x00002ac4	0x3c	irrlicht	-	Application.cpp	matched	-	-	compile	_ZN3irr4core8CMatrix4IfE12makeIdentityEv	_ZN3irr4core8CMatrix4IfE12makeIdentityEv
-0x00002b00	0xd0	irrlicht	-	encoding.cpp	pending	0x001c4ea9	compile	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_	irr::core::string<char, irr::core::irrAllocator<char> >& irr::core::string<char, irr::core::irrAllocator<char> >::operator=<char>(char const*)
+0x00002b00	0xd0	irrlicht	-	encoding.cpp	matched	0x001c4ea9	compile	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIcEERS4_PKT_	irr::core::string<char, irr::core::irrAllocator<char> >& irr::core::string<char, irr::core::irrAllocator<char> >::operator=<char>(char const*)
 0x00002bd0	0x238	-	-	-	pending	-	-	-	func_I_00002bd0	func_I_00002bd0
 0x00002e08	0xc	-	-	-	pending	-	-	-	func_I_00002e08	func_I_00002e08
 0x00002e14	0x1f0	-	-	-	pending	-	-	-	func_I_00002e14	func_I_00002e14
@@ -524,14 +524,14 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0001f0e0	0x3c	game	app	Application.cpp	matched	0x002d483d	compile	pair	_ZNK11Application19GetScreenDimensionsERiS0_	Application::GetScreenDimensions(int&, int&) const
 0x0001f11c	0x60	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f11c	func_I_0001f11c
 0x0001f17c	0x8	game	app	Application.cpp	matched	0x002d3c95	compile	pair	_ZN11Application10SetDrawAllEb	Application::SetDrawAll(bool)
-0x0001f184	0xf0	stlport	-	Application.cpp	pending	-	-	neighbours	func_I_0001f184	func_I_0001f184
-0x0001f274	0x38	stlport	-	Application.cpp	pending	0x002d3fa1	order	pair	_ZNSt4listIP9IDrawableSaIS1_EE6removeERKS1_	std::list<IDrawable*, std::allocator<IDrawable*> >::remove(IDrawable* const&)
-0x0001f2ac	0x2c	game	app	Application.cpp	pending	0x002d3fcd	compile	pair	_ZN11Application25UnRegisterForDrawingOnHUDEP9IDrawable	Application::UnRegisterForDrawingOnHUD(IDrawable*)
-0x0001f2d8	0x2c	game	app	Application.cpp	pending	0x002d3ff1	order	pair	_ZN11Application27UnRegisterForDrawingInSceneEP9IDrawable	Application::UnRegisterForDrawingInScene(IDrawable*)
-0x0001f304	0x2c	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f304	func_I_0001f304
-0x0001f330	0x2c	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f330	func_I_0001f330
-0x0001f35c	0x64	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f35c	func_I_0001f35c
-0x0001f3c0	0x44	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f3c0	func_I_0001f3c0
+0x0001f184	0xf0	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f184	func_I_0001f184
+0x0001f274	0x38	game	app	Application.cpp	matched	0x002d4441	compile	pair	_ZN11Application15stopSoundThreadEv	Application::stopSoundThread()
+0x0001f2ac	0x2c	game	app	Application.cpp	matched	0x002d3fcd	compile	pair	_ZN11Application25UnRegisterForDrawingOnHUDEP9IDrawable	Application::UnRegisterForDrawingOnHUD(IDrawable*)
+0x0001f2d8	0x2c	game	app	Application.cpp	matched	0x002d4015	compile	pair	_ZN11Application19UnRegisterForUpdateEP10IUpdatable	Application::UnRegisterForUpdate(IUpdatable*)
+0x0001f304	0x2c	game	app	Application.cpp	matched	0x002d5559	compile	pair	_ZN11Application25RegisterForDrawingInSceneEP9IDrawable	Application::RegisterForDrawingInScene(IDrawable*)
+0x0001f330	0x2c	game	app	Application.cpp	matched	0x002d4409	compile	pair	_ZN11Application17RegisterForUpdateEP10IUpdatable	Application::RegisterForUpdate(IUpdatable*)
+0x0001f35c	0x64	game	app	Application.cpp	matched	0x002d446d	compile	pair	_ZN11Application16startSoundThreadEv	Application::startSoundThread()
+0x0001f3c0	0x44	game	app	Application.cpp	pending	0x002d4391	compile	pair	_ZN11Application23RegisterForDrawingOnHUDEP9IDrawable	Application::RegisterForDrawingOnHUD(IDrawable*)
 0x0001f404	0x12c	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f404	func_I_0001f404
 0x0001f530	0x298	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f530	func_I_0001f530
 0x0001f7c8	0x1c	game	app	Application.cpp	pending	-	-	neighbours	func_I_0001f7c8	func_I_0001f7c8
@@ -558,7 +558,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00020510	0x20	irrlicht	-	Script.cpp	matched	-	-	compile	_ZN3irr5video6SColorC2Ej	_ZN3irr5video6SColorC2Ej
 0x00020530	0x48	irrlicht	-	CDefaultGUIElementFactory.cpp	pending	0x001c5499	compile	pair	_ZNK3irr17IReferenceCounted4dropEv	irr::IReferenceCounted::drop() const
 0x00020578	0x4	irrlicht	-	CGUITTFont.cpp	pending	0x001c54bd	vtable	pair	_ZN3irr17IReferenceCounted8onDeleteEv	irr::IReferenceCounted::onDelete()
-0x0002057c	0x3c	game	app	MediaPlayerIPhone.cpp	pending	0x002d3c05	order	pair	_ZN17MediaPlayerIPhoneC1Ev	MediaPlayerIPhone::MediaPlayerIPhone()
+0x0002057c	0x3c	game	app	Application.cpp	matched	-	-	compile	_Z19compareDrawingLayerP9IDrawableS0_	_Z19compareDrawingLayerP9IDrawableS0_
 0x000205b8	0x8	game	app	Application.cpp	matched	0x002d3c35	compile	pair	_ZNK6IEvent10getEventIDEv	IEvent::getEventID() const
 0x000205c0	0x4c	-	-	-	pending	-	-	-	func_I_000205c0	func_I_000205c0
 0x0002060c	0x30	-	-	-	pending	-	-	-	func_I_0002060c	func_I_0002060c
@@ -587,7 +587,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000209e8	0x18	-	-	-	pending	-	-	-	func_I_000209e8	func_I_000209e8
 0x00020a00	0x18	-	-	-	pending	-	-	-	func_I_00020a00	func_I_00020a00
 0x00020a18	0x30	game	ai	StateMachine.cpp	matched	0x002d40ad	compile	pair	_ZN12StateMachine9pushStateI12GSInGameMenuEEPT_v	GSInGameMenu* StateMachine::pushState<GSInGameMenu>()
-0x00020a48	0x3c	game	audio	SoundManager.cpp	pending	0x002d40cd	compile	pair	_ZN12SoundManager11getInstanceEv	SoundManager::getInstance()
+0x00020a48	0x3c	game	audio	SoundManager.cpp	matched	0x002d40cd	compile	pair	_ZN12SoundManager11getInstanceEv	SoundManager::getInstance()
 0x00020a84	0x30	-	-	-	pending	-	-	-	func_I_00020a84	func_I_00020a84
 0x00020ab4	0x30	-	-	-	pending	-	-	-	func_I_00020ab4	func_I_00020ab4
 0x00020ae4	0x54	-	-	-	pending	-	-	-	func_I_00020ae4	func_I_00020ae4
@@ -681,10 +681,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00024464	0x74	game	ai	StateMachine.cpp	matched	0x002d65dd	compile	pair	_ZN12StateMachine10_pushStateEP9StateBase	StateMachine::_pushState(StateBase*)
 0x000244d8	0x7c	game	ai	StateMachine.cpp	matched	0x002d6649	compile	pair	_ZN12StateMachine12_switchStateEP9StateBase	StateMachine::_switchState(StateBase*)
 0x00024554	0x94	game	ai	StateMachine.cpp	matched	0x002d63f9	compile	pair	_ZN12StateMachine8popStateEv	StateMachine::popState()
-0x000245e8	0xbc	game	ai	StateMachine.cpp	pending	-	-	neighbours	func_I_000245e8	func_I_000245e8
-0x000246a4	0x8	game	ai	StateMachine.cpp	pending	-	-	neighbours	func_I_000246a4	func_I_000246a4
-0x000246ac	0x8	game	ai	StateMachine.cpp	pending	-	-	neighbours	func_I_000246ac	func_I_000246ac
-0x000246b4	0x4	game	ai	StateMachine.cpp	pending	-	-	neighbours	func_I_000246b4	func_I_000246b4
+0x000245e8	0xbc	game	ai	StateMachine.cpp	pending	0x002d66bd	order	pair	_ZN12StateMachineD0Ev	StateMachine::~StateMachine()
+0x000246a4	0x8	game	ai	StateMachine.cpp	matched	0x002d6740	compile	pair	_ZThn8_N12StateMachineD1Ev	non-virtual thunk to StateMachine::~StateMachine()
+0x000246ac	0x8	game	ai	StateMachine.cpp	matched	0x002d6754	compile	pair	_ZThn4_N12StateMachineD1Ev	non-virtual thunk to StateMachine::~StateMachine()
+0x000246b4	0x4	game	ai	StateMachine.cpp	matched	0x002d6769	compile	pair	_ZN12StateMachineD1Ev	StateMachine::~StateMachine()
 0x000246b8	0x8	game	ai	StateMachine.cpp	matched	0x002d62f0	compile	pair	_ZThn8_N12StateMachine5sleepEv	non-virtual thunk to StateMachine::sleep()
 0x000246c0	0x60	game	ai	StateMachine.cpp	matched	0x002d6305	compile	pair	_ZN12StateMachine5sleepEv	StateMachine::sleep()
 0x00024720	0x8	-	-	-	pending	-	-	-	func_I_00024720	func_I_00024720
@@ -712,7 +712,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00024bd4	0x1c	game	rendering	ASprite.cpp	pending	0x00349759	compile	pair	_ZN7ASprite7_setPtrEPh	ASprite::_setPtr(unsigned char*)
 0x00024bf0	0x2b0	game	rendering	ASprite.cpp	pending	-	-	neighbours	func_I_00024bf0	func_I_00024bf0
 0x00024ea0	0x4	game	rendering	ASprite.cpp	matched	0x00349ac1	compile	pair	_ZN7ASpriteC1EPKc	ASprite::ASprite(char const*)
-0x00024ea4	0xb0	game	rendering	ASprite.cpp	pending	-	-	neighbours	func_I_00024ea4	func_I_00024ea4
+0x00024ea4	0xb0	game	rendering	ASprite.cpp	matched	0x00349d81	compile	pair	_ZN7ASprite15GetAnimDurationEi	ASprite::GetAnimDuration(int)
 0x00024f54	0xb0	game	rendering	ASprite.cpp	matched	0x003499dd	compile	pair	_ZN7ASprite9GetAFrameEii	ASprite::GetAFrame(int, int)
 0x00025004	0x31c	game	rendering	ASprite.cpp	pending	0x00349e15	order	pair	_ZNK7ASprite11PaintModuleEiiii	ASprite::PaintModule(int, int, int, int) const
 0x00025320	0x1a0	game	rendering	ASprite.cpp	pending	0x0034a015	order	pair	_ZNK7ASprite12PaintFModuleEiiiii	ASprite::PaintFModule(int, int, int, int, int) const
@@ -750,7 +750,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00026830	0x8	-	-	-	pending	-	-	-	func_I_00026830	func_I_00026830
 0x00026838	0x30	-	-	-	pending	-	-	-	func_I_00026838	func_I_00026838
 0x00026868	0x34	game	characters	AnimObject.cpp	matched	0x0034934d	compile	pair	_ZN10AnimObject5ResetEv	AnimObject::Reset()
-0x0002689c	0x38	game	characters	AnimObject.cpp	pending	0x00349375	compile	pair	_ZN10AnimObjectC2Ev	AnimObject::AnimObject()
+0x0002689c	0x38	game	characters	AnimObject.cpp	matched	0x00349375	compile	pair	_ZN10AnimObjectC2Ev	AnimObject::AnimObject()
 0x000268d4	0x4	game	characters	AnimObject.cpp	matched	0x00349375	compile	pair	_ZN10AnimObjectC1Ev	AnimObject::AnimObject()
 0x000268d8	0x10	game	characters	AnimObject.cpp	matched	0x003493c1	compile	pair	_ZN10AnimObject11SetPositionEfff	AnimObject::SetPosition(float, float, float)
 0x000268e8	0x2c	game	characters	AnimObject.cpp	matched	0x003493d9	compile	pair	_ZN10AnimObject7SetAnimEi	AnimObject::SetAnim(int)
@@ -760,22 +760,23 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000269dc	0x70	game	characters	AnimObject.cpp	matched	0x0034950d	compile	pair	_ZN10AnimObject4DrawEv	AnimObject::Draw()
 0x00026a4c	0x7c	game	characters	AnimObject.cpp	matched	0x00349561	compile	pair	_Z15PlayPolicy_Loopfff	PlayPolicy_Loop(float, float, float)
 0x00026ac8	0xb4	game	characters	AnimObject.cpp	pending	-	-	neighbours	func_I_00026ac8	func_I_00026ac8
-0x00026b7c	0x10	game	characters	AnimObject.cpp	pending	-	-	neighbours	func_I_00026b7c	func_I_00026b7c
-0x00026b8c	0x44	game	characters	AnimObject.cpp	pending	0x003493a1	compile	pair	_ZN10AnimObjectD1Ev	AnimObject::~AnimObject()
-0x00026bd0	0x4	game	input	AccelerometerBase.cpp	pending	0x0034d421	vtable	pair	_ZN17AccelerometerBase6updateEd	AccelerometerBase::update(double)
-0x00026bd4	0x18	game	input	AccelerometerBase.cpp	pending	-	-	neighbours	func_I_00026bd4	func_I_00026bd4
-0x00026bec	0x4	game	input	AccelerometerBase.cpp	pending	-	-	neighbours	func_I_00026bec	func_I_00026bec
-0x00026bf0	0x19c	game	input	AccelerometerBase.cpp	pending	-	-	neighbours	func_I_00026bf0	func_I_00026bf0
-0x00026d8c	0x4c	game	input	AccelerometerBase.cpp	pending	0x0034d581	compile	pair	_ZN17AccelerometerBaseC2Ev	AccelerometerBase::AccelerometerBase()
-0x00026dd8	0x12c	-	-	-	pending	-	-	-	func_I_00026dd8	func_I_00026dd8
-0x00026f04	0x24	-	-	-	pending	-	-	-	func_I_00026f04	func_I_00026f04
-0x00026f28	0x18	-	-	-	pending	-	-	-	func_I_00026f28	func_I_00026f28
-0x00026f40	0x24	-	-	-	pending	-	-	-	func_I_00026f40	func_I_00026f40
-0x00026f64	0x1c	game	input	AccelerometerIPhone.cpp	pending	0x0034d855	compile	pair	_ZN19AccelerometerIPhone5movedEfff	AccelerometerIPhone::moved(float, float, float)
-0x00026f80	0x30	game	input	AccelerometerIPhone.cpp	pending	0x0034d869	compile	pair	_ZN19AccelerometerIPhoneD0Ev	AccelerometerIPhone::~AccelerometerIPhone()
-0x00026fb0	0x24	game	input	AccelerometerIPhone.cpp	pending	0x0034d891	order	pair	_ZN19AccelerometerIPhoneD1Ev	AccelerometerIPhone::~AccelerometerIPhone()
-0x00026fd4	0x4	game	input	AccelerometerIPhone.cpp	pending	-	-	neighbours	func_I_00026fd4	func_I_00026fd4
-0x00026fd8	0x28	game	input	AccelerometerIPhone.cpp	pending	0x0034d8b1	compile	pair	_ZN19AccelerometerIPhoneC2Ev	AccelerometerIPhone::AccelerometerIPhone()
+0x00026b7c	0x10	game	characters	AnimObject.cpp	matched	0x00349639	compile	pair	_ZN10AnimObject6UpdateEi	AnimObject::Update(int)
+0x00026b8c	0x20	game	characters	AnimObject.cpp	matched	0x003493a1	compile	pair	_ZN10AnimObjectD1Ev	AnimObject::~AnimObject()
+0x00026bac	0x24	game	input	AccelerometerBase.cpp	matched	0x0034d40d	compile	pair	_ZN17AccelerometerBase5clearEv	AccelerometerBase::clear()
+0x00026bd0	0x4	game	input	AccelerometerBase.cpp	matched	0x0034d421	compile	pair	_ZN17AccelerometerBase6updateEd	AccelerometerBase::update(double)
+0x00026bd4	0x18	game	input	AccelerometerBase.cpp	matched	0x0034d801	compile	pair	_ZN17AccelerometerBaseD2Ev	AccelerometerBase::~AccelerometerBase()
+0x00026bec	0x4	game	input	AccelerometerBase.cpp	matched	0x0034d801	compile	pair	_ZN17AccelerometerBaseD1Ev	AccelerometerBase::~AccelerometerBase()
+0x00026bf0	0x19c	game	input	AccelerometerBase.cpp	pending	0x0034d479	compile	pair	_ZN17AccelerometerBase11_calcAnglesEv	AccelerometerBase::_calcAngles()
+0x00026d8c	0x4c	game	input	AccelerometerBase.cpp	matched	0x0034d581	compile	pair	_ZN17AccelerometerBaseC2Ev	AccelerometerBase::AccelerometerBase()
+0x00026dd8	0x12c	game	input	AccelerometerBase.cpp	pending	0x0034d689	vtable	pair	_ZN17AccelerometerBase5movedEfff	AccelerometerBase::moved(float, float, float)
+0x00026f04	0x24	game	input	AccelerometerBase.cpp	matched	0x0034d7d5	compile	pair	_ZN17AccelerometerBaseD0Ev	AccelerometerBase::~AccelerometerBase()
+0x00026f28	0x18	game	ai	StateMachine.cpp	pending	0x002d62d9	compile	pair	_ZN10IUpdatableD1Ev	IUpdatable::~IUpdatable()
+0x00026f40	0x24	game	ai	StateMachine.cpp	pending	0x002d62b9	compile	pair	_ZN10IUpdatableD0Ev	IUpdatable::~IUpdatable()
+0x00026f64	0x1c	game	input	AccelerometerIPhone.cpp	matched	0x0034d855	compile	pair	_ZN19AccelerometerIPhone5movedEfff	AccelerometerIPhone::moved(float, float, float)
+0x00026f80	0x30	game	input	AccelerometerIPhone.cpp	matched	0x0034d869	compile	pair	_ZN19AccelerometerIPhoneD0Ev	AccelerometerIPhone::~AccelerometerIPhone()
+0x00026fb0	0x24	game	input	AccelerometerIPhone.cpp	matched	0x0034d891	compile	pair	_ZN19AccelerometerIPhoneD2Ev	AccelerometerIPhone::~AccelerometerIPhone()
+0x00026fd4	0x4	game	input	AccelerometerIPhone.cpp	matched	0x0034d891	compile	pair	_ZN19AccelerometerIPhoneD1Ev	AccelerometerIPhone::~AccelerometerIPhone()
+0x00026fd8	0x28	game	input	AccelerometerIPhone.cpp	matched	0x0034d8b1	compile	pair	_ZN19AccelerometerIPhoneC2Ev	AccelerometerIPhone::AccelerometerIPhone()
 0x00027000	0x4	game	input	AccelerometerIPhone.cpp	matched	0x0034d8b1	compile	pair	_ZN19AccelerometerIPhoneC1Ev	AccelerometerIPhone::AccelerometerIPhone()
 0x00027004	0x18	-	-	-	pending	-	-	-	func_I_00027004	func_I_00027004
 0x0002701c	0x18	-	-	-	pending	-	-	-	func_I_0002701c	func_I_0002701c
@@ -825,14 +826,14 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00027ec8	0xc	game	input	TouchScreenBase.cpp	matched	0x0034c5e9	compile	pair	_ZN15TouchScreenBase7disableEv	TouchScreenBase::disable()
 0x00027ed4	0x74	game	input	TouchScreenBase.cpp	matched	0x0034c5fd	compile	pair	_ZNK15TouchScreenBase12getDimensionER3RctIsE	TouchScreenBase::getDimension(Rct<short>&) const
 0x00027f48	0xa0	game	input	TouchScreenBase.cpp	matched	0x0034c969	compile	pair	_ZNK15TouchScreenBase15isRegionPressedERKN3irr4core4rectIfEE	TouchScreenBase::isRegionPressed(irr::core::rect<float> const&) const
-0x00027fe8	0x98	game	input	TouchScreenBase.cpp	pending	0x0034c6a5	compile	pair	_ZNK15TouchScreenBase12getDimensionEv	TouchScreenBase::getDimension() const
+0x00027fe8	0x98	game	input	TouchScreenBase.cpp	matched	0x0034c6a5	compile	pair	_ZNK15TouchScreenBase12getDimensionEv	TouchScreenBase::getDimension() const
 0x00028080	0x74	game	input	TouchScreenBase.cpp	pending	0x0034cbc1	compile	pair	_ZNK15TouchScreenBase14getTouchIDListEv	TouchScreenBase::getTouchIDList() const
 0x000280f4	0x50	game	input	TouchScreenBase.cpp	matched	0x0034c401	compile	pair	_ZN15TouchScreenBase14touchCancelledERK7Point2DIsEl	TouchScreenBase::touchCancelled(Point2D<short> const&, long)
 0x00028144	0xc	game	input	TouchScreenBase.cpp	matched	0x0034c3c9	compile	pair	_ZN15TouchScreenBase10touchEndedERK7Point2DIsEl	TouchScreenBase::touchEnded(Point2D<short> const&, long)
 0x00028150	0xf0	game	input	TouchScreenBase.cpp	matched	0x0034c78d	compile	pair	_ZN15TouchScreenBase10touchMovedERK7Point2DIsEl	TouchScreenBase::touchMoved(Point2D<short> const&, long)
 0x00028240	0xa0	game	input	TouchScreenBase.cpp	matched	0x0034c9fd	compile	pair	_ZNK15TouchScreenBase18getTouchIDInRegionERKN3irr4core4rectIfEE	TouchScreenBase::getTouchIDInRegion(irr::core::rect<float> const&) const
 0x000282e0	0xa0	game	input	TouchScreenBase.cpp	matched	0x0034c831	compile	pair	_ZNK15TouchScreenBase27getTouchIDInitiatedInRegionERKN3irr4core4rectIfEE	TouchScreenBase::getTouchIDInitiatedInRegion(irr::core::rect<float> const&) const
-0x00028380	0xe8	game	input	TouchScreenBase.cpp	pending	0x0034c8c5	compile	pair	_ZNK15TouchScreenBase20getTouchDisplacementEl	TouchScreenBase::getTouchDisplacement(long) const
+0x00028380	0xe8	game	input	TouchScreenBase.cpp	matched	0x0034c8c5	compile	pair	_ZNK15TouchScreenBase20getTouchDisplacementEl	TouchScreenBase::getTouchDisplacement(long) const
 0x00028468	0x98	game	input	TouchScreenBase.cpp	matched	0x0034ccf1	compile	pair	_ZN15TouchScreenBase10touchBeganERK7Point2DIsEl	TouchScreenBase::touchBegan(Point2D<short> const&, long)
 0x00028500	0x48	game	input	TouchScreenBase.cpp	pending	0x0034cc99	compile	pair	_ZN15TouchScreenBaseD2Ev	TouchScreenBase::~TouchScreenBase()
 0x00028548	0x4	game	input	TouchScreenBase.cpp	matched	0x0034cc99	compile	pair	_ZN15TouchScreenBaseD1Ev	TouchScreenBase::~TouchScreenBase()
@@ -841,16 +842,16 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000285e4	0x58	game	input	TouchScreenBase.cpp	matched	-	-	compile	_ZL19regionContainsPointRKN3irr4core4rectIfEERKNS0_10position2dIfEE	_ZL19regionContainsPointRKN3irr4core4rectIfEERKNS0_10position2dIfEE
 0x0002863c	0x6c	game	input	TouchScreenBase.cpp	matched	0x0034c64d	compile	pair	_ZN3RctIsE9_validateEv	Rct<short>::_validate()
 0x000286a8	0x2c	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_000286a8	func_I_000286a8
-0x000286d4	0x18	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_000286d4	func_I_000286d4
+0x000286d4	0x18	game	input	TouchScreenBase.cpp	matched	0x0034c775	compile	pair	_ZN3RctIsED1Ev	Rct<short>::~Rct()
 0x000286ec	0x30	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_000286ec	func_I_000286ec
 0x0002871c	0x34	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_0002871c	func_I_0002871c
 0x00028750	0x84	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_00028750	func_I_00028750
 0x000287d4	0x2c	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_000287d4	func_I_000287d4
 0x00028800	0x140	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_00028800	func_I_00028800
-0x00028940	0x24	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_00028940	func_I_00028940
-0x00028964	0x24	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_00028964	func_I_00028964
-0x00028988	0x18	game	input	TouchScreenBase.cpp	pending	-	-	neighbours	func_I_00028988	func_I_00028988
-0x000289a0	0x20	game	input	TouchScreenBase.cpp	pending	0x0034cc19	compile	pair	_ZN15TouchScreenBase15_TouchPointInfoD2Ev	_ZN15TouchScreenBase15_TouchPointInfoD2Ev
+0x00028940	0x24	game	input	TouchScreenBase.cpp	matched	0x0034c755	compile	pair	_ZN3RctIsED0Ev	Rct<short>::~Rct()
+0x00028964	0x24	game	input	AnalogStick.cpp	matched	0x00326375	compile	pair	_ZN7Point2DIsED0Ev	Point2D<short>::~Point2D()
+0x00028988	0x18	game	input	AnalogStick.cpp	matched	0x00326395	compile	pair	_ZN7Point2DIsED1Ev	Point2D<short>::~Point2D()
+0x000289a0	0x20	game	input	TouchScreenBase.cpp	matched	0x0034cc19	compile	pair	_ZN15TouchScreenBase15_TouchPointInfoD2Ev	_ZN15TouchScreenBase15_TouchPointInfoD2Ev
 0x000289c0	0x10	game	input	TouchScreenWin32.cpp	matched	0x0034d06d	compile	pair	_ZNK16TouchScreenWin3218getTouchIDInRegionERKN3irr4core4rectIfEE	TouchScreenWin32::getTouchIDInRegion(irr::core::rect<float> const&) const
 0x000289d0	0x10	game	input	TouchScreenWin32.cpp	matched	0x0034d079	compile	pair	_ZNK16TouchScreenWin3215isRegionPressedERKN3irr4core4rectIfEE	TouchScreenWin32::isRegionPressed(irr::core::rect<float> const&) const
 0x000289e0	0x30	-	-	-	pending	-	-	-	func_I_000289e0	func_I_000289e0
@@ -873,9 +874,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00028e9c	0x4	-	-	-	pending	-	-	-	func_I_00028e9c	func_I_00028e9c
 0x00028ea0	0x38	game	scripting	EventManager.cpp	pending	0x0035488d	compile	pair	_ZN12EventManager6detachEiP14IEventReceiver	EventManager::detach(int, IEventReceiver*)
 0x00028ed8	0x38	game	scripting	EventManager.cpp	pending	0x00354861	compile	pair	_ZN12EventManager6attachEiP14IEventReceiver	EventManager::attach(int, IEventReceiver*)
-0x00028f10	0x64	game	scripting	EventManager.cpp	pending	0x00354a1d	vtable	pair	_ZN12EventManagerD0Ev	EventManager::~EventManager()
-0x00028f74	0x5c	game	scripting	EventManager.cpp	pending	-	-	neighbours	func_I_00028f74	func_I_00028f74
-0x00028fd0	0x4	game	scripting	EventManager.cpp	pending	-	-	neighbours	func_I_00028fd0	func_I_00028fd0
+0x00028f10	0x64	game	scripting	EventManager.cpp	pending	-	-	neighbours	func_I_00028f10	func_I_00028f10
+0x00028f74	0x5c	game	scripting	EventManager.cpp	pending	0x00354a1d	order	pair	_ZN12EventManagerD0Ev	EventManager::~EventManager()
+0x00028fd0	0x4	game	scripting	EventManager.cpp	matched	0x00354a55	compile	pair	_ZN12EventManagerD1Ev	EventManager::~EventManager()
 0x00028fd4	0x34	game	scripting	EventManager.cpp	pending	-	-	neighbours	func_I_00028fd4	func_I_00028fd4
 0x00029008	0x98	game	scripting	EventManager.cpp	pending	-	-	neighbours	func_I_00029008	func_I_00029008
 0x000290a0	0x84	game	scripting	EventManager.cpp	pending	-	-	neighbours	func_I_000290a0	func_I_000290a0
@@ -922,13 +923,13 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00029b7c	0x10	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00029b7c	func_I_00029b7c
 0x00029b8c	0x1c	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00029b8c	func_I_00029b8c
 0x00029ba8	0x1c	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00029ba8	func_I_00029ba8
-0x00029bc4	0xc4	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00029bc4	func_I_00029bc4
+0x00029bc4	0xc4	game	rendering	GS3DStuff.cpp	matched	0x002db549	compile	pair	_ZN9GS3DStuff22loadPerformanceProfileEPKc	GS3DStuff::loadPerformanceProfile(char const*)
 0x00029c88	0xa4	game	rendering	GS3DStuff.cpp	matched	0x002db62d	compile	pair	_ZN9GS3DStuff12loadCityDescEPKcRPPc	GS3DStuff::loadCityDesc(char const*, char**&)
 0x00029d2c	0x24	game	rendering	GS3DStuff.cpp	matched	0x002db709	compile	pair	_ZN9GS3DStuff19loadCityGameObjectsERK15WorldDescriptorb	GS3DStuff::loadCityGameObjects(WorldDescriptor const&, bool)
 0x00029d50	0xa4	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00029d50	func_I_00029d50
 0x00029df4	0x20	game	rendering	GS3DStuff.cpp	matched	0x002db721	compile	pair	_ZN9GS3DStuff12forceDespawnEP11LevelObject	GS3DStuff::forceDespawn(LevelObject*)
 0x00029e14	0x9c	game	rendering	GS3DStuff.cpp	matched	0x002db741	compile	pair	_ZN9GS3DStuff11getPropertyEPKvPKcPc	GS3DStuff::getProperty(void const*, char const*, char*)
-0x00029eb0	0x78	game	rendering	GS3DStuff.cpp	pending	0x002dbfe5	compile	pair	_ZN9GS3DStuff12freeGameDataEPN3irr5scene10ISceneNodeE	GS3DStuff::freeGameData(irr::scene::ISceneNode*)
+0x00029eb0	0x78	game	rendering	GS3DStuff.cpp	matched	0x002dbfe5	compile	pair	_ZN9GS3DStuff12freeGameDataEPN3irr5scene10ISceneNodeE	GS3DStuff::freeGameData(irr::scene::ISceneNode*)
 0x00029f28	0xf8	game	rendering	GS3DStuff.cpp	matched	0x002dc175	compile	pair	_ZN9GS3DStuff9FindAMeshEPN3irr5scene10ISceneNodeE	GS3DStuff::FindAMesh(irr::scene::ISceneNode*)
 0x0002a020	0xac	game	rendering	GS3DStuff.cpp	pending	0x002dc20d	compile	pair	_ZN9GS3DStuff14AddRenderablesEPN3irr5scene10ISceneNodeERNS0_4core5arrayIS3_NS4_12irrAllocatorIS3_EEEENS1_16ESCENE_NODE_TYPEE	GS3DStuff::AddRenderables(irr::scene::ISceneNode*, irr::core::array<irr::scene::ISceneNode*, irr::core::irrAllocator<irr::scene::ISceneNode*> >&, irr::scene::ESCENE_NODE_TYPE)
 0x0002a0cc	0x20c	game	rendering	GS3DStuff.cpp	matched	0x002ded05	compile	pair	_ZN9GS3DStuff8SetColorEPN3irr5scene10ISceneNodeENS0_5video6SColorENS_10eColorTypeE	GS3DStuff::SetColor(irr::scene::ISceneNode*, irr::video::SColor, GS3DStuff::eColorType)
@@ -954,8 +955,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0002aa70	0x8	game	rendering	GS3DStuff.cpp	matched	0x002e058c	compile	pair	_ZThn4_N9GS3DStuffD1Ev	non-virtual thunk to GS3DStuff::~GS3DStuff()
 0x0002aa78	0x4	game	rendering	GS3DStuff.cpp	matched	0x002e05a1	compile	pair	_ZN9GS3DStuffD1Ev	GS3DStuff::~GS3DStuff()
 0x0002aa7c	0x58	game	rendering	GS3DStuff.cpp	matched	0x002dc289	compile	pair	_ZN9GS3DStuff21SetCurrentOrientationEN3irr5video19E_ORTHO_ORIENTATIONE	GS3DStuff::SetCurrentOrientation(irr::video::E_ORTHO_ORIENTATION)
-0x0002aad4	0x44	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002aad4	func_I_0002aad4
-0x0002ab18	0x44	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002ab18	func_I_0002ab18
+0x0002aad4	0x44	game	rendering	GS3DStuff.cpp	matched	0x002dc32d	compile	pair	_ZN9GS3DStuff6wakeupEPK12StateMachine	GS3DStuff::wakeup(StateMachine const*)
+0x0002ab18	0x44	game	rendering	GS3DStuff.cpp	matched	0x002dc361	compile	pair	_ZN9GS3DStuff6resumeEPK12StateMachine	GS3DStuff::resume(StateMachine const*)
 0x0002ab5c	0x68	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002ab5c	func_I_0002ab5c
 0x0002abc4	0x29c	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002abc4	func_I_0002abc4
 0x0002ae60	0x100	game	rendering	GS3DStuff.cpp	matched	0x002dbde5	compile	pair	_ZN9GS3DStuff18setPerformanceTypeEPKc	GS3DStuff::setPerformanceType(char const*)
@@ -971,7 +972,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0002c328	0x10	game	rendering	GS3DStuff.cpp	matched	0x002df2e5	compile	pair	_ZN9GS3DStuff14loadCityVisualERK15WorldDescriptor	GS3DStuff::loadCityVisual(WorldDescriptor const&)
 0x0002c338	0xb14	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002c338	func_I_0002c338
 0x0002ce4c	0xfe0	game	rendering	GS3DStuff.cpp	pending	0x002dfb15	string	pair	_ZN9GS3DStuff4loadEiRi	GS3DStuff::load(int, int&)
-0x0002de2c	0x2a4	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002de2c	func_I_0002de2c
+0x0002de2c	0x2a4	game	rendering	GS3DStuff.cpp	matched	0x002dd0c1	compile	pair	_ZN9GS3DStuff15checkForDespawnEP11LevelObject	GS3DStuff::checkForDespawn(LevelObject*)
 0x0002e0d0	0x18c	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002e0d0	func_I_0002e0d0
 0x0002e25c	0x2b4	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002e25c	func_I_0002e25c
 0x0002e510	0x8a8	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_0002e510	func_I_0002e510
@@ -1046,8 +1047,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000308a0	0x34	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_000308a0	func_I_000308a0
 0x000308d4	0x18	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_000308d4	func_I_000308d4
 0x000308ec	0xc4	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_000308ec	func_I_000308ec
-0x000309b0	0x34	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_000309b0	func_I_000309b0
-0x000309e4	0x38	game	rendering	GS3DStuff.cpp	pending	0x002dd61d	order	pair	_Z10SafeDeleteIN3irr4core5arrayIP10SpawnPointNS1_12irrAllocatorIS4_EEEEEvRPT_	void SafeDelete<irr::core::array<SpawnPoint*, irr::core::irrAllocator<SpawnPoint*> > >(irr::core::array<SpawnPoint*, irr::core::irrAllocator<SpawnPoint*> >*&)
+0x000309b0	0x34	game	rendering	GS3DStuff.cpp	pending	0x002db3c5	compile	pair	_Z10SafeDeleteI16CollisionBodyDefEvRPT_	void SafeDelete<CollisionBodyDef>(CollisionBodyDef*&)
+0x000309e4	0x38	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_000309e4	func_I_000309e4
 0x00030a1c	0x34	game	rendering	GS3DStuff.cpp	pending	0x002dd645	order	pair	_Z10SafeDeleteIN3irr4core5arrayIPN11OctTreeAABB8RootNodeENS1_12irrAllocatorIS5_EEEEEvRPT_	void SafeDelete<irr::core::array<OctTreeAABB::RootNode*, irr::core::irrAllocator<OctTreeAABB::RootNode*> > >(irr::core::array<OctTreeAABB::RootNode*, irr::core::irrAllocator<OctTreeAABB::RootNode*> >*&)
 0x00030a50	0x48	game	rendering	GS3DStuff.cpp	pending	0x002dd66d	compile	pair	_ZN11OctTreeAABB15OctTreeAABBNodeD2Ev	_ZN11OctTreeAABB15OctTreeAABBNodeD2Ev
 0x00030a98	0x34	game	rendering	GS3DStuff.cpp	matched	0x002dd6b1	compile	pair	_Z10SafeDeleteIN11OctTreeAABB15OctTreeAABBNodeEEvRPT_	void SafeDelete<OctTreeAABB::OctTreeAABBNode>(OctTreeAABB::OctTreeAABBNode*&)
@@ -1055,7 +1056,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00030b18	0x34	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00030b18	func_I_00030b18
 0x00030b4c	0x18	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00030b4c	func_I_00030b4c
 0x00030b64	0x18	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00030b64	func_I_00030b64
-0x00030b7c	0x38	game	rendering	GS3DStuff.cpp	pending	-	-	neighbours	func_I_00030b7c	func_I_00030b7c
+0x00030b7c	0x38	game	rendering	GS3DStuff.cpp	matched	0x002db525	compile	pair	_ZN7Structs23PhonePerformanceProfile4ReadER10DataStream	Structs::PhonePerformanceProfile::Read(DataStream&)
 0x00030bb4	0x90	game	rendering	GS3DStuff.cpp	matched	0x002db83d	compile	pair	_ZN16CollisionBodyDefC2Ev	_ZN16CollisionBodyDefC2Ev
 0x00030c44	0xb4	-	-	-	pending	-	-	-	func_I_00030c44	func_I_00030c44
 0x00030cf8	0x20	-	-	-	pending	-	-	-	func_I_00030cf8	func_I_00030cf8
@@ -1117,7 +1118,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00032be8	0x20	game	ai	PlayerTest.cpp	matched	0x00300e4d	compile	pair	_ZN10PlayerTest22addCurrentJumpDistanceEf	PlayerTest::addCurrentJumpDistance(float)
 0x00032c08	0xc	game	ai	PlayerTest.cpp	matched	0x00300e6d	compile	pair	_ZN10PlayerTest16lockSwitchWeaponEv	PlayerTest::lockSwitchWeapon()
 0x00032c14	0xc	game	ai	PlayerTest.cpp	matched	0x00300e79	compile	pair	_ZN10PlayerTest18unlockSwitchWeaponEv	PlayerTest::unlockSwitchWeapon()
-0x00032c20	0x24	game	ai	PlayerTest.cpp	pending	0x00300f49	compile	pair	_ZN10PlayerTest14addPhotoTargetEP11LevelObject	PlayerTest::addPhotoTarget(LevelObject*)
+0x00032c20	0x24	game	ai	PlayerTest.cpp	matched	0x00300f49	compile	pair	_ZN10PlayerTest14addPhotoTargetEP11LevelObject	PlayerTest::addPhotoTarget(LevelObject*)
 0x00032c44	0x14	game	ai	PlayerTest.cpp	matched	0x00301061	compile	pair	_ZN10PlayerTest17clearPhotoTargetsEv	PlayerTest::clearPhotoTargets()
 0x00032c58	0x70	game	ai	PlayerTest.cpp	matched	0x00301759	compile	pair	_ZN10PlayerTest12justStoleCarEP7Vehicle	PlayerTest::justStoleCar(Vehicle*)
 0x00032cc8	0x34	game	ai	PlayerTest.cpp	matched	0x00301091	compile	pair	_ZN10PlayerTest14setClosestShopEP4Shop	PlayerTest::setClosestShop(Shop*)
@@ -1177,7 +1178,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000366d0	0x5c	game	ai	PlayerTest.cpp	matched	0x003035d1	compile	pair	_ZN10PlayerTest13acquireTargetEv	PlayerTest::acquireTarget()
 0x0003672c	0xd8	game	ai	PlayerTest.cpp	matched	0x003025cd	compile	pair	_ZN10PlayerTest14isFacingTargetEv	PlayerTest::isFacingTarget()
 0x00036804	0x50	game	ai	PlayerTest.cpp	matched	0x00302685	compile	pair	_ZN10PlayerTest15UpdateSceneNodeEv	PlayerTest::UpdateSceneNode()
-0x00036854	0x290	game	ai	PlayerTest.cpp	pending	0x00302361	compile	pair	_ZN10PlayerTest6moveToERK7Vehicle	PlayerTest::moveTo(Vehicle const&)
+0x00036854	0x290	game	ai	PlayerTest.cpp	matched	0x00302361	compile	pair	_ZN10PlayerTest6moveToERK7Vehicle	PlayerTest::moveTo(Vehicle const&)
 0x00036ae4	0xabc	game	ai	PlayerTest.cpp	pending	-	-	neighbours	func_I_00036ae4	func_I_00036ae4
 0x000375a0	0xa70	game	ai	PlayerTest.cpp	pending	-	-	neighbours	func_I_000375a0	func_I_000375a0
 0x00038010	0x2b8	game	ai	PlayerTest.cpp	matched	0x00303079	compile	pair	_ZN10PlayerTest5photoEP6Weapon	PlayerTest::photo(Weapon*)
@@ -1204,8 +1205,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0003864c	0x80	game	characters	Character.cpp	pending	-	-	neighbours	func_I_0003864c	func_I_0003864c
 0x000386cc	0xbc	game	characters	Character.cpp	pending	-	-	neighbours	func_I_000386cc	func_I_000386cc
 0x00038788	0x80	game	characters	Character.cpp	pending	-	-	neighbours	func_I_00038788	func_I_00038788
-0x00038808	0x30	irrlicht	-	PlayerTest.cpp	matched	-	-	compile	_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE5clearEv	_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEE5clearEv
-0x00038838	0x20	irrlicht	-	PlayerTest.cpp	matched	-	-	compile	_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev	_ZN3irr4core5arrayIP11LevelObjectNS0_12irrAllocatorIS3_EEED1Ev
+0x00038808	0x30	game	characters	Character.cpp	pending	-	-	neighbours	func_I_00038808	func_I_00038808
+0x00038838	0x20	game	characters	Character.cpp	pending	-	-	neighbours	func_I_00038838	func_I_00038838
 0x00038858	0x30	game	characters	Character.cpp	pending	-	-	neighbours	func_I_00038858	func_I_00038858
 0x00038888	0x20	game	characters	Character.cpp	pending	-	-	neighbours	func_I_00038888	func_I_00038888
 0x000388a8	0x18	game	characters	Character.cpp	matched	0x002f4441	compile	pair	_ZN11b2CircleDefD1Ev	b2CircleDef::~b2CircleDef()
@@ -1321,7 +1322,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0003a9b8	0xb8	game	world	GameObjectManager.cpp	matched	0x00315c61	compile	pair	_ZN17GameObjectManager15LoadSpawnPointsEPKc	GameObjectManager::LoadSpawnPoints(char const*)
 0x0003aa70	0x118	game	world	GameObjectManager.cpp	matched	0x00315d41	compile	pair	_ZN17GameObjectManager4LoadEPc	GameObjectManager::Load(char*)
 0x0003ab88	0x8c	game	world	GameObjectManager.cpp	matched	0x00315e5d	compile	pair	_ZN17GameObjectManagerC2Ev	GameObjectManager::GameObjectManager()
-0x0003ac14	0x120	game	world	GameObjectManager.cpp	pending	0x00316579	compile	pair	_ZN17GameObjectManager7despawnEP11LevelObject	GameObjectManager::despawn(LevelObject*)
+0x0003ac14	0x120	game	world	GameObjectManager.cpp	matched	0x00316579	compile	pair	_ZN17GameObjectManager7despawnEP11LevelObject	GameObjectManager::despawn(LevelObject*)
 0x0003ad34	0x60	game	world	GameObjectManager.cpp	matched	0x00316331	compile	pair	_ZN17GameObjectManager17spawnNPCInVehicleEP7Vehicleii	GameObjectManager::spawnNPCInVehicle(Vehicle*, int, int)
 0x0003ad94	0x48	game	world	GameObjectManager.cpp	matched	0x00315f05	compile	pair	_ZN17GameObjectManager16RemoveAndDestroyEP11LevelObject	GameObjectManager::RemoveAndDestroy(LevelObject*)
 0x0003addc	0xd0	game	world	GameObjectManager.cpp	matched	0x00316385	compile	pair	_ZN17GameObjectManager8spawnNPCEiiN3irr4core8vector3dIfEEtt	GameObjectManager::spawnNPC(int, int, irr::core::vector3d<float>, unsigned short, unsigned short)
@@ -1330,7 +1331,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0003b06c	0xc4	game	world	GameObjectManager.cpp	matched	0x00316649	compile	pair	_ZN17GameObjectManagerD0Ev	GameObjectManager::~GameObjectManager()
 0x0003b130	0xbc	game	world	GameObjectManager.cpp	matched	0x003166f9	compile	pair	_ZN17GameObjectManagerD2Ev	GameObjectManager::~GameObjectManager()
 0x0003b1ec	0x4	game	world	GameObjectManager.cpp	matched	0x003166f9	compile	pair	_ZN17GameObjectManagerD1Ev	GameObjectManager::~GameObjectManager()
-0x0003b1f0	0x18	game	world	GameObjectManager.cpp	pending	-	-	neighbours	func_I_0003b1f0	func_I_0003b1f0
+0x0003b1f0	0x18	game	characters	Character.cpp	matched	0x002f6249	compile	pair	_ZN12EvNPCDespawnD1Ev	EvNPCDespawn::~EvNPCDespawn()
 0x0003b208	0x38	game	world	GameObjectManager.cpp	matched	0x003150b1	compile	pair	_ZN7Structs8SVector34ReadER10DataStream	Structs::SVector3::Read(DataStream&)
 0x0003b240	0xa4	game	world	GameObjectManager.cpp	matched	0x003150f1	compile	pair	_ZN7Structs15GameObjectBasic4ReadER10DataStream	Structs::GameObjectBasic::Read(DataStream&)
 0x0003b2e4	0x27c	game	world	GameObjectManager.cpp	matched	0x00315165	compile	pair	_ZN7Structs7Vehicle4ReadER10DataStream	Structs::Vehicle::Read(DataStream&)
@@ -1343,7 +1344,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0003b7f4	0x48	game	world	GameObjectManager.cpp	matched	0x00315585	compile	pair	_ZN7Structs10Checkpoint4ReadER10DataStream	Structs::Checkpoint::Read(DataStream&)
 0x0003b83c	0x84	game	world	GameObjectManager.cpp	matched	0x003155c5	compile	pair	_ZN7Structs10SpawnPoint4ReadER10DataStream	Structs::SpawnPoint::Read(DataStream&)
 0x0003b8c0	0x60	game	world	GameObjectManager.cpp	matched	0x00315629	compile	pair	_ZN7Structs4Path4ReadER10DataStream	Structs::Path::Read(DataStream&)
-0x0003b920	0x24	-	-	-	pending	-	-	-	func_I_0003b920	func_I_0003b920
+0x0003b920	0x24	game	characters	Character.cpp	matched	0x002f621d	compile	pair	_ZN12EvNPCDespawnD0Ev	EvNPCDespawn::~EvNPCDespawn()
 0x0003b944	0x4	game	world	LevelObject.cpp	matched	0x003167dd	compile	pair	_ZN11LevelObject6WarmUpEv	LevelObject::WarmUp()
 0x0003b948	0x84	game	world	LevelObject.cpp	pending	0x003167e1	compile	pair	_ZN11LevelObject5setupEv	LevelObject::setup()
 0x0003b9cc	0x10	game	world	LevelObject.cpp	matched	0x00316831	compile	pair	_ZNK11LevelObject8GetMatIDEv	LevelObject::GetMatID() const
@@ -1356,7 +1357,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0003ba68	0x10	game	world	LevelObject.cpp	matched	0x00316899	compile	pair	_ZNK11LevelObject11GetRotationEv	LevelObject::GetRotation() const
 0x0003ba78	0x4	game	world	LevelObject.cpp	matched	0x003168ad	compile	pair	_ZN11LevelObject4initEv	LevelObject::init()
 0x0003ba7c	0x4	game	world	LevelObject.cpp	matched	0x003168b1	compile	pair	_ZN11LevelObject5cleanEv	LevelObject::clean()
-0x0003ba80	0x58	game	world	LevelObject.cpp	pending	0x0031696d	compile	pair	_ZN11LevelObject17isVisibleOnScreenEv	LevelObject::isVisibleOnScreen()
+0x0003ba80	0x58	game	world	LevelObject.cpp	matched	0x0031696d	compile	pair	_ZN11LevelObject17isVisibleOnScreenEv	LevelObject::isVisibleOnScreen()
 0x0003bad8	0x3c	game	world	LevelObject.cpp	pending	0x00316a51	compile	pair	_ZN11LevelObject11GetMetatypeEv	LevelObject::GetMetatype()
 0x0003bb14	0x1b4	game	world	LevelObject.cpp	matched	0x00316d09	compile	pair	_ZN11LevelObject13showHighlightEi	LevelObject::showHighlight(int)
 0x0003bcc8	0x9c	game	world	LevelObject.cpp	matched	0x00316e1d	compile	pair	_ZN11LevelObject13dropSceneNodeEv	LevelObject::dropSceneNode()
@@ -1509,7 +1510,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00042b5c	0x90	game	vehicles	Vehicle.cpp	matched	0x0030b22d	compile	pair	_ZN7Vehicle19getNearestDoorDummyEN3irr4core8vector3dIfEE	Vehicle::getNearestDoorDummy(irr::core::vector3d<float>)
 0x00042bec	0xc8	game	vehicles	Vehicle.cpp	matched	0x00311cdd	compile	pair	_ZN7Vehicle11getVelDirecEv	Vehicle::getVelDirec()
 0x00042cb4	0xbc	game	vehicles	Vehicle.cpp	matched	0x00311da9	compile	pair	_ZN7Vehicle11_shiftGearsEj	Vehicle::_shiftGears(unsigned int)
-0x00042d70	0x51c	game	vehicles	Vehicle.cpp	pending	0x00313385	compile	pair	_ZN7Vehicle9collisionEN3irr4core8vector3dIfEEi	Vehicle::collision(irr::core::vector3d<float>, int)
+0x00042d70	0x51c	game	vehicles	Vehicle.cpp	matched	0x00313385	compile	pair	_ZN7Vehicle9collisionEN3irr4core8vector3dIfEEi	Vehicle::collision(irr::core::vector3d<float>, int)
 0x0004328c	0x48c	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004328c	func_I_0004328c
 0x00043718	0x378	game	vehicles	Vehicle.cpp	pending	0x003130a1	compile	pair	_ZN7Vehicle7explodeEv	Vehicle::explode()
 0x00043a90	0x248	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_00043a90	func_I_00043a90
@@ -1520,7 +1521,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00047bc4	0xf14	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_00047bc4	func_I_00047bc4
 0x00048ad8	0x5c8	game	vehicles	Vehicle.cpp	pending	0x003116dd	compile	pair	_ZN7Vehicle10stepPhysicEv	Vehicle::stepPhysic()
 0x000490a0	0x29c	game	vehicles	Vehicle.cpp	matched	0x0030b68d	compile	pair	_ZN7Vehicle17ResetBodyPositionEv	Vehicle::ResetBodyPosition()
-0x0004933c	0x220	game	vehicles	Vehicle.cpp	pending	0x0030b9a5	compile	pair	_ZN7Vehicle6repairEv	Vehicle::repair()
+0x0004933c	0x220	game	vehicles	Vehicle.cpp	matched	0x0030b9a5	compile	pair	_ZN7Vehicle6repairEv	Vehicle::repair()
 0x0004955c	0x18c	game	vehicles	Vehicle.cpp	matched	0x00310e75	compile	pair	_ZN7Vehicle9OnDespawnEv	Vehicle::OnDespawn()
 0x000496e8	0x204	game	vehicles	Vehicle.cpp	matched	0x00310fa9	compile	pair	_ZN7Vehicle7disableEv	Vehicle::disable()
 0x000498ec	0x78	game	vehicles	Vehicle.cpp	matched	0x0030bb65	compile	pair	_ZN7Vehicle6enableEv	Vehicle::enable()
@@ -1544,8 +1545,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004b274	0x84	-	-	-	pending	-	-	-	func_I_0004b274	func_I_0004b274
 0x0004b2f8	0x5c	game	vehicles	Vehicle.cpp	matched	-	-	compile	_ZN19b2PrismaticJointDefC2Ev	_ZN19b2PrismaticJointDefC2Ev
 0x0004b354	0x14	game	vehicles	Vehicle.cpp	matched	0x00307b01	compile	pair	_ZNK26CustomSkinnedMeshSceneNode14getBoundingBoxEv	CustomSkinnedMeshSceneNode::getBoundingBox() const
-0x0004b368	0x34	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004b368	func_I_0004b368
-0x0004b39c	0x34	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004b39c	func_I_0004b39c
+0x0004b368	0x34	game	vehicles	Vehicle.cpp	matched	-	-	compile	_ZN24VehicleRepairVisualState10setValue12Ef	_ZN24VehicleRepairVisualState10setValue12Ef
+0x0004b39c	0x34	game	vehicles	Vehicle.cpp	matched	-	-	compile	_ZN24VehicleRepairVisualState10setValue20Ef	_ZN24VehicleRepairVisualState10setValue20Ef
 0x0004b3d0	0x4c	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004b3d0	func_I_0004b3d0
 0x0004b41c	0x8	game	vehicles	Vehicle.cpp	matched	0x00307b19	compile	pair	_ZN7Vehicle11getSkinMeshEv	Vehicle::getSkinMesh()
 0x0004b424	0x10	game	vehicles	Vehicle.cpp	matched	0x00307b21	compile	pair	_ZN7Vehicle12photographedEv	Vehicle::photographed()
@@ -1560,12 +1561,12 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004b490	0x8	game	vehicles	Vehicle.cpp	matched	0x00307b9d	compile	pair	_ZN7Vehicle13getMarkerTypeEv	Vehicle::getMarkerType()
 0x0004b498	0x24	game	vehicles	Vehicle.cpp	matched	0x00307ba5	compile	pair	_ZNK7Vehicle8GetSpeedEv	Vehicle::GetSpeed() const
 0x0004b4bc	0x154	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004b4bc	func_I_0004b4bc
-0x0004b610	0x60	game	vehicles	Vehicle.cpp	pending	0x00307fc5	compile	pair	_ZNK26CustomSkinnedMeshSceneNode25getTransformedBoundingBoxEv	CustomSkinnedMeshSceneNode::getTransformedBoundingBox() const
+0x0004b610	0x60	game	vehicles	Vehicle.cpp	matched	0x00307fc5	compile	pair	_ZNK26CustomSkinnedMeshSceneNode25getTransformedBoundingBoxEv	CustomSkinnedMeshSceneNode::getTransformedBoundingBox() const
 0x0004b670	0x94	irrlicht	-	CSceneManager.cpp	matched	0x00217a01	compile	pair	_ZNK3irr4core6stringIcNS0_12irrAllocatorIcEEE4findIcEEiPKT_	int irr::core::string<char, irr::core::irrAllocator<char> >::find<char>(char const*) const
 0x0004b704	0x9c	-	-	-	pending	-	-	-	func_I_0004b704	func_I_0004b704
 0x0004b7a0	0x20	-	-	-	pending	-	-	-	func_I_0004b7a0	func_I_0004b7a0
 0x0004b7c0	0x18	game	vehicles	Vehicle.cpp	matched	0x00310da9	compile	pair	_ZN20EvVehicleDeactivatedD1Ev	EvVehicleDeactivated::~EvVehicleDeactivated()
-0x0004b7d8	0x18	game	vehicles	Vehicle.cpp	pending	-	-	neighbours	func_I_0004b7d8	func_I_0004b7d8
+0x0004b7d8	0x18	game	vehicles	Vehicle.cpp	pending	0x0031122d	compile	pair	_ZN18EvVehicleDestroyedD1Ev	EvVehicleDestroyed::~EvVehicleDestroyed()
 0x0004b7f0	0x18	game	vehicles	Vehicle.cpp	pending	0x0030b601	compile	pair	_ZN11CCarFactoryD1Ev	CCarFactory::~CCarFactory()
 0x0004b808	0x44	game	vehicles	Vehicle.cpp	matched	0x00312021	compile	pair	_ZN7Vehicle9playSirenEv	Vehicle::playSiren()
 0x0004b84c	0x80	game	audio	SoundManager.cpp	pending	0x00352f21	compile	pair	_ZN12SoundManager9playRadioEi	SoundManager::playRadio(int)
@@ -1625,8 +1626,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004c890	0x4	game	input	CControlManager.cpp	matched	0x0032d6f5	compile	pair	_ZN15CControlManagerD1Ev	CControlManager::~CControlManager()
 0x0004c894	0x50	game	input	CControlManager.cpp	matched	0x0032d4cd	compile	pair	_ZN15CControlManager11enterCombatEv	CControlManager::enterCombat()
 0x0004c8e4	0xc0	game	input	CControlManager.cpp	matched	0x0032d45d	compile	pair	_ZN15CControlManager11exitSnipingEb	CControlManager::exitSniping(bool)
-0x0004c9a4	0x5c	game	input	CControlManager.cpp	pending	0x0032d201	compile	pair	_ZN15CControlManager4initEv	CControlManager::init()
-0x0004ca00	0x98	game	input	CControlManager.cpp	pending	-	-	neighbours	func_I_0004ca00	func_I_0004ca00
+0x0004c9a4	0x5c	game	input	CControlManager.cpp	matched	0x0032d201	compile	pair	_ZN15CControlManager4initEv	CControlManager::init()
+0x0004ca00	0x98	game	input	CControlManager.cpp	matched	0x0032d235	compile	pair	_ZN15CControlManagerC2Ev	CControlManager::CControlManager()
 0x0004ca98	0x4	game	input	CControlManager.cpp	matched	0x0032d235	compile	pair	_ZN15CControlManagerC1Ev	CControlManager::CControlManager()
 0x0004ca9c	0x11c	game	input	CControlManager.cpp	matched	0x0032d38d	compile	pair	_ZN15CControlManager8enterCarEb	CControlManager::enterCar(bool)
 0x0004cbb8	0x144	game	input	CControlManager.cpp	pending	0x0032d299	compile	pair	_ZN15CControlManager12enterSnipingEb	CControlManager::enterSniping(bool)
@@ -1637,29 +1638,31 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004d0b4	0x2c	-	-	-	pending	-	-	-	func_I_0004d0b4	func_I_0004d0b4
 0x0004d0e0	0x2c	-	-	-	pending	-	-	-	func_I_0004d0e0	func_I_0004d0e0
 0x0004d10c	0x18	-	-	-	pending	-	-	-	func_I_0004d10c	func_I_0004d10c
-0x0004d124	0x70	-	-	-	pending	-	-	-	func_I_0004d124	func_I_0004d124
-0x0004d194	0x4	-	-	-	pending	-	-	-	func_I_0004d194	func_I_0004d194
-0x0004d198	0x18	-	-	-	pending	-	-	-	func_I_0004d198	func_I_0004d198
-0x0004d1b0	0x30	game	input	CDrivingControlHandler.cpp	pending	0x0032d971	order	pair	__tcf_2	__tcf_2
-0x0004d1e0	0x68	game	input	CDrivingControlHandler.cpp	pending	0x0032d98d	order	pair	_ZN22CDrivingControlHandler8activateEv	CDrivingControlHandler::activate()
-0x0004d248	0x7c	game	input	CDrivingControlHandler.cpp	pending	0x0032d9e5	order	pair	_ZN22CDrivingControlHandler10deactivateEv	CDrivingControlHandler::deactivate()
-0x0004d2c4	0x34	game	input	CDrivingControlHandler.cpp	pending	0x0032da31	call	pair	_ZN22CDrivingControlHandler4initEv	CDrivingControlHandler::init()
-0x0004d2f8	0x650	-	-	-	pending	-	-	-	func_I_0004d2f8	func_I_0004d2f8
-0x0004d948	0x44	-	-	-	pending	-	-	-	func_I_0004d948	func_I_0004d948
-0x0004d98c	0x3c	-	-	-	pending	-	-	-	func_I_0004d98c	func_I_0004d98c
-0x0004d9c8	0x4	-	-	-	pending	-	-	-	func_I_0004d9c8	func_I_0004d9c8
-0x0004d9cc	0x18	-	-	-	pending	-	-	-	func_I_0004d9cc	func_I_0004d9cc
-0x0004d9e4	0x54	-	-	-	pending	-	-	-	func_I_0004d9e4	func_I_0004d9e4
-0x0004da38	0x4	-	-	-	pending	-	-	-	func_I_0004da38	func_I_0004da38
+0x0004d124	0x24	-	-	-	pending	-	-	-	func_I_0004d124	func_I_0004d124
+0x0004d148	0x4c	game	input	CDrivingControlHandler.cpp	pending	0x0032da55	compile	pair	_ZN22CDrivingControlHandlerC2EP15CControlManager	CDrivingControlHandler::CDrivingControlHandler(CControlManager*)
+0x0004d194	0x4	game	input	CDrivingControlHandler.cpp	matched	0x0032da55	compile	pair	_ZN22CDrivingControlHandlerC1EP15CControlManager	CDrivingControlHandler::CDrivingControlHandler(CControlManager*)
+0x0004d198	0x18	game	input	CDrivingControlHandler.cpp	pending	-	-	neighbours	func_I_0004d198	func_I_0004d198
+0x0004d1b0	0x30	game	input	CDrivingControlHandler.cpp	pending	-	-	neighbours	func_I_0004d1b0	func_I_0004d1b0
+0x0004d1e0	0x68	game	input	CDrivingControlHandler.cpp	matched	0x0032d9e5	compile	pair	_ZN22CDrivingControlHandler10deactivateEv	CDrivingControlHandler::deactivate()
+0x0004d248	0x7c	game	input	CDrivingControlHandler.cpp	matched	0x0032d98d	compile	pair	_ZN22CDrivingControlHandler8activateEv	CDrivingControlHandler::activate()
+0x0004d2c4	0x34	game	input	CDrivingControlHandler.cpp	matched	0x0032da31	compile	pair	_ZN22CDrivingControlHandler4initEv	CDrivingControlHandler::init()
+0x0004d2f8	0x650	game	input	CDrivingControlHandler.cpp	pending	-	-	neighbours	func_I_0004d2f8	func_I_0004d2f8
+0x0004d948	0x44	game	input	CDrivingControlHandler.cpp	pending	-	-	neighbours	func_I_0004d948	func_I_0004d948
+0x0004d98c	0x3c	game	input	CDrivingControlHandler.cpp	pending	-	-	neighbours	func_I_0004d98c	func_I_0004d98c
+0x0004d9c8	0x4	game	input	CDrivingControlHandler.cpp	matched	0x0032e4f1	compile	pair	_ZN22CDrivingControlHandlerD1Ev	CDrivingControlHandler::~CDrivingControlHandler()
+0x0004d9cc	0x18	game	input	CDrivingControlHandler.cpp	pending	0x0032e455	order	pair	_GLOBAL__I__ZN22CDrivingControlHandlerC2EP15CControlManager	_GLOBAL__I__ZN22CDrivingControlHandlerC2EP15CControlManager
+0x0004d9e4	0x24	game	input	CDrivingControlHandler.cpp	pending	0x0032e469	compile	pair	_ZN15IControlHandlerD0Ev	IControlHandler::~IControlHandler()
+0x0004da08	0x30	game	input	COnFootControlHandler.cpp	pending	0x0032eef1	compile	pair	_ZN21COnFootControlHandlerC2EP15CControlManager	COnFootControlHandler::COnFootControlHandler(CControlManager*)
+0x0004da38	0x4	game	input	COnFootControlHandler.cpp	matched	0x0032eef1	compile	pair	_ZN21COnFootControlHandlerC1EP15CControlManager	COnFootControlHandler::COnFootControlHandler(CControlManager*)
 0x0004da3c	0x18	game	input	COnFootControlHandler.cpp	matched	0x0032e521	compile	pair	_ZN21COnFootControlHandler4initEv	COnFootControlHandler::init()
 0x0004da54	0x18	game	input	COnFootControlHandler.cpp	matched	0x0032e589	compile	pair	_ZN21COnFootControlHandler20handleWeaponSwitchedEv	COnFootControlHandler::handleWeaponSwitched()
 0x0004da6c	0x2c	game	input	COnFootControlHandler.cpp	matched	0x0032e59d	compile	pair	_ZN21COnFootControlHandler17handleLockPressedEv	COnFootControlHandler::handleLockPressed()
 0x0004da98	0x24	game	input	COnFootControlHandler.cpp	matched	0x0032e5bd	compile	pair	_ZN21COnFootControlHandler22handleEnterShopPressedEv	COnFootControlHandler::handleEnterShopPressed()
 0x0004dabc	0x18	game	input	COnFootControlHandler.cpp	matched	0x0032e5d9	compile	pair	_ZN21COnFootControlHandler21handleEnterCarPressedEv	COnFootControlHandler::handleEnterCarPressed()
-0x0004dad4	0xac	game	input	COnFootControlHandler.cpp	pending	-	-	neighbours	func_I_0004dad4	func_I_0004dad4
+0x0004dad4	0xac	game	input	COnFootControlHandler.cpp	matched	0x0032e69d	compile	pair	_ZN21COnFootControlHandler20handleAttackReleasedEv	COnFootControlHandler::handleAttackReleased()
 0x0004db80	0x40	game	input	COnFootControlHandler.cpp	matched	0x0032e5ed	compile	pair	_ZN21COnFootControlHandler19handleStickReleasedEb	COnFootControlHandler::handleStickReleased(bool)
-0x0004dbc0	0xc4	game	input	COnFootControlHandler.cpp	pending	-	-	neighbours	func_I_0004dbc0	func_I_0004dbc0
-0x0004dc84	0xf0	game	input	COnFootControlHandler.cpp	pending	-	-	neighbours	func_I_0004dc84	func_I_0004dc84
+0x0004dbc0	0xc4	game	input	COnFootControlHandler.cpp	matched	0x0032e6f9	compile	pair	_ZN21COnFootControlHandler16handleAttackHeldEv	COnFootControlHandler::handleAttackHeld()
+0x0004dc84	0xf0	game	input	COnFootControlHandler.cpp	matched	0x0032e76d	compile	pair	_ZN21COnFootControlHandler19handleAttackPressedEv	COnFootControlHandler::handleAttackPressed()
 0x0004dd74	0x48	game	input	COnFootControlHandler.cpp	pending	0x0032e615	compile	pair	_ZN21COnFootControlHandler15handleStickMoveEP11EvStickMove	COnFootControlHandler::handleStickMove(EvStickMove*)
 0x0004ddbc	0x48	-	-	-	pending	-	-	-	func_I_0004ddbc	func_I_0004ddbc
 0x0004de04	0x3c	-	-	-	pending	-	-	-	func_I_0004de04	func_I_0004de04
@@ -1697,10 +1700,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0004ec48	0x2c	game	hud	CHudManager.cpp	matched	0x00323841	compile	pair	_ZN11CHudManager12showSpyGaugeEb	CHudManager::showSpyGauge(bool)
 0x0004ec74	0x70	game	hud	CHudManager.cpp	matched	0x00323d19	compile	pair	_ZN11CHudManager12switchWeaponEi	CHudManager::switchWeapon(int)
 0x0004ece4	0x68	game	hud	CHudManager.cpp	matched	0x003238ad	compile	pair	_ZN11CHudManager12switchWeaponEv	CHudManager::switchWeapon()
-0x0004ed4c	0xe0	game	hud	CHudManager.cpp	pending	0x003238f5	compile	pair	_ZN11CHudManager24unregUpdatableComponentsEv	CHudManager::unregUpdatableComponents()
-0x0004ee2c	0xe0	game	hud	CHudManager.cpp	pending	0x0032399d	compile	pair	_ZN11CHudManager22regUpdatableComponentsEv	CHudManager::regUpdatableComponents()
+0x0004ed4c	0xe0	game	hud	CHudManager.cpp	matched	0x003238f5	compile	pair	_ZN11CHudManager24unregUpdatableComponentsEv	CHudManager::unregUpdatableComponents()
+0x0004ee2c	0xe0	game	hud	CHudManager.cpp	matched	0x0032399d	compile	pair	_ZN11CHudManager22regUpdatableComponentsEv	CHudManager::regUpdatableComponents()
 0x0004ef0c	0x134	game	hud	CHudManager.cpp	matched	0x00323da9	compile	pair	_ZN11CHudManager23unregDrawableComponentsEv	CHudManager::unregDrawableComponents()
-0x0004f040	0x134	game	hud	CHudManager.cpp	pending	0x00323be9	compile	pair	_ZN11CHudManager21regDrawableComponentsEv	CHudManager::regDrawableComponents()
+0x0004f040	0x134	game	hud	CHudManager.cpp	matched	0x00323be9	compile	pair	_ZN11CHudManager21regDrawableComponentsEv	CHudManager::regDrawableComponents()
 0x0004f174	0x30	game	hud	CHudManager.cpp	matched	0x00323a45	compile	pair	_ZNK11CHudManager10isNearShopEv	CHudManager::isNearShop() const
 0x0004f1a4	0x30	game	hud	CHudManager.cpp	matched	0x00323a5d	compile	pair	_ZN11CHudManager11notNearShopEv	CHudManager::notNearShop()
 0x0004f1d4	0x30	game	hud	CHudManager.cpp	matched	0x00323a75	compile	pair	_ZN11CHudManager8nearShopEv	CHudManager::nearShop()
@@ -1849,7 +1852,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00055000	0x8	game	input	AnalogStick.cpp	matched	0x00326341	compile	pair	_ZN11AnalogStick10switchModeENS_4ModeE	AnalogStick::switchMode(AnalogStick::Mode)
 0x00055008	0x54	game	input	AnalogStick.cpp	pending	0x00326345	order	pair	__tcf_2	__tcf_2
 0x0005505c	0x34	game	input	AnalogStick.cpp	matched	-	-	compile	_ZN11AnalogStick12unknown564c8Ev	_ZN11AnalogStick12unknown564c8Ev
-0x00055090	0x64	game	input	AnalogStick.cpp	pending	-	-	neighbours	func_I_00055090	func_I_00055090
+0x00055090	0x64	game	input	AnalogStick.cpp	matched	0x00326449	compile	pair	_ZN11AnalogStick6updateEd	AnalogStick::update(double)
 0x000550f4	0x298	game	input	AnalogStick.cpp	pending	0x00326581	compile	pair	_ZN11AnalogStickC2EP7ASpriteii	AnalogStick::AnalogStick(ASprite*, int, int)
 0x0005538c	0x4	game	input	AnalogStick.cpp	matched	0x00326581	compile	pair	_ZN11AnalogStickC1EP7ASpriteii	AnalogStick::AnalogStick(ASprite*, int, int)
 0x00055390	0x24	game	input	AnalogStick.cpp	matched	0x00326431	compile	pair	_ZN11AnalogStick5resetEv	AnalogStick::reset()
@@ -2050,7 +2053,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0005da24	0x20	game	scripting	ScriptManager.cpp	matched	0x0033e8d5	compile	pair	_ZN13ScriptManager16missionObjectiveEib	ScriptManager::missionObjective(int, bool)
 0x0005da44	0x1c	game	scripting	ScriptManager.cpp	matched	0x0033e8e9	compile	pair	_ZN13ScriptManager12missionStartEii	ScriptManager::missionStart(int, int)
 0x0005da60	0x34	game	scripting	ScriptManager.cpp	matched	0x0033e8fd	compile	pair	_ZN13ScriptManager8saveGameEv	ScriptManager::saveGame()
-0x0005da94	0x5c	game	scripting	ScriptManager.cpp	pending	0x0033e91d	compile	pair	_ZN13ScriptManager12loadMissionsEPKc	ScriptManager::loadMissions(char const*)
+0x0005da94	0x5c	game	scripting	ScriptManager.cpp	matched	0x0033e91d	compile	pair	_ZN13ScriptManager12loadMissionsEPKc	ScriptManager::loadMissions(char const*)
 0x0005daf0	0x238	game	scripting	ScriptManager.cpp	pending	0x0033ed95	compile	pair	_ZN13ScriptManager9resetGameEbi	ScriptManager::resetGame(bool, int)
 0x0005dd28	0x8c	game	scripting	ScriptManager.cpp	matched	0x0033ef25	compile	pair	_ZN13ScriptManager8loadGameEb	ScriptManager::loadGame(bool)
 0x0005ddb4	0x148	game	scripting	ScriptManager.cpp	pending	-	-	neighbours	func_I_0005ddb4	func_I_0005ddb4
@@ -2268,7 +2271,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000698b4	0x10	game	rendering	LODSceneNode.cpp	matched	0x002d29a9	compile	pair	_ZN12LODSceneNode9OnAnimateEj	LODSceneNode::OnAnimate(unsigned int)
 0x000698c4	0x14	game	rendering	LODSceneNode.cpp	matched	0x002d29c1	compile	pair	_ZN12LODSceneNode14setMaxDistanceEi	LODSceneNode::setMaxDistance(int)
 0x000698d8	0xc	game	rendering	LODSceneNode.cpp	matched	0x002d29d9	compile	pair	_ZNK12LODSceneNode7getTypeEv	LODSceneNode::getType() const
-0x000698e4	0x14c	game	rendering	LODSceneNode.cpp	pending	-	-	neighbours	func_I_000698e4	func_I_000698e4
+0x000698e4	0x14c	game	rendering	LODSceneNode.cpp	matched	0x002d2d61	compile	pair	_ZN12LODSceneNode15computeLODLevelEv	LODSceneNode::computeLODLevel()
 0x00069a30	0x98	game	rendering	LODSceneNode.cpp	matched	0x002d2edd	compile	pair	_ZNK12LODSceneNode29GetMeshTransformedBoundingBoxEPKN3irr5scene10ISceneNodeE	LODSceneNode::GetMeshTransformedBoundingBox(irr::scene::ISceneNode const*) const
 0x00069ac8	0x80	game	rendering	LODSceneNode.cpp	matched	0x002d2ac9	compile	pair	_ZNK12LODSceneNode18GetMeshBoundingBoxEPKN3irr5scene10ISceneNodeE	LODSceneNode::GetMeshBoundingBox(irr::scene::ISceneNode const*) const
 0x00069b48	0x18	game	rendering	LODSceneNode.cpp	matched	0x002d2b11	compile	pair	_ZNK12LODSceneNode14getBoundingBoxEv	LODSceneNode::getBoundingBox() const
@@ -2277,7 +2280,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00069bf8	0x44	game	rendering	LODSceneNode.cpp	matched	0x002d2c25	compile	pair	_ZN12LODSceneNode15removeAnimatorsEv	LODSceneNode::removeAnimators()
 0x00069c3c	0x4c	game	rendering	LODSceneNode.cpp	matched	0x002d2c61	compile	pair	_ZN12LODSceneNode11addAnimatorEPN3irr5scene18ISceneNodeAnimatorE	LODSceneNode::addAnimator(irr::scene::ISceneNodeAnimator*)
 0x00069c88	0x18	game	rendering	LODSceneNode.cpp	matched	0x002d2f31	compile	pair	_ZNK12LODSceneNode25getTransformedBoundingBoxEv	LODSceneNode::getTransformedBoundingBox() const
-0x00069ca0	0x54	game	rendering	LODSceneNode.cpp	pending	0x002d2e95	compile	pair	_ZN12LODSceneNode19OnRegisterSceneNodeEv	LODSceneNode::OnRegisterSceneNode()
+0x00069ca0	0x54	game	rendering	LODSceneNode.cpp	matched	0x002d2e95	compile	pair	_ZN12LODSceneNode19OnRegisterSceneNodeEv	LODSceneNode::OnRegisterSceneNode()
 0x00069cf4	0xf0	-	-	-	pending	-	-	-	func_I_00069cf4	func_I_00069cf4
 0x00069de4	0xc8	-	-	-	pending	-	-	-	func_I_00069de4	func_I_00069de4
 0x00069eac	0x1c	-	-	-	pending	-	-	-	func_I_00069eac	func_I_00069eac
@@ -2291,10 +2294,10 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0006a1f0	0x114	game	characters	PhysicAttributes.cpp	matched	0x003196fd	compile	pair	_ZN16PhysicAttributes17SegmentsIntersectERKN3irr4core8vector3dIfEES5_S5_S5_	PhysicAttributes::SegmentsIntersect(irr::core::vector3d<float> const&, irr::core::vector3d<float> const&, irr::core::vector3d<float> const&, irr::core::vector3d<float> const&)
 0x0006a304	0x3c	game	characters	PhysicAttributes.cpp	matched	0x00319889	compile	pair	_ZN16PhysicAttributes13SetIsOnGroundEib	PhysicAttributes::SetIsOnGround(int, bool)
 0x0006a340	0x44	game	characters	PhysicAttributes.cpp	matched	0x0031a67d	compile	pair	_ZN16PhysicAttributes16IsPositionOnJumpERKN3irr4core8vector3dIfEE	PhysicAttributes::IsPositionOnJump(irr::core::vector3d<float> const&)
-0x0006a384	0xec	game	characters	PhysicAttributes.cpp	pending	0x00321325	compile	pair	_ZN16PhysicAttributesD2Ev	PhysicAttributes::~PhysicAttributes()
-0x0006a470	0x4	game	characters	PhysicAttributes.cpp	matched	0x00321325	compile	pair	_ZN16PhysicAttributesD1Ev	PhysicAttributes::~PhysicAttributes()
+0x0006a384	0xec	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_0006a384	func_I_0006a384
+0x0006a470	0x4	game	characters	PhysicAttributes.cpp	pending	0x00321325	compile	pair	_ZN16PhysicAttributesD1Ev	PhysicAttributes::~PhysicAttributes()
 0x0006a474	0x68	game	characters	PhysicAttributes.cpp	matched	0x00319d65	compile	pair	_ZN16PhysicAttributes15ResetPhysicInfoEv	PhysicAttributes::ResetPhysicInfo()
-0x0006a4dc	0x9c	game	characters	PhysicAttributes.cpp	pending	0x00319e51	compile	pair	_ZN16PhysicAttributes10CleanWorldEv	PhysicAttributes::CleanWorld()
+0x0006a4dc	0x9c	game	characters	PhysicAttributes.cpp	matched	0x00319e51	compile	pair	_ZN16PhysicAttributes10CleanWorldEv	PhysicAttributes::CleanWorld()
 0x0006a578	0xe8	game	characters	PhysicAttributes.cpp	matched	0x0031cc69	compile	pair	_ZN16PhysicAttributes18CreateNeighborTrisEPN3irr5scene10ISceneNodeEi	PhysicAttributes::CreateNeighborTris(irr::scene::ISceneNode*, int)
 0x0006a660	0x17c	game	characters	PhysicAttributes.cpp	matched	0x0031b29d	compile	pair	_ZN16PhysicAttributesC2EiP6b2Body	PhysicAttributes::PhysicAttributes(int, b2Body*)
 0x0006a7dc	0x4	game	characters	PhysicAttributes.cpp	matched	0x0031b29d	compile	pair	_ZN16PhysicAttributesC1EiP6b2Body	PhysicAttributes::PhysicAttributes(int, b2Body*)
@@ -2310,7 +2313,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0006c7d8	0x4d4	game	characters	PhysicAttributes.cpp	pending	0x0031dc7d	vtable	pair	_ZN13ContactFilter13ShouldCollideEP7b2ShapeS1_	ContactFilter::ShouldCollide(b2Shape*, b2Shape*)
 0x0006ccac	0x16c	game	characters	PhysicAttributes.cpp	matched	0x0031a6fd	compile	pair	_ZN16PhysicAttributes13GetJumpHeightERKN3irr4core8vector3dIfEEi	PhysicAttributes::GetJumpHeight(irr::core::vector3d<float> const&, int)
 0x0006ce18	0x1484	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_0006ce18	func_I_0006ce18
-0x0006e29c	0x1d0	game	characters	PhysicAttributes.cpp	pending	0x0031da29	compile	pair	_ZN16PhysicAttributes29IntersectSegmentWithHeightMapERKN3irr4core8vector3dIfEES5_RS3_S6_	PhysicAttributes::IntersectSegmentWithHeightMap(irr::core::vector3d<float> const&, irr::core::vector3d<float> const&, irr::core::vector3d<float>&, irr::core::vector3d<float>&)
+0x0006e29c	0x1d0	game	characters	PhysicAttributes.cpp	matched	0x0031da29	compile	pair	_ZN16PhysicAttributes29IntersectSegmentWithHeightMapERKN3irr4core8vector3dIfEES5_RS3_S6_	PhysicAttributes::IntersectSegmentWithHeightMap(irr::core::vector3d<float> const&, irr::core::vector3d<float> const&, irr::core::vector3d<float>&, irr::core::vector3d<float>&)
 0x0006e46c	0x808	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_0006e46c	func_I_0006e46c
 0x0006ec74	0x254	game	characters	PhysicAttributes.cpp	pending	0x0031e99d	compile	pair	_ZN16PhysicAttributes21UpdateEdgesCollisionsEi	PhysicAttributes::UpdateEdgesCollisions(int)
 0x0006eec8	0x104	game	characters	PhysicAttributes.cpp	matched	0x0031eb15	compile	pair	_ZN16PhysicAttributes13SetPhysicInfoERK10PhysicInfoi	PhysicAttributes::SetPhysicInfo(PhysicInfo const&, int)
@@ -2318,16 +2321,16 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0006f210	0x88c	game	characters	PhysicAttributes.cpp	pending	0x0031cf75	compile	pair	_ZN16PhysicAttributes16GetNextRandomPosEiiN3irr4core8vector3dIfEE	PhysicAttributes::GetNextRandomPos(int, int, irr::core::vector3d<float>)
 0x0006fa9c	0x3c4	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_0006fa9c	func_I_0006fa9c
 0x0006fe60	0x1888	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_0006fe60	func_I_0006fe60
-0x000716e8	0x168	game	characters	PhysicAttributes.cpp	pending	0x0031ff49	compile	pair	_ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib	PhysicAttributes::GetHeight(irr::core::vector3d<float> const&, int, bool)
+0x000716e8	0x168	game	characters	PhysicAttributes.cpp	matched	0x0031ff49	compile	pair	_ZN16PhysicAttributes9GetHeightERKN3irr4core8vector3dIfEEib	PhysicAttributes::GetHeight(irr::core::vector3d<float> const&, int, bool)
 0x00071850	0x160	game	characters	PhysicAttributes.cpp	matched	0x00320041	compile	pair	_ZN16PhysicAttributes13GetHeightFromEiRKN3irr4core8vector3dIfEEi	PhysicAttributes::GetHeightFrom(int, irr::core::vector3d<float> const&, int)
 0x000719b0	0x2c	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_000719b0	func_I_000719b0
 0x000719dc	0x2c	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_000719dc	func_I_000719dc
 0x00071a08	0x4c	irrlicht	-	PhysicAttributes.cpp	matched	-	-	compile	_ZN3irr4core10triangle3dIfEC2ENS0_8vector3dIfEES4_S4_	_ZN3irr4core10triangle3dIfEC2ENS0_8vector3dIfEES4_S4_
 0x00071a54	0x18	game	characters	PhysicAttributes.cpp	matched	0x00319a59	compile	pair	_ZN13ContactFilterD1Ev	ContactFilter::~ContactFilter()
 0x00071a6c	0x18	game	characters	PhysicAttributes.cpp	matched	0x0032032d	compile	pair	_ZN15ContactListenerD1Ev	ContactListener::~ContactListener()
-0x00071a84	0x20	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_00071a84	func_I_00071a84
-0x00071aa4	0x20	game	characters	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_00071aa4	func_I_00071aa4
-0x00071ac4	0x60	game	characters	PhysicAttributes.cpp	pending	0x00319c21	compile	pair	_Z15SafeDeleteArrayIN3irr4core5arrayItNS1_12irrAllocatorItEEEEEvRPT_	void SafeDeleteArray<irr::core::array<unsigned short, irr::core::irrAllocator<unsigned short> > >(irr::core::array<unsigned short, irr::core::irrAllocator<unsigned short> >*&)
+0x00071a84	0x20	irrlicht	-	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_00071a84	func_I_00071a84
+0x00071aa4	0x20	irrlicht	-	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_00071aa4	func_I_00071aa4
+0x00071ac4	0x60	irrlicht	-	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_00071ac4	func_I_00071ac4
 0x00071b24	0xbc	irrlicht	-	PhysicAttributes.cpp	pending	-	-	neighbours	func_I_00071b24	func_I_00071b24
 0x00071be0	0x80	irrlicht	-	PhysicAttributes.cpp	pending	0x00319c61	order	pair	_ZNK3irr4core10triangle3dIfE30getIntersectionWithLimitedLineERKNS0_6line3dIfEERNS0_8vector3dIfEE	irr::core::triangle3d<float>::getIntersectionWithLimitedLine(irr::core::line3d<float> const&, irr::core::vector3d<float>&) const
 0x00071c60	0xd8	game	characters	PhysicAttributes.cpp	matched	0x00319cd5	compile	pair	_ZN10PhysicInfo5ResetEP7b2World	PhysicInfo::Reset(b2World*)
@@ -2353,8 +2356,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00072698	0x4	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00072698	func_I_00072698
 0x0007269c	0x24	game	audio	SoundManager.cpp	pending	0x00352b41	compile	pair	_ZN12SoundManager24convertVisual3DToSound3DERKN3irr4core8vector3dIfEE	SoundManager::convertVisual3DToSound3D(irr::core::vector3d<float> const&)
 0x000726c0	0xd4	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_000726c0	func_I_000726c0
-0x00072794	0x1a0	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00072794	func_I_00072794
-0x00072934	0xe4	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00072934	func_I_00072934
+0x00072794	0x1a0	game	audio	SoundManager.cpp	pending	0x00352a55	compile	pair	_ZN12SoundManager11endCutsceneEv	SoundManager::endCutscene()
+0x00072934	0xe4	game	audio	SoundManager.cpp	pending	0x003533b9	compile	pair	_ZN12SoundManager13beginCutsceneEv	SoundManager::beginCutscene()
 0x00072a18	0xc0	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00072a18	func_I_00072a18
 0x00072ad8	0x7c	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00072ad8	func_I_00072ad8
 0x00072b54	0x68	game	audio	SoundManager.cpp	matched	0x00352c3d	compile	pair	_ZN12SoundManager14isSoundPlayingEi	SoundManager::isSoundPlaying(int)
@@ -2371,13 +2374,13 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00073178	0x24	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073178	func_I_00073178
 0x0007319c	0x14	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_0007319c	func_I_0007319c
 0x000731b0	0x14	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_000731b0	func_I_000731b0
-0x000731c4	0x16c	game	audio	SoundManager.cpp	pending	0x00352b69	compile	pair	_ZN12SoundManager6playExEiPKN3irr4core8vector3dIfEEbfibfPFvvE	SoundManager::playEx(int, irr::core::vector3d<float> const*, bool, float, int, bool, float, void (*)())
+0x000731c4	0x16c	game	audio	SoundManager.cpp	matched	0x00352b69	compile	pair	_ZN12SoundManager6playExEiPKN3irr4core8vector3dIfEEbfibfPFvvE	SoundManager::playEx(int, irr::core::vector3d<float> const*, bool, float, int, bool, float, void (*)())
 0x00073330	0xfc	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073330	func_I_00073330
 0x0007342c	0x48	game	audio	SoundManager.cpp	matched	0x0035294d	compile	pair	_ZN12SoundManager12setSourcePosEiiRKN3irr4core8vector3dIfEE	SoundManager::setSourcePos(int, int, irr::core::vector3d<float> const&)
-0x00073474	0x380	game	audio	SoundManager.cpp	pending	0x00353525	string	pair	_ZN12SoundManagerC1Ev	SoundManager::SoundManager()
-0x000737f4	0x4	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_000737f4	func_I_000737f4
-0x000737f8	0x60	game	audio	SoundManager.cpp	pending	0x003537cd	compile	pair	_ZN12SoundManager17playPriorityAudioEib	SoundManager::playPriorityAudio(int, bool)
-0x00073858	0x28	game	audio	SoundManager.cpp	pending	0x00353821	compile	pair	_Z16soundEndCallbackv	soundEndCallback()
+0x00073474	0x380	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073474	func_I_00073474
+0x000737f4	0x4	game	audio	SoundManager.cpp	matched	0x00353525	compile	pair	_ZN12SoundManagerC1Ev	SoundManager::SoundManager()
+0x000737f8	0x60	game	audio	SoundManager.cpp	matched	0x003537cd	compile	pair	_ZN12SoundManager17playPriorityAudioEib	SoundManager::playPriorityAudio(int, bool)
+0x00073858	0x28	game	audio	SoundManager.cpp	matched	0x00353821	compile	pair	_Z16soundEndCallbackv	soundEndCallback()
 0x00073880	0x30	game	audio	SoundManager.cpp	matched	0x0035384d	compile	pair	_ZN12SoundManager16setPitchCallbackEiif	SoundManager::setPitchCallback(int, int, float)
 0x000738b0	0x70	game	audio	SoundManager.cpp	matched	0x0035387d	compile	pair	_ZN12SoundManager17setVolumeCallbackEiif	SoundManager::setVolumeCallback(int, int, float)
 0x00073920	0x40	game	audio	SoundManager.cpp	matched	0x003538c9	compile	pair	_ZN12SoundManager17stopSoundCallbackEii	SoundManager::stopSoundCallback(int, int)
@@ -2385,15 +2388,15 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000739ec	0x2c	game	audio	SoundManager.cpp	matched	0x0035397d	compile	pair	_ZN12SoundManager22isSoundPlayingCallbackEii	SoundManager::isSoundPlayingCallback(int, int)
 0x00073a18	0x18	game	audio	SoundManager.cpp	matched	0x00352cfd	compile	pair	_ZNK12SoundManager20isLowFpsMusicPlayingEv	SoundManager::isLowFpsMusicPlaying() const
 0x00073a30	0x15c	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073a30	func_I_00073a30
-0x00073b8c	0x20	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073b8c	func_I_00073b8c
+0x00073b8c	0x20	game	audio	SoundManager.cpp	matched	0x00353361	compile	pair	_ZN12SoundManager15stopLowFpsMusicEv	SoundManager::stopLowFpsMusic()
 0x00073bac	0x7c	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073bac	func_I_00073bac
 0x00073c28	0x284	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073c28	func_I_00073c28
-0x00073eac	0x88	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073eac	func_I_00073eac
-0x00073f34	0x4	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073f34	func_I_00073f34
-0x00073f38	0x38	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073f38	func_I_00073f38
-0x00073f70	0x130	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00073f70	func_I_00073f70
-0x000740a0	0x90	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_000740a0	func_I_000740a0
-0x00074130	0x3f4	game	audio	SoundManager.cpp	pending	-	-	neighbours	func_I_00074130	func_I_00074130
+0x00073eac	0x88	game	audio	SoundManager.cpp	matched	0x00353ae9	compile	pair	_ZN12SoundManagerD2Ev	SoundManager::~SoundManager()
+0x00073f34	0x4	game	audio	SoundManager.cpp	matched	0x00353ae9	compile	pair	_ZN12SoundManagerD1Ev	SoundManager::~SoundManager()
+0x00073f38	0x38	game	audio	SoundManager.cpp	matched	0x00352ba9	compile	pair	_ZN12SoundManager15playLowFpsMusicEib	SoundManager::playLowFpsMusic(int, bool)
+0x00073f70	0x130	game	audio	SoundManager.cpp	pending	0x00352dc9	compile	pair	_ZN12SoundManager15resumeAllSoundsEv	SoundManager::resumeAllSounds()
+0x000740a0	0x90	game	audio	SoundManager.cpp	matched	0x00353a79	compile	pair	_ZN12SoundManagerD0Ev	SoundManager::~SoundManager()
+0x00074130	0x3f4	game	audio	SoundManager.cpp	pending	0x00353175	vtable	pair	_ZN12SoundManager6updateEd	SoundManager::update(double)
 0x00074524	0x60	game	audio	SoundManager.cpp	matched	0x00353051	compile	pair	_ZN12SoundManager12allocBuffersEv	SoundManager::allocBuffers()
 0x00074584	0x2c	-	-	-	pending	-	-	-	func_I_00074584	func_I_00074584
 0x000745b0	0x84	game	characters	Character.cpp	matched	0x002f148d	compile	pair	_ZN9Character25canAnimationBeInterruptedEi	Character::canAnimationBeInterrupted(int)
@@ -2490,24 +2493,25 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0007ac44	0xeb4	-	-	-	pending	-	-	-	func_I_0007ac44	func_I_0007ac44
 0x0007baf8	0x7c	-	-	-	pending	-	-	-	func_I_0007baf8	func_I_0007baf8
 0x0007bb74	0x48	irrlicht	-	Character.cpp	matched	-	-	compile	_ZN3irr4core10quaternionmLERKS1_	_ZN3irr4core10quaternionmLERKS1_
-0x0007bbbc	0x3c	-	-	-	pending	-	-	-	func_I_0007bbbc	func_I_0007bbbc
-0x0007bbf8	0x4	-	-	-	pending	-	-	-	func_I_0007bbf8	func_I_0007bbf8
-0x0007bbfc	0x44	-	-	-	pending	-	-	-	func_I_0007bbfc	func_I_0007bbfc
-0x0007bc40	0x4	-	-	-	pending	-	-	-	func_I_0007bc40	func_I_0007bc40
-0x0007bc44	0x24	-	-	-	pending	-	-	-	func_I_0007bc44	func_I_0007bc44
+0x0007bbbc	0x3c	game	world	SpawnPoint.cpp	matched	0x00306df1	compile	pair	_ZN10SpawnPointC2Ei	SpawnPoint::SpawnPoint(int)
+0x0007bbf8	0x4	game	world	SpawnPoint.cpp	matched	0x00306df1	compile	pair	_ZN10SpawnPointC1Ei	SpawnPoint::SpawnPoint(int)
+0x0007bbfc	0x2c	game	world	SpawnPoint.cpp	matched	0x003063a1	compile	pair	_ZN10SpawnPoint3addEPS_	SpawnPoint::add(SpawnPoint*)
+0x0007bc28	0x18	game	world	SpawnPoint.cpp	matched	0x00306409	compile	pair	_ZN10SpawnPointD2Ev	SpawnPoint::~SpawnPoint()
+0x0007bc40	0x4	game	world	SpawnPoint.cpp	matched	0x00306409	compile	pair	_ZN10SpawnPointD1Ev	SpawnPoint::~SpawnPoint()
+0x0007bc44	0x24	game	world	SpawnPoint.cpp	matched	0x003063e9	compile	pair	_ZN10SpawnPointD0Ev	SpawnPoint::~SpawnPoint()
 0x0007bc68	0xd4	game	world	SpawnPoint.cpp	pending	0x00306735	compile	pair	_ZN10SpawnPoint14getSpawnObjectEi	SpawnPoint::getSpawnObject(int)
 0x0007bd3c	0x2c	game	world	SpawnPoint.cpp	matched	0x00306421	compile	pair	_ZN10SpawnPoint14resetSpawnTimeEii	SpawnPoint::resetSpawnTime(int, int)
-0x0007bd68	0xc8	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007bd68	func_I_0007bd68
+0x0007bd68	0xc8	game	world	SpawnPoint.cpp	pending	0x00306d2d	compile	pair	_ZNK10SpawnPoint17hasCloseNeighborsEv	SpawnPoint::hasCloseNeighbors() const
 0x0007be30	0xb4	game	world	SpawnPoint.cpp	pending	0x00306569	compile	pair	_ZN10SpawnPoint18releaseSpawnObjectEP11LevelObject	SpawnPoint::releaseSpawnObject(LevelObject*)
 0x0007bee4	0x1c0	game	world	SpawnPoint.cpp	pending	0x003065e5	order	pair	_ZN10SpawnPoint23CreateAllSpawnInstancesEv	SpawnPoint::CreateAllSpawnInstances()
-0x0007c0a4	0xf0	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007c0a4	func_I_0007c0a4
+0x0007c0a4	0xf0	game	world	SpawnPoint.cpp	pending	0x00307029	compile	pair	_ZN10SpawnPoint22ClearAllSpawnInstancesEv	SpawnPoint::ClearAllSpawnInstances()
 0x0007c194	0x47c	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007c194	func_I_0007c194
 0x0007c610	0x2c0	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007c610	func_I_0007c610
-0x0007c8d0	0x58	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007c8d0	func_I_0007c8d0
-0x0007c928	0x58	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007c928	func_I_0007c928
-0x0007c980	0x2c4	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007c980	func_I_0007c980
+0x0007c8d0	0x58	game	world	SpawnPoint.cpp	pending	0x003064e1	compile	pair	_ZNK10SpawnPoint20GetOutterSpawnCenterEv	SpawnPoint::GetOutterSpawnCenter() const
+0x0007c928	0x58	game	world	SpawnPoint.cpp	pending	0x00306525	compile	pair	_ZNK10SpawnPoint19GetInnerSpawnCenterEv	SpawnPoint::GetInnerSpawnCenter() const
+0x0007c980	0x2c4	game	world	SpawnPoint.cpp	pending	0x003067d5	compile	pair	_ZN10SpawnPoint5spawnEv	SpawnPoint::spawn()
 0x0007cc44	0x360	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007cc44	func_I_0007cc44
-0x0007cfa4	0x80	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007cfa4	func_I_0007cfa4
+0x0007cfa4	0x80	game	world	SpawnPoint.cpp	pending	0x00307781	compile	pair	_ZN10SpawnPoint6UpdateEi	SpawnPoint::Update(int)
 0x0007d024	0x2c	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007d024	func_I_0007d024
 0x0007d050	0x64	game	world	SpawnPoint.cpp	pending	-	-	neighbours	func_I_0007d050	func_I_0007d050
 0x0007d0b4	0x6c	game	world	SpawnPoint.cpp	matched	0x00306475	compile	pair	_ZN10SpawnPoint11SetRotationERKN3irr4core8vector3dIfEE	SpawnPoint::SetRotation(irr::core::vector3d<float> const&)
@@ -2633,15 +2637,15 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00080138	0x80	game	combat	Weapon.cpp	matched	0x003304f1	compile	pair	_ZN6WeaponD2Ev	Weapon::~Weapon()
 0x000801b8	0x4	game	combat	Weapon.cpp	matched	0x003304f1	compile	pair	_ZN6WeaponD1Ev	Weapon::~Weapon()
 0x000801bc	0x88	game	combat	Weapon.cpp	matched	0x00330495	compile	pair	_ZN6WeaponD0Ev	Weapon::~Weapon()
-0x00080244	0x164	game	combat	Weapon.cpp	pending	-	-	neighbours	func_I_00080244	func_I_00080244
-0x000803a8	0x20	game	combat	Weapon.cpp	pending	-	-	compile	_ZN6Weapon13setSilverSkinEv	_ZN6Weapon13setSilverSkinEv
-0x000803c8	0x20	game	combat	Weapon.cpp	pending	-	-	compile	_ZN6Weapon11setGoldSkinEv	_ZN6Weapon11setGoldSkinEv
-0x000803e8	0x34	game	combat	Weapon.cpp	pending	-	-	compile	_ZN6Weapon9clearSkinEv	_ZN6Weapon9clearSkinEv
+0x00080244	0x164	game	combat	Weapon.cpp	matched	-	-	compile	_ZN6Weapon10reloadSkinEv	_ZN6Weapon10reloadSkinEv
+0x000803a8	0x20	game	combat	Weapon.cpp	matched	-	-	compile	_ZN6Weapon13setSilverSkinEv	_ZN6Weapon13setSilverSkinEv
+0x000803c8	0x20	game	combat	Weapon.cpp	matched	-	-	compile	_ZN6Weapon11setGoldSkinEv	_ZN6Weapon11setGoldSkinEv
+0x000803e8	0x34	game	combat	Weapon.cpp	matched	-	-	compile	_ZN6Weapon9clearSkinEv	_ZN6Weapon9clearSkinEv
 0x0008041c	0x294	game	combat	Weapon.cpp	pending	0x00330665	call	pair	_ZN6Weapon4LoadERKN7Structs6WeaponE	Weapon::Load(Structs::Weapon const&)
-0x000806b0	0x88	irrlicht	-	encoding.cpp	pending	0x001c4e55	compile	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSERKS4_	irr::core::string<char, irr::core::irrAllocator<char> >::operator=(irr::core::string<char, irr::core::irrAllocator<char> > const&)
-0x00080738	0x90	irrlicht	-	CAttributes.cpp	pending	0x001cbcb9	order	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEE6appendERKS4_	irr::core::string<char, irr::core::irrAllocator<char> >::append(irr::core::string<char, irr::core::irrAllocator<char> > const&)
-0x000807c8	0x98	irrlicht	-	CAttributes.cpp	pending	0x001cbd0d	compile	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEE6appendEPKc	irr::core::string<char, irr::core::irrAllocator<char> >::append(char const*)
-0x00080860	0xf8	irrlicht	-	CAttributes.cpp	pending	0x001cbd79	order	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSIwEERS4_PKT_	irr::core::string<char, irr::core::irrAllocator<char> >& irr::core::string<char, irr::core::irrAllocator<char> >::operator=<wchar_t>(wchar_t const*)
+0x000806b0	0x88	irrlicht	-	encoding.cpp	matched	0x001c4e55	compile	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEEaSERKS4_	irr::core::string<char, irr::core::irrAllocator<char> >::operator=(irr::core::string<char, irr::core::irrAllocator<char> > const&)
+0x00080738	0x90	irrlicht	-	encoding.cpp	pending	0x001c4dfd	compile	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEE10reallocateEj	irr::core::string<char, irr::core::irrAllocator<char> >::reallocate(unsigned int)
+0x000807c8	0x98	irrlicht	-	CAttributes.cpp	matched	0x001cbd0d	compile	pair	_ZN3irr4core6stringIcNS0_12irrAllocatorIcEEE6appendEPKc	irr::core::string<char, irr::core::irrAllocator<char> >::append(char const*)
+0x00080860	0xf8	irrlicht	-	encoding.cpp	matched	0x001c4f2d	compile	pair	_ZNK3irr4core6stringIcNS0_12irrAllocatorIcEEE9subStringEji	irr::core::string<char, irr::core::irrAllocator<char> >::subString(unsigned int, int) const
 0x00080958	0x8	game	combat	WeaponManager.cpp	matched	0x00331129	compile	pair	_ZN13WeaponManager13unlimitedAmmoEb	WeaponManager::unlimitedAmmo(bool)
 0x00080960	0x8	game	combat	WeaponManager.cpp	matched	0x00331131	compile	pair	_ZNK13WeaponManager16areAmmoUnlimitedEv	WeaponManager::areAmmoUnlimited() const
 0x00080968	0x8	game	combat	WeaponManager.cpp	matched	0x00331141	compile	pair	_ZN13WeaponManager9setPlayerEP9Character	WeaponManager::setPlayer(Character*)
@@ -2742,15 +2746,15 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00083828	0x8	game	missions	WantedMeter.cpp	matched	0x0032c8a0	compile	pair	_ZThn4_N11WantedMeterD0Ev	non-virtual thunk to WantedMeter::~WantedMeter()
 0x00083830	0x8c	game	missions	WantedMeter.cpp	pending	0x0032c8b5	compile	pair	_ZN11WantedMeterD0Ev	WantedMeter::~WantedMeter()
 0x000838bc	0x8	game	combat	Ammo.cpp	matched	0x00325ed5	compile	pair	_ZN4Ammo9setWeaponEP6Weapon	Ammo::setWeapon(Weapon*)
-0x000838c4	0x4	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_000838c4	func_I_000838c4
-0x000838c8	0xd4	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_000838c8	func_I_000838c8
-0x0008399c	0x8	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_0008399c	func_I_0008399c
-0x000839a4	0x148	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_000839a4	func_I_000839a4
-0x00083aec	0x8	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_00083aec	func_I_00083aec
-0x00083af4	0x58	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_00083af4	func_I_00083af4
-0x00083b4c	0x4c	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_00083b4c	func_I_00083b4c
-0x00083b98	0x8	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_00083b98	func_I_00083b98
-0x00083ba0	0x4	game	combat	Ammo.cpp	pending	-	-	neighbours	func_I_00083ba0	func_I_00083ba0
+0x000838c4	0x4	game	combat	Ammo.cpp	matched	0x00325ed9	compile	pair	_ZN4Ammo6updateEd	Ammo::update(double)
+0x000838c8	0xd4	game	combat	Ammo.cpp	pending	0x00325edd	compile	pair	_ZNK4Ammo10drawNumberEiPKiRiii	Ammo::drawNumber(int, int const*, int&, int, int) const
+0x0008399c	0x8	game	combat	Ammo.cpp	matched	0x00325f80	compile	pair	_ZThn4_NK4Ammo6draw2dEv	non-virtual thunk to Ammo::draw2d() const
+0x000839a4	0x148	game	combat	Ammo.cpp	pending	0x00325f95	compile	pair	_ZNK4Ammo6draw2dEv	Ammo::draw2d() const
+0x00083aec	0x8	game	combat	Ammo.cpp	matched	0x003260a0	compile	pair	_ZThn4_N4AmmoD0Ev	non-virtual thunk to Ammo::~Ammo()
+0x00083af4	0x58	game	combat	Ammo.cpp	pending	0x003260b5	compile	pair	_ZN4AmmoD0Ev	Ammo::~Ammo()
+0x00083b4c	0x4c	game	combat	Ammo.cpp	pending	0x003260f9	compile	pair	_ZN4AmmoD2Ev	Ammo::~Ammo()
+0x00083b98	0x8	game	combat	Ammo.cpp	matched	0x003260e4	compile	pair	_ZThn4_N4AmmoD1Ev	non-virtual thunk to Ammo::~Ammo()
+0x00083ba0	0x4	game	combat	Ammo.cpp	matched	0x003260f9	compile	pair	_ZN4AmmoD1Ev	Ammo::~Ammo()
 0x00083ba4	0x108	game	combat	Ammo.cpp	pending	0x00326125	compile	pair	_ZN4AmmoC2EP7ASpritei	Ammo::Ammo(ASprite*, int)
 0x00083cac	0x4	game	combat	Ammo.cpp	matched	0x00326125	compile	pair	_ZN4AmmoC1EP7ASpritei	Ammo::Ammo(ASprite*, int)
 0x00083cb0	0x1c	-	-	-	pending	-	-	-	func_I_00083cb0	func_I_00083cb0
@@ -2790,7 +2794,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00084928	0x244	game	missions	Mission.cpp	pending	0x003363d1	compile	pair	_ZN7Mission5startEii	Mission::start(int, int)
 0x00084b6c	0xec	game	missions	Mission.cpp	matched	0x00336961	compile	pair	_ZN7Mission3endEv	Mission::end()
 0x00084c58	0xcc	game	missions	Mission.cpp	matched	0x00335f91	compile	pair	_ZN7MissionD0Ev	Mission::~Mission()
-0x00084d24	0x2f4	game	missions	Mission.cpp	pending	0x003365f1	compile	pair	_ZN7Mission6updateEi	Mission::update(int)
+0x00084d24	0x2f4	game	missions	Mission.cpp	matched	0x003365f1	compile	pair	_ZN7Mission6updateEi	Mission::update(int)
 0x00085018	0x80	game	missions	Mission.cpp	matched	0x00335e0d	compile	pair	_ZN7Structs7Mission4ReadER10DataStream	Structs::Mission::Read(DataStream&)
 0x00085098	0x58	game	core	CCustomIrrFactory.cpp	pending	0x002d69c5	compile	pair	_ZN16CCustomIrrFactor18createSceneManagerEPN3irr5video12IVideoDriverEPNS0_2io11IFileSystemEPNS0_3gui14ICursorControlEPNS7_15IGUIEnvironmentE	CCustomIrrFactor::createSceneManager(irr::video::IVideoDriver*, irr::io::IFileSystem*, irr::gui::ICursorControl*, irr::gui::IGUIEnvironment*)
 0x000850f0	0x64	game	core	CCustomIrrFactory.cpp	pending	-	-	neighbours	func_I_000850f0	func_I_000850f0
@@ -2852,13 +2856,13 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00087368	0x10	-	-	-	pending	-	-	-	func_I_00087368	func_I_00087368
 0x00087378	0x8	-	-	-	pending	-	-	-	func_I_00087378	func_I_00087378
 0x00087380	0x58	-	-	-	pending	-	-	-	func_I_00087380	func_I_00087380
-0x000873d8	0x1c	game	missions	MissionConditionBeQuick.cpp	pending	0x00336a75	compile	pair	_ZN23MissionConditionBeQuickC2Ei	MissionConditionBeQuick::MissionConditionBeQuick(int)
-0x000873f4	0x4	game	missions	MissionConditionBeQuick.cpp	pending	-	-	neighbours	func_I_000873f4	func_I_000873f4
-0x000873f8	0x40	game	missions	MissionConditionBeQuick.cpp	pending	-	-	neighbours	func_I_000873f8	func_I_000873f8
-0x00087438	0x34	game	missions	MissionConditionBeQuick.cpp	pending	-	-	neighbours	func_I_00087438	func_I_00087438
-0x0008746c	0x4	game	missions	MissionConditionBeQuick.cpp	pending	-	-	neighbours	func_I_0008746c	func_I_0008746c
-0x00087470	0x13c	game	missions	MissionConditionBeQuick.cpp	pending	-	-	neighbours	func_I_00087470	func_I_00087470
-0x000875ac	0x1c	game	missions	MissionConditionBeQuick.cpp	pending	0x00336a75	compile	pair	_ZN23MissionConditionBeQuickC1Ei	MissionConditionBeQuick::MissionConditionBeQuick(int)
+0x000873d8	0x1c	game	missions	MissionConditionBeQuick.cpp	matched	0x00336a75	compile	pair	_ZN23MissionConditionBeQuickC2Ei	MissionConditionBeQuick::MissionConditionBeQuick(int)
+0x000873f4	0x4	game	missions	MissionConditionBeQuick.cpp	matched	0x00336a8d	compile	pair	_ZN23MissionConditionBeQuick4drawEv	MissionConditionBeQuick::draw()
+0x000873f8	0x40	game	missions	MissionConditionBeQuick.cpp	matched	0x00336d45	compile	pair	_ZN23MissionConditionBeQuickD0Ev	MissionConditionBeQuick::~MissionConditionBeQuick()
+0x00087438	0x34	game	missions	MissionConditionBeQuick.cpp	matched	0x00336d85	compile	pair	_ZN23MissionConditionBeQuickD2Ev	MissionConditionBeQuick::~MissionConditionBeQuick()
+0x0008746c	0x4	game	missions	MissionConditionBeQuick.cpp	matched	0x00336d85	compile	pair	_ZN23MissionConditionBeQuickD1Ev	MissionConditionBeQuick::~MissionConditionBeQuick()
+0x00087470	0x13c	game	missions	MissionConditionBeQuick.cpp	matched	0x00336af9	compile	pair	_ZN23MissionConditionBeQuick8evaluateEi	MissionConditionBeQuick::evaluate(int)
+0x000875ac	0x1c	game	missions	MissionConditionBeQuick.cpp	matched	0x00336a75	compile	pair	_ZN23MissionConditionBeQuickC1Ei	MissionConditionBeQuick::MissionConditionBeQuick(int)
 0x000875c8	0x8	game	missions	MissionConditionBeQuick.cpp	matched	0x00336a6d	compile	pair	_ZNK17IMissionCondition5causeEv	IMissionCondition::cause() const
 0x000875d0	0x20	game	missions	MissionConditionProtectNPC.cpp	pending	0x00337915	compile	pair	_ZN26MissionConditionProtectNPCC2EP3NPCi	MissionConditionProtectNPC::MissionConditionProtectNPC(NPC*, int)
 0x000875f0	0x4	game	missions	MissionConditionProtectNPC.cpp	matched	0x00337915	compile	pair	_ZN26MissionConditionProtectNPCC1EP3NPCi	MissionConditionProtectNPC::MissionConditionProtectNPC(NPC*, int)
@@ -2868,12 +2872,12 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00087624	0x18	game	missions	MissionConditionProtectNPC.cpp	pending	-	-	neighbours	func_I_00087624	func_I_00087624
 0x0008763c	0x4	game	missions	MissionConditionProtectNPC.cpp	pending	-	-	neighbours	func_I_0008763c	func_I_0008763c
 0x00087640	0x24	game	missions	MissionConditionProtectNPC.cpp	pending	0x00337ad9	compile	pair	_ZN26MissionConditionProtectNPCD0Ev	MissionConditionProtectNPC::~MissionConditionProtectNPC()
-0x00087664	0x10	game	missions	MissionConditionSetUsUpTheBomb.cpp	pending	0x00337b59	compile	pair	_ZN30MissionConditionSetUsUpTheBomb4drawEv	MissionConditionSetUsUpTheBomb::draw()
-0x00087674	0x2c	game	missions	MissionConditionSetUsUpTheBomb.cpp	pending	0x00337b65	compile	pair	_ZN30MissionConditionSetUsUpTheBomb8evaluateEi	MissionConditionSetUsUpTheBomb::evaluate(int)
-0x000876a0	0x30	game	missions	MissionConditionSetUsUpTheBomb.cpp	pending	0x00337b81	compile	pair	_ZN30MissionConditionSetUsUpTheBombD0Ev	MissionConditionSetUsUpTheBomb::~MissionConditionSetUsUpTheBomb()
-0x000876d0	0x24	game	missions	MissionConditionSetUsUpTheBomb.cpp	pending	0x00337ba9	order	pair	_ZN30MissionConditionSetUsUpTheBombD1Ev	MissionConditionSetUsUpTheBomb::~MissionConditionSetUsUpTheBomb()
-0x000876f4	0x4	game	missions	MissionConditionSetUsUpTheBomb.cpp	pending	-	-	neighbours	func_I_000876f4	func_I_000876f4
-0x000876f8	0x30	game	missions	MissionConditionSetUsUpTheBomb.cpp	pending	0x00337bc9	compile	pair	_ZN30MissionConditionSetUsUpTheBombC2EiP7Vehicle	MissionConditionSetUsUpTheBomb::MissionConditionSetUsUpTheBomb(int, Vehicle*)
+0x00087664	0x10	game	missions	MissionConditionSetUsUpTheBomb.cpp	matched	0x00337b59	compile	pair	_ZN30MissionConditionSetUsUpTheBomb4drawEv	MissionConditionSetUsUpTheBomb::draw()
+0x00087674	0x2c	game	missions	MissionConditionSetUsUpTheBomb.cpp	matched	0x00337b65	compile	pair	_ZN30MissionConditionSetUsUpTheBomb8evaluateEi	MissionConditionSetUsUpTheBomb::evaluate(int)
+0x000876a0	0x30	game	missions	MissionConditionSetUsUpTheBomb.cpp	matched	0x00337b81	compile	pair	_ZN30MissionConditionSetUsUpTheBombD0Ev	MissionConditionSetUsUpTheBomb::~MissionConditionSetUsUpTheBomb()
+0x000876d0	0x24	game	missions	MissionConditionSetUsUpTheBomb.cpp	matched	0x00337ba9	compile	pair	_ZN30MissionConditionSetUsUpTheBombD2Ev	MissionConditionSetUsUpTheBomb::~MissionConditionSetUsUpTheBomb()
+0x000876f4	0x4	game	missions	MissionConditionSetUsUpTheBomb.cpp	matched	0x00337ba9	compile	pair	_ZN30MissionConditionSetUsUpTheBombD1Ev	MissionConditionSetUsUpTheBomb::~MissionConditionSetUsUpTheBomb()
+0x000876f8	0x30	game	missions	MissionConditionSetUsUpTheBomb.cpp	matched	0x00337bc9	compile	pair	_ZN30MissionConditionSetUsUpTheBombC2EiP7Vehicle	MissionConditionSetUsUpTheBomb::MissionConditionSetUsUpTheBomb(int, Vehicle*)
 0x00087728	0x4	game	missions	MissionConditionSetUsUpTheBomb.cpp	matched	0x00337bc9	compile	pair	_ZN30MissionConditionSetUsUpTheBombC1EiP7Vehicle	MissionConditionSetUsUpTheBomb::MissionConditionSetUsUpTheBomb(int, Vehicle*)
 0x0008772c	0x4	game	missions	MissionConditionStayWithin.cpp	matched	0x00338175	compile	pair	_ZN26MissionConditionStayWithin4drawEv	MissionConditionStayWithin::draw()
 0x00087730	0x234	game	missions	MissionConditionStayWithin.cpp	pending	0x0033820d	vtable	pair	_ZN26MissionConditionStayWithin8evaluateEi	MissionConditionStayWithin::evaluate(int)
@@ -3183,7 +3187,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0008ee7c	0x24	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008ee7c	func_I_0008ee7c
 0x0008eea0	0x18	game	ui	MenuManager.cpp	matched	0x002e44dd	compile	pair	_ZN8MyMenuFX10ClearFocusEv	MyMenuFX::ClearFocus()
 0x0008eeb8	0x28	game	ui	MenuManager.cpp	matched	0x002e44ed	compile	pair	_ZN11MenuManager10clearFocusEv	MenuManager::clearFocus()
-0x0008eee0	0x60	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008eee0	func_I_0008eee0
+0x0008eee0	0x60	game	ui	MenuManager.cpp	matched	0x002e60e9	compile	pair	_Z16SwfTextureLoaderPKcii	SwfTextureLoader(char const*, int, int)
 0x0008ef40	0x38	game	ui	MenuManager.cpp	matched	0x002e4669	compile	pair	_ZN11MenuManager13topSetVisibleEb	MenuManager::topSetVisible(bool)
 0x0008ef78	0xac	game	ui	MenuManager.cpp	matched	0x002e62cd	compile	pair	_ZN11MenuManager8switchToEPKcb	MenuManager::switchTo(char const*, bool)
 0x0008f024	0x78	game	ui	MenuManager.cpp	matched	0x002e6419	compile	pair	_ZN11MenuManager5popToEPKcbb	MenuManager::popTo(char const*, bool, bool)
@@ -3191,7 +3195,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0008f148	0x134	game	ui	MenuManager.cpp	pending	0x002e4695	string	pair	_ZN11MenuManager4drawEPK12StateMachine	MenuManager::draw(StateMachine const*)
 0x0008f27c	0x8c	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f27c	func_I_0008f27c
 0x0008f308	0x8c	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f308	func_I_0008f308
-0x0008f394	0xa4	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f394	func_I_0008f394
+0x0008f394	0xa4	game	ui	MenuManager.cpp	matched	0x002e4a15	compile	pair	_ZN11MenuManager11freeTextureEPKc	MenuManager::freeTexture(char const*)
 0x0008f438	0x130	game	ui	MenuManager.cpp	pending	0x002e48e9	string	pair	_Z12get_fontfilePKcbbPci	get_fontfile(char const*, bool, bool, char*, int)
 0x0008f568	0x150	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f568	func_I_0008f568
 0x0008f6b8	0x64	game	ui	MenuManager.cpp	pending	-	-	neighbours	func_I_0008f6b8	func_I_0008f6b8
@@ -3200,7 +3204,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0008fba4	0x540	game	ui	MenuManager.cpp	pending	0x002e51fd	compile	pair	_ZN11MenuManager7setTextENS_5eTextEPKcPi	MenuManager::setText(MenuManager::eText, char const*, int*)
 0x000900e4	0xb4	game	ui	MenuManager.cpp	matched	0x002e564d	compile	pair	_ZN11MenuManager7setTextENS_5eTextEiPi	MenuManager::setText(MenuManager::eText, int, int*)
 0x00090198	0xcc	game	ui	MenuManager.cpp	pending	0x002e56b1	order	pair	_ZN11MenuManager18updateLocalizationEv	MenuManager::updateLocalization()
-0x00090264	0xa90	game	ui	MenuManager.cpp	pending	0x002e574d	string	pair	_ZN11MenuManager5setupEb	MenuManager::setup(bool)
+0x00090264	0xa90	game	ui	MenuManager.cpp	pending	0x002e574d	compile	pair	_ZN11MenuManager5setupEb	MenuManager::setup(bool)
 0x00090cf4	0x20c	game	ui	MenuManager.cpp	pending	0x002e5e4d	string	pair	_ZN11MenuManager13preloadGlyphsEb	MenuManager::preloadGlyphs(bool)
 0x00090f00	0x2c	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00090f00	func_I_00090f00
 0x00090f2c	0x10	gameswf	-	MenuManager.cpp	pending	-	-	neighbours	func_I_00090f2c	func_I_00090f2c
@@ -3458,7 +3462,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00098a50	0x70	game	vehicles	CarSounds.cpp	matched	0x0034ff89	compile	pair	_ZN9CarSounds24SetRPMFilterCoefficientsEf	CarSounds::SetRPMFilterCoefficients(float)
 0x00098ac0	0xb4	game	vehicles	CarSounds.cpp	matched	0x00350381	compile	pair	_ZN9SoundFade13InitFadeGainsEi	SoundFade::InitFadeGains(int)
 0x00098b74	0x50	game	vehicles	CarSounds.cpp	matched	0x00350441	compile	pair	_ZN9CarSounds23InitOnOffCrossFadeGainsEi	CarSounds::InitOnOffCrossFadeGains(int)
-0x00098bc4	0x1fc	game	vehicles	CarSounds.cpp	pending	0x0034fdf5	compile	pair	_ZN9CarSounds6UpdateEP18CarSoundParameters	CarSounds::Update(CarSoundParameters*)
+0x00098bc4	0x1fc	game	vehicles	CarSounds.cpp	matched	0x0034fdf5	compile	pair	_ZN9CarSounds6UpdateEP18CarSoundParameters	CarSounds::Update(CarSoundParameters*)
 0x00098dc0	0x520	game	vehicles	CarSounds.cpp	matched	0x0035047d	compile	pair	_ZN9CarSounds4InitEP16CarSoundSettings	CarSounds::Init(CarSoundSettings*)
 0x000992e0	0x54	game	core	FPSCamera.cpp	matched	0x00333db9	compile	pair	_ZN9FPSCamera16incVerticalAngleEf	FPSCamera::incVerticalAngle(float)
 0x00099334	0x4	game	core	FPSCamera.cpp	matched	0x00333e0d	compile	pair	_ZN9FPSCamera5debugEPN3irr5video12IVideoDriverE	FPSCamera::debug(irr::video::IVideoDriver*)
@@ -3479,18 +3483,18 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x00099b4c	0x2c	-	-	-	pending	-	-	-	func_I_00099b4c	func_I_00099b4c
 0x00099b78	0x30	-	-	-	pending	-	-	-	func_I_00099b78	func_I_00099b78
 0x00099ba8	0x34	-	-	-	pending	-	-	-	func_I_00099ba8	func_I_00099ba8
-0x00099bdc	0x1c	-	-	-	pending	-	-	-	func_I_00099bdc	func_I_00099bdc
-0x00099bf8	0x4	-	-	-	pending	-	-	-	func_I_00099bf8	func_I_00099bf8
-0x00099bfc	0x4	-	-	-	pending	-	-	-	func_I_00099bfc	func_I_00099bfc
+0x00099bdc	0x1c	game	input	SniperControlHandler.cpp	pending	0x0032f1e5	compile	pair	_ZN20SniperControlHandlerC2EP15CControlManager	SniperControlHandler::SniperControlHandler(CControlManager*)
+0x00099bf8	0x4	game	input	SniperControlHandler.cpp	matched	0x0032f1e5	compile	pair	_ZN20SniperControlHandlerC1EP15CControlManager	SniperControlHandler::SniperControlHandler(CControlManager*)
+0x00099bfc	0x4	game	input	SniperControlHandler.cpp	matched	0x0032f0d5	compile	pair	_ZN20SniperControlHandler4initEv	SniperControlHandler::init()
 0x00099c00	0x18	game	input	SniperControlHandler.cpp	matched	0x0032f0e9	compile	pair	_ZN20SniperControlHandler23handleExitSightReleasedEv	SniperControlHandler::handleExitSightReleased()
-0x00099c18	0x34	game	input	SniperControlHandler.cpp	pending	0x0032f0f9	order	pair	_ZN20SniperControlHandler16handleAttackHeldEv	SniperControlHandler::handleAttackHeld()
-0x00099c4c	0x40	game	input	SniperControlHandler.cpp	pending	0x0032f121	order	pair	_ZN20SniperControlHandler10deactivateEv	SniperControlHandler::deactivate()
-0x00099c8c	0x4c	game	input	SniperControlHandler.cpp	pending	0x0032f159	order	pair	_ZN20SniperControlHandler19handleAttackPressedEv	SniperControlHandler::handleAttackPressed()
-0x00099cd8	0x48	-	-	-	pending	-	-	-	func_I_00099cd8	func_I_00099cd8
-0x00099d20	0x3c	-	-	-	pending	-	-	-	func_I_00099d20	func_I_00099d20
-0x00099d5c	0x4	-	-	-	pending	-	-	-	func_I_00099d5c	func_I_00099d5c
-0x00099d60	0x48	-	-	-	pending	-	-	-	func_I_00099d60	func_I_00099d60
-0x00099da8	0xa8	-	-	-	pending	-	-	-	func_I_00099da8	func_I_00099da8
+0x00099c18	0x34	game	input	SniperControlHandler.cpp	matched	0x0032f18d	compile	pair	_ZN20SniperControlHandler20handleAttackReleasedEv	SniperControlHandler::handleAttackReleased()
+0x00099c4c	0x40	game	input	SniperControlHandler.cpp	matched	0x0032f0f9	compile	pair	_ZN20SniperControlHandler16handleAttackHeldEv	SniperControlHandler::handleAttackHeld()
+0x00099c8c	0x4c	game	input	SniperControlHandler.cpp	matched	0x0032f159	compile	pair	_ZN20SniperControlHandler19handleAttackPressedEv	SniperControlHandler::handleAttackPressed()
+0x00099cd8	0x48	game	input	SniperControlHandler.cpp	matched	0x0032f121	compile	pair	_ZN20SniperControlHandler10deactivateEv	SniperControlHandler::deactivate()
+0x00099d20	0x3c	game	input	SniperControlHandler.cpp	pending	-	-	neighbours	func_I_00099d20	func_I_00099d20
+0x00099d5c	0x4	game	input	SniperControlHandler.cpp	matched	0x0032f5e1	compile	pair	_ZN20SniperControlHandlerD1Ev	SniperControlHandler::~SniperControlHandler()
+0x00099d60	0x48	game	input	SniperControlHandler.cpp	matched	0x0032f1ad	compile	pair	_ZN20SniperControlHandler8activateEv	SniperControlHandler::activate()
+0x00099da8	0xa8	game	input	SniperControlHandler.cpp	matched	0x0032f391	compile	pair	_ZN20SniperControlHandler7onEventEPK6IEventPK12EventManager	SniperControlHandler::onEvent(IEvent const*, EventManager const*)
 0x00099e50	0x74	-	-	-	pending	-	-	-	func_I_00099e50	func_I_00099e50
 0x00099ec4	0x4	-	-	-	pending	-	-	-	func_I_00099ec4	func_I_00099ec4
 0x00099ec8	0x18	-	-	-	pending	-	-	-	func_I_00099ec8	func_I_00099ec8
@@ -3514,11 +3518,11 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0009aa88	0x40	game	ui	Background.cpp	matched	0x003274f1	compile	pair	_ZN10Background6updateEd	Background::update(double)
 0x0009aac8	0x8	game	ui	Background.cpp	matched	0x00327554	compile	pair	_ZThn4_NK10Background6draw2dEv	non-virtual thunk to Background::draw2d() const
 0x0009aad0	0xa0	game	ui	Background.cpp	matched	0x00327569	compile	pair	_ZNK10Background6draw2dEv	Background::draw2d() const
-0x0009ab70	0x8	game	ui	Background.cpp	pending	-	-	neighbours	func_I_0009ab70	func_I_0009ab70
-0x0009ab78	0x58	game	ui	Background.cpp	pending	-	-	neighbours	func_I_0009ab78	func_I_0009ab78
-0x0009abd0	0x4c	game	ui	Background.cpp	pending	-	-	neighbours	func_I_0009abd0	func_I_0009abd0
-0x0009ac1c	0x8	game	ui	Background.cpp	pending	-	-	neighbours	func_I_0009ac1c	func_I_0009ac1c
-0x0009ac24	0x4	game	ui	Background.cpp	pending	-	-	neighbours	func_I_0009ac24	func_I_0009ac24
+0x0009ab70	0x8	game	ui	Background.cpp	matched	0x003275c8	compile	pair	_ZThn4_N10BackgroundD0Ev	non-virtual thunk to Background::~Background()
+0x0009ab78	0x58	game	ui	Background.cpp	pending	0x003275dd	compile	pair	_ZN10BackgroundD0Ev	Background::~Background()
+0x0009abd0	0x4c	game	ui	Background.cpp	pending	0x00327621	compile	pair	_ZN10BackgroundD2Ev	Background::~Background()
+0x0009ac1c	0x8	game	ui	Background.cpp	matched	0x0032760c	compile	pair	_ZThn4_N10BackgroundD1Ev	non-virtual thunk to Background::~Background()
+0x0009ac24	0x4	game	ui	Background.cpp	matched	0x00327621	compile	pair	_ZN10BackgroundD1Ev	Background::~Background()
 0x0009ac28	0x60	game	ui	Background.cpp	pending	0x0032764d	compile	pair	_ZN10BackgroundC2EP7ASpritei	Background::Background(ASprite*, int)
 0x0009ac88	0x4	game	ui	Background.cpp	matched	0x0032764d	compile	pair	_ZN10BackgroundC1EP7ASpritei	Background::Background(ASprite*, int)
 0x0009ac8c	0x4	game	missions	MissionConditionDriveWell.cpp	matched	0x00336dc1	compile	pair	_ZN25MissionConditionDriveWell4drawEv	MissionConditionDriveWell::draw()
@@ -3530,11 +3534,11 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x0009b134	0x48	game	missions	MissionConditionDriveWell.cpp	matched	0x00337311	compile	pair	_ZN25MissionConditionDriveWellD0Ev	MissionConditionDriveWell::~MissionConditionDriveWell()
 0x0009b17c	0x24	game	app	GSFailure.cpp	pending	0x002e233d	compile	pair	_ZN9GSFailureC2Ev	GSFailure::GSFailure()
 0x0009b1a0	0x4	game	app	GSFailure.cpp	matched	0x002e233d	compile	pair	_ZN9GSFailureC1Ev	GSFailure::GSFailure()
-0x0009b1a4	0x18	game	app	GSFailure.cpp	pending	-	-	neighbours	func_I_0009b1a4	func_I_0009b1a4
-0x0009b1bc	0x4	game	app	GSFailure.cpp	pending	-	-	neighbours	func_I_0009b1bc	func_I_0009b1bc
+0x0009b1a4	0x18	game	app	GSFailure.cpp	pending	0x002e24dd	compile	pair	_ZN9GSFailureD2Ev	GSFailure::~GSFailure()
+0x0009b1bc	0x4	game	app	GSFailure.cpp	matched	0x002e24dd	compile	pair	_ZN9GSFailureD1Ev	GSFailure::~GSFailure()
 0x0009b1c0	0x1b4	game	app	GSFailure.cpp	pending	0x002e1e15	vtable	pair	_ZN9GSFailure6draw2dEPK12StateMachine	GSFailure::draw2d(StateMachine const*)
-0x0009b374	0x174	game	app	GSFailure.cpp	pending	0x002e1fd5	vtable	pair	_ZN9GSFailure4ctorEPK12StateMachine	GSFailure::ctor(StateMachine const*)
-0x0009b4e8	0x31c	game	app	GSFailure.cpp	pending	0x002e20dd	vtable	pair	_ZN9GSFailure6updateEP12StateMachine	GSFailure::update(StateMachine*)
+0x0009b374	0x174	game	app	GSFailure.cpp	pending	0x002e1fd5	compile	pair	_ZN9GSFailure4ctorEPK12StateMachine	GSFailure::ctor(StateMachine const*)
+0x0009b4e8	0x31c	game	app	GSFailure.cpp	pending	0x002e20dd	compile	pair	_ZN9GSFailure6updateEP12StateMachine	GSFailure::update(StateMachine*)
 0x0009b804	0x98	game	app	GSFailure.cpp	matched	0x002e1f65	compile	pair	_ZN9GSFailure4dtorEPK12StateMachine	GSFailure::dtor(StateMachine const*)
 0x0009b89c	0x24	game	app	GSFailure.cpp	pending	0x002e24b1	compile	pair	_ZN9GSFailureD0Ev	GSFailure::~GSFailure()
 0x0009b8c0	0x44	game	world	SceneNodeManager.cpp	matched	0x003213f1	compile	pair	_Z10crcReflectjc	crcReflect(unsigned int, char)
@@ -3790,11 +3794,11 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000a3010	0x44	game	meta	Achievements.cpp	matched	0x00344ef9	compile	pair	_ZN18AchievementManager26GetNumAchievementCompletedEv	AchievementManager::GetNumAchievementCompleted()
 0x000a3054	0xa0	game	meta	Achievements.cpp	matched	0x00344f51	compile	pair	_ZN18AchievementManager18updateProgressStatEv	AchievementManager::updateProgressStat()
 0x000a30f4	0x78	game	meta	Achievements.cpp	matched	0x00344ff1	compile	pair	_ZN18AchievementManager19resetNumMissionStatEv	AchievementManager::resetNumMissionStat()
-0x000a316c	0x24	game	meta	Achievements.cpp	pending	0x0034505d	compile	pair	_ZN18AchievementManager27hasNewCompletedAchievementsEv	AchievementManager::hasNewCompletedAchievements()
-0x000a3190	0xfc	game	meta	Achievements.cpp	pending	0x003456c5	compile	pair	_ZN18AchievementManager5resetEv	AchievementManager::reset()
-0x000a328c	0x110	game	meta	Achievements.cpp	pending	0x003450d9	compile	pair	_ZN18AchievementManager4initEv	AchievementManager::init()
-0x000a339c	0x40	game	meta	Achievements.cpp	pending	0x00345c1d	compile	pair	_ZN18AchievementManager23popCompletedAchievementEv	AchievementManager::popCompletedAchievement()
-0x000a33dc	0x48	game	meta	Achievements.cpp	pending	0x0034520d	compile	pair	_ZN18AchievementManager23addCompletedAchievementEPNS_11AchievementE	AchievementManager::addCompletedAchievement(AchievementManager::Achievement*)
+0x000a316c	0x24	game	meta	Achievements.cpp	matched	0x0034505d	compile	pair	_ZN18AchievementManager27hasNewCompletedAchievementsEv	AchievementManager::hasNewCompletedAchievements()
+0x000a3190	0xfc	game	meta	Achievements.cpp	matched	0x003456c5	compile	pair	_ZN18AchievementManager5resetEv	AchievementManager::reset()
+0x000a328c	0x110	game	meta	Achievements.cpp	matched	0x003450d9	compile	pair	_ZN18AchievementManager4initEv	AchievementManager::init()
+0x000a339c	0x40	game	meta	Achievements.cpp	matched	0x00345c1d	compile	pair	_ZN18AchievementManager23popCompletedAchievementEv	AchievementManager::popCompletedAchievement()
+0x000a33dc	0x48	game	meta	Achievements.cpp	matched	0x0034520d	compile	pair	_ZN18AchievementManager23addCompletedAchievementEPNS_11AchievementE	AchievementManager::addCompletedAchievement(AchievementManager::Achievement*)
 0x000a3424	0x2c	game	meta	Achievements.cpp	matched	0x00345255	compile	pair	_ZN18AchievementManager19completeAchievementEi	AchievementManager::completeAchievement(int)
 0x000a3450	0x54	game	meta	Achievements.cpp	matched	0x003452d5	compile	pair	_ZN18AchievementManager16checkAchievementEi	AchievementManager::checkAchievement(int)
 0x000a34a4	0x84	game	meta	Achievements.cpp	matched	0x00345779	compile	pair	_ZN18AchievementManager10updateRuleEi	AchievementManager::updateRule(int)
@@ -3882,7 +3886,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000a4a3c	0x44	game	missions	SideMission.cpp	matched	-	-	compile	_ZN11SideMission14checkPassengerEv	_ZN11SideMission14checkPassengerEv
 0x000a4a80	0x30	game	missions	SideMission.cpp	matched	0x00346b5d	compile	pair	_ZN11SideMission4initEv	SideMission::init()
 0x000a4ab0	0x10	game	missions	SideMission.cpp	matched	0x00346b7d	compile	pair	_ZN11SideMission10inProgressEv	SideMission::inProgress()
-0x000a4ac0	0x8	game	missions	SideMission.cpp	pending	-	-	neighbours	func_I_000a4ac0	func_I_000a4ac0
+0x000a4ac0	0x8	game	missions	SideMission.cpp	matched	0x00346b89	compile	pair	_ZN11SideMission8getTimerEv	SideMission::getTimer()
 0x000a4ac8	0x18	game	missions	SideMission.cpp	matched	0x00346b8d	compile	pair	_ZN11SideMission8finishedEv	SideMission::finished()
 0x000a4ae0	0x10	game	missions	SideMission.cpp	matched	0x00346ba1	compile	pair	_ZN11SideMission9getRewardEv	SideMission::getReward()
 0x000a4af0	0x14	game	missions	SideMission.cpp	matched	0x00346ce1	compile	pair	_ZN11SideMission13fadeInFadeOutEv	SideMission::fadeInFadeOut()
@@ -3935,10 +3939,11 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000a6138	0x218	-	-	-	pending	-	-	-	func_I_000a6138	func_I_000a6138
 0x000a6350	0x4	-	-	-	pending	-	-	-	func_I_000a6350	func_I_000a6350
 0x000a6354	0x8	game	world	Trail.cpp	matched	0x00348489	compile	pair	_ZN5Trail15SetSegmentWidthEf	Trail::SetSegmentWidth(float)
-0x000a635c	0xa4	game	world	Trail.cpp	pending	-	-	neighbours	func_I_000a635c	func_I_000a635c
-0x000a6400	0x4	game	world	Trail.cpp	pending	-	-	neighbours	func_I_000a6400	func_I_000a6400
-0x000a6404	0x1ac	game	world	Trail.cpp	pending	0x003485f1	compile	pair	_ZN5Trail6UpdateEv	Trail::Update()
-0x000a65b0	0x30	game	world	Trail.cpp	pending	-	-	neighbours	func_I_000a65b0	func_I_000a65b0
+0x000a635c	0x8c	game	world	Trail.cpp	matched	0x003484f5	compile	pair	_ZN5Trail7CleanUpEv	Trail::CleanUp()
+0x000a63e8	0x18	game	world	Trail.cpp	matched	0x00348575	compile	pair	_ZN5TrailD2Ev	Trail::~Trail()
+0x000a6400	0x4	game	world	Trail.cpp	matched	0x00348575	compile	pair	_ZN5TrailD1Ev	Trail::~Trail()
+0x000a6404	0x1ac	game	world	Trail.cpp	matched	0x003485f1	compile	pair	_ZN5Trail6UpdateEv	Trail::Update()
+0x000a65b0	0x30	game	world	Trail.cpp	matched	0x0034854d	compile	pair	_ZN5TrailD0Ev	Trail::~Trail()
 0x000a65e0	0x28c	game	world	Trail.cpp	pending	0x00348cfd	string	pair	_ZN5Trail19CreateMeshSceneNodeEv	Trail::CreateMeshSceneNode()
 0x000a686c	0xc4	game	world	Trail.cpp	matched	0x00348ef1	compile	pair	_ZN5Trail4InitEiiiff	Trail::Init(int, int, int, float, float)
 0x000a6930	0x36c	game	world	Trail.cpp	matched	0x00348735	compile	pair	_ZN5Trail10BuildPointEib	Trail::BuildPoint(int, bool)
@@ -4005,7 +4010,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000a7d74	0x2c	game	world	TrailMgr.cpp	matched	0x003490b9	compile	pair	_ZN8TrailMgrD0Ev	TrailMgr::~TrailMgr()
 0x000a7da0	0x40	game	world	TrailMgr.cpp	matched	0x003490f9	compile	pair	_ZN8TrailMgr6UpdateEv	TrailMgr::Update()
 0x000a7de0	0x48	game	world	TrailMgr.cpp	matched	0x00349121	compile	pair	_ZN8TrailMgr15SetSegmentWidthEf	TrailMgr::SetSegmentWidth(float)
-0x000a7e28	0xf0	game	world	TrailMgr.cpp	pending	-	-	neighbours	func_I_000a7e28	func_I_000a7e28
+0x000a7e28	0xf0	game	world	TrailMgr.cpp	pending	0x00349189	compile	pair	_ZN8TrailMgr4InitEiiiiff	TrailMgr::Init(int, int, int, int, float, float)
 0x000a7f18	0x68	game	world	TrailMgr.cpp	matched	0x00349149	compile	pair	_ZN8TrailMgr7CleanUpEv	TrailMgr::CleanUp()
 0x000a7f80	0x30	-	-	-	pending	-	-	-	func_I_000a7f80	func_I_000a7f80
 0x000a7fb0	0x4	-	-	-	pending	-	-	-	func_I_000a7fb0	func_I_000a7fb0
@@ -4030,16 +4035,17 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000a881c	0xf0	game	hud	CHudManager.cpp	matched	0x002ebc9d	compile	pair	_ZN11CHudManager15setThrottleModeENS_12ThrottleModeE	CHudManager::setThrottleMode(CHudManager::ThrottleMode)
 0x000a890c	0x164	game	hud	CHudManager.cpp	matched	0x002ebd29	compile	pair	_ZN11CHudManager15setSteeringModeENS_12SteeringModeE	CHudManager::setSteeringMode(CHudManager::SteeringMode)
 0x000a8a70	0x14	game	meta	Race.cpp	matched	0x00338639	compile	pair	_ZNK4Race14isPlayerWinnerEv	Race::isPlayerWinner() const
-0x000a8a84	0x8	game	meta	Race.cpp	pending	-	-	neighbours	func_I_000a8a84	func_I_000a8a84
+0x000a8a84	0x8	game	meta	Race.cpp	matched	0x0033864d	compile	pair	_ZNK4Race8getStateEv	Race::getState() const
 0x000a8a8c	0xc	game	meta	Race.cpp	matched	0x00338651	compile	pair	_ZN4Race5readyEv	Race::ready()
 0x000a8a98	0xc	game	meta	Race.cpp	matched	0x00338659	compile	pair	_ZN4Race2goEv	Race::go()
-0x000a8aa4	0x18	game	meta	Race.cpp	pending	-	-	neighbours	func_I_000a8aa4	func_I_000a8aa4
-0x000a8abc	0x4	game	meta	Race.cpp	pending	-	-	neighbours	func_I_000a8abc	func_I_000a8abc
-0x000a8ac0	0x24	game	meta	Race.cpp	pending	-	-	neighbours	func_I_000a8ac0	func_I_000a8ac0
-0x000a8ae4	0xb0	game	meta	Race.cpp	pending	-	-	neighbours	func_I_000a8ae4	func_I_000a8ae4
-0x000a8b94	0xe8	game	meta	Race.cpp	pending	0x0033875d	string	pair	_ZN4Race13setPlayerPathEPK4Path	Race::setPlayerPath(Path const*)
-0x000a8c7c	0x4	game	meta	Race.cpp	pending	-	-	neighbours	func_I_000a8c7c	func_I_000a8c7c
-0x000a8c80	0x1c8	game	meta	Race.cpp	pending	-	-	neighbours	func_I_000a8c80	func_I_000a8c80
+0x000a8aa4	0x18	game	meta	Race.cpp	matched	0x003386b1	compile	pair	_ZN4RaceD2Ev	Race::~Race()
+0x000a8abc	0x4	game	meta	Race.cpp	matched	0x003386b1	compile	pair	_ZN4RaceD1Ev	Race::~Race()
+0x000a8ac0	0x24	game	meta	Race.cpp	matched	0x00338691	compile	pair	_ZN4RaceD0Ev	Race::~Race()
+0x000a8ae4	0xb0	game	meta	Race.cpp	matched	0x003386c9	compile	pair	_ZN4Race5resetEv	Race::reset()
+0x000a8b94	0xa4	game	meta	Race.cpp	matched	0x0033875d	compile	pair	_ZN4Race13setPlayerPathEPK4Path	Race::setPlayerPath(Path const*)
+0x000a8c38	0x44	game	meta	Race.cpp	matched	0x003387c9	compile	pair	_ZN4RaceC2Ev	Race::Race()
+0x000a8c7c	0x4	game	meta	Race.cpp	matched	0x003387c9	compile	pair	_ZN4RaceC1Ev	Race::Race()
+0x000a8c80	0x1c8	game	meta	Race.cpp	matched	0x00338891	compile	pair	_ZN4Race8evaluateEv	Race::evaluate()
 0x000a8e48	0xb8	game	meta	Race.cpp	pending	0x003387f9	compile	pair	_ZN4Race11addOpponentEP7VehiclePK4Pathf	Race::addOpponent(Vehicle*, Path const*, float)
 0x000a8f00	0x4	-	-	-	pending	-	-	-	func_I_000a8f00	func_I_000a8f00
 0x000a8f04	0x18	-	-	-	pending	-	-	-	func_I_000a8f04	func_I_000a8f04
@@ -4516,7 +4522,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000c7db4	0x60	game	missions	Revive.cpp	matched	0x00338be9	compile	pair	_ZN6ReviveD2Ev	Revive::~Revive()
 0x000c7e14	0x4	game	missions	Revive.cpp	matched	0x00338be9	compile	pair	_ZN6ReviveD1Ev	Revive::~Revive()
 0x000c7e18	0x120	game	missions	Revive.cpp	pending	-	-	neighbours	func_I_000c7e18	func_I_000c7e18
-0x000c7f38	0x8	game	missions	Revive.cpp	pending	0x00338e79	compile	pair	_ZN6ReviveC1Eb	Revive::Revive(bool)
+0x000c7f38	0x8	game	missions	Revive.cpp	matched	0x00338e79	compile	pair	_ZN6ReviveC1Eb	Revive::Revive(bool)
 0x000c7f40	0x340	-	-	-	pending	-	-	-	func_I_000c7f40	func_I_000c7f40
 0x000c8280	0x30	game	ai	StateMachine.cpp	matched	0x00338bc9	compile	pair	_ZN12StateMachine9pushStateI12GSBustedMenuEEPT_v	GSBustedMenu* StateMachine::pushState<GSBustedMenu>()
 0x000c82b0	0x4	game	ui	GSBustedMenu.cpp	matched	0x002e0f3d	compile	pair	_ZN12GSBustedMenu4drawEPK12StateMachine	GSBustedMenu::draw(StateMachine const*)
@@ -4783,7 +4789,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000cdf64	0x4	game	ui	MenuWidget.cpp	matched	0x002ebe41	compile	pair	_ZN10MenuWidget7OnEventERN8RenderFX5EventE	MenuWidget::OnEvent(RenderFX::Event&)
 0x000cdf68	0x4	game	ui	MenuWidget.cpp	matched	0x002ebe45	compile	pair	_ZN10MenuWidget18UpdateLocalizationEv	MenuWidget::UpdateLocalization()
 0x000cdf6c	0x38	game	ui	MenuWidget.cpp	matched	0x002ebe49	compile	pair	_ZN10MenuWidget11SetListenerEP9MenuState	MenuWidget::SetListener(MenuState*)
-0x000cdfa4	0x4	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cdfa4	func_I_000cdfa4
+0x000cdfa4	0x4	game	ui	MenuWidget.cpp	matched	0x002ed0a1	compile	pair	_ZN7Widgets16BackgroundInGame4ShowEv	Widgets::BackgroundInGame::Show()
 0x000cdfa8	0x4	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cdfa8	func_I_000cdfa8
 0x000cdfac	0x4	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cdfac	func_I_000cdfac
 0x000cdfb0	0x8	game	ui	MenuWidget.cpp	matched	0x002ebe6d	compile	pair	_ZN7Widgets5Title9SetTextIdEi	Widgets::Title::SetTextId(int)
@@ -4837,8 +4843,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000ce8b0	0x4	game	ui	MenuWidget.cpp	matched	0x002ec6d1	compile	pair	_ZN7Widgets8ControlsC1Ev	Widgets::Controls::Controls()
 0x000ce8b4	0x3c	game	ui	MenuWidget.cpp	matched	0x002ec705	compile	pair	_ZN7Widgets7VolumesC2Ev	Widgets::Volumes::Volumes()
 0x000ce8f0	0x4	game	ui	MenuWidget.cpp	matched	0x002ec705	compile	pair	_ZN7Widgets7VolumesC1Ev	Widgets::Volumes::Volumes()
-0x000ce8f4	0x34	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000ce8f4	func_I_000ce8f4
-0x000ce928	0x4	game	ui	MenuWidget.cpp	pending	0x002ec739	compile	pair	_ZN7Widgets17BackgroundDemoBuyC1Ev	Widgets::BackgroundDemoBuy::BackgroundDemoBuy()
+0x000ce8f4	0x34	game	ui	MenuWidget.cpp	matched	0x002ec739	compile	pair	_ZN7Widgets17BackgroundDemoBuyC2Ev	Widgets::BackgroundDemoBuy::BackgroundDemoBuy()
+0x000ce928	0x4	game	ui	MenuWidget.cpp	matched	0x002ec739	compile	pair	_ZN7Widgets17BackgroundDemoBuyC1Ev	Widgets::BackgroundDemoBuy::BackgroundDemoBuy()
 0x000ce92c	0x34	game	ui	MenuWidget.cpp	matched	0x002ec765	compile	pair	_ZN7Widgets7DemoBuyC2Ev	Widgets::DemoBuy::DemoBuy()
 0x000ce960	0x4	game	ui	MenuWidget.cpp	matched	0x002ec765	compile	pair	_ZN7Widgets7DemoBuyC1Ev	Widgets::DemoBuy::DemoBuy()
 0x000ce964	0x3c	game	ui	MenuWidget.cpp	matched	0x002ec791	compile	pair	_ZN7Widgets7MissionC2Ev	Widgets::Mission::Mission()
@@ -4870,8 +4876,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000cedbc	0x4	game	ui	MenuWidget.cpp	matched	0x002eca49	compile	pair	_ZN7Widgets10ContentBoxC1Ev	Widgets::ContentBox::ContentBox()
 0x000cedc0	0x3c	game	ui	MenuWidget.cpp	matched	0x002eca75	compile	pair	_ZN7Widgets5TitleC2Ev	Widgets::Title::Title()
 0x000cedfc	0x4	game	ui	MenuWidget.cpp	matched	0x002eca75	compile	pair	_ZN7Widgets5TitleC1Ev	Widgets::Title::Title()
-0x000cee00	0x34	game	ui	MenuWidget.cpp	pending	0x002ecaa9	order	pair	_ZN7Widgets18BackgroundMainMenuC1Ev	Widgets::BackgroundMainMenu::BackgroundMainMenu()
-0x000cee34	0x4	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cee34	func_I_000cee34
+0x000cee00	0x34	game	ui	MenuWidget.cpp	pending	0x002ecaa9	compile	pair	_ZN7Widgets18BackgroundMainMenuC2Ev	Widgets::BackgroundMainMenu::BackgroundMainMenu()
+0x000cee34	0x4	game	ui	MenuWidget.cpp	matched	0x002ecaa9	compile	pair	_ZN7Widgets18BackgroundMainMenuC1Ev	Widgets::BackgroundMainMenu::BackgroundMainMenu()
 0x000cee38	0x3c	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cee38	func_I_000cee38
 0x000cee74	0x4	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cee74	func_I_000cee74
 0x000cee78	0x4	game	ui	MenuWidget.cpp	matched	0x002ec3d1	compile	pair	_ZN10MenuWidgetC1EPKc	MenuWidget::MenuWidget(char const*)
@@ -4893,8 +4899,8 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000cf558	0x54	game	ui	MenuWidget.cpp	matched	0x002ecd5d	compile	pair	_ZN10MenuWidget4HideEb	MenuWidget::Hide(bool)
 0x000cf5ac	0x88	game	ui	MenuWidget.cpp	pending	0x002ecd99	compile	pair	_ZN7Widgets7Volumes4HideEb	Widgets::Volumes::Hide(bool)
 0x000cf634	0x8	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cf634	func_I_000cf634
-0x000cf63c	0x40	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cf63c	func_I_000cf63c
-0x000cf67c	0x4	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cf67c	func_I_000cf67c
+0x000cf63c	0x40	game	ui	MenuWidget.cpp	pending	0x002ecad5	compile	pair	_ZN7Widgets16BackgroundInGameC2Ev	Widgets::BackgroundInGame::BackgroundInGame()
+0x000cf67c	0x4	game	ui	MenuWidget.cpp	matched	0x002ecad5	compile	pair	_ZN7Widgets16BackgroundInGameC1Ev	Widgets::BackgroundInGame::BackgroundInGame()
 0x000cf680	0x8	game	ui	MenuWidget.cpp	pending	-	-	neighbours	func_I_000cf680	func_I_000cf680
 0x000cf688	0x44	game	ui	MenuWidget.cpp	matched	0x002ece21	compile	pair	_ZN10MenuWidget4ShowEv	MenuWidget::Show()
 0x000cf6cc	0x64	game	ui	MenuWidget.cpp	matched	0x002ece59	compile	pair	_ZN7Widgets12Achievements4ShowEv	Widgets::Achievements::Show()
@@ -5042,9 +5048,9 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x000d5bf8	0x94	irrlicht	-	MeshCollision.cpp	matched	-	-	compile	_ZNK3irr4core8CMatrix4IfE13transformVectERNS0_8vector3dIfEE	_ZNK3irr4core8CMatrix4IfE13transformVectERNS0_8vector3dIfEE
 0x000d5c8c	0x74	irrlicht	-	MeshCollision.cpp	matched	-	-	compile	_ZNK3irr5video24S3DVertexComponentArrays11SAccessorExINS_4core8vector3dEsE3getEjRNS4_IfEE	_ZNK3irr5video24S3DVertexComponentArrays11SAccessorExINS_4core8vector3dEsE3getEjRNS4_IfEE
 0x000d5d00	0x4	game	missions	MissionConditionPhotographQuickly.cpp	matched	0x0033739d	compile	pair	_ZN33MissionConditionPhotographQuickly4drawEv	MissionConditionPhotographQuickly::draw()
-0x000d5d04	0x40	game	missions	MissionConditionPhotographQuickly.cpp	pending	0x003373a1	order	pair	__tcf_3	__tcf_3
-0x000d5d44	0x34	game	missions	MissionConditionPhotographQuickly.cpp	pending	-	-	neighbours	func_I_000d5d44	func_I_000d5d44
-0x000d5d78	0x4	game	missions	MissionConditionPhotographQuickly.cpp	pending	-	-	neighbours	func_I_000d5d78	func_I_000d5d78
+0x000d5d04	0x40	game	missions	MissionConditionPhotographQuickly.cpp	matched	0x0033763d	compile	pair	_ZN33MissionConditionPhotographQuicklyD0Ev	MissionConditionPhotographQuickly::~MissionConditionPhotographQuickly()
+0x000d5d44	0x34	game	missions	MissionConditionPhotographQuickly.cpp	matched	0x0033767d	compile	pair	_ZN33MissionConditionPhotographQuicklyD2Ev	MissionConditionPhotographQuickly::~MissionConditionPhotographQuickly()
+0x000d5d78	0x4	game	missions	MissionConditionPhotographQuickly.cpp	matched	0x0033767d	compile	pair	_ZN33MissionConditionPhotographQuicklyD1Ev	MissionConditionPhotographQuickly::~MissionConditionPhotographQuickly()
 0x000d5d7c	0x13c	game	missions	MissionConditionPhotographQuickly.cpp	matched	0x003373d1	compile	pair	_ZN33MissionConditionPhotographQuickly8evaluateEi	MissionConditionPhotographQuickly::evaluate(int)
 0x000d5eb8	0x40	game	missions	MissionConditionPhotographQuickly.cpp	pending	-	-	neighbours	func_I_000d5eb8	func_I_000d5eb8
 0x000d5ef8	0x4	game	missions	MissionConditionPhotographQuickly.cpp	pending	0x003374b5	compile	pair	_ZN33MissionConditionPhotographQuicklyC1EP11LevelObjecti	MissionConditionPhotographQuickly::MissionConditionPhotographQuickly(LevelObject*, int)
@@ -9551,7 +9557,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x002c7ea4	0x1c	-	-	-	pending	-	-	-	func_I_002c7ea4	func_I_002c7ea4
 0x002c7ec0	0x1fc	-	-	-	pending	-	-	-	func_I_002c7ec0	func_I_002c7ec0
 0x002c80bc	0x30	-	-	-	pending	-	-	-	func_I_002c80bc	func_I_002c80bc
-0x002c80ec	0x18	game	input	SniperControlHandler.cpp	pending	0x0032f5e1	compile	pair	_ZN20SniperControlHandlerD2Ev	SniperControlHandler::~SniperControlHandler()
+0x002c80ec	0x18	game	input	COnFootControlHandler.cpp	pending	0x0032f0a5	compile	pair	_ZN21COnFootControlHandlerD2Ev	COnFootControlHandler::~COnFootControlHandler()
 0x002c8104	0x348	-	-	-	pending	-	-	-	func_I_002c8104	func_I_002c8104
 0x002c844c	0xf8	-	-	-	pending	-	-	-	func_I_002c844c	func_I_002c844c
 0x002c8544	0xf8	-	-	-	pending	-	-	-	func_I_002c8544	func_I_002c8544
@@ -13244,7 +13250,7 @@ address	size	origin	area	source_file	status	counterpart	paired_by	attributed_by	
 0x003df5ec	0xbc	game	core	menufx.cpp	pending	-	-	neighbours	func_I_003df5ec	func_I_003df5ec
 0x003df6a8	0xd4	game	core	menufx.cpp	pending	-	-	neighbours	func_I_003df6a8	func_I_003df6a8
 0x003df77c	0xcc	game	core	menufx.cpp	pending	-	-	neighbours	func_I_003df77c	func_I_003df77c
-0x003df848	0x38	game	core	menufx.cpp	pending	0x003ec999	compile	pair	_Z11file_openerPKc	file_opener(char const*)
+0x003df848	0x38	game	core	menufx.cpp	matched	0x003ec999	compile	pair	_Z11file_openerPKc	file_opener(char const*)
 0x003df880	0x8	game	ui	menufx.cpp	matched	0x003eca74	compile	pair	_ZThn204_N6MenuFX11OnFSCommandEPKcS1_	non-virtual thunk to MenuFX::OnFSCommand(char const*, char const*)
 0x003df888	0x24	game	ui	menufx.cpp	matched	0x003eca89	compile	pair	_ZN6MenuFX11OnFSCommandEPKcS1_	MenuFX::OnFSCommand(char const*, char const*)
 0x003df8ac	0x8	game	ui	MenuManager.cpp	pending	0x002e3f0d	call	pair	_ZN11MenuManager9getMenuFXEv	MenuManager::getMenuFX()

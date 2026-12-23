@@ -205,6 +205,32 @@ const irr::core::aabbox3d<float>& LODSceneNode::GetMeshTransformedBoundingBox(
         return GetMeshTransformedBoundingBox(*child);
     }
 }
+#if defined(__APPLE__)
+// iPad: the visibility updates are written out (retail inlines them).
+void LODSceneNode::computeLODLevel()
+{
+    irr::core::vector3d<float> cameraPosition = sceneManager->getActiveCamera()->getPosition();
+    float distance = cameraPosition.getDistanceFromSQ(getLODNode(0)->getAbsolutePosition());
+    if (distance > maxDistanceSquared) {
+        if (lodLevel != -1) {
+            getLODNode(lodLevel)->setVisible(false);
+            lodLevel = -1;
+        }
+        return;
+    }
+    for (int i = levels.size() - 1; i >= 0; --i) {
+        if (distance > levels[i].distanceSquared) {
+            if (lodLevel != i) {
+                if (lodLevel != -1)
+                    getLODNode(lodLevel)->setVisible(false);
+                lodLevel = i;
+                getLODNode(lodLevel)->setVisible(true);
+            }
+            return;
+        }
+    }
+}
+#else
 void LODSceneNode::computeLODLevel()
 {
     irr::core::vector3d<float> cameraPosition = sceneManager->getActiveCamera()->getPosition();
@@ -228,3 +254,4 @@ void LODSceneNode::computeLODLevel()
         }
     }
 }
+#endif

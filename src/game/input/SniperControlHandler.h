@@ -24,11 +24,16 @@ public:
     void handleAttackPressed() __attribute__((noinline));
 
 private:
+#if !defined(__APPLE__)
     void onKeyboardEvent(const IEvent* event);
+#endif
     inline __attribute__((always_inline)) void resetInput();
     unsigned char unknown4[4];
     CControlManager* controlManager;
+#if !defined(__APPLE__)
+    // The iPad build has no keyboard input and no input-state word (12 bytes).
     int unknown12;
+#endif
 };
 
 #endif

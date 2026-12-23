@@ -48,7 +48,17 @@ static void __tcf_4()
 #include "../hud/MenuManager.h"
 #include "../characters/AnimObject.h"
 extern "C" int _ZN13ScriptManager15getFailureCauseEv();
-void GSFailure::draw2d(const StateMachine*)
+#if defined(__APPLE__)
+// The iPad's AnimObject::IsAnimOver (0x2693c) takes the frame time stamp.
+#define FAILURE_ANIM_OVER(animation, machine) \
+    (animation)->IsAnimOver((machine)->getTimeStamp())
+// Text ids are 7 higher in the iPad's string table.
+#define FAILURE_TEXT(id) ((id) + 7)
+#else
+#define FAILURE_ANIM_OVER(animation, machine) (animation)->IsAnimOver()
+#define FAILURE_TEXT(id) (id)
+#endif
+void GSFailure::draw2d(const StateMachine* machine)
 {
     Application* app = Application::GetInstance();
     int width, height;
@@ -66,17 +76,17 @@ void GSFailure::draw2d(const StateMachine*)
         }
     }
     animation->Draw();
-    if (animation->IsAnimOver()) {
+    if (FAILURE_ANIM_OVER(animation, machine)) {
         int text, value;
         if (_ZN13ScriptManager15getFailureCauseEv() & 4) {
-            text = 0x305a;
+            text = FAILURE_TEXT(0x305a);
             value = -1;
         } else if (_ZN13ScriptManager15getFailureCauseEv() & 2) {
-            text = 0x305d;
+            text = FAILURE_TEXT(0x305d);
             value = -1;
         } else {
             value = static_cast<Mission*>(ScriptManager::getInstance()->getMission())->failureCause();
-            text = 0x304d;
+            text = FAILURE_TEXT(0x304d);
         }
         MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(4), text, 0);
         MenuManager::getInstance()->setText(static_cast<MenuManager::eText>(5), value, 0);
@@ -164,6 +174,15 @@ void GSFailure::dtor(const StateMachine*)
 #include "../audio/SoundManager.h"
 #include "../characters/PlayerTest.h"
 void* operator new(__SIZE_TYPE__);
+#if defined(__APPLE__)
+// iPad-only SoundManager helper at 0x73bac (unnamed; placeholder until it is defined).
+extern "C" void unknown73bac(SoundManager* sound);
+// The iPad's priority audio ids are one higher.
+#define FAILURE_AUDIO(id) ((id) + 1)
+#else
+#define FAILURE_AUDIO(id) (id)
+#endif
+
 void GSFailure::ctor(const StateMachine*)
 {
     Application* app = Application::GetInstance();
@@ -176,22 +195,31 @@ void GSFailure::ctor(const StateMachine*)
     animation->SetAnim(4, 0);
     CameraManager::getInstance()->setTouchScreenInputs(false);
     timer = 1000;
+#if defined(__APPLE__)
+    if (static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getState() != 5)
+        ScriptManager::getInstance()->missionFail();
+    else
+        ScriptManager::getInstance()->missionIdle();
+    SoundManager::getInstance()->beginCutscene();
+    unknown73bac(SoundManager::getInstance());
+#else
     if (static_cast<Mission*>(ScriptManager::getInstance()->getMission())->getState() == 5)
         ScriptManager::getInstance()->missionIdle();
     else
         ScriptManager::getInstance()->missionFail();
     SoundManager::getInstance()->beginCutscene();
+#endif
     if (PlayerTest::GetPlayer()->isDead()) {
         SoundManager::getInstance()->stop(119, -1, 0);
         animation->SetAnim(4, 0);
-        SoundManager::getInstance()->playPriorityAudio(18, false);
+        SoundManager::getInstance()->playPriorityAudio(FAILURE_AUDIO(18), false);
     } else if (PlayerTest::GetPlayer()->unknown424) {
         SoundManager::getInstance()->stop(119, -1, 0);
         animation->SetAnim(6, 0);
-        SoundManager::getInstance()->playPriorityAudio(18, false);
+        SoundManager::getInstance()->playPriorityAudio(FAILURE_AUDIO(18), false);
     } else {
         animation->SetAnim(5, 0);
-        SoundManager::getInstance()->playPriorityAudio(22, false);
+        SoundManager::getInstance()->playPriorityAudio(FAILURE_AUDIO(22), false);
     }
 }
 
@@ -209,7 +237,7 @@ void GSFailure::ctor(const StateMachine*)
 void GSFailure::update(StateMachine* machine)
 {
     timer-=machine->getTimeStamp();
-    if (!animation->IsAnimOver())
+    if (!FAILURE_ANIM_OVER(animation, machine))
         animation->Update(machine->getTimeStamp());
     if (timer<=0) {
         CameraManager* camera=CameraManager::getInstance();
@@ -245,8 +273,12 @@ void GSFailure::update(StateMachine* machine)
                     object=next;
                 }
             }
+#if defined(__APPLE__)
+            if (static_cast<SavePositionInterface&>(*PlayerTest::GetPlayer()).isInVehicle())
+#else
             PlayerTest* player=PlayerTest::GetPlayer();
             if ((player->flags240&1024) && static_cast<SavePositionInterface*>(player)->getVehicle())
+#endif
                 camera->enterMode(2,reinterpret_cast<LevelObject*>(PlayerTest::GetPlayer()->getVehicle()),0.0f,0);
             else
                 camera->enterMode(0,reinterpret_cast<LevelObject*>(static_cast<SavePositionInterface*>(PlayerTest::GetPlayer())),0.0f,0);
@@ -255,6 +287,13 @@ void GSFailure::update(StateMachine* machine)
     }
 }
 
+#if defined(__APPLE__)
+// The iPad keeps these in __data.
+bool GSFailure::s_bCutsceneDie = false;
+bool GSFailure::s_bCutsceneBusted = false;
+bool GSFailure::s_bCutsceneMissionFailed = false;
+#else
 bool GSFailure::s_bCutsceneDie;
 bool GSFailure::s_bCutsceneBusted;
 bool GSFailure::s_bCutsceneMissionFailed;
+#endif

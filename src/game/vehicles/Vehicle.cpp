@@ -149,6 +149,43 @@ CustomSkinnedMeshSceneNode::CustomSkinnedMeshSceneNode(
 {
 }
 
+#if defined(__APPLE__)
+// iPad 0x4b4bc: Irrlicht 1.4.2 matrix4.h transformBoxEx, emitted in this unit
+// (Copyright (C) 2002-2008 Nikolaus Gebhardt, zlib licence, see Matrix4.h).
+namespace irr { namespace core {
+template<> void CMatrix4<float>::transformBoxEx(aabbox3d<float>& box) const
+{
+    const float Amin[3] = {box.MinEdge.X, box.MinEdge.Y, box.MinEdge.Z};
+    const float Amax[3] = {box.MaxEdge.X, box.MaxEdge.Y, box.MaxEdge.Z};
+    float Bmin[3];
+    float Bmax[3];
+    Bmin[0] = Bmax[0] = M[12];
+    Bmin[1] = Bmax[1] = M[13];
+    Bmin[2] = Bmax[2] = M[14];
+    for (unsigned int i = 0; i < 3; ++i) {
+        for (unsigned int j = 0; j < 3; ++j) {
+            const float a = M[j * 4 + i] * Amin[j];
+            const float b = M[j * 4 + i] * Amax[j];
+            if (a < b) {
+                Bmin[i] += a;
+                Bmax[i] += b;
+            } else {
+                Bmin[i] += b;
+                Bmax[i] += a;
+            }
+        }
+    }
+    box.MinEdge.X = Bmin[0];
+    box.MinEdge.Y = Bmin[1];
+    box.MinEdge.Z = Bmin[2];
+    box.MaxEdge.X = Bmax[0];
+    box.MaxEdge.Y = Bmax[1];
+    box.MaxEdge.Z = Bmax[2];
+}
+}
+}
+#endif
+
 struct SkinNodeBoundsLayout {
     unsigned char opaque0[36];
     irr::core::matrix4 absoluteTransform;
@@ -2522,8 +2559,11 @@ struct VehicleRepairVisualState {
     {
         if (value > 1.0f)
             value = 1.0f;
-        if (value != block->value12) {
-            block->value12 = value;
+        // The block and its weight in locals give retail's vcmp operand order.
+        VehicleRepairVisualBlock* visual = block;
+        const float current = visual->value12;
+        if (value != current) {
+            visual->value12 = value;
             dirty = true;
         }
     }
@@ -2531,8 +2571,11 @@ struct VehicleRepairVisualState {
     {
         if (value > 1.0f)
             value = 1.0f;
-        if (value != block->value20) {
-            block->value20 = value;
+        // The block and its weight in locals give retail's vcmp operand order.
+        VehicleRepairVisualBlock* visual = block;
+        const float current = visual->value20;
+        if (value != current) {
+            visual->value20 = value;
             dirty = true;
         }
     }
